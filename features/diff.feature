@@ -397,6 +397,7 @@ Feature: Diff view
     And that call is in the application when one exists, not a spec
     And a short class name such as CatalogSource.model counts
     And a bare call in the same module counts
+    And a bare call in a module that also defines that method counts, such as Caching::Base calling cache_init_params
     And a method written as "memoize def cart_items" opens from "cart_items.filter_map"
     And "private def", "public def", and "protected def" open the same way
     And a line such as "use def things" does not
