@@ -46,28 +46,58 @@ bool ownedUse(const LangDef &use, const LangDef &def, const QString &name)
     return namesOwner(use.signature, def.owner) || namesOwner(use.body, def.owner);
 }
 
-int useRank(const LangDef &use, const LangDef &def, const QString &name)
+bool bareCall(const QString &line, const QString &name)
+{
+    int from = 0;
+    while (from < line.size()) {
+        const int at = line.indexOf(name, from);
+        if (at < 0)
+            return false;
+        if (rubyWordHit(line, at, name) && (at < 1 || line.at(at - 1) != QLatin1Char('.')))
+            return true;
+        from = at + 1;
+    }
+    return false;
+}
+
+// Mixin hook: bare call in a file that also defines this method, such as Caching::Base#hash_key.
+bool hookUse(const QString &root, const LangDef &use, const QString &name)
+{
+    if (!methodName(name) || !bareCall(use.signature, name))
+        return false;
+    for (const LangDef &hit : langHits(root, name, Lang::Ruby)) {
+        if (hit.path == use.path && defSig(hit))
+            return true;
+    }
+    return false;
+}
+
+int useRank(const QString &root, const LangDef &use, const LangDef &def, const QString &name)
 {
     if (use.path == def.path && use.line == def.line)
         return 0;
-    if (!ownedUse(use, def, name))
-        return 0;
-    if (rubySpecPath(use.path))
-        return 1;
-    int score = use.path == def.path ? 2 : 4;
-    if (methodName(name) && use.signature.contains(QStringLiteral(".") + name))
-        score += 2;
-    return score;
+    if (ownedUse(use, def, name)) {
+        if (rubySpecPath(use.path))
+            return 1;
+        int score = use.path == def.path ? 2 : 4;
+        if (methodName(name) && use.signature.contains(QStringLiteral(".") + name))
+            score += 2;
+        return score;
+    }
+    if (hookUse(root, use, name))
+        return rubySpecPath(use.path) ? 1 : 3;
+    return 0;
 }
 
-LangDef bestUse(const QList<LangDef> &uses, const LangDef &def, const QString &name, bool onlyNew)
+LangDef bestUse(const QString &root, const QList<LangDef> &uses, const LangDef &def, const QString &name,
+                bool onlyNew)
 {
     LangDef best;
     int bestScore = 0;
     for (const LangDef &use : uses) {
         if (onlyNew && !use.signature.contains(QLatin1String(".new")))
             continue;
-        const int score = useRank(use, def, name);
+        const int score = useRank(root, use, def, name);
         if (score <= bestScore)
             continue;
         best = use;
@@ -97,7 +127,7 @@ LangDef initUse(const LangSpot &spot, const LangDef &mine)
 {
     if (mine.owner.isEmpty() || !langSought(spot.root, mine.owner))
         return {};
-    return bestUse(langUses(spot.root, mine.owner), mine, {}, true);
+    return bestUse(spot.root, langUses(spot.root, mine.owner), mine, {}, true);
 }
 
 } // namespace
@@ -119,5 +149,5 @@ LangDef lookupUse(const LangSpot &spot)
         return {};
     if (spot.name == QLatin1String("initialize"))
         return initUse(spot, mine);
-    return bestUse(langUses(spot.root, spot.name), mine, spot.name, false);
+    return bestUse(spot.root, langUses(spot.root, spot.name), mine, spot.name, false);
 }

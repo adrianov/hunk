@@ -60,6 +60,7 @@ void testBareUse(const QString &root)
     CHECK(use.line == 3);
     CHECK(use.signature.contains(QLatin1String("context: status_change_context")));
 }
+
 void testShortUse(const QString &root)
 {
     const LangSpot spot = spotAt(root, "app/services/products/catalog_source.rb", 2, "model");
@@ -106,6 +107,7 @@ void putHistory(const QString &root)
                           "end\n";
     CHECK(putFile(root, "app/models/concerns/order_history.rb", history));
 }
+
 void putModel(const QString &root)
 {
     const char *source = "class Products::CatalogSource\n"
@@ -142,6 +144,7 @@ void putCounter(const QString &root)
 } // namespace
 
 int rubyTypeTests();
+int rubyHookTests();
 
 int rubyUseTests()
 {
@@ -157,5 +160,5 @@ int rubyUseTests()
     testMethodUse(root);
     testShortUse(root);
     testBareUse(root);
-    return g_fails + rubyTypeTests();
+    return g_fails + rubyTypeTests() + rubyHookTests();
 }

@@ -1,0 +1,78 @@
+// Copyright © 2026 Peter Adrianov
+// SPDX-License-Identifier: MIT
+
+#include "LangDef.hpp"
+
+#include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
+
+namespace {
+
+int g_fails = 0;
+
+void check(bool ok, const char *text, int line)
+{
+    if (ok)
+        return;
+    qCritical() << "fail" << text << "at" << line;
+    ++g_fails;
+}
+
+#define CHECK(cond) check(static_cast<bool>(cond), #cond, __LINE__)
+
+bool putFile(const QString &root, const char *rel, const char *text)
+{
+    const QString path = QDir(root).filePath(QLatin1String(rel));
+    QDir().mkpath(QFileInfo(path).path());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    return file.write(text) >= 0;
+}
+
+void putHook(const QString &root)
+{
+    CHECK(putFile(root, "app/services/caching/base.rb",
+                  "module Caching::Base\n"
+                  "  def hash_key\n"
+                  "    Digest::MD5.hexdigest(cache_init_params.presence || init_params)\n"
+                  "  end\n"
+                  "  def cache_init_params\n"
+                  "    super if defined?(super)\n"
+                  "  end\n"
+                  "end\n"));
+    CHECK(putFile(root, "app/services/any_query/by_region.rb",
+                  "class AnyQuery::ByRegion\n"
+                  "  prepend Caching::Base\n"
+                  "  def cache_init_params\n"
+                  "    { region: 1 }\n"
+                  "  end\n"
+                  "end\n"));
+}
+
+void checkHook(const QString &root)
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/services/any_query/by_region.rb");
+    spot.line = 3;
+    spot.name = QLatin1String("cache_init_params");
+    CHECK(!lookupDef(spot).found());
+    CHECK(lookupUse(spot).path == QLatin1String("app/services/caching/base.rb"));
+    CHECK(lookupUse(spot).signature.contains(QLatin1String("cache_init_params.presence")));
+}
+
+} // namespace
+
+int rubyHookTests()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    putHook(dir.path());
+    warmLang(dir.path());
+    checkHook(dir.path());
+    return g_fails;
+}

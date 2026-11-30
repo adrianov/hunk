@@ -258,6 +258,7 @@ add_executable(hunk_test
   tests/ruby_prec.cpp
   tests/ruby_scope.cpp
   tests/ruby_use.cpp
+  tests/ruby_hook.cpp
   src/ReviewStore.cpp
   src/ReviewSync.cpp
   src/ReviewShift.cpp
