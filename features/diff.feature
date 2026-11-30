@@ -108,6 +108,14 @@ Feature: Diff view
     When I type in Filter files
     Then the list shows only files whose name matches
 
+  Scenario: Find a file by name when the changeset has no match
+    Given a diff is on screen
+    When I type in Filter files
+    And no file in the changeset matches that name
+    Then the list shows files from the repository whose path matches
+    When I choose one of those files
+    Then the diff shows that file
+
   Scenario: Search the text of listed files
     Given a diff is on screen
     When I type in Search in files
