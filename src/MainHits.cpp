@@ -14,6 +14,7 @@
 #include <algorithm>
 
 bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QString> *cache);
+bool matchesQuery(const FileDiff &file, const QString &query);
 
 namespace {
 
@@ -85,18 +86,6 @@ void addHitFolder(QTreeWidget *tree, const HitGroup &group, const DiffDoc &doc)
         addHitFile(folder, path, doc);
 }
 
-bool changesetHit(const DiffDoc &doc, const QString &query, const QHash<QString, QString> &hidden,
-                  const QSet<QString> &changeset, QHash<QString, QString> *cache)
-{
-    for (const FileDiff &file : doc.files) {
-        if (!changeset.contains(file.path()) || fileHidden(file, hidden))
-            continue;
-        if (bodyMatches(file, query, cache))
-            return true;
-    }
-    return false;
-}
-
 QStringList listedHits(const QStringList &hits, const DiffDoc &doc, const QString &search, QHash<QString, QString> *cache)
 {
     QSet<QString> seen(hits.cbegin(), hits.cend());
@@ -109,6 +98,18 @@ QStringList listedHits(const QStringList &hits, const DiffDoc &doc, const QStrin
         paths.append(path);
     }
     return paths;
+}
+
+bool changesetMatch(const DiffDoc &doc, const QString &query, const QHash<QString, QString> &hidden,
+                    const QSet<QString> &changeset, QHash<QString, QString> *cache, bool byName)
+{
+    for (const FileDiff &file : doc.files) {
+        if (!changeset.contains(file.path()) || fileHidden(file, hidden))
+            continue;
+        if (byName ? matchesQuery(file, query) : bodyMatches(file, query, cache))
+            return true;
+    }
+    return false;
 }
 
 } // namespace
@@ -140,6 +141,7 @@ void MainWindow::dropHits()
     m_hitsQuery.clear();
     m_hitsRoot.clear();
     m_hits.clear();
+    m_hitsName = false;
 }
 
 void MainWindow::dropLoad()
@@ -160,12 +162,14 @@ void MainWindow::takeChangeset()
 bool MainWindow::projectSearch()
 {
     const QString search = m_search->text().trimmed();
-    if (search.isEmpty() || changesetHit(m_doc, search, m_hidden, m_changeset, &m_bodies)) {
+    const bool byName = search.isEmpty();
+    const QString query = byName ? m_filter->text().trimmed() : search;
+    if (query.isEmpty() || changesetMatch(m_doc, query, m_hidden, m_changeset, &m_bodies, byName)) {
         dropHits();
         return false;
     }
-    if (m_hitsQuery != search || m_hitsRoot != m_root)
-        armHits(search);
+    if (m_hitsQuery != query || m_hitsRoot != m_root || m_hitsName != byName)
+        armHits(query, byName);
     return true;
 }
 

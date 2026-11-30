@@ -10,6 +10,17 @@
 #include <QHash>
 #include <QtConcurrent>
 
+namespace {
+
+QStringList nullPaths(const QString &out)
+{
+    QStringList paths = out.split(QChar(u'\0'), Qt::SkipEmptyParts);
+    paths.removeIf([](const QString &path) { return path.endsWith(QLatin1Char('/')); });
+    return paths;
+}
+
+} // namespace
+
 QStringList grepFiles(const QString &root, const QString &query)
 {
     if (root.isEmpty() || query.isEmpty())
@@ -22,14 +33,23 @@ QStringList grepFiles(const QString &root, const QString &query)
     return found.out.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
 }
 
-namespace {
-
-QStringList nullPaths(const QString &out)
+QStringList nameFiles(const QString &root, const QString &query)
 {
-    QStringList paths = out.split(QChar(u'\0'), Qt::SkipEmptyParts);
-    paths.removeIf([](const QString &path) { return path.endsWith(QLatin1Char('/')); });
+    if (root.isEmpty() || query.isEmpty())
+        return {};
+    const GitCmd listed = runGit(root, {QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("--cached"),
+                                        QStringLiteral("--others"), QStringLiteral("--exclude-standard")});
+    if (listed.code != 0)
+        return {};
+    QStringList paths;
+    for (const QString &path : nullPaths(listed.out)) {
+        if (path.contains(query, Qt::CaseInsensitive))
+            paths.append(path);
+    }
     return paths;
 }
+
+namespace {
 
 bool nestedUnder(const QString &path, const QString &folder)
 {
@@ -91,12 +111,13 @@ QList<FileDiff> dirPlain(const QString &root, const QString &folder, const QList
     return files;
 }
 
-void MainWindow::armHits(const QString &search)
+void MainWindow::armHits(const QString &query, bool byName)
 {
     ++m_grepGen;
-    if (m_hitsQuery != search)
+    if (m_hitsQuery != query || m_hitsName != byName)
         m_hits.clear();
-    m_hitsQuery = search;
+    m_hitsQuery = query;
+    m_hitsName = byName;
     m_hitsRoot = m_root;
     if (!m_root.isEmpty())
         m_grep.start();
@@ -119,15 +140,18 @@ void MainWindow::applyHits(int token, const QStringList &hits)
 
 void MainWindow::launchHits()
 {
-    const QString search = m_hitsQuery;
+    const QString query = m_hitsQuery;
     const QString root = m_root;
+    const bool byName = m_hitsName;
     const int token = m_grepGen;
-    if (search.isEmpty() || root.isEmpty())
+    if (query.isEmpty() || root.isEmpty())
         return;
     auto *watcher = new QFutureWatcher<QStringList>(this);
     connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher, token]() {
         applyHits(token, watcher->result());
         watcher->deleteLater();
     });
-    watcher->setFuture(QtConcurrent::run([root, search]() { return grepFiles(root, search); }));
+    watcher->setFuture(QtConcurrent::run([root, query, byName]() {
+        return byName ? nameFiles(root, query) : grepFiles(root, query);
+    }));
 }

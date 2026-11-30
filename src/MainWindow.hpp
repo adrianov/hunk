@@ -153,7 +153,7 @@ private:
     void dropHits();
     void dropLoad();
     void takeChangeset();
-    void armHits(const QString &search);
+    void armHits(const QString &query, bool byName);
     void armGrepTimer();
     void launchHits();
     void applyHits(int token, const QStringList &hits);
@@ -203,6 +203,7 @@ private:
     QString m_hitsQuery;
     QString m_hitsRoot;
     QStringList m_hits;
+    bool m_hitsName = false;
     QSet<QString> m_changeset;
     int m_grepGen = 0;
     QComboBox *m_mode = nullptr;

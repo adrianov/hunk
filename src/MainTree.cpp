@@ -16,19 +16,19 @@
 
 bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QString> *cache);
 
-namespace {
-
-struct Group {
-    QString folder;
-    QList<int> files;
-};
-
 bool matchesQuery(const FileDiff &file, const QString &query)
 {
     if (query.isEmpty())
         return true;
     return file.title().contains(query, Qt::CaseInsensitive) || file.shortName().contains(query, Qt::CaseInsensitive);
 }
+
+namespace {
+
+struct Group {
+    QString folder;
+    QList<int> files;
+};
 
 void addFile(QList<Group> *groups, QHash<QString, int> *index, int fileIndex, const QString &folder)
 {
