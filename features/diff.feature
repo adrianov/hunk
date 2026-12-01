@@ -454,6 +454,10 @@ Feature: Diff view
     Then no definition popup appears
     When one definition sits under a closer folder, such as api_v1/helpers beside api_v1/endpoints
     Then that definition opens
+    When I hover a call on an instance variable such as "@api.set_raven_context"
+    And the closer folder still decides, such as api_v1/helpers beside api_v2/helpers
+    Then that definition opens
+    And a call such as "@exchanger.store_leg_quantity!" opens that method on Exchanger
 
   Scenario: Hover a Ruby class
     Given a diff of a Ruby file
