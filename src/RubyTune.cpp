@@ -48,8 +48,19 @@ void rubyReset(int ticket)
 const LangTune *rubyLayer()
 {
     static const LangTune tune = {
-        Lang::Ruby, true, true, true, true, rubySpan, rubyGrapeSeek, rubyGrapeExtra, rubyGroupChoose, rubyGroupNote,
-        rubyUses, rubyReset, rubyForward,
+        .lang = Lang::Ruby,
+        .method = true,
+        .variable = true,
+        .type = true,
+        .keyword = true,
+        .name = rubySpan,
+        .seek = rubyGrapeSeek,
+        .extra = rubyGrapeExtra,
+        .choose = rubyGroupChoose,
+        .note = rubyGroupNote,
+        .use = rubyUses,
+        .reset = rubyReset,
+        .open = rubyForward,
     };
     return &tune;
 }
@@ -58,8 +69,19 @@ const LangTune *rubyLayer()
 const LangTune *tmplLayer()
 {
     static const LangTune tune = {
-        Lang::Ruby, true, true, true, true, rubySpan, rubyGrapeSeek, rubyGrapeExtra, rubyGroupChoose, nullptr,
-        nullptr, nullptr, rubyForward,
+        .lang = Lang::Ruby,
+        .method = true,
+        .variable = true,
+        .type = true,
+        .keyword = true,
+        .name = rubySpan,
+        .seek = rubyGrapeSeek,
+        .extra = rubyGrapeExtra,
+        .choose = rubyGroupChoose,
+        .note = nullptr,
+        .use = nullptr,
+        .reset = nullptr,
+        .open = rubyForward,
     };
     return &tune;
 }
