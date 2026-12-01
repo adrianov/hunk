@@ -330,6 +330,33 @@ Feature: Diff view
     And "greet" is colored as a method
     And "name" is colored as a variable
 
+  Scenario: Ruby inside an ERB template
+    Given a diff of "app/views/body.html.erb" or "app/views/body.app"
+    When a line adds "<%= currency_format(volume) %>"
+    Then "<%=" and "%>" are colored as keywords
+    And "currency_format" is colored as a method
+    And "volume" is colored as a variable
+    And a "<%# … %>" tag colors its body as a comment
+    And a comment that spans lines between "<%#" and "%>" stays a comment
+    And Ruby that spans lines between "<%" and "%>" is colored the same way
+    And "<%= currency_format(x) %>" inside an HTML attribute is colored and hoverable too
+    When I hover "currency_format"
+    Then a popup shows that helper, such as one under app/helpers, even when a decorator also defines it
+    And Command-click, or Control-click on Linux, opens that definition
+
+  Scenario: Ruby inside a Slim template
+    Given a diff of "app/views/body.html.slim"
+    When a line adds "= currency_format(volume)"
+    Then "=" is colored as a keyword
+    And "currency_format" is colored as a method
+    And "volume" is colored as a variable
+    And a "- if admin?" line colors the Ruby after "-"
+    And a "/ note" line is colored as a comment
+    And "p= currency_format(x)" colors that call too
+    When I hover "currency_format"
+    Then a popup shows where that helper is defined
+    And Command-click, or Control-click on Linux, opens that definition
+
   Scenario: A Ruby call colors the method and its names
     Given a diff of "lib/app.rb"
     When a line adds "amount = ask_rate.zero?"
