@@ -48,6 +48,7 @@ void rubyForgetLines();
 LangDef rubyChain(const QList<LangDef> &hits, const LangSpot &spot);
 // An endless method that only calls another method also shows that method.
 LangDef rubyForward(const QString &root, const LangDef &def);
+LangDef rubyViewPick(const QList<LangDef> &hits, const QString &path);
 bool rubyDefName(const QString &line, QString *name);
 QString rubyConst(const QString &text, int start, int end);
 QString rubyParentName(const QString &line);

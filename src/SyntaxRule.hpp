@@ -7,7 +7,7 @@
 
 enum class Lang {
     None, Ruby, Py, Js, Cpp, Rust, Go, Java, Kotlin, Swift, Shell, Css, Html, Json, Yaml, Sql, Php, Lua, Elixir,
-    Markdown, Env
+    Markdown, Env, Erb, Slim
 };
 
 enum RuleFlag : unsigned {
@@ -21,7 +21,9 @@ enum RuleFlag : unsigned {
     Fold = 128,
     Md = 256,
     Regex = 512,
-    Env = 1024
+    Env = 1024,
+    Erb = 2048,
+    Slim = 4096
 };
 
 struct Rule {
@@ -35,6 +37,8 @@ struct Rule {
 struct Scan {
     bool block = false;
     bool triple = false;
+    bool code = false;
+    bool remark = false; // open <%# … %> across lines
     char quote = 0;
 };
 
@@ -64,3 +68,7 @@ int eatMarkdown(const QString &text, int index, const Rule &rule, Scan *scan, QL
 int eatEnv(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatEmph(const QString &text, int index, QList<SynSpan> *out);
 int resumeFence(const QString &text, Scan *scan, QList<SynSpan> *out);
+int eatErb(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
+int resumeErb(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out);
+int eatSlim(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+void colorRuby(const QString &text, int start, int end, QList<SynSpan> *out);

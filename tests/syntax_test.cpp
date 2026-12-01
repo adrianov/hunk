@@ -150,6 +150,7 @@ void testRename()
 int mdTests();
 int emphTests();
 int envTests();
+int erbTests();
 
 int main(int argc, char **argv)
 {
@@ -168,6 +169,7 @@ int main(int argc, char **argv)
     testApos();
     g_fails += envTests();
     testRename();
+    g_fails += erbTests();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
 }

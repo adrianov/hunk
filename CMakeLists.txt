@@ -52,6 +52,9 @@ add_library(hunk_core STATIC
   src/SyntaxMd.cpp
   src/SyntaxEnv.cpp
   src/SyntaxEmph.cpp
+  src/SyntaxErb.cpp
+  src/SyntaxSlim.cpp
+  src/SyntaxSide.cpp
   src/LangDef.cpp
   src/LangTune.cpp
   src/LangIndex.cpp
@@ -246,6 +249,7 @@ add_executable(hunk_test
   tests/shift_test.cpp
   tests/ruby_test.cpp
   tests/ruby_pick.cpp
+  tests/ruby_view.cpp
   tests/ruby_ivar.cpp
   tests/ruby_forward.cpp
   tests/ruby_name.cpp
@@ -267,7 +271,8 @@ add_executable(hunk_test
 )
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_test.cpp tests/env_test.cpp)
+add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_test.cpp tests/env_test.cpp
+  tests/erb_test.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

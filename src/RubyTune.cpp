@@ -4,6 +4,7 @@
 #include "LangTune.hpp"
 #include "RubyDef.hpp"
 #include "RubyDetail.hpp"
+#include "SyntaxRule.hpp"
 
 namespace {
 
@@ -51,4 +52,52 @@ const LangTune *rubyLayer()
         rubyUses, rubyReset, rubyForward,
     };
     return &tune;
+}
+
+// ERB and Slim hover the same Ruby names without indexing those templates as definitions.
+const LangTune *tmplLayer()
+{
+    static const LangTune tune = {
+        Lang::Ruby, true, true, true, true, rubySpan, rubyGrapeSeek, rubyGrapeExtra, rubyGroupChoose, nullptr,
+        nullptr, nullptr, rubyForward,
+    };
+    return &tune;
+}
+
+namespace {
+
+bool viewPath(const QString &path)
+{
+    const Lang lang = langFor(path);
+    if (lang == Lang::Erb || lang == Lang::Slim)
+        return true;
+    return path.contains(QLatin1String("/views/"));
+}
+
+bool helperPath(const QString &path)
+{
+    return path.contains(QLatin1String("/helpers/")) || path.endsWith(QLatin1String("_helper.rb"));
+}
+
+QList<LangDef> helperHits(const QList<LangDef> &hits)
+{
+    QList<LangDef> helpers;
+    for (const LangDef &def : hits) {
+        if (helperPath(def.path))
+            helpers.append(def);
+    }
+    return helpers;
+}
+
+} // namespace
+
+// From a view or template, prefer app/helpers when several files define the same bare name.
+LangDef rubyViewPick(const QList<LangDef> &hits, const QString &path)
+{
+    if (viewPath(path)) {
+        const QList<LangDef> helpers = helperHits(hits);
+        if (!helpers.isEmpty())
+            return langPick(helpers, path);
+    }
+    return langPick(hits, path);
 }

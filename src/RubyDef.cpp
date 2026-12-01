@@ -172,7 +172,7 @@ LangDef rubyChoose(const QList<LangDef> &hits, const LangSpot &spot)
     if (classReceiver(spot.receiver))
         return selfCall(ownedHits(hits, spot.receiver), spot.path);
     if (spot.receiver.isEmpty())
-        return langPick(hits, spot.path);
+        return rubyViewPick(hits, spot.path);
     return selfCall(looseHits(hits, spot.receiver), spot.path);
 }
 

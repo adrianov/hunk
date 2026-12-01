@@ -89,6 +89,7 @@ const Ext kExts[] = {
     {"sh", Lang::Shell}, {"bash", Lang::Shell}, {"zsh", Lang::Shell}, {"dockerfile", Lang::Shell}, {"makefile", Lang::Shell},
     {"css", Lang::Css}, {"scss", Lang::Css},
     {"html", Lang::Html}, {"htm", Lang::Html}, {"xml", Lang::Html}, {"svg", Lang::Html}, {"vue", Lang::Html},
+    {"erb", Lang::Erb}, {"app", Lang::Erb}, {"slim", Lang::Slim},
     {"json", Lang::Json}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"env", Lang::Env},
@@ -153,6 +154,10 @@ Rule systemRule(Lang lang)
         return {nullptr, "/*", "*/", kCss, Css};
     case Lang::Html:
         return {nullptr, "<!--", "-->", nullptr, Html};
+    case Lang::Erb:
+        return {nullptr, "<!--", "-->", kRuby, Html | Erb | RubyId | Marks | Caps | Regex};
+    case Lang::Slim:
+        return {nullptr, nullptr, nullptr, kRuby, Slim | RubyId | Marks | Caps | Regex};
     case Lang::Sql:
         return {"--", "/*", "*/", kSql, Fold};
     case Lang::Markdown:

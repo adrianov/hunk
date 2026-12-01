@@ -4,6 +4,7 @@
 #include "LangTune.hpp"
 
 const LangTune *rubyLayer();
+const LangTune *tmplLayer();
 
 namespace {
 
@@ -17,6 +18,8 @@ const LangTune *const *layers()
 
 const LangTune *langTune(Lang lang)
 {
+    if (lang == Lang::Erb || lang == Lang::Slim)
+        return tmplLayer();
     for (const LangTune *const *item = layers(); *item; ++item) {
         if ((*item)->lang == lang)
             return *item;

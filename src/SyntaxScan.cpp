@@ -35,28 +35,24 @@ int takeText(const QString &text, int index, const Rule &rule, Scan *scan, QList
     return eatRegex(text, index, rule, out);
 }
 
-int nextMark(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
+int htmlTagEnd(const QString &text, int index)
 {
-    if (const int next = eatMarkdown(text, index, rule, scan, out); next != index)
-        return next;
-    if (const int next = eatEnv(text, index, rule, out); next != index)
-        return next;
-    return takeToken(text, index, rule, scan, out);
+    const int gt = text.indexOf(QLatin1Char('>'), index + 1);
+    return gt < 0 ? text.size() : gt + 1;
 }
 
-void scanLine(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out)
+int beforeErb(const QString &text, int index, int end)
 {
-    int index = 0;
-    if (scan->block)
-        index = resumeBlock(text, rule, scan, out);
-    else if (scan->triple && (scan->quote == '`' || scan->quote == '~'))
-        index = resumeFence(text, scan, out);
-    else if (scan->triple)
-        index = resumeString(text, scan, out);
-    while (index < text.size() && !scan->block && !scan->triple) {
-        const int next = nextMark(text, index, rule, scan, out);
-        index = next == index ? index + 1 : next;
-    }
+    const int erb = text.indexOf(QLatin1String("<%"), index + 1);
+    return erb >= 0 && erb < end ? erb : end;
+}
+
+int tagStop(const QString &text, int index, const Rule &rule)
+{
+    if ((rule.flags & Erb) != 0 && index + 1 < text.size() && text.at(index + 1) == QLatin1Char('%'))
+        return index;
+    const int end = htmlTagEnd(text, index);
+    return (rule.flags & Erb) != 0 ? beforeErb(text, index, end) : end;
 }
 
 } // namespace
@@ -111,9 +107,11 @@ int eatTag(const QString &text, int index, const Rule &rule, QList<SynSpan> *out
 {
     if ((rule.flags & Html) == 0 || text.at(index) != QLatin1Char('<'))
         return index;
-    const int end = text.indexOf(QLatin1Char('>'), index + 1);
-    addSpan(out, index, end < 0 ? text.size() : end + 1, SynKind::Keyword);
-    return end < 0 ? text.size() : end + 1;
+    const int end = tagStop(text, index, rule);
+    if (end == index)
+        return index;
+    addSpan(out, index, end, SynKind::Keyword);
+    return end;
 }
 
 int resumeBlock(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out)
@@ -126,11 +124,4 @@ int resumeBlock(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan
     addSpan(out, 0, at + int(std::strlen(rule.close)), SynKind::Comment);
     scan->block = false;
     return at + int(std::strlen(rule.close));
-}
-
-void colorSide(FileDiff *file, bool left, const Rule &rule)
-{
-    Scan scan;
-    for (DiffRow &row : file->rows)
-        scanLine(left ? row.leftText : row.rightText, rule, &scan, left ? &row.leftSyn : &row.rightSyn);
 }
