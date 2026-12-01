@@ -63,8 +63,8 @@ void testRubySetter()
 {
     const char *text = "def label=(value)\n  value\nend\n"
                        "def mode(kind = \"end\")\n  kind\nend\n";
-    CHECK(bodyAt(text, 1).body.contains(QLatin1String("value")));
-    CHECK(bodyAt(text, 4).body.contains(QLatin1String("kind")));
+    CHECK(bodyAt(text, 1).body.contains(QLatin1String("value"))
+        && bodyAt(text, 4).body.contains(QLatin1String("kind")));
 }
 
 void testRubyEndless()
@@ -79,8 +79,8 @@ void testRubyEndless()
 void testRubyOrder()
 {
     const char *text = "def ==(other)\n  1\nend\ndef <=>(other)\n  0\nend\n";
-    CHECK(bodyAt(text, 1).body.contains(QLatin1String("1")));
-    CHECK(bodyAt(text, 4).body.contains(QLatin1String("0")));
+    CHECK(bodyAt(text, 1).body.contains(QLatin1String("1"))
+        && bodyAt(text, 4).body.contains(QLatin1String("0")));
 }
 
 bool keptBody(const QString &root)
@@ -118,13 +118,14 @@ void testRubyHook()
     CHECK(putFile(dir.path(), "api.rb", "class Api\n  before_action :check\n  validate :sane\n  def check\n  end\n"
                                         "  def sane\n  end\nend\n"));
     warmLang(dir.path());
-    CHECK(lookupName(dir.path(), "api.rb", "check").line == 4);
-    CHECK(lookupName(dir.path(), "api.rb", "sane").line == 6);
+    CHECK(lookupName(dir.path(), "api.rb", "check").line == 4
+        && lookupName(dir.path(), "api.rb", "sane").line == 6);
 }
 
 } // namespace
 
 int rubyNameTests();
+int rubyIvarTests();
 
 int rubyPickTests()
 {
@@ -135,5 +136,5 @@ int rubyPickTests()
     testRubyEndless();
     testRubyOrder();
     testRubyHook();
-    return g_fails + rubyNameTests();
+    return g_fails + rubyNameTests() + rubyIvarTests();
 }

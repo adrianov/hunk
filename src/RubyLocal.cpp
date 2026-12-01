@@ -96,3 +96,27 @@ bool rubyLocal(const LangSpot &spot)
     const int defLine = defAt(lines, spot.line);
     return defLine > 0 && methodAssigns(lines, defLine, spot.line, spot.name);
 }
+
+bool rubyExtra(const LangSpot &spot, LangDef *out)
+{
+    if (rubyLocal(spot)) {
+        *out = {};
+        return true;
+    }
+    if (spot.name == QLatin1String("super")) {
+        *out = rubySuper(spot);
+        return true;
+    }
+    const LangDef column = schemaFind(spot.root, spot.receiver, spot.name, spot.path, spot.line);
+    if (!column.found() || (column.path == spot.path && column.line == spot.line))
+        return false;
+    *out = column;
+    return true;
+}
+
+QString rubySeek(const QString &root, const QString &path, int line, const QString &name)
+{
+    if (name == QLatin1String("super"))
+        return rubyMethodAt(root, path, line);
+    return name;
+}

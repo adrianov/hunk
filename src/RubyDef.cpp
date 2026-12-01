@@ -109,7 +109,7 @@ QString camelWord(const QString &word)
     QString out;
     bool upper = true;
     for (const QChar ch : word) {
-        if (ch == QLatin1Char('_')) {
+        if (ch == QLatin1Char('_') || ch == QLatin1Char('@')) {
             upper = true;
             continue;
         }
@@ -131,7 +131,10 @@ QList<LangDef> looseHits(const QList<LangDef> &hits, const QString &receiver)
         else if (fileFits(def.path, file))
             paths.append(def);
     }
-    return owned.isEmpty() ? paths : owned;
+    if (!owned.isEmpty())
+        return owned;
+    // @api.foo with no Api owner: same hits as a bare foo.
+    return paths.isEmpty() && receiver.startsWith(QLatin1Char('@')) ? hits : paths;
 }
 
 LangDef rubyModel(const QList<LangDef> &defs, const QString &name)
@@ -173,26 +176,3 @@ LangDef rubyChoose(const QList<LangDef> &hits, const LangSpot &spot)
     return selfCall(looseHits(hits, spot.receiver), spot.path);
 }
 
-bool rubyExtra(const LangSpot &spot, LangDef *out)
-{
-    if (rubyLocal(spot)) {
-        *out = {};
-        return true;
-    }
-    if (spot.name == QLatin1String("super")) {
-        *out = rubySuper(spot);
-        return true;
-    }
-    const LangDef column = schemaFind(spot.root, spot.receiver, spot.name, spot.path, spot.line);
-    if (!column.found() || (column.path == spot.path && column.line == spot.line))
-        return false;
-    *out = column;
-    return true;
-}
-
-QString rubySeek(const QString &root, const QString &path, int line, const QString &name)
-{
-    if (name == QLatin1String("super"))
-        return rubyMethodAt(root, path, line);
-    return name;
-}

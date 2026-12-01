@@ -246,6 +246,7 @@ add_executable(hunk_test
   tests/shift_test.cpp
   tests/ruby_test.cpp
   tests/ruby_pick.cpp
+  tests/ruby_ivar.cpp
   tests/ruby_forward.cpp
   tests/ruby_name.cpp
   tests/ruby_group.cpp
