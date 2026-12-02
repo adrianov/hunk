@@ -51,6 +51,13 @@ void putHook(const QString &root)
                   "    { region: 1 }\n"
                   "  end\n"
                   "end\n"));
+    CHECK(putFile(root, "app/models/admin_user.rb",
+                  "class AdminUser\n"
+                  "  validate :possibility_creating_admin_user_with_roles, if: :roles, "
+                  "unless: :created_via_super_admin\n"
+                  "  def possibility_creating_admin_user_with_roles\n"
+                  "  end\n"
+                  "end\n"));
 }
 
 void checkHook(const QString &root)
@@ -65,6 +72,17 @@ void checkHook(const QString &root)
     CHECK(lookupUse(spot).signature.contains(QLatin1String("cache_init_params.presence")));
 }
 
+void checkCallback(const QString &root)
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/models/admin_user.rb");
+    spot.line = 3;
+    spot.name = QLatin1String("possibility_creating_admin_user_with_roles");
+    CHECK(!lookupDef(spot).found());
+    CHECK(lookupUse(spot).line == 2);
+}
+
 } // namespace
 
 int rubyHookTests()
@@ -74,5 +92,6 @@ int rubyHookTests()
     putHook(dir.path());
     warmLang(dir.path());
     checkHook(dir.path());
+    checkCallback(dir.path());
     return g_fails;
 }
