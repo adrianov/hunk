@@ -139,14 +139,14 @@ void testNestedClass()
     CHECK(nestedClass(root));
 }
 
-bool localQuiet(const QString &root)
+bool localNav(const QString &root)
 {
     const LangDef local = lookupAt(root, "path_normalizer.rb", 8, 4, "normalized");
     const LangDef block = lookupAt(root, "recorder.rb", 6, 6, "normalized");
+    const LangDef assign = lookupAt(root, "path_normalizer.rb", 6, 4, "normalized");
     const LangDef after = lookupAt(root, "recorder.rb", 8, 4, "normalized");
-    const LangDef method = lookupAt(root, "other.rb", 1, 0, "normalized");
-    return !local.found() && !block.found() && after.path == QLatin1String("path_normalizer.rb") && after.line == 2
-        && method.path == after.path && method.line == after.line;
+    return local.line == 6 && block.line == 3 && !assign.found()
+        && after.path == QLatin1String("path_normalizer.rb") && after.line == 2;
 }
 
 void testLocal()
@@ -161,9 +161,8 @@ void testLocal()
                   "class Recorder\n  def normalize(attributes)\n"
                   "    attributes.each_with_object({}) do |(key, value), normalized|\n      next if value.nil?\n\n"
                   "      normalized[key]\n    end\n    normalized\n  end\nend\n"));
-    CHECK(putFile(root, "other.rb", "normalized(1)\n"));
     warmLang(root);
-    CHECK(localQuiet(root));
+    CHECK(localNav(root));
 }
 
 void testRubyClass()

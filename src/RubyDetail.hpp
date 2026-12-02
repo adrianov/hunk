@@ -136,7 +136,6 @@ void rubyResetMix();
 QStringList rubyHosts(const QString &module);
 bool rubyAssigned(const QString &line, const QString &name);
 bool rubyBlockArg(const QString &line, const QString &name);
-bool rubyLocal(const LangSpot &spot);
 QString rubyMethodAt(const QString &root, const QString &path, int line);
 LangDef joined(QList<LangDef> hits);
 LangDef ancestorDef(const QString &root, const QString &parent, const QList<LangDef> &hits, const QString &path, int defLine);

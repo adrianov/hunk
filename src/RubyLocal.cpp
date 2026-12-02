@@ -46,17 +46,19 @@ int blockEnd(const QStringList &lines, int open, int last)
     return open;
 }
 
-bool methodAssigns(const QStringList &lines, int defLine, int hover, const QString &name)
+// Nearest assignment at or above the hover, or the block parameter that covers that line.
+int localAt(const QStringList &lines, int defLine, int hover, const QString &name)
 {
     const int last = methodEnd(lines, defLine);
+    int assign = 0;
     for (int at = defLine; at <= last; ++at) {
         const QString text = lines.at(at - 1);
-        if (rubyAssigned(text, name))
-            return true;
+        if (rubyAssigned(text, name) && at <= hover)
+            assign = at;
         if (rubyBlockArg(text, name) && hover >= at && hover <= blockEnd(lines, at, last))
-            return true;
+            return at;
     }
-    return false;
+    return assign;
 }
 
 enum class Token { Miss, Call, Bare };
@@ -84,23 +86,29 @@ Token tokenAt(const QString &line, int column, const QString &name)
     return Token::Miss;
 }
 
-} // namespace
-
-bool rubyLocal(const LangSpot &spot)
+int localLine(const LangSpot &spot)
 {
     if (spot.line < 1 || spot.name.isEmpty() || spot.name.at(0).isUpper() || spot.name.startsWith(QLatin1Char('@')))
-        return false;
+        return 0;
     const QStringList lines = linesFor(spot.root, spot.path);
     if (spot.line > lines.size() || tokenAt(lines.at(spot.line - 1), spot.column, spot.name) != Token::Bare)
-        return false;
+        return 0;
     const int defLine = defAt(lines, spot.line);
-    return defLine > 0 && methodAssigns(lines, defLine, spot.line, spot.name);
+    return defLine > 0 ? localAt(lines, defLine, spot.line, spot.name) : 0;
 }
+
+} // namespace
 
 bool rubyExtra(const LangSpot &spot, LangDef *out)
 {
-    if (rubyLocal(spot)) {
-        *out = {};
+    const int at = localLine(spot);
+    if (at > 0) {
+        if (at == spot.line) {
+            *out = {};
+            return true;
+        }
+        *out = rubyAt(linesFor(spot.root, spot.path), at, spot.path);
+        out->body.clear();
         return true;
     }
     if (spot.name == QLatin1String("super")) {
