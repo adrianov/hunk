@@ -65,3 +65,20 @@ bool rubyDsl(const QString &line, QString *name)
         return false;
     return dslArg(line, next, name);
 }
+
+bool rubyCallbackUse(const QString &line, const QString &name)
+{
+    if (name.isEmpty())
+        return false;
+    int at = rubySkip(line, 0);
+    QString word;
+    if (!rubyWord(line, at, &word, &at) || !callWord(word))
+        return false;
+    while (at < line.size()) {
+        QString found;
+        if (symbolArg(line, at, &found) && found == name)
+            return true;
+        ++at;
+    }
+    return false;
+}

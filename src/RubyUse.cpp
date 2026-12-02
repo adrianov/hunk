@@ -79,7 +79,7 @@ bool keptUse(const QString &line, const QString &name)
 {
     if (name.isEmpty() || definedHere(line, name) || !nameAt(line, name))
         return false;
-    return name.at(0).isUpper() || callHere(line, name);
+    return name.at(0).isUpper() || callHere(line, name) || rubyCallbackUse(line, name);
 }
 
 QString scopeText(const QStringList &lines)

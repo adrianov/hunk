@@ -66,6 +66,8 @@ bool rubyClosed(const QString &line);
 bool rubyBlockOpen(const QString &signature);
 bool rubySpecPath(const QString &path);
 bool rubyDsl(const QString &line, QString *name);
+// validate :name / before_action :name — a cite of that method for Command-click from its def.
+bool rubyCallbackUse(const QString &line, const QString &name);
 // Named groups: include_context opens shared_context; Grape use :group opens params :group.
 struct RubyArg {
     QString word;
