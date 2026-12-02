@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "LangDef.hpp"
+#include "LangTune.hpp"
 
 #include <QDebug>
 #include <QDir>
@@ -42,16 +43,15 @@ LangDef lookupName(const QString &root, const QString &path, const QString &name
 void testRubyBody(const QString &root)
 {
     const LangDef def = lookupName(root, QStringLiteral("app.rb"), QStringLiteral("counter"));
-    CHECK(def.path == QLatin1String("app.rb") && def.line == 5);
-    CHECK(def.comment.contains(QLatin1String("Counts widgets")));
+    CHECK(def.path == QLatin1String("app.rb") && def.line == 5
+          && def.comment.contains(QLatin1String("Counts widgets")));
     CHECK(def.signature == QLatin1String("def counter(start)"));
 }
 
 void testRubyTail(const QString &root)
 {
     const LangDef def = lookupName(root, QStringLiteral("app.rb"), QStringLiteral("counter"));
-    CHECK(def.body.contains(QLatin1String("start + 1")));
-    CHECK(def.body.trimmed().endsWith(QLatin1String("end")));
+    CHECK(def.body.contains(QLatin1String("start + 1")) && def.body.trimmed().endsWith(QLatin1String("end")));
 }
 
 void testRubySelf(const QString &root)
@@ -66,8 +66,7 @@ void testRubySelf(const QString &root)
 void testRubyOther(const QString &root)
 {
     const LangDef def = lookupName(root, QStringLiteral("call.rb"), QStringLiteral("counter"));
-    CHECK(def.path == QLatin1String("app.rb"));
-    CHECK(def.line == 5);
+    CHECK(def.path == QLatin1String("app.rb") && def.line == 5);
 }
 
 void testRubyHere(const QString &root)
@@ -93,15 +92,17 @@ void testMemoize()
     QTemporaryDir dir;
     const QString root = dir.path();
     writeAt(QDir(root).filePath("build.rb"),
-            "class Build\nuse def things\nmemoize def cart_items\nitems\nend\ndef build\ncart_items\nend\n");
+            "class Build\nuse def things\nmemoize def online_order\n"
+            "current_user.online_orders.find(params[:order_id])\nend\ndef checkout\n"
+            "build(online_order:, version: current)\nend\n");
     warmLang(root);
     LangSpot spot;
     spot.root = root;
     spot.path = "build.rb";
     spot.line = 7;
-    spot.name = "cart_items";
+    spot.name = langTune(Lang::Ruby)->name(QStringLiteral("build(online_order:)"), 6, 18, SynKind::Variable);
     const LangDef def = lookupDef(spot);
-    CHECK(def.line == 3 && def.body.contains("items") && !lookupName(root, "build.rb", "things").found());
+    CHECK(def.line == 3 && def.body.contains("current_user") && !lookupName(root, "build.rb", "things").found());
 }
 
 } // namespace
