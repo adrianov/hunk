@@ -23,7 +23,7 @@ bool shortKey(const QString &text, int end)
         return true;
     const QChar next = text.at(value);
     return next == QLatin1Char(',') || next == QLatin1Char(')') || next == QLatin1Char('}')
-        || next == QLatin1Char(']') || next == QLatin1Char('#');
+        || next == QLatin1Char(']');
 }
 
 QString typeAt(const QString &text, int start, int end)
