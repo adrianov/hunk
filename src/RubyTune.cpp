@@ -15,6 +15,17 @@ bool hashKey(const QString &text, int end)
     return end + 1 >= text.size() || text.at(end + 1) != QLatin1Char(':');
 }
 
+// Ruby's `name:` shorthand reads name; an ordinary `name: value` label does not.
+bool shortKey(const QString &text, int end)
+{
+    const int value = rubySkip(text, end + 1);
+    if (value >= text.size())
+        return true;
+    const QChar next = text.at(value);
+    return next == QLatin1Char(',') || next == QLatin1Char(')') || next == QLatin1Char('}')
+        || next == QLatin1Char(']') || next == QLatin1Char('#');
+}
+
 QString typeAt(const QString &text, int start, int end)
 {
     QString constant = rubyConst(text, start, end);
@@ -27,7 +38,7 @@ QString typeAt(const QString &text, int start, int end)
 
 QString rubySpan(const QString &text, int start, int end, SynKind kind)
 {
-    if (hashKey(text, end))
+    if (hashKey(text, end) && !shortKey(text, end))
         return {};
     if (kind == SynKind::Keyword)
         return text.mid(start, end - start) == QLatin1String("super") ? QStringLiteral("super") : QString();
