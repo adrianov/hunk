@@ -527,9 +527,12 @@ Feature: Diff view
     Then a popup shows that method on the parent class
     And when several classes prepend the module, the popup lists each of those methods
 
-  Scenario: Hover a Ruby hash key
+  Scenario: Hover a Ruby local
     Given a diff of a Ruby file
-    When I hover a hash key, a keyword argument, or a local variable such as "normalized = path.dup" or "|(key, value), normalized|"
+    When I hover a use of a local such as "no_notice" after "no_notice = bot_event? || ..."
+    Then a popup shows that assignment, and the comment above it
+    And Command-click opens that line
+    When I hover the assignment itself, a hash key, a keyword argument, or a block parameter such as "|(key, value), normalized|"
     Then no definition popup appears
     And hovering that name after the block opens the method
 
