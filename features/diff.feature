@@ -534,8 +534,11 @@ Feature: Diff view
     When I hover a use of a local such as "no_notice" after "no_notice = bot_event? || ..."
     Then a popup shows that assignment, and the comment above it
     And Command-click opens that line
-    When I hover the assignment itself, a hash key, a keyword argument, or a block parameter such as "|(key, value), normalized|"
+    When I hover the assignment itself, a hash key with a value, or a block parameter such as "|(key, value), normalized|"
     Then no definition popup appears
+    When I hover a shorthand keyword such as "online_order:" in a file with "memoize def online_order"
+    Then a popup shows that method in the same file
+    And Command-click opens that method
     And hovering that name after the block opens the method
 
   Scenario: Markdown on an added line
