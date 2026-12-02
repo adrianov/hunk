@@ -79,6 +79,7 @@ add_library(hunk_core STATIC
   src/RubyGroup.cpp
   src/RubyParams.cpp
   src/RubyLet.cpp
+  src/RubyDescribe.cpp
   src/RubyGrape.cpp
   src/RubyHelpers.cpp
   src/RubyChain.cpp

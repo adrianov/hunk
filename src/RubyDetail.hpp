@@ -100,6 +100,8 @@ bool rubyLetStart(const QString &line);
 bool rubyLet(const QString &text, QString *name);
 void noteLetGroups(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out);
 bool rubyLetExtra(const LangSpot &spot, LangDef *out);
+QString rubyDescribeSeek(const QString &root, const QString &path, int line, const QString &name);
+bool rubyDescribeExtra(const LangSpot &spot, LangDef *out);
 QString rubyUseKey(const LangSpot &spot, const QStringList &lines);
 QString rubyUseArgName(const QStringList &lines, int line, int column);
 QString rubyUseSought(const QStringList &lines, int line);

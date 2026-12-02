@@ -115,11 +115,14 @@ QString rubyUseSought(const QStringList &lines, int line)
 QString rubyGrapeSeek(const QString &root, const QString &path, int line, const QString &name)
 {
     const QString helpers = rubyHelpersSeek(root, path, line, name);
-    return helpers.isEmpty() ? rubyGroupSeek(root, path, line, name) : helpers;
+    if (!helpers.isEmpty())
+        return helpers;
+    const QString described = rubyDescribeSeek(root, path, line, name);
+    return described.isEmpty() ? rubyGroupSeek(root, path, line, name) : described;
 }
 
 bool rubyGrapeExtra(const LangSpot &spot, LangDef *out)
 {
-    return rubyHelpersExtra(spot, out) || rubyGroupExtra(spot, out) || rubyLetExtra(spot, out)
-        || rubyExtra(spot, out);
+    return rubyDescribeExtra(spot, out) || rubyHelpersExtra(spot, out) || rubyGroupExtra(spot, out)
+        || rubyLetExtra(spot, out) || rubyExtra(spot, out);
 }
