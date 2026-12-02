@@ -142,12 +142,16 @@ QString branchPoint(const QString &root, const QString &headRef)
     return base.code == 0 ? base.out.trimmed() : QString();
 }
 
-GitCmd runGit(const QString &cwd, const QStringList &args)
+GitCmd runGit(const QString &cwd, const QStringList &args, const QByteArray &input)
 {
     QProcess process;
     launchGit(process, cwd, args);
     if (!process.waitForStarted(5000))
         return {-1, {}, QStringLiteral("git not found")};
+    if (!input.isEmpty()) {
+        process.write(input);
+        process.closeWriteChannel();
+    }
     if (!process.waitForFinished(120000))
         return stopGit(process, QStringLiteral("git timed out"));
     return readOutput(process);

@@ -16,7 +16,7 @@ struct GitCmd {
     QString err;
 };
 
-GitCmd runGit(const QString &cwd, const QStringList &args);
+GitCmd runGit(const QString &cwd, const QStringList &args, const QByteArray &input = {});
 QString branchPointName();
 QString parentRef(const QString &root);
 QString branchPointLabel(const QString &root, const QString &headRef);

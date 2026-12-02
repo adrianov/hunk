@@ -3,8 +3,6 @@
 
 #include "GitDetail.hpp"
 
-#include <QHash>
-
 namespace {
 
 QString branchOf(const QString &root, const QString &head)
@@ -14,74 +12,71 @@ QString branchOf(const QString &root, const QString &head)
     return runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--abbrev-ref"), QStringLiteral("HEAD")}).out.trimmed();
 }
 
-bool ownRef(const QString &full, const QString &head)
+bool ownName(const QString &name, const QString &head)
 {
-    const QString tail = QLatin1Char('/') + head;
-    return full == QLatin1String("refs/heads/") + head
-        || (full.startsWith(QLatin1String("refs/remotes/")) && full.endsWith(tail));
+    return name == head || name.endsWith(QLatin1Char('/') + head);
 }
 
-bool localRef(const QString &full)
+int peelAt(const QString &name)
 {
-    return full.startsWith(QLatin1String("refs/heads/"));
+    for (int i = name.size() - 1; i > 0; --i) {
+        const QChar mark = name.at(i);
+        if (mark.isDigit())
+            continue;
+        if (mark == QLatin1Char('~') || mark == QLatin1Char('^'))
+            return i;
+        return -1;
+    }
+    return -1;
 }
 
-bool betterTip(const QString &have, const QString &next)
+QString peelRef(QString name)
 {
-    if (localRef(next) != localRef(have))
-        return localRef(next);
-    const QString origin = QStringLiteral("refs/remotes/origin/");
-    return next.startsWith(origin) && !have.startsWith(origin);
+    if (name.startsWith(QLatin1String("remotes/")))
+        name = name.mid(8);
+    for (int cut = peelAt(name); cut > 0; cut = peelAt(name))
+        name = name.left(cut);
+    return name;
 }
 
-QString tipName(const QString &full)
+QString cutName(const QString &line, const QString &head)
 {
-    const QString heads = QStringLiteral("refs/heads/");
-    const QString remotes = QStringLiteral("refs/remotes/");
-    if (full.startsWith(heads))
-        return full.mid(heads.size());
-    if (full.startsWith(remotes))
-        return full.mid(remotes.size());
-    return full;
+    const int open = line.indexOf(QLatin1Char('('));
+    const int close = line.lastIndexOf(QLatin1Char(')'));
+    if (open < 0 || close <= open)
+        return {};
+    const QString ref = peelRef(line.mid(open + 1, close - open - 1));
+    return ref.isEmpty() || ownName(ref, head) ? QString() : ref;
 }
 
-void noteTip(QHash<QString, QString> *tips, const QString &line, const QString &head)
+QString firstCut(const QString &named, const QString &head)
 {
-    const int space = line.indexOf(QLatin1Char(' '));
-    if (space <= 0)
-        return;
-    const QString ref = line.mid(space + 1);
-    if (ownRef(ref, head))
-        return;
-    const QString sha = line.left(space);
-    const QString have = tips->value(sha);
-    if (have.isEmpty() || betterTip(have, ref))
-        tips->insert(sha, ref);
+    for (const QString &line : named.split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+        const QString ref = cutName(line, head);
+        if (!ref.isEmpty())
+            return ref;
+    }
+    return {};
 }
 
-QHash<QString, QString> branchTips(const QString &root, const QString &head)
+GitCmd nameCommits(const QString &root, const QString &head, const QByteArray &commits)
 {
-    const GitCmd listed = runGit(root, {QStringLiteral("for-each-ref"),
-                                        QStringLiteral("--format=%(objectname) %(refname)"),
-                                        QStringLiteral("refs/heads"), QStringLiteral("refs/remotes")});
-    QHash<QString, QString> tips;
-    for (const QString &line : listed.out.split(QLatin1Char('\n'), Qt::SkipEmptyParts))
-        noteTip(&tips, line, head);
-    return tips;
+    return runGit(root,
+                  {QStringLiteral("name-rev"), QStringLiteral("--annotate-stdin"),
+                   QStringLiteral("--refs=refs/heads/*"), QStringLiteral("--refs=refs/remotes/*"),
+                   QStringLiteral("--exclude=refs/heads/") + head,
+                   QStringLiteral("--exclude=refs/remotes/*/") + head},
+                  commits);
 }
 
-QString scanTips(const QString &root, const QString &head, const QString &point, const QHash<QString, QString> &tips)
+QString namedCut(const QString &root, const QString &head, const QString &point)
 {
     const GitCmd list = runGit(root, {QStringLiteral("rev-list"), QStringLiteral("--first-parent"),
                                       point + QStringLiteral("..") + head});
-    if (list.code != 0)
+    if (list.code != 0 || list.out.trimmed().isEmpty())
         return {};
-    for (const QString &line : list.out.split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
-        const QString ref = tips.value(line.trimmed());
-        if (!ref.isEmpty())
-            return tipName(ref);
-    }
-    return {};
+    const GitCmd named = nameCommits(root, head, list.out.toUtf8());
+    return named.code == 0 ? firstCut(named.out, head) : QString();
 }
 
 } // namespace
@@ -91,9 +86,11 @@ QString forkLabel(const QString &root, const QString &headRef)
     const QString parent = parentRef(root);
     if (parent.isEmpty())
         return {};
-    const QString head = headRef.trimmed().isEmpty() ? QStringLiteral("HEAD") : headRef.trimmed();
+    const QString head = branchOf(root, headRef.trimmed().isEmpty() ? QStringLiteral("HEAD") : headRef.trimmed());
+    if (head.isEmpty() || head == QLatin1String("HEAD"))
+        return {};
     const GitCmd base = runGit(root, {QStringLiteral("merge-base"), parent, head});
     if (base.code != 0)
         return {};
-    return scanTips(root, head, base.out.trimmed(), branchTips(root, branchOf(root, head)));
+    return namedCut(root, head, base.out.trimmed());
 }
