@@ -514,6 +514,11 @@ Feature: Diff view
     Then the diff shows that file at that line
     When the constant sits inside string interpolation, such as "COALESCE(quantum, #{DEFAULT_MIN_AVAILABLE_STOCK})"
     Then it is colored as code, and hover and Command-click work the same way
+    When I hover "described_class::BATCH_SIZE" in a spec under "RSpec.describe Products::FindOrderedByGoldErpIds"
+    Then a popup shows that constant on the described class
+    And Command-click opens that assignment
+    And hovering or Command-clicking "described_class" opens that class
+    And a call such as "described_class.model" opens that class method
 
   Scenario: Hover an Active Record column
     Given a diff of a Ruby file
