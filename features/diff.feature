@@ -41,7 +41,9 @@ Feature: Diff view
 
   Scenario: Base and branch selectors
     Given I open a repository
-    Then the base selector shows the branch this work was cut from, with ^ or ~N when that cut is an older commit
+    Then the base selector shows the branch this work was cut from
+    And that name stays the parent branch when its tip has moved past the cut
+    And when the cut is only known against main or master, the name uses ^ or ~N for an older commit
     And the branch selector shows the current branch
     And the branch list puts the newest change first
     And the branch list scrolls with a scrollbar on the menu background

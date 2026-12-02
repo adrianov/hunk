@@ -56,7 +56,7 @@ cmake --build build
 
 A path opens that repository as a merge request. With no path, Hunk opens the last repository, or the current directory.
 
-The base box defaults to where the branch left its parent: the parent name when that commit is the branch tip (`origin/main`), or `origin/main^` / `origin/main~4` when it is older. It then lists upstream, `origin/main`, `main`, `origin/master`, and `master` when they exist. The branch box lists local branches with the newest change first, and the current branch selected. That list scrolls with a scrollbar on the menu background. The field accepts a typed ref, not only a picked branch. Typing in either box keeps that text and lists matching branches under the field. Type another ref and press Return.
+The base box defaults to the branch this work was cut from (`origin/epic/...`), including when that tip has moved past the cut. Against main or master alone, the name is the tip (`origin/main`) or `origin/main^` / `origin/main~4` when the cut is older. It then lists upstream, `origin/main`, `main`, `origin/master`, and `master` when they exist. The branch box lists local branches with the newest change first, and the current branch selected. That list scrolls with a scrollbar on the menu background. The field accepts a typed ref, not only a picked branch. Typing in either box keeps that text and lists matching branches under the field. Type another ref and press Return.
 
 Drop a repository folder on the window to open it.
 
