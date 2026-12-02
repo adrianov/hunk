@@ -104,16 +104,72 @@ bool warmLets(const QString &root)
         && groupPut(root, "spec/api/use_spec.rb", QString::fromLatin1(kUse));
 }
 
+const char *kFind = "class Products::FindOrderedByGoldErpIds\n"
+                    "  BATCH_SIZE = 100\n"
+                    "  def self.model = 1\n"
+                    "end\n";
+
+const char *kFindSpec = "RSpec.describe Products::FindOrderedByGoldErpIds do\n"
+                        "  describe '#call' do\n"
+                        "    it 'batches' do\n"
+                        "      expect(described_class::BATCH_SIZE).to eq(100)\n"
+                        "      expect(described_class.model).to eq(1)\n"
+                        "    end\n"
+                        "  end\n"
+                        "end\n";
+
+void checkDescribedConst(const QString &root)
+{
+    const LangDef batch =
+        look(root, "spec/services/find_spec.rb", 4, "      expect(described_class::BATCH_SIZE).to eq(100)",
+             "described_class::BATCH_SIZE");
+    CHECK(batch.path == QLatin1String("app/services/find.rb") && batch.line == 2);
+    CHECK(batch.signature.contains(QLatin1String("BATCH_SIZE = 100")));
+}
+
+void checkDescribedClass(const QString &root)
+{
+    const LangDef klass =
+        look(root, "spec/services/find_spec.rb", 4, "      expect(described_class::BATCH_SIZE).to eq(100)",
+             "described_class");
+    CHECK(klass.path == QLatin1String("app/services/find.rb") && klass.line == 1);
+}
+
+void checkDescribedCall(const QString &root)
+{
+    const LangDef model =
+        lookupDef(defSpot(root, QLatin1String("spec/services/find_spec.rb"), 5, 0, QLatin1String("model"),
+                          QLatin1String("described_class")));
+    CHECK(model.path == QLatin1String("app/services/find.rb") && model.line == 3);
+    CHECK(rubyDescribeSeek(root, QLatin1String("spec/services/find_spec.rb"), 4,
+                           QLatin1String("described_class::BATCH_SIZE"))
+          == QLatin1String("Products::FindOrderedByGoldErpIds::BATCH_SIZE"));
+}
+
+bool warmDescribed(const QString &root)
+{
+    return groupPut(root, "app/services/find.rb", QString::fromLatin1(kFind))
+        && groupPut(root, "spec/services/find_spec.rb", QString::fromLatin1(kFindSpec));
+}
+
+void checkLets(const QString &root)
+{
+    checkBang(root);
+    checkParams(root);
+    checkShared(root);
+    checkNotLet(root);
+    checkDescribedConst(root);
+    checkDescribedClass(root);
+    checkDescribedCall(root);
+}
+
 } // namespace
 
 void rubyLetTests()
 {
     checkParse();
     QTemporaryDir dir;
-    CHECK(dir.isValid() && warmLets(dir.path()));
+    CHECK(dir.isValid() && warmLets(dir.path()) && warmDescribed(dir.path()));
     warmLang(dir.path());
-    checkBang(dir.path());
-    checkParams(dir.path());
-    checkShared(dir.path());
-    checkNotLet(dir.path());
+    checkLets(dir.path());
 }
