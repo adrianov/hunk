@@ -379,8 +379,9 @@ Feature: Diff view
     Then "MANZANA_URL" is colored like a constant
     And "http://manzana-api" is colored as a string
     And "# local" is colored as a comment
-    And a file of KEY=value lines, or a ".env" / "app.env" path, is colored the same way
+    And ".env", ".env.production", "app.env", and other KEY=value files are colored the same way
     And a shell script or other non-assignment file stays uncolored
+    And "env.rb" and "env.d.ts" keep their language coloring
 
   Scenario: Hover a Ruby method
     Given a diff of a Ruby file
