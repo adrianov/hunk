@@ -19,17 +19,24 @@ void check(bool ok, const char *text, int line)
 
 #define CHECK(cond) check(static_cast<bool>(cond), #cond, __LINE__)
 
-DiffRow rowOf(const QString &path, const QString &line)
+FileDiff docOf(const QString &path, const QStringList &lines)
 {
     FileDiff file;
     file.newPath = path;
-    DiffRow row;
-    row.rightText = line;
-    file.rows.append(row);
+    for (const QString &line : lines) {
+        DiffRow row;
+        row.rightText = line;
+        file.rows.append(row);
+    }
     DiffDoc doc;
     doc.files.append(file);
     highlightDoc(&doc);
-    return doc.files.at(0).rows.at(0);
+    return doc.files.at(0);
+}
+
+DiffRow rowOf(const QString &path, const QString &line)
+{
+    return docOf(path, {line}).rows.at(0);
 }
 
 bool has(const DiffRow &row, SynKind kind, const QString &expect)
@@ -43,12 +50,27 @@ bool has(const DiffRow &row, SynKind kind, const QString &expect)
 
 void testEnv()
 {
-    const DiffRow row = rowOf(".env.test", "MANZANA_URL=http://manzana-api # local");
+    const DiffRow row = rowOf("env.example", "MANZANA_URL=http://manzana-api # local");
     CHECK(has(row, SynKind::Type, "MANZANA_URL"));
     CHECK(has(row, SynKind::String, "http://manzana-api"));
     CHECK(has(row, SynKind::Comment, "# local"));
     CHECK(has(rowOf(".env", "# Manzana API"), SynKind::Comment, "# Manzana API"));
     CHECK(rowOf(".env", "DIXY_API_TOKEN=token").rightSyn.size() == 2);
+}
+
+void testEnvContent()
+{
+    const FileDiff file =
+        docOf("env.example", {"# keep images", "PRODUCT_IMAGE_RETENTION_HOURS=48", "ENABLE_API_DOCS=1"});
+    CHECK(has(file.rows.at(0), SynKind::Comment, "# keep images"));
+    CHECK(has(file.rows.at(1), SynKind::Type, "PRODUCT_IMAGE_RETENTION_HOURS"));
+    CHECK(has(file.rows.at(1), SynKind::String, "48"));
+}
+
+void testEnvSkip()
+{
+    CHECK(docOf("notes.txt", {"# hi", "not an assignment"}).rows.at(0).rightSyn.isEmpty());
+    CHECK(docOf("setup", {"#!/bin/sh", "FOO=1"}).rows.at(1).rightSyn.isEmpty());
 }
 
 void testEnvExport()
@@ -64,6 +86,8 @@ void testEnvExport()
 int envTests()
 {
     testEnv();
+    testEnvContent();
+    testEnvSkip();
     testEnvExport();
     return g_fails;
 }
