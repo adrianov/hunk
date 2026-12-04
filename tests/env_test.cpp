@@ -58,10 +58,18 @@ void testEnv()
     CHECK(rowOf(".env", "DIXY_API_TOKEN=token").rightSyn.size() == 2);
 }
 
+void testEnvName()
+{
+    // Name wins over content: a continued quote would fail envAssign alone.
+    CHECK(has(docOf(".env.production", {"FOO=\"one", "two\"", "BAR=2"}).rows.at(2), SynKind::Type, "BAR"));
+    // Known extensions keep their language: env.rb is Ruby, not Env.
+    CHECK(has(rowOf("config/env.rb", "def load"), SynKind::Keyword, "def"));
+}
+
 void testEnvContent()
 {
     const FileDiff file =
-        docOf("env.example", {"# keep images", "PRODUCT_IMAGE_RETENTION_HOURS=48", "ENABLE_API_DOCS=1"});
+        docOf("config/secrets.example", {"# keep images", "PRODUCT_IMAGE_RETENTION_HOURS=48", "ENABLE_API_DOCS=1"});
     CHECK(has(file.rows.at(0), SynKind::Comment, "# keep images"));
     CHECK(has(file.rows.at(1), SynKind::Type, "PRODUCT_IMAGE_RETENTION_HOURS"));
     CHECK(has(file.rows.at(1), SynKind::String, "48"));
@@ -86,6 +94,7 @@ void testEnvExport()
 int envTests()
 {
     testEnv();
+    testEnvName();
     testEnvContent();
     testEnvSkip();
     testEnvExport();
