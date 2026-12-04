@@ -232,16 +232,23 @@ bool envContent(const FileDiff &file, bool left)
     return keys > 0;
 }
 
+bool envFile(const QString &base)
+{
+    const QString name = base.startsWith(QLatin1Char('.')) ? base.mid(1) : base;
+    return name == QLatin1String("env") || name.startsWith(QLatin1String("env."));
+}
+
 } // namespace
 
 Lang langFor(const QString &path)
 {
-    const QString ext = extOf(baseName(path));
+    const QString base = baseName(path);
+    const QString ext = extOf(base);
     for (const Ext &item : kExts) {
         if (ext == QLatin1String(item.ext))
             return item.lang;
     }
-    return Lang::None;
+    return envFile(base) ? Lang::Env : Lang::None;
 }
 
 Rule ruleFor(Lang lang)
