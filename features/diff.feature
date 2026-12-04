@@ -374,12 +374,13 @@ Feature: Diff view
     And division such as "total / 2", "x /= 2", and tags such as "<Foo />" or "</p>" are not regexes
 
   Scenario: An env file colors keys and values
-    Given a diff of ".env.test"
+    Given a diff of "env.example"
     When a line adds "MANZANA_URL=http://manzana-api # local"
     Then "MANZANA_URL" is colored like a constant
     And "http://manzana-api" is colored as a string
     And "# local" is colored as a comment
-    And ".env", ".env.production", and "app.env" files are colored the same way
+    And a file of KEY=value lines, or a ".env" / "app.env" path, is colored the same way
+    And a shell script or other non-assignment file stays uncolored
 
   Scenario: Hover a Ruby method
     Given a diff of a Ruby file
