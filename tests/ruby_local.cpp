@@ -1,0 +1,82 @@
+// Copyright © 2026 Peter Adrianov
+// SPDX-License-Identifier: MIT
+
+#include "LangDef.hpp"
+#include "RubyDetail.hpp"
+
+#include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
+
+namespace {
+
+int g_fails = 0;
+
+void check(bool ok, const char *text, int line)
+{
+    if (ok)
+        return;
+    qCritical() << "fail" << text << "at" << line;
+    ++g_fails;
+}
+
+#define CHECK(cond) check(static_cast<bool>(cond), #cond, __LINE__)
+
+LangDef lookupAt(const QString &root, const char *path, int line, int column, const char *name)
+{
+    return lookupDef(defSpot(root, QLatin1String(path), line, column, QLatin1String(name)));
+}
+
+bool putFile(const QString &root, const char *rel, const char *text)
+{
+    const QString path = QDir(root).filePath(QLatin1String(rel));
+    QDir().mkpath(QFileInfo(path).path());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    return file.write(QLatin1String(text).toUtf8()) >= 0;
+}
+
+bool localUse(const QString &root)
+{
+    return lookupAt(root, "path_normalizer.rb", 8, 4, "normalized").body.isEmpty()
+        && lookupUse(defSpot(root, QStringLiteral("path_normalizer.rb"), 6, 4, QStringLiteral("normalized"))).line == 8
+        && lookupUse(defSpot(root, QStringLiteral("recorder.rb"), 3, 54, QStringLiteral("normalized"))).line == 6;
+}
+
+bool ifAssign(const QString &root)
+{
+    const LangDef def = lookupAt(root, "match.rb", 10, 4, "effective_price");
+    return def.line == 4 && def.comment.contains(QLatin1String("bridge"))
+        && def.signature.contains(QLatin1String("effective_price = if"))
+        && def.body.contains(QLatin1String("else")) && def.body.trimmed().endsWith(QLatin1String("end"));
+}
+
+void putLocal(const QString &root)
+{
+    CHECK(putFile(root, "path_normalizer.rb",
+                  "class PathNormalizer\n  def normalized(prices)\n    prices\n  end\n  def call\n"
+                  "    normalized = path.dup\n\n    normalized.gsub!(\"a\", \"b\")\n  end\nend\n"));
+    CHECK(putFile(root, "recorder.rb",
+                  "class Recorder\n  def normalize(attributes)\n"
+                  "    attributes.each_with_object({}) do |(key, value), normalized|\n      next if value.nil?\n\n"
+                  "      normalized[key]\n    end\n    normalized\n  end\nend\n"));
+    CHECK(putFile(root, "match.rb",
+                  "class Match\n  def price\n    # bridge\n    effective_price = if left\n      a\n    else\n      b\n"
+                  "    end\n\n    effective_price\n  end\nend\n"));
+}
+
+} // namespace
+
+int rubyLocalTests()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    putLocal(dir.path());
+    warmLang(dir.path());
+    CHECK(localUse(dir.path()));
+    CHECK(ifAssign(dir.path()));
+    return g_fails;
+}

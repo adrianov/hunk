@@ -257,6 +257,7 @@ add_executable(hunk_test
   tests/ruby_ivar.cpp
   tests/ruby_forward.cpp
   tests/ruby_name.cpp
+  tests/ruby_local.cpp
   tests/ruby_group.cpp
   tests/ruby_like.cpp
   tests/ruby_let.cpp

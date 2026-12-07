@@ -182,6 +182,7 @@ void testRubyClass()
 } // namespace
 
 int rubyRecvTests();
+int rubyLocalTests();
 
 int rubyNameTests()
 {
@@ -193,5 +194,5 @@ int rubyNameTests()
     testNestedClass();
     testLocal();
     testRubyClass();
-    return g_fails + rubyRecvTests();
+    return g_fails + rubyLocalTests() + rubyRecvTests();
 }
