@@ -43,7 +43,7 @@ bool ownedUse(const LangDef &use, const LangDef &def, const QString &name)
         return false;
     if (def.owner.isEmpty() || use.path == def.path)
         return true;
-    return namesOwner(use.signature, def.owner) || namesOwner(use.body, def.owner);
+    return namesOwner(use.signature, def.owner) || namesOwner(use.owner, def.owner);
 }
 
 bool bareCall(const QString &line, const QString &name)

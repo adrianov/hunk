@@ -37,9 +37,10 @@ bool definedHere(const QString &line, const QString &name)
     return rubyAssign(line, &found) && found == name;
 }
 
+// :SIZES is a symbol; Foo::SIZES is a constant path. Trailing SIZES: is a hash key.
 bool marked(const QString &line, int at, int end)
 {
-    if (at > 0 && line.at(at - 1) == QLatin1Char(':'))
+    if (at > 0 && line.at(at - 1) == QLatin1Char(':') && (at < 2 || line.at(at - 2) != QLatin1Char(':')))
         return true;
     return end < line.size() && line.at(end) == QLatin1Char(':');
 }
@@ -56,6 +57,13 @@ bool callHere(const QString &line, const QString &name)
         from = at + qMax(1, name.size());
     }
     return false;
+}
+
+bool hideConst(const QString &line)
+{
+    const int at = rubySkip(line, 0);
+    return line.mid(at).startsWith(QLatin1String("private_constant"))
+        || line.mid(at).startsWith(QLatin1String("public_constant"));
 }
 
 QString receiverAt(const QString &line, int at)
@@ -79,7 +87,9 @@ bool keptUse(const QString &line, const QString &name)
 {
     if (name.isEmpty() || definedHere(line, name) || !nameAt(line, name))
         return false;
-    return name.at(0).isUpper() || callHere(line, name) || rubyCallbackUse(line, name);
+    if (name.at(0).isUpper())
+        return !hideConst(line) && callHere(line, name);
+    return callHere(line, name) || rubyCallbackUse(line, name);
 }
 
 QString scopeText(const QStringList &lines)
@@ -128,7 +138,8 @@ void rubyUses(const QStringList &lines, const QString &path, const QStringList &
             use.path = path;
             use.line = line;
             use.signature = text;
-            use.body = scopes;
+            // Owner field holds :: lines for cite ranking only; the popup shows signature alone.
+            use.owner = scopes;
             (*out)[name].append(use);
         }
     }
