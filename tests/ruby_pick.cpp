@@ -125,6 +125,7 @@ void testRubyHook()
 } // namespace
 
 int rubyNameTests();
+int rubyLocalTests();
 int rubyIvarTests();
 
 int rubyPickTests()
@@ -136,5 +137,5 @@ int rubyPickTests()
     testRubyEndless();
     testRubyOrder();
     testRubyHook();
-    return g_fails + rubyNameTests() + rubyIvarTests();
+    return g_fails + rubyNameTests() + rubyLocalTests() + rubyIvarTests();
 }
