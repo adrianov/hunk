@@ -397,6 +397,9 @@ Feature: Diff view
     When I hover a call such as ".zero_out" before its method is written
     And "def self.zero_out" is added and the diff reloads
     Then hovering or Command-clicking ".zero_out" opens that method
+    When I hover a call that exists only in the previous version, such as "put_main_image_to_zip" on the old side
+    Then a popup shows that method, labeled "(previous)"
+    And Command-click, or Control-click on Linux, opens that definition on the old side
 
   Scenario: Jump to a Ruby definition
     Given a diff of a Ruby file
