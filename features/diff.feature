@@ -546,9 +546,12 @@ Feature: Diff view
     Given a diff of a Ruby file
     When I hover a use of a local such as "no_notice" after "no_notice = bot_event? || ..."
     Then a popup shows that assignment, and the comment above it
+    And when that assignment is "name = if ...", the popup shows the whole if through end
     And Command-click opens that line
     When I hover the assignment itself, a hash key with a value, or a block parameter such as "|(key, value), normalized|"
     Then no definition popup appears
+    When I Command-click that assignment
+    Then the diff shows a later use of that local in the same method
     When I hover a shorthand keyword such as "online_order:" in a file with "memoize def online_order"
     Then a popup shows that method in the same file
     And Command-click opens that method
