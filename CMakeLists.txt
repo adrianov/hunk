@@ -60,6 +60,7 @@ add_library(hunk_core STATIC
   src/LangIndex.cpp
   src/LangWalk.cpp
   src/LangRev.cpp
+  src/EnvTune.cpp
   src/RubyDef.cpp
   src/RubyScan.cpp
   src/RubySig.cpp
@@ -267,6 +268,7 @@ add_executable(hunk_test
   tests/ruby_scope.cpp
   tests/ruby_use.cpp
   tests/ruby_hook.cpp
+  tests/env_nav.cpp
   src/ReviewStore.cpp
   src/ReviewSync.cpp
   src/ReviewShift.cpp

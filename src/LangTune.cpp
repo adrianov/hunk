@@ -5,12 +5,13 @@
 
 const LangTune *rubyLayer();
 const LangTune *tmplLayer();
+const LangTune *envLayer();
 
 namespace {
 
 const LangTune *const *layers()
 {
-    static const LangTune *list[] = {rubyLayer(), nullptr};
+    static const LangTune *list[] = {rubyLayer(), envLayer(), nullptr};
     return list;
 }
 
