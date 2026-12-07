@@ -521,6 +521,9 @@ Feature: Diff view
     And a line that opens several heredocs, such as "[<<~SQL, <<~OTHER]", shows through the last closing tag
     When I Command-click that constant on macOS, or Control-click it on Linux
     Then the diff shows that file at that line
+    When I hover that constant on its assignment
+    Then a popup shows a real use such as "SIZES.include?", not "private_constant :SIZES"
+    And the popup shows only that use line, not other "::" lines from that file
     When the constant sits inside string interpolation, such as "COALESCE(quantum, #{DEFAULT_MIN_AVAILABLE_STOCK})"
     Then it is colored as code, and hover and Command-click work the same way
     When I hover "described_class::BATCH_SIZE" in a spec under "RSpec.describe Products::FindOrderedByGoldErpIds"
