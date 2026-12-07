@@ -59,6 +59,7 @@ add_library(hunk_core STATIC
   src/LangTune.cpp
   src/LangIndex.cpp
   src/LangWalk.cpp
+  src/LangRev.cpp
   src/RubyDef.cpp
   src/RubyScan.cpp
   src/RubySig.cpp
@@ -249,6 +250,7 @@ add_executable(hunk_test
   tests/review_test.cpp
   tests/shift_test.cpp
   tests/ruby_test.cpp
+  tests/ruby_prior.cpp
   tests/ruby_pick.cpp
   tests/ruby_view.cpp
   tests/ruby_ivar.cpp
