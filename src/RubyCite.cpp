@@ -142,8 +142,28 @@ QString moreUse(const LangSpot &spot)
     return mine.owner;
 }
 
+LangDef rubyLocalUse(const LangSpot &spot)
+{
+    const int bind = rubyLocalBind(spot);
+    if (bind <= 0)
+        return {};
+    const QStringList lines = linesFor(spot.root, spot.path);
+    for (int at = bind + 1; at <= rubyMethodLastAt(spot); ++at) {
+        if (!rubyBareName(lines.at(at - 1), spot.name))
+            continue;
+        LangDef use;
+        use.path = spot.path;
+        use.line = at;
+        use.signature = lines.at(at - 1);
+        return use;
+    }
+    return {};
+}
+
 LangDef lookupUse(const LangSpot &spot)
 {
+    if (const LangDef local = rubyLocalUse(spot); local.found())
+        return local;
     const LangDef mine = mineAt(spot);
     if (!mine.found())
         return {};

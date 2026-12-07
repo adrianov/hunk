@@ -64,6 +64,8 @@ QString rubyJoin(const QStringList &lines, int first, int last);
 LangDef rubyAt(const QStringList &lines, int line, const QString &path);
 bool rubyClosed(const QString &line);
 bool rubyBlockOpen(const QString &signature);
+// Assignment whose RHS opens if/unless/case/begin or a do/{ block — needs the body through end.
+bool rubyAssignOpen(const QString &signature);
 bool rubySpecPath(const QString &path);
 bool rubyDsl(const QString &line, QString *name);
 // validate :name / before_action :name — a cite of that method for Command-click from its def.
@@ -140,6 +142,12 @@ void rubyResetMix();
 QStringList rubyHosts(const QString &module);
 bool rubyAssigned(const QString &line, const QString &name);
 bool rubyBlockArg(const QString &line, const QString &name);
+bool rubyBareName(const QString &line, const QString &name);
+// Spot is on that local's assignment or block parameter: bind line, else 0.
+int rubyLocalBind(const LangSpot &spot);
+int rubyMethodLastAt(const LangSpot &spot);
+// From a local's assignment (or block parameter), the first later use in that method.
+LangDef rubyLocalUse(const LangSpot &spot);
 QString rubyMethodAt(const QString &root, const QString &path, int line);
 LangDef joined(QList<LangDef> hits);
 LangDef ancestorDef(const QString &root, const QString &parent, const QList<LangDef> &hits, const QString &path, int defLine);

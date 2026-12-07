@@ -61,6 +61,14 @@ int localAt(const QStringList &lines, int defLine, int hover, const QString &nam
     return assign;
 }
 
+LangDef localDef(const QStringList &lines, int line, const QString &path)
+{
+    LangDef def = rubyAt(lines, line, path);
+    if (!rubyAssignOpen(def.signature))
+        def.body.clear();
+    return def;
+}
+
 enum class Token { Miss, Call, Bare };
 
 bool called(const QString &line, int at, int end)
@@ -99,6 +107,21 @@ int localLine(const LangSpot &spot)
 
 } // namespace
 
+int rubyLocalBind(const LangSpot &spot)
+{
+    const int at = localLine(spot);
+    return at == spot.line ? at : 0;
+}
+
+int rubyMethodLastAt(const LangSpot &spot)
+{
+    const QStringList lines = linesFor(spot.root, spot.path);
+    if (spot.line < 1 || spot.line > lines.size())
+        return 0;
+    const int opened = defAt(lines, spot.line);
+    return opened > 0 ? methodEnd(lines, opened) : 0;
+}
+
 bool rubyExtra(const LangSpot &spot, LangDef *out)
 {
     const int at = localLine(spot);
@@ -107,8 +130,7 @@ bool rubyExtra(const LangSpot &spot, LangDef *out)
             *out = {};
             return true;
         }
-        *out = rubyAt(linesFor(spot.root, spot.path), at, spot.path);
-        out->body.clear();
+        *out = localDef(linesFor(spot.root, spot.path), at, spot.path);
         return true;
     }
     if (spot.name == QLatin1String("super")) {

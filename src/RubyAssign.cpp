@@ -36,7 +36,41 @@ bool inBlock(const QString &line, int at)
     return line.indexOf(QLatin1Char('|'), at) > at && blockOpen(line, open);
 }
 
+bool plainEq(const QString &line, int at)
+{
+    if (line.at(at) != QLatin1Char('='))
+        return false;
+    if (at > 0 && QStringLiteral("=<>!").contains(line.at(at - 1)))
+        return false;
+    return at + 1 >= line.size() || !QStringLiteral("=>~").contains(line.at(at + 1));
+}
+
+bool openWord(const QString &line, int at)
+{
+    static const QLatin1String words[] = {QLatin1String("if"), QLatin1String("unless"), QLatin1String("case"),
+                                          QLatin1String("begin")};
+    for (const QLatin1String &word : words) {
+        if (!line.mid(at).startsWith(word))
+            continue;
+        const int end = at + word.size();
+        if (end >= line.size() || !rubyWordChar(line.at(end)))
+            return true;
+    }
+    return false;
+}
+
 } // namespace
+
+bool rubyBareName(const QString &line, const QString &name)
+{
+    const int hash = line.indexOf(QLatin1Char('#'));
+    const QString text = hash < 0 ? line : line.left(hash);
+    for (int at = 0; (at = text.indexOf(name, at)) >= 0; ++at) {
+        if (rubyWordHit(text, at, name) && (at < 1 || text.at(at - 1) != QLatin1Char('.')))
+            return true;
+    }
+    return false;
+}
 
 bool rubyBlockArg(const QString &line, const QString &name)
 {
@@ -66,6 +100,17 @@ bool rubyAssigned(const QString &line, const QString &name)
         if (rubyWordHit(line, at, name) && (hash < 0 || at < hash) && plainAssign(line, end))
             return true;
         from = qMax(end, at + 1);
+    }
+    return false;
+}
+
+bool rubyAssignOpen(const QString &signature)
+{
+    if (rubyBlockOpen(signature))
+        return true;
+    for (int at = 0; at < signature.size(); ++at) {
+        if (plainEq(signature, at) && openWord(signature, rubySkip(signature, at + 1)))
+            return true;
     }
     return false;
 }
