@@ -396,7 +396,8 @@ Feature: Diff view
     And shared leading spaces are removed
     And when I move the pointer off that name, the popup stays for a moment so I can reach it and scroll
     When I hover that method's definition
-    Then no definition popup appears
+    Then a popup shows a call to that method
+    And that call is in the application when one exists, not a spec
     When I hover a call such as ".zero_out" before its method is written
     And "def self.zero_out" is added and the diff reloads
     Then hovering or Command-clicking ".zero_out" opens that method
