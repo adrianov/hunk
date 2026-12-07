@@ -109,6 +109,7 @@ void testPriorRow()
 } // namespace
 
 int rubyTests();
+int rubyLocalTests();
 
 int rubyPriorTests()
 {
@@ -119,5 +120,5 @@ int rubyPriorTests()
 
 int rubyAndPriorTests()
 {
-    return rubyTests() + rubyPriorTests();
+    return rubyTests() + rubyPriorTests() + rubyLocalTests();
 }
