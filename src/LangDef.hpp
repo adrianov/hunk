@@ -19,6 +19,8 @@ struct LangDef {
     QString signature;
     QString body;
     QString owner;
+    // Set when the worktree has no definition and this one comes from the previous revision.
+    bool prior = false;
 
     bool found() const { return line > 0 && !path.isEmpty(); }
 };
@@ -45,4 +47,8 @@ LangSpot defSpot(const QString &root, const QString &path, int line, int column,
 void warmLang(const QString &root, QPointer<QObject> watch = {}, std::function<void()> done = {});
 // Drops every found name, so a definition added or moved since is found on the next hover.
 void forgetLang();
+// Revision used when the worktree has no definition of a hovered name. Empty skips that search.
+void langBase(const QString &rev);
+// Stores `rev` and drops found names, so the next hover reads that revision when it must.
+void refreshLang(const QString &rev);
 bool langReady(const QString &root, const QString &path);

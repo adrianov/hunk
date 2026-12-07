@@ -124,7 +124,7 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     m_rightLabel = result.rightLabel;
     m_doc = result.doc;
     takeChangeset();
-    forgetLang();
+    refreshLang(result.leftRev);
     keepOpened();
     m_bodies.clear();
     applySeen(&m_doc, m_seen);

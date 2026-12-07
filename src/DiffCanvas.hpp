@@ -49,7 +49,7 @@ signals:
     void commentRequested(int file, int row, bool oldSide);
     void reviewRequested(int file);
     void fileScrolled(int file);
-    void openDefinition(const QString &path, int line);
+    void openDefinition(const QString &path, int line, bool prior);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

@@ -16,6 +16,13 @@ const LangTune *const *layers()
 
 } // namespace
 
+const char *const *langSkipDirs()
+{
+    static const char *names[] = {"vendor", "tmp",        "node_modules", ".git",  "log",
+                                  "coverage", "storage", "public",        "build", "dist", nullptr};
+    return names;
+}
+
 const LangTune *langTune(Lang lang)
 {
     if (lang == Lang::Erb || lang == Lang::Slim)

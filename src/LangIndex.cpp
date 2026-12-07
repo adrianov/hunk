@@ -17,6 +17,7 @@ namespace {
 QMutex g_mutex;
 QWaitCondition g_done;
 QString g_cached;
+QString g_base;
 int g_ticket = 0;
 QHash<QString, QList<LangDef>> g_names;
 QHash<QString, QList<LangDef>> g_uses;
@@ -108,6 +109,7 @@ void warmLang(const QString &root, QPointer<QObject> watch, std::function<void()
         const QMutexLocker lock(&g_mutex);
         if (g_cached != root) {
             g_cached = root;
+            g_base.clear();
             dropNames();
         }
     }
@@ -120,6 +122,19 @@ void warmLang(const QString &root, QPointer<QObject> watch, std::function<void()
 void forgetLang()
 {
     const QMutexLocker lock(&g_mutex);
+    dropNames();
+}
+
+void langBase(const QString &rev)
+{
+    const QMutexLocker lock(&g_mutex);
+    g_base = rev;
+}
+
+void refreshLang(const QString &rev)
+{
+    const QMutexLocker lock(&g_mutex);
+    g_base = rev;
     dropNames();
 }
 
@@ -163,6 +178,47 @@ void waitSought(const QString &root, const QString &name, int ticket)
         g_done.wait(&g_mutex);
 }
 
+void stampPrior(QList<LangDef> *defs)
+{
+    for (LangDef &def : *defs)
+        def.prior = true;
+}
+
+void keepPrior(const QString &name, QHash<QString, QList<LangDef>> *old, QHash<QString, QList<LangDef>> *into)
+{
+    if (!into->value(name).isEmpty())
+        return;
+    QList<LangDef> defs = old->take(name);
+    if (defs.isEmpty())
+        return;
+    stampPrior(&defs);
+    into->insert(name, defs);
+}
+
+void addPrior(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *found,
+              QHash<QString, QList<LangDef>> *uses)
+{
+    QString rev;
+    {
+        const QMutexLocker lock(&g_mutex);
+        rev = g_base;
+    }
+    QStringList missing;
+    for (const QString &name : names) {
+        if (found->value(name).isEmpty())
+            missing.append(name);
+    }
+    if (rev.isEmpty() || missing.isEmpty())
+        return;
+    QHash<QString, QList<LangDef>> oldFound;
+    QHash<QString, QList<LangDef>> oldUses;
+    langWalkRev(root, rev, missing, &oldFound, &oldUses);
+    for (const QString &name : missing) {
+        keepPrior(name, &oldFound, found);
+        keepPrior(name, &oldUses, uses);
+    }
+}
+
 void drain(const QString &root, int ticket)
 {
     while (true) {
@@ -176,6 +232,7 @@ void drain(const QString &root, int ticket)
         QHash<QString, QList<LangDef>> found;
         QHash<QString, QList<LangDef>> uses;
         langWalk(root, names, &found, &uses);
+        addPrior(root, names, &found, &uses);
         const QMutexLocker lock(&g_mutex);
         if (!storePending(root, ticket, names, found, uses))
             return;

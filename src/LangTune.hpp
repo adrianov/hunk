@@ -32,6 +32,8 @@ const LangTune *langTune(Lang lang);
 bool tuneKind(const LangTune *tune, SynKind kind);
 QString langSeek(const QString &root, const QString &path, int line, const QString &name);
 void langReset(int ticket);
+// Folder names the worktree walk and the previous-revision walk both skip, at any depth.
+const char *const *langSkipDirs();
 
 QList<LangDef> langHits(const QString &root, const QString &name, Lang lang);
 QList<LangDef> langUses(const QString &root, const QString &name);
@@ -41,3 +43,8 @@ bool langCached(const QString &root);
 LangDef langPick(const QList<LangDef> &defs, const QString &path);
 void langWalk(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out,
              QHash<QString, QList<LangDef>> *uses);
+// Names missing from the worktree, read from `rev` (a commit, HEAD, or other tree-ish).
+void langWalkRev(const QString &root, const QString &rev, const QStringList &names, QHash<QString, QList<LangDef>> *out,
+                 QHash<QString, QList<LangDef>> *uses);
+// File text at `rev` for each path that contains one of `names`.
+QHash<QString, QString> revTexts(const QString &root, const QString &rev, const QStringList &names);

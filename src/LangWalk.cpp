@@ -29,9 +29,7 @@ QStringList textLines(const QString &text)
 
 bool skipDir(const QString &name)
 {
-    static const char *names[] = {"vendor", "tmp",        "node_modules", ".git",  "log",
-                                  "coverage", "storage", "public",        "build", "dist", nullptr};
-    for (const char *const *item = names; *item; ++item) {
+    for (const char *const *item = langSkipDirs(); *item; ++item) {
         if (name == QLatin1String(*item))
             return true;
     }
@@ -95,14 +93,12 @@ void appendNamed(const QStringList &names, const QHash<QString, QList<LangDef>> 
     }
 }
 
-void noteFile(const QString &root, const QString &full, const QStringList &names, const LangTune *tune,
+void noteText(const QString &text, const QString &path, const QStringList &names, const LangTune *tune,
               QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses)
 {
-    const QString text = readFile(full);
     const QStringList hit = namesIn(text, names);
     if (hit.isEmpty())
         return;
-    const QString path = QDir(root).relativeFilePath(full);
     const QStringList lines = textLines(text);
     QHash<QString, QList<LangDef>> local;
     tune->note(lines, path, &local);
@@ -112,6 +108,12 @@ void noteFile(const QString &root, const QString &full, const QStringList &names
     local.clear();
     tune->use(lines, path, hit, &local);
     appendNamed(hit, local, uses);
+}
+
+void noteFile(const QString &root, const QString &full, const QStringList &names, const LangTune *tune,
+              QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses)
+{
+    noteText(readFile(full), QDir(root).relativeFilePath(full), names, tune, out, uses);
 }
 
 void walkFiles(const QString &root, const QString &dir, const QStringList &names, QHash<QString, QList<LangDef>> *out,
@@ -138,4 +140,17 @@ void langWalk(const QString &root, const QStringList &names, QHash<QString, QLis
              QHash<QString, QList<LangDef>> *uses)
 {
     walkFiles(root, root, names, out, uses, 0);
+}
+
+void langWalkRev(const QString &root, const QString &rev, const QStringList &names, QHash<QString, QList<LangDef>> *out,
+                 QHash<QString, QList<LangDef>> *uses)
+{
+    if (root.isEmpty() || rev.isEmpty() || names.isEmpty())
+        return;
+    const QHash<QString, QString> texts = revTexts(root, rev, names);
+    for (auto it = texts.cbegin(); it != texts.cend(); ++it) {
+        const LangTune *tune = langTune(langFor(it.key()));
+        if (tune && tune->note)
+            noteText(it.value(), it.key(), names, tune, out, uses);
+    }
 }

@@ -125,7 +125,7 @@ private:
     void showDiff(const GitResult &result, int scroll);
     void showLoadedTitle();
     void keepOpened();
-    void openDefinition(const QString &path, int line);
+    void openDefinition(const QString &path, int line, bool prior);
     void openHit(const QString &path);
     void dropOpened();
     void dropDirCache();
@@ -142,7 +142,7 @@ private:
     void applyDirFiles(const QList<FileDiff> &files, bool focus);
     int plainIndex(const QString &path);
     void showPlain();
-    void showAt(int file, int line);
+    void showAt(int file, int line, bool prior);
     void prepareRepoLabel();
     void showRepoPath();
     void tintRepoLabel();

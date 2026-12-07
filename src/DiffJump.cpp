@@ -72,7 +72,7 @@ void DiffCanvas::chooseDef(int x, int y)
     const QString name = hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver) : QString();
     stopDef();
     if (const QString link = linkPath(hit); !link.isEmpty()) {
-        emit openDefinition(link, 1);
+        emit openDefinition(link, 1, false);
         return;
     }
     if (name.isEmpty() || line <= 0 || m_root.isEmpty())
@@ -88,7 +88,7 @@ bool DiffCanvas::openSpot(const QString &path, int line, int column, const QStri
     const LangSpot spot = defSpot(m_root, path, line, column, name, receiver);
     LangDef def = lookupDef(spot);
     if (def.found()) {
-        emit openDefinition(def.path, def.line);
+        emit openDefinition(def.path, def.line, def.prior);
         return false;
     }
     if (!moreUse(spot).isEmpty()) {
@@ -98,7 +98,7 @@ bool DiffCanvas::openSpot(const QString &path, int line, int column, const QStri
     }
     def = lookupUse(spot);
     if (def.found())
-        emit openDefinition(def.path, def.line);
+        emit openDefinition(def.path, def.line, def.prior);
     return false;
 }
 

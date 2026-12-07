@@ -30,6 +30,17 @@ int matchRow(const FileDiff &file, const QString &query, bool *oldSide)
     return -1;
 }
 
+int openedFile(const DiffDoc &doc, const QString &path, bool prior)
+{
+    if (!prior)
+        return fileNamed(doc, path);
+    for (int index = 0; index < doc.files.size(); ++index) {
+        if (doc.files.at(index).oldPath == path)
+            return index;
+    }
+    return fileNamed(doc, path);
+}
+
 } // namespace
 
 void MainWindow::keepOpened()
@@ -113,10 +124,10 @@ void MainWindow::openHit(const QString &path)
     m_md->track(file, m_doc, m_root);
 }
 
-void MainWindow::showAt(int file, int line)
+void MainWindow::showAt(int file, int line, bool prior)
 {
     bool oldSide = false;
-    const int row = rowForLine(m_doc.files.at(file), line, &oldSide);
+    const int row = rowForLine(m_doc.files.at(file), line, &oldSide, prior);
     if (row >= 0)
         m_diff->showRow(file, row, oldSide);
     else
@@ -124,17 +135,20 @@ void MainWindow::showAt(int file, int line)
     selectTreeFile(file);
 }
 
-void MainWindow::openDefinition(const QString &path, int line)
+void MainWindow::openDefinition(const QString &path, int line, bool prior)
 {
     if (line <= 0)
         return;
     const int before = m_doc.files.size();
-    const int file = plainIndex(path);
+    int file = openedFile(m_doc, path, prior);
+    // A previous-revision hit must stay on that text; the worktree file may no longer hold it.
+    if (file < 0 && !prior)
+        file = plainIndex(path);
     if (file < 0)
         return;
     if (file >= before)
         showPlain();
     else if (fileHidden(m_doc.files.at(file), m_hidden))
         revealReviewed(file);
-    showAt(file, line);
+    showAt(file, line, prior);
 }

@@ -17,6 +17,7 @@ class DefCode;
 // Grows to the free screen space near the cursor; scrolls only when taller than that.
 // The code uses the diff colors, and long lines wrap the same way.
 // A definition in the hovered file is labeled Same file.
+// One that exists only in the previous revision is labeled (previous).
 class DefPopup : public QFrame {
 public:
     explicit DefPopup(QWidget *parent);

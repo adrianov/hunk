@@ -82,6 +82,13 @@ QScrollArea *codeScroll(DefCode *code, QWidget *parent)
     return scroll;
 }
 
+QString placeText(const LangDef &def, const QString &from)
+{
+    const QString line = QString::number(def.line);
+    const QString place = def.path == from ? QStringLiteral("Same file:") + line : def.path + QLatin1Char(':') + line;
+    return def.prior ? place + QStringLiteral(" (previous)") : place;
+}
+
 } // namespace
 
 DefPopup::DefPopup(QWidget *parent)
@@ -104,8 +111,7 @@ void DefPopup::present(const LangDef &def, const QFont &font, const QPoint &glob
 {
     tipStyle(this);
     const bool here = def.path == from;
-    const QString line = QString::number(def.line);
-    m_path->setText(here ? QStringLiteral("Same file:") + line : def.path + QLatin1Char(':') + line);
+    m_path->setText(placeText(def, from));
     m_path->setStyleSheet(QStringLiteral("color: %1; background: transparent;").arg((here ? kText : kMuted).name()));
     fitCode(font, defText(def), def.path, global);
     place(global);

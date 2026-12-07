@@ -167,20 +167,22 @@ int fileNamed(const DiffDoc &doc, const QString &path)
     return -1;
 }
 
-int rowForLine(const FileDiff &file, int line, bool *oldSide)
+int rowForLine(const FileDiff &file, int line, bool *oldSide, bool prior)
 {
-    int left = -1;
+    int saved = -1;
     for (int index = 0; index < file.rows.size(); ++index) {
         const DiffRow &row = file.rows.at(index);
-        if (row.rightNum == line) {
-            *oldSide = false;
+        const int num = prior ? row.leftNum : row.rightNum;
+        if (num == line) {
+            *oldSide = prior;
             return index;
         }
-        if (left < 0 && row.leftNum == line)
-            left = index;
+        const int other = prior ? row.rightNum : row.leftNum;
+        if (saved < 0 && other == line)
+            saved = index;
     }
-    *oldSide = left >= 0;
-    return left;
+    *oldSide = !prior && saved >= 0;
+    return saved;
 }
 
 QString FileDiff::shortName() const
