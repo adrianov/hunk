@@ -382,6 +382,9 @@ Feature: Diff view
     And ".env", ".env.production", "app.env", and other KEY=value files are colored the same way
     And a shell script or other non-assignment file stays uncolored
     And "env.rb" and "env.d.ts" keep their language coloring
+    When I hover "PRODUCT_IMAGE_RETENTION_HOURS" on "PRODUCT_IMAGE_RETENTION_HOURS=48"
+    Then a popup shows the ENV.fetch or ENV[] line that reads that key
+    And Command-click, or Control-click on Linux, opens that line
 
   Scenario: Hover a Ruby method
     Given a diff of a Ruby file
