@@ -83,6 +83,29 @@ void checkCallback(const QString &root)
     CHECK(lookupUse(spot).line == 2);
 }
 
+void checkParenDef(const QString &root)
+{
+    CHECK(putFile(root, "app/services/product_images/backfill.rb",
+                  "module ProductImages\n"
+                  "  class Backfill\n"
+                  "    def call = write_positions(ids, 0)\n"
+                  "    def write_positions(ids, position)\n"
+                  "      ids.each_slice(100) { |slice| Image.where(id: slice).update_all(position: position) }\n"
+                  "    end\n"
+                  "  end\n"
+                  "end\n"));
+    forgetLang();
+    warmLang(root);
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/services/product_images/backfill.rb");
+    spot.line = 4;
+    spot.name = QLatin1String("write_positions");
+    CHECK(!lookupDef(spot).found());
+    CHECK(lookupUse(spot).line == 3);
+    CHECK(lookupUse(spot).signature.contains(QLatin1String("write_positions(ids, 0)")));
+}
+
 } // namespace
 
 int rubyHookTests()
@@ -93,5 +116,6 @@ int rubyHookTests()
     warmLang(dir.path());
     checkHook(dir.path());
     checkCallback(dir.path());
+    checkParenDef(dir.path());
     return g_fails;
 }
