@@ -50,6 +50,8 @@ bool seedRepo(const QString &root)
         && putFile(root, ".env", "DIXY_API_TOKEN=token\n")
         && putFile(root, "app/models/image.rb",
                    "class Image\n"
+                   "  OTHER_ENV = 'PRODUCT_IMAGE_RETENTION_HOURS'\n"
+                   "  # ENV near 'PRODUCT_IMAGE_RETENTION_HOURS' is not a read\n"
                    "  ENV.fetch('PRODUCT_IMAGE_RETENTION_HOURS', 48).to_i\n"
                    "end\n")
         && putFile(root, "app/services/auth.rb", "token = ENV['DIXY_API_TOKEN']\n")
@@ -60,7 +62,7 @@ void testEnvFetch(const QString &root)
 {
     const LangDef def = lookupDef(spotAt(root, "env.example", 2, "PRODUCT_IMAGE_RETENTION_HOURS"));
     CHECK(def.path == QLatin1String("app/models/image.rb"));
-    CHECK(def.line == 2);
+    CHECK(def.line == 4);
     CHECK(def.signature.contains(QLatin1String("ENV.fetch('PRODUCT_IMAGE_RETENTION_HOURS'")));
 }
 
