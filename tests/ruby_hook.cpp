@@ -58,6 +58,10 @@ void putHook(const QString &root)
                   "  def possibility_creating_admin_user_with_roles\n"
                   "  end\n"
                   "end\n"));
+    CHECK(putFile(root, "app/controllers/images/products_controller.rb",
+                  "SIZES = %w[small].freeze\ndef show = SIZES.include?(params[:size])\n"));
+    CHECK(putFile(root, "app/decorators/image_decorator.rb",
+                  "SIZES = %w[thumb].freeze\nprivate_constant :SIZES\nDigest::MD5.hexdigest(Foo::Bar)\n"));
 }
 
 void checkHook(const QString &root)
@@ -106,6 +110,18 @@ void checkParenDef(const QString &root)
     CHECK(lookupUse(spot).signature.contains(QLatin1String("write_positions(ids, 0)")));
 }
 
+void checkConstUse(const QString &root)
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/controllers/images/products_controller.rb");
+    spot.line = 1;
+    spot.name = QLatin1String("SIZES");
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.signature.contains(QLatin1String("SIZES.include?")) && use.body.isEmpty());
+}
+
 } // namespace
 
 int rubyHookTests()
@@ -117,5 +133,6 @@ int rubyHookTests()
     checkHook(dir.path());
     checkCallback(dir.path());
     checkParenDef(dir.path());
+    checkConstUse(dir.path());
     return g_fails;
 }
