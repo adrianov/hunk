@@ -11,6 +11,16 @@
 #include <QPointer>
 #include <QThreadPool>
 
+namespace {
+
+LangDef defOrUse(const LangSpot &spot)
+{
+    const LangDef def = lookupDef(spot);
+    return def.found() ? def : lookupUse(spot);
+}
+
+} // namespace
+
 void DiffCanvas::armHover()
 {
     m_defTimer.setSingleShot(true);
@@ -191,7 +201,7 @@ void DiffCanvas::showDef()
     }
     if (awaitSeek())
         return;
-    const LangDef def = lookupDef(defSpot(m_root, m_defPath, m_defLine, m_defColumn, m_defName, m_defReceiver));
+    const LangDef def = defOrUse(defSpot(m_root, m_defPath, m_defLine, m_defColumn, m_defName, m_defReceiver));
     m_defWait = false;
     if (def.found()) {
         ensurePopup()->present(def, m_mono, QCursor::pos(), m_defPath);

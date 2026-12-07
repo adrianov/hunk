@@ -163,6 +163,8 @@ bool rubyGroupExtra(const LangSpot &spot, LangDef *out)
 
 LangDef rubyGroupChoose(const QList<LangDef> &hits, const LangSpot &spot)
 {
+    if (rubyDeclared(spot))
+        return {};
     return rubyChoose(codeHits(hits), spot);
 }
 

@@ -115,12 +115,18 @@ LangDef defHere(const QList<LangDef> &hits, const LangSpot &spot)
     return {};
 }
 
+bool canCite(const LangDef &mine)
+{
+    return mine.found() && !rubyNamedStart(mine.signature);
+}
+
 LangDef mineAt(const LangSpot &spot)
 {
     const LangTune *tune = langTune(langFor(spot.path));
     if (!tune || !tune->use || !langSought(spot.root, spot.name))
         return {};
-    return defHere(langHits(spot.root, spot.name, tune->lang), spot);
+    const LangDef mine = defHere(langHits(spot.root, spot.name, tune->lang), spot);
+    return canCite(mine) ? mine : LangDef();
 }
 
 LangDef initUse(const LangSpot &spot, const LangDef &mine)
@@ -131,6 +137,22 @@ LangDef initUse(const LangSpot &spot, const LangDef &mine)
 }
 
 } // namespace
+
+bool rubyDeclared(const LangSpot &spot)
+{
+    if (spot.line < 1 || spot.name.isEmpty())
+        return false;
+    const QStringList lines = linesFor(spot.root, spot.path);
+    if (spot.line > lines.size())
+        return false;
+    QString name;
+    const QString &text = lines.at(spot.line - 1);
+    if (rubyDefName(text, &name) && name == spot.name)
+        return true;
+    if (!rubyTypeName(text, &name))
+        return false;
+    return name == spot.name || name.endsWith(QLatin1String("::") + spot.name);
+}
 
 QString moreUse(const LangSpot &spot)
 {

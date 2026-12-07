@@ -120,6 +120,8 @@ QString rubyGroupName(const QString &root, const QString &path, int line, int co
 QString rubyGroupSeek(const QString &root, const QString &path, int line, const QString &name);
 bool rubyGroupExtra(const LangSpot &spot, LangDef *out);
 LangDef rubyGroupChoose(const QList<LangDef> &hits, const LangSpot &spot);
+// True when this line declares that name as a def, class, or module.
+bool rubyDeclared(const LangSpot &spot);
 void rubyGroupNote(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out);
 void rubyWrap(LangDef *def, const QStringList &opens);
 void noteRuby(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out);
