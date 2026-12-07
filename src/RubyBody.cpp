@@ -120,11 +120,6 @@ bool rubyClosed(const QString &line)
     return endlessDef(line) || closedLine(line);
 }
 
-bool shutLine(const QString &text, const QString &signature)
-{
-    return closedLine(text) || (endlessDef(text) && !rubyAssignOpen(signature));
-}
-
 LangDef rubyAt(const QStringList &lines, int line, const QString &path)
 {
     const int sigEnd = rubySigEnd(lines, line);
@@ -134,6 +129,8 @@ LangDef rubyAt(const QStringList &lines, int line, const QString &path)
     def.line = line;
     def.comment = rubyComment(lines, line);
     def.signature = rubyJoin(lines, line, sigEnd);
-    def.body = shutLine(text, def.signature) ? QString() : takeBody(lines, indentOf(text), sigEnd);
+    def.body = closedLine(text) || (endlessDef(text) && !rubyAssignOpen(def.signature))
+                   ? QString()
+                   : takeBody(lines, indentOf(text), sigEnd);
     return def;
 }
