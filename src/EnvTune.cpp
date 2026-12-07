@@ -3,15 +3,20 @@
 
 #include "LangTune.hpp"
 
+#include <QRegularExpression>
+
 namespace {
 
 // ENV['KEY'], ENV["KEY"], ENV.fetch('KEY', ...), or ENV.fetch("KEY", ...).
 bool envCall(const QString &line, const QString &name)
 {
-    if (!line.contains(QLatin1String("ENV")))
-        return false;
-    return line.contains(QLatin1Char('\'') + name + QLatin1Char('\''))
-        || line.contains(QLatin1Char('"') + name + QLatin1Char('"'));
+    static const QRegularExpression re(
+        QStringLiteral(R"((?<!\w)ENV\s*(?:\[\s*|\.fetch\s*\(?\s*)(['"])([^'"]+)\1)"));
+    for (auto it = re.globalMatch(line); it.hasNext();) {
+        if (it.next().captured(2) == name)
+            return true;
+    }
+    return false;
 }
 
 LangDef pickEnv(const QList<LangDef> &uses, const QString &path, const QString &name)
