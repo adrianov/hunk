@@ -70,6 +70,19 @@ QAction *dirToggle(QMenu *menu, QTreeWidgetItem *hit, const QSet<QString> &fullD
 
 } // namespace
 
+void MainWindow::finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder)
+{
+    QAction *picked = menu->exec(m_tree->viewport()->mapToGlobal(pos));
+    if (!picked)
+        return;
+    if (picked->objectName() == QLatin1String("copyPath"))
+        QGuiApplication::clipboard()->setText(path);
+    else if (picked->objectName() == QLatin1String("dirToggle"))
+        toggleDirFiles(folder);
+    else if (picked->objectName() == QLatin1String("discard"))
+        takeDiscard(picked);
+}
+
 void MainWindow::filePathMenu(const QPoint &pos)
 {
     QTreeWidgetItem *hit = m_tree->itemAt(pos);
@@ -77,12 +90,11 @@ void MainWindow::filePathMenu(const QPoint &pos)
     if (path.isEmpty())
         return;
     QMenu menu(m_tree);
-    QAction *copy = menu.addAction(QStringLiteral("Copy Relative Path"));
     QString folder;
-    QAction *toggle = dirToggle(&menu, hit, m_fullDirs, &folder);
-    QAction *picked = menu.exec(m_tree->viewport()->mapToGlobal(pos));
-    if (picked == copy)
-        QGuiApplication::clipboard()->setText(path);
-    else if (picked && picked == toggle)
-        toggleDirFiles(folder);
+    menu.addAction(QStringLiteral("Copy Relative Path"))->setObjectName(QLatin1String("copyPath"));
+    if (QAction *toggle = dirToggle(&menu, hit, m_fullDirs, &folder))
+        toggle->setObjectName(QLatin1String("dirToggle"));
+    if (QAction *discard = discardMenuAction(&menu, pos))
+        discard->setObjectName(QLatin1String("discard"));
+    finishPathMenu(&menu, pos, path, folder);
 }

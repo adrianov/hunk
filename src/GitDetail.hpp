@@ -34,6 +34,10 @@ QString stampKey(DiffMode mode, const QString &baseRef, const QString &headRef, 
 bool reuseDiff(GitResult &result, DiffMode mode, const QString &baseRef, const QString &headRef, const QString &previous,
                bool quiet);
 void addUntracked(GitResult *result);
+// Put worktree and index paths back to `source`, or delete a path that is not in that revision.
+bool discardPaths(const QString &root, const QString &source, const QStringList &paths, QString *error);
+// Revision for Discard Changes, or empty when that action does not apply.
+QString discardSource(DiffMode mode, bool worktree, const QString &leftRev);
 bool fillMerge(GitResult &result, QStringList *args);
 void fillLast(GitResult &result, const QString &headShort, QStringList *args);
 void fillDocGaps(DiffDoc *doc, const GitResult &result);

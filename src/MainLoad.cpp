@@ -18,13 +18,6 @@
 #include <QStatusBar>
 #include <QTreeWidget>
 
-void MainWindow::reloadIfRangeChanged()
-{
-    if (m_base->currentText().trimmed() == m_appliedBase && m_head->currentText().trimmed() == m_appliedHead)
-        return;
-    reload(false);
-}
-
 void MainWindow::rememberRoot(const QString &root)
 {
     const bool switched = root != m_root;
@@ -90,6 +83,7 @@ void MainWindow::applyBases(const GitResult &result)
     const bool merge = static_cast<DiffMode>(m_mode->currentIndex()) == DiffMode::MergeRequest;
     m_base->setEnabled(merge);
     m_head->setEnabled(merge);
+    armDiscardRev(result);
 }
 
 void MainWindow::showLoadError(const GitResult &result)

@@ -173,3 +173,10 @@ void MainWindow::addRefBoxes(QToolBar *bar)
     watchRefFilter(m_base);
     watchRefFilter(m_head);
 }
+
+void MainWindow::reloadIfRangeChanged()
+{
+    if (m_base->currentText().trimmed() == m_appliedBase && m_head->currentText().trimmed() == m_appliedHead)
+        return;
+    reload(false);
+}

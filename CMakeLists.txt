@@ -116,6 +116,7 @@ add_executable(hunk
   src/MainFilePane.cpp
   src/MainDir.cpp
   src/MainPathMenu.cpp
+  src/MainDiscard.cpp
   src/MainTree.cpp
   src/MainHits.cpp
   src/MainHide.cpp
@@ -176,6 +177,7 @@ add_executable(hunk
   src/GitGrep.cpp
   src/GitStamp.cpp
   src/GitFresh.cpp
+  src/GitDiscard.cpp
   src/GitDrift.cpp
   src/GitRef.cpp
   src/GitRange.cpp

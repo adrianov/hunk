@@ -191,6 +191,11 @@ private:
     void pushNoteKeys();
     void selectTreeFile(int file);
     void filePathMenu(const QPoint &pos);
+    void armDiscardRev(const GitResult &result);
+    QAction *discardMenuAction(QMenu *menu, const QPoint &pos);
+    void takeDiscard(QAction *action);
+    void discardFiles(const QStringList &paths);
+    void finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder);
 
     GitRepo *m_git = nullptr;
     ReviewStore *m_store = nullptr;
@@ -237,6 +242,7 @@ private:
     QString m_appliedHead;
     QString m_appliedStamp;
     QString m_appliedDiff;
+    QString m_discardRev;
     QTimer m_watch;
     QTimer m_grep;
     QTimer m_dir;
