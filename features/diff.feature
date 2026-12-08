@@ -96,6 +96,14 @@ Feature: Diff view
     And I copy their relative paths
     Then the clipboard contains each path on its own line
 
+  Scenario: Discard changes to a file
+    Given an uncommitted or merge-request diff of "src/app.rb"
+    When I open the context menu on that file in the file list
+    And I choose "Discard Changes"
+    And I confirm Discard Changes
+    Then the worktree and index match the old side of that comparison for "src/app.rb"
+    And that file leaves the diff when it has no remaining changes
+
   Scenario: Show all files in a folder
     Given a diff with files under "src"
     When I open the context menu on the "src" folder in the file list

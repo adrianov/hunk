@@ -15,6 +15,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/MainAbout.cpp` — About dialog
 - `src/MainFilePane.cpp` — file list, name filter, content search, and the totals bar
 - `src/MainPathMenu.cpp` — copy relative paths, and show or hide every file in a folder
+- `src/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison
 - `src/MainDir.cpp` — open or close all files under a folder; lists and reads those files in the background (coalesced on watch like repository search hits). Cache stays until a new listing arrives; unchanged mtimes skip a re-read
 - `src/MainTree.cpp` — folder tree, and a repository search when the changeset has no match
 - `src/MainHits.cpp` — repository files listed when a name filter or content search misses the changeset
@@ -74,6 +75,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/GitGrep.cpp` — background search for repository files by path name or text, and listing files in a folder
 - `src/GitStamp.cpp` — head, worktree status, refs state, one list of untracked paths and their times, resolved base, and ignored directories
 - `src/GitFresh.cpp` — a new file that is not committed yet, listed with uncommitted changes
+- `src/GitDiscard.cpp` — discard-source revision for the current mode, and put selected paths back to it or delete paths it lacks
 - `src/GitDrift.cpp` — whether local main or master is ahead or behind origin
 - `src/GitRef.cpp` — mtime of refs and packed-refs
 - `src/GitRange.cpp` — merge-request range
