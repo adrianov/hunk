@@ -7,13 +7,8 @@
 
 namespace {
 
-bool mixinHit(const QString &root, const LangDef &use, const LangDef &def, const QString &name)
+bool soleDef(const QString &root, const LangDef &def, const QString &name)
 {
-    if (name.isEmpty() || name.at(0).isUpper() || def.owner.isEmpty())
-        return false;
-    langEnsure(root, def.owner);
-    if (rubyHosts(def.owner).isEmpty() || rubyForeignCall(use.signature, name, def.owner))
-        return false;
     for (const LangDef &hit : langHits(root, name, Lang::Ruby)) {
         if (defSig(hit) && (hit.path != def.path || hit.line != def.line))
             return false;
@@ -21,9 +16,22 @@ bool mixinHit(const QString &root, const LangDef &use, const LangDef &def, const
     return true;
 }
 
+LangDef pickMix(const QList<LangDef> &uses, const QString &owner, const QString &name)
+{
+    LangDef spec;
+    for (const LangDef &use : uses) {
+        if (rubyForeignCall(use.signature, name, owner))
+            continue;
+        if (!rubySpecPath(use.path))
+            return use;
+        if (!spec.found())
+            spec = use;
+    }
+    return spec;
+}
+
 } // namespace
 
-// From a local's assignment (or block parameter), the first later use in that method.
 LangDef rubyLocalUse(const LangSpot &spot)
 {
     const int bind = rubyLocalBind(spot);
@@ -45,14 +53,10 @@ LangDef rubyLocalUse(const LangSpot &spot)
 // Sole method on a module that is include/prepend'd — e.g. Exchangable#order_volume → ask.order_volume.
 LangDef rubyMixUse(const QString &root, const QList<LangDef> &uses, const LangDef &def, const QString &name)
 {
-    LangDef spec;
-    for (const LangDef &use : uses) {
-        if (!mixinHit(root, use, def, name))
-            continue;
-        if (!rubySpecPath(use.path))
-            return use;
-        if (!spec.found())
-            spec = use;
-    }
-    return spec;
+    if (name.isEmpty() || name.at(0).isUpper() || def.owner.isEmpty())
+        return {};
+    langEnsure(root, def.owner);
+    if (rubyHosts(def.owner).isEmpty() || !soleDef(root, def, name))
+        return {};
+    return pickMix(uses, def.owner, name);
 }
