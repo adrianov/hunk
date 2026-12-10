@@ -452,6 +452,7 @@ Feature: Diff view
     And a short class name such as CatalogSource.model counts
     And a bare call in the same module counts
     And a bare call in a module that also defines that method counts, such as Caching::Base calling cache_init_params
+    And a sole method on a concern counts, such as Exchangable#order_volume opening ask.order_volume
     And a callback such as "validate :possibility_creating_admin_user_with_roles" counts
     And the same holds for before_action, after_save, helper_method, and private :name
     And a method written as "memoize def cart_items" opens from "cart_items.filter_map"
