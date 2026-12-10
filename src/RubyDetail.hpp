@@ -142,6 +142,8 @@ QStringList rubyMixed(const QString &tail);
 void rubyAddHost(const QString &module, const QString &host);
 void rubyResetMix();
 QStringList rubyHosts(const QString &module);
+// Best use of a sole concern method through include/prepend hosts, or empty.
+LangDef rubyMixUse(const QString &root, const QList<LangDef> &uses, const LangDef &def, const QString &name);
 bool rubyAssigned(const QString &line, const QString &name);
 bool rubyBlockArg(const QString &line, const QString &name);
 bool rubyBareName(const QString &line, const QString &name);

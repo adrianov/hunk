@@ -72,6 +72,7 @@ add_library(hunk_core STATIC
   src/RubySuper.cpp
   src/RubyMix.cpp
   src/RubyHost.cpp
+  src/RubyCiteMix.cpp
   src/RubyScope.cpp
   src/RubyNest.cpp
   src/RubyLocal.cpp
