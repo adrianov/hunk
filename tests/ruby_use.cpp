@@ -52,6 +52,15 @@ void testClassUse(const QString &root)
     CHECK(use.line == 1);
 }
 
+void testConcernUse(const QString &root)
+{
+    const LangSpot spot = spotAt(root, "app/models/concerns/exchangable.rb", 2, "order_volume");
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.path == QLatin1String("app/interactors/ex_matching/match.rb"));
+    CHECK(use.signature.contains(QLatin1String("ask.order_volume")));
+}
+
 void testBareUse(const QString &root)
 {
     const LangSpot spot = spotAt(root, "app/models/concerns/order_history.rb", 5, "status_change_context");
@@ -59,6 +68,7 @@ void testBareUse(const QString &root)
     const LangDef use = lookupUse(spot);
     CHECK(use.line == 3);
     CHECK(use.signature.contains(QLatin1String("context: status_change_context")));
+    testConcernUse(root);
 }
 
 void testShortUse(const QString &root)
@@ -105,7 +115,26 @@ void putHistory(const QString &root)
                           "    Current.status_change_context\n"
                           "  end\n"
                           "end\n";
+    const char *concern = "module Exchangable\n"
+                          "  def order_volume(currency = nil)\n"
+                          "    converted_volume(currency)\n"
+                          "  end\n"
+                          "end\n";
+    const char *host = "class Exchanger\n"
+                       "  include Exchangable\n"
+                       "end\n";
+    const char *match = "module ExMatching\n"
+                        "  class Match\n"
+                        "    def call\n"
+                        "      ask.order_volume(currency)\n"
+                        "    end\n"
+                        "  end\n"
+                        "end\n";
     CHECK(putFile(root, "app/models/concerns/order_history.rb", history));
+    CHECK(putFile(root, "app/models/concerns/exchangable.rb", concern));
+    CHECK(putFile(root, "app/models/exchanger.rb", host));
+    CHECK(putFile(root, "app/interactors/ex_matching/match.rb", match));
+    CHECK(putFile(root, "app/other_volume.rb", "Other.order_volume(1)\n"));
 }
 
 void putModel(const QString &root)
