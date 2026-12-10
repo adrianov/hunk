@@ -43,6 +43,16 @@ LangSpot spotAt(const QString &root, const char *path, int line, const char *nam
     return spot;
 }
 
+void testCallUse(const QString &root)
+{
+    const LangSpot spot = spotAt(root, "app/services/badges/add_price.rb", 2, "call");
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.line == 2
+          && use.signature.contains(QLatin1String(
+              "Badges::AddPrice.call(\n    badges: badges,\n    discount: discount\n  )")));
+}
+
 void testClassUse(const QString &root)
 {
     const LangSpot spot = spotAt(root, "lib/telemetry/metrics/counter.rb", 1, "Telemetry::Metrics::Counter");
@@ -87,6 +97,7 @@ void testMethodUse(const QString &root)
     CHECK(use.path == QLatin1String("app/record.rb"));
     CHECK(use.line == 2);
     CHECK(use.signature.contains(QLatin1String(".add")));
+    testCallUse(root);
 }
 
 void testInitMore(const QString &root)
@@ -152,6 +163,23 @@ void putModel(const QString &root)
     CHECK(putFile(root, "spec/services/products/catalog_source_spec.rb", sourceSpec));
 }
 
+void putCall(const QString &root)
+{
+    CHECK(putFile(root, "app/services/badges/add_price.rb",
+                  "class Badges::AddPrice\n"
+                  "  def self.call(...) = new(...).call\n"
+                  "  def call\n"
+                  "  end\n"
+                  "end\n"));
+    CHECK(putFile(root, "app/services/badges/build.rb",
+                  "def build\n"
+                  "  Badges::AddPrice.call(\n"
+                  "    badges: badges,\n"
+                  "    discount: discount\n"
+                  "  )\n"
+                  "end\n"));
+}
+
 void putCounter(const QString &root)
 {
     const char *counter = "class Telemetry::Metrics::Counter\n"
@@ -168,6 +196,7 @@ void putCounter(const QString &root)
     CHECK(putFile(root, "app/record.rb", record));
     CHECK(putFile(root, "spec/counter_spec.rb", spec));
     CHECK(putFile(root, "app/other.rb", other));
+    putCall(root);
 }
 
 } // namespace
