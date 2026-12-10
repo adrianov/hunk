@@ -111,6 +111,13 @@ int rubySigEnd(const QStringList &lines, int line)
     return qMax(heredocEnd(lines, line), nestEnd(lines, line));
 }
 
+int rubyUseEnd(const QStringList &lines, int line)
+{
+    if (line < 1 || line > lines.size() || parenDelta(lines.at(line - 1)) <= 0)
+        return line;
+    return rubySigEnd(lines, line);
+}
+
 QString rubyJoin(const QStringList &lines, int first, int last)
 {
     return lines.mid(first - 1, last - first + 1).join(QLatin1Char('\n'));

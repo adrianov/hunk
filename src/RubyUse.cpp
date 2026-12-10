@@ -137,7 +137,7 @@ void rubyUses(const QStringList &lines, const QString &path, const QStringList &
             LangDef use;
             use.path = path;
             use.line = line;
-            use.signature = text;
+            use.signature = rubyJoin(lines, line, rubyUseEnd(lines, line));
             // Owner field holds :: lines for cite ranking only; the popup shows signature alone.
             use.owner = scopes;
             (*out)[name].append(use);

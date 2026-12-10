@@ -60,6 +60,8 @@ void rubyConstDef(const QString &owner, const QString &name, QHash<QString, QLis
 QStringList rubyLines(const QString &text);
 QString rubyComment(const QStringList &lines, int line);
 int rubySigEnd(const QStringList &lines, int line);
+// Last line of a use that opens nesting on `line`, or `line` when that line is complete.
+int rubyUseEnd(const QStringList &lines, int line);
 QString rubyJoin(const QStringList &lines, int first, int last);
 LangDef rubyAt(const QStringList &lines, int line, const QString &path);
 bool rubyClosed(const QString &line);
