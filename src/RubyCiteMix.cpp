@@ -32,6 +32,7 @@ LangDef pickMix(const QList<LangDef> &uses, const QString &owner, const QString 
 
 } // namespace
 
+// From a local's assignment (or block parameter), the first later use in that method.
 LangDef rubyLocalUse(const LangSpot &spot)
 {
     const int bind = rubyLocalBind(spot);
