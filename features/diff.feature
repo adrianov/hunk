@@ -406,6 +406,7 @@ Feature: Diff view
     When I hover that method's definition
     Then a popup shows a call to that method
     And that call is in the application when one exists, not a spec
+    And a call such as "Badges::AddPriceFromPricePriority.call(" shows every argument through the closing parenthesis
     When I hover a call such as ".zero_out" before its method is written
     And "def self.zero_out" is added and the diff reloads
     Then hovering or Command-clicking ".zero_out" opens that method
