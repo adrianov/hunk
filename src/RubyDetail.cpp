@@ -165,3 +165,11 @@ RubyBound rubyBound(const LangSpot &spot)
     bound.last = methodLast(bound.lines, bound.opened);
     return bound;
 }
+
+bool rubyNameHit(const QString &line, int at, const QString &name)
+{
+    if (!rubyWordHit(line, at, name))
+        return false;
+    const int end = at + name.size();
+    return end >= line.size() || (line.at(end) != QLatin1Char('?') && line.at(end) != QLatin1Char('!'));
+}

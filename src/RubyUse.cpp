@@ -5,12 +5,11 @@
 
 namespace {
 
-bool nameHit(const QString &line, int at, const QString &name)
+// 'http.response…' starts a string, not a method call.
+bool quotedMethod(const QString &line, int at, const QString &name)
 {
-    if (!rubyWordHit(line, at, name))
-        return false;
-    const int end = at + name.size();
-    return end >= line.size() || (line.at(end) != QLatin1Char('?') && line.at(end) != QLatin1Char('!'));
+    return name.at(0).isLower() && at > 0
+        && (line.at(at - 1) == QLatin1Char('\'') || line.at(at - 1) == QLatin1Char('"'));
 }
 
 bool nameAt(const QString &line, const QString &name)
@@ -20,7 +19,8 @@ bool nameAt(const QString &line, const QString &name)
         const int at = line.indexOf(name, from);
         if (at < 0)
             return false;
-        if (nameHit(line, at, name))
+        // Skip 'http.response…' / "http…" so method cites need a real call on the line.
+        if (rubyNameHit(line, at, name) && !quotedMethod(line, at, name))
             return true;
         from = at + qMax(1, name.size());
     }
@@ -52,7 +52,7 @@ bool callHere(const QString &line, const QString &name)
         const int at = line.indexOf(name, from);
         if (at < 0)
             return false;
-        if (nameHit(line, at, name) && !marked(line, at, at + name.size()))
+        if (rubyNameHit(line, at, name) && !quotedMethod(line, at, name) && !marked(line, at, at + name.size()))
             return true;
         from = at + qMax(1, name.size());
     }
@@ -64,23 +64,6 @@ bool hideConst(const QString &line)
     const int at = rubySkip(line, 0);
     return line.mid(at).startsWith(QLatin1String("private_constant"))
         || line.mid(at).startsWith(QLatin1String("public_constant"));
-}
-
-QString receiverAt(const QString &line, int at)
-{
-    if (at < 1 || line.at(at - 1) != QLatin1Char('.'))
-        return {};
-    int start = at - 1;
-    while (start > 0 && rubyWordChar(line.at(start - 1)))
-        --start;
-    return line.mid(start, at - 1 - start);
-}
-
-bool ownReceiver(const QString &receiver, const QString &owner)
-{
-    if (receiver.isEmpty() || !receiver.at(0).isUpper())
-        return true;
-    return rubyOwns(owner, receiver);
 }
 
 bool keptUse(const QString &line, const QString &name)
@@ -103,26 +86,6 @@ QString scopeText(const QStringList &lines)
 }
 
 } // namespace
-
-bool rubyForeignCall(const QString &line, const QString &name, const QString &owner)
-{
-    int from = 0;
-    bool foreign = false;
-    while (from < line.size()) {
-        const int at = line.indexOf(name, from);
-        if (at < 0)
-            return foreign;
-        if (!nameHit(line, at, name)) {
-            from = at + 1;
-            continue;
-        }
-        if (ownReceiver(receiverAt(line, at), owner))
-            return false;
-        foreign = true;
-        from = at + name.size();
-    }
-    return foreign;
-}
 
 void rubyUses(const QStringList &lines, const QString &path, const QStringList &names, QHash<QString, QList<LangDef>> *out)
 {

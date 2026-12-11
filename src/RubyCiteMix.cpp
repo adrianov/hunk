@@ -44,7 +44,44 @@ bool bareCall(const QString &line, const QString &name)
     return false;
 }
 
+QString receiverAt(const QString &line, int at)
+{
+    if (at < 1 || line.at(at - 1) != QLatin1Char('.'))
+        return {};
+    int start = at - 1;
+    while (start > 0 && rubyWordChar(line.at(start - 1)))
+        --start;
+    return line.mid(start, at - 1 - start);
+}
+
+bool ownReceiver(const QString &receiver, const QString &owner)
+{
+    if (receiver.isEmpty() || !receiver.at(0).isUpper())
+        return true;
+    return rubyOwns(owner, receiver);
+}
+
 } // namespace
+
+bool rubyForeignCall(const QString &line, const QString &name, const QString &owner)
+{
+    int from = 0;
+    bool foreign = false;
+    while (from < line.size()) {
+        const int at = line.indexOf(name, from);
+        if (at < 0)
+            return foreign;
+        if (!rubyNameHit(line, at, name)) {
+            from = at + 1;
+            continue;
+        }
+        if (ownReceiver(receiverAt(line, at), owner))
+            return false;
+        foreign = true;
+        from = at + name.size();
+    }
+    return foreign;
+}
 
 // Mixin hook: bare call in a mixed-in module that also defines this method, such as
 // Caching::Base calling cache_init_params for a class that prepends it.

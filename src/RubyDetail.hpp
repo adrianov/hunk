@@ -13,6 +13,8 @@ int rubySkip(const QString &line, int at);
 bool rubyWordChar(QChar ch);
 int rubyWordEnd(const QString &text, int at);
 bool rubyWordHit(const QString &line, int at, const QString &name);
+// Word hit that is not a longer method such as name? / name!.
+bool rubyNameHit(const QString &line, int at, const QString &name);
 bool rubyEndLine(const QString &line);
 int rubyIndent(const QString &line);
 bool rubyWord(const QString &line, int at, QString *word, int *next);
