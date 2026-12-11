@@ -122,6 +122,61 @@ void checkConstUse(const QString &root)
     CHECK(use.signature.contains(QLatin1String("SIZES.include?")) && use.body.isEmpty());
 }
 
+void putCacheClash(const QString &root, const char *client)
+{
+    CHECK(putFile(root, "app/services/time_slots/client.rb", client));
+    CHECK(putFile(root, "app/controllers/api/v1/personalised_products_controller.rb",
+                  "class PersonalisedProductsController\n"
+                  "  def show = Rails.cache.fetch(cache_key)\n"
+                  "  def cache_key = [user_id]\n"
+                  "end\n"));
+}
+
+LangSpot cacheSpot(const QString &root, int line)
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/services/time_slots/client.rb");
+    spot.line = line;
+    spot.name = QLatin1String("cache_key");
+    return spot;
+}
+
+void checkForeignQuiet(const QString &root)
+{
+    putCacheClash(root, "module TimeSlots\n"
+                        "  class Client\n"
+                        "    def cache_key = [shop_number.to_s, receive_by]\n"
+                        "  end\n"
+                        "end\n");
+    forgetLang();
+    warmLang(root);
+    const LangSpot spot = cacheSpot(root, 3);
+    CHECK(!lookupDef(spot).found());
+    CHECK(!lookupUse(spot).found());
+}
+
+void checkForeignOwned(const QString &root)
+{
+    putCacheClash(root, "module TimeSlots\n"
+                        "  class Client\n"
+                        "    def fetch = Rails.cache.fetch(cache_key)\n"
+                        "    def cache_key = [shop_number.to_s, receive_by]\n"
+                        "  end\n"
+                        "end\n");
+    forgetLang();
+    warmLang(root);
+    const LangSpot spot = cacheSpot(root, 4);
+    CHECK(!lookupDef(spot).found());
+    CHECK(lookupUse(spot).path == spot.path && lookupUse(spot).line == 3);
+}
+
+void checkForeignHooks(const QString &root)
+{
+    checkForeignQuiet(root);
+    checkForeignOwned(root);
+}
+
 } // namespace
 
 int rubyHookTests()
@@ -134,5 +189,6 @@ int rubyHookTests()
     checkCallback(dir.path());
     checkParenDef(dir.path());
     checkConstUse(dir.path());
+    checkForeignHooks(dir.path());
     return g_fails;
 }
