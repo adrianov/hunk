@@ -171,10 +171,40 @@ void checkForeignOwned(const QString &root)
     CHECK(lookupUse(spot).path == spot.path && lookupUse(spot).line == 3);
 }
 
+void checkDefDrift(const QString &root)
+{
+    CHECK(putFile(root, "app/services/time_slots/http.rb",
+                  "module TimeSlots\n"
+                  "  class Client\n"
+                  "    def call\n"
+                  "      http.get('/slots')\n"
+                  "    end\n"
+                  "    def other\n"
+                  "      1\n"
+                  "    end\n"
+                  "    def http\n"
+                  "      HTTP.timeout(1)\n"
+                  "    end\n"
+                  "  end\n"
+                  "end\n"));
+    forgetLang();
+    warmLang(root);
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/services/time_slots/http.rb");
+    spot.name = QLatin1String("http");
+    spot.line = 6;
+    spot.onDef = true;
+    CHECK(!lookupDef(spot).found());
+    CHECK(lookupUse(spot).line == 4);
+    CHECK(lookupUse(spot).signature.contains(QLatin1String("http.get")));
+}
+
 void checkForeignHooks(const QString &root)
 {
     checkForeignQuiet(root);
     checkForeignOwned(root);
+    checkDefDrift(root);
 }
 
 } // namespace
