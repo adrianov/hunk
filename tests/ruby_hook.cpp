@@ -171,6 +171,17 @@ void checkForeignOwned(const QString &root)
     CHECK(lookupUse(spot).path == spot.path && lookupUse(spot).line == 3);
 }
 
+LangSpot httpSpot(const QString &root, const char *path, int line)
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String(path);
+    spot.name = QLatin1String("http");
+    spot.line = line;
+    spot.onDef = true;
+    return spot;
+}
+
 void checkDefDrift(const QString &root)
 {
     CHECK(putFile(root, "app/services/time_slots/http.rb",
@@ -189,15 +200,43 @@ void checkDefDrift(const QString &root)
                   "end\n"));
     forgetLang();
     warmLang(root);
-    LangSpot spot;
-    spot.root = root;
-    spot.path = QLatin1String("app/services/time_slots/http.rb");
-    spot.name = QLatin1String("http");
-    spot.line = 6;
-    spot.onDef = true;
+    const LangSpot spot = httpSpot(root, "app/services/time_slots/http.rb", 6);
     CHECK(!lookupDef(spot).found());
     CHECK(lookupUse(spot).line == 4);
     CHECK(lookupUse(spot).signature.contains(QLatin1String("http.get")));
+}
+
+void putStringClash(const QString &root)
+{
+    QFile::remove(QDir(root).filePath(QLatin1String("app/services/time_slots/http.rb")));
+    CHECK(putFile(root, "app/services/time_slots/client.rb",
+                  "module TimeSlots\n"
+                  "  class Client\n"
+                  "    def call\n"
+                  "      http.get('/slots')\n"
+                  "    end\n"
+                  "    def http\n"
+                  "      HTTP\n"
+                  "    end\n"
+                  "  end\n"
+                  "end\n"));
+    CHECK(putFile(root, "lib/telemetry/instrumentation/aws_sdk/handler.rb",
+                  "module Aws::Client\n"
+                  "  def call\n"
+                  "    { 'http.response.status_code' => context.http_response.status_code }\n"
+                  "  end\n"
+                  "end\n"));
+}
+
+void checkStringNotUse(const QString &root)
+{
+    putStringClash(root);
+    forgetLang();
+    warmLang(root);
+    const LangSpot spot = httpSpot(root, "app/services/time_slots/client.rb", 6);
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.path == spot.path && use.signature.contains(QLatin1String("http.get")));
 }
 
 void checkForeignHooks(const QString &root)
@@ -205,6 +244,7 @@ void checkForeignHooks(const QString &root)
     checkForeignQuiet(root);
     checkForeignOwned(root);
     checkDefDrift(root);
+    checkStringNotUse(root);
 }
 
 } // namespace
