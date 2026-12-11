@@ -4,7 +4,6 @@
 #include "DiffCanvas.hpp"
 
 #include "DiffPopup.hpp"
-#include "LangDef.hpp"
 #include "LangTune.hpp"
 
 #include <QCursor>
@@ -17,6 +16,17 @@ LangDef defOrUse(const LangSpot &spot)
 {
     const LangDef def = lookupDef(spot);
     return def.found() ? def : lookupUse(spot);
+}
+
+QString seekName(const LangSpot &spot)
+{
+    return langSeek(spot.root, spot.path, spot.line, spot.name);
+}
+
+bool sameHover(const LangSpot &left, const LangSpot &right)
+{
+    return left.name == right.name && left.path == right.path && left.line == right.line
+        && left.receiver == right.receiver && left.onDef == right.onDef;
 }
 
 } // namespace
@@ -46,7 +56,7 @@ bool DiffCanvas::seekBusy(const QString &name) const
 void DiffCanvas::afterSeek(const QString &name)
 {
     m_seeking.remove(name);
-    if (m_defWait && langSeek(m_root, m_defPath, m_defLine, m_defName) == name && !m_defTimer.isActive())
+    if (m_defWait && seekName(m_defSpot) == name && !m_defTimer.isActive())
         showDef();
     finishJump();
 }
@@ -67,7 +77,7 @@ void DiffCanvas::seek(const QString &name)
 
 bool DiffCanvas::awaitSeek()
 {
-    const QString name = langSeek(m_root, m_defPath, m_defLine, m_defName);
+    const QString name = seekName(m_defSpot);
     if (name.isEmpty() || langSought(m_root, name))
         return false;
     m_defWait = true;
@@ -101,12 +111,7 @@ bool DiffCanvas::overDef() const
 
 void DiffCanvas::clearDef()
 {
-    m_defName.clear();
-    m_defPath.clear();
-    m_defLine = 0;
-    m_defColumn = 0;
-    m_defReceiver.clear();
-    m_defOnDef = false;
+    m_defSpot = {};
     m_defWait = false;
 }
 
@@ -139,27 +144,19 @@ void DiffCanvas::stopDef()
     m_defHide.stop();
     clearDef();
     m_link.clear();
-    m_jumpName.clear();
-    m_jumpOnDef = false;
+    m_jumpSpot = {};
     if (m_defPopup)
         m_defPopup->hide();
 }
 
-void DiffCanvas::keepDef(const QString &name, const QString &path, int line, int column, const QString &receiver,
-                         bool onDef)
+void DiffCanvas::keepDef(const LangSpot &spot)
 {
-    if (name == m_defName && path == m_defPath && line == m_defLine && receiver == m_defReceiver
-        && onDef == m_defOnDef) {
+    if (sameHover(spot, m_defSpot)) {
         m_defHide.stop();
         return;
     }
     m_defHide.stop();
-    m_defName = name;
-    m_defPath = path;
-    m_defLine = line;
-    m_defColumn = column;
-    m_defReceiver = receiver;
-    m_defOnDef = onDef;
+    m_defSpot = spot;
     if (m_defPopup)
         m_defPopup->hide();
     m_defTimer.start();
@@ -178,7 +175,7 @@ void DiffCanvas::hoverDef(int x, int y)
         dropDef();
         return;
     }
-    keepDef(name, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, receiver, onDef);
+    keepDef(defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef));
 }
 
 DefPopup *DiffCanvas::ensurePopup()
@@ -201,21 +198,19 @@ void DiffCanvas::showDef()
 {
     if (overDef())
         return;
-    if (m_defName.isEmpty() || m_root.isEmpty()) {
+    if (m_defSpot.name.isEmpty() || m_root.isEmpty()) {
         m_defWait = false;
         return;
     }
     if (awaitSeek())
         return;
-    const LangDef def =
-        defOrUse(defSpot(m_root, m_defPath, m_defLine, m_defColumn, m_defName, m_defReceiver, m_defOnDef));
+    const LangDef def = defOrUse(m_defSpot);
     m_defWait = false;
     if (def.found()) {
-        ensurePopup()->present(def, m_mono, QCursor::pos(), m_defPath);
+        ensurePopup()->present(def, m_mono, QCursor::pos(), m_defSpot.path);
         followHand();
         return;
     }
     if (m_defPopup)
         m_defPopup->hide();
 }
-

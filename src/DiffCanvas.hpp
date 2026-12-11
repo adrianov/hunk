@@ -6,6 +6,7 @@
 #include "DiffDoc.hpp"
 #include "DiffFold.hpp"
 #include "DiffPopup.hpp"
+#include "LangDef.hpp"
 
 #include <QAbstractScrollArea>
 #include <QSet>
@@ -152,23 +153,19 @@ private:
     void afterSeek(const QString &name);
     bool seekBusy(const QString &name) const;
     bool awaitSeek();
-    bool deferJump(const QString &name, const QString &path, int line, int column, const QString &receiver,
-                   bool onDef);
+    bool deferJump(const LangSpot &spot);
     void armHover();
     void onScroll();
     QString methodName(int file, int row, bool old, int column, int *line, QString *receiver,
                        bool *onDef = nullptr) const;
     QString linkPath(const TextMark &hit) const;
     void hoverDef(int x, int y);
-    void keepDef(const QString &name, const QString &path, int line, int column, const QString &receiver,
-                 bool onDef);
+    void keepDef(const LangSpot &spot);
     void showDef();
     bool jumpMod(Qt::KeyboardModifiers mods) const;
     void chooseDef(int x, int y);
-    bool openSpot(const QString &path, int line, int column, const QString &name, const QString &receiver,
-                  bool onDef);
-    void holdJump(const QString &name, const QString &path, int line, int column, const QString &receiver,
-                  bool onDef);
+    bool openSpot(const LangSpot &spot);
+    void holdJump(const LangSpot &spot);
     void finishJump();
     bool mouseEvent(QEvent *event);
     void clearDef();
@@ -297,21 +294,11 @@ private:
     int m_hoverRow = -1;
     QTimer m_defTimer;
     QTimer m_defHide;
-    QString m_defName;
+    LangSpot m_defSpot;
     QSet<QString> m_seeking;
-    QString m_defPath;
-    int m_defLine = 0;
-    int m_defColumn = 0;
-    QString m_defReceiver;
-    bool m_defOnDef = false;
     bool m_defWait = false;
     QString m_link;
-    QString m_jumpName;
-    QString m_jumpPath;
-    int m_jumpLine = 0;
-    int m_jumpColumn = 0;
-    QString m_jumpReceiver;
-    bool m_jumpOnDef = false;
+    LangSpot m_jumpSpot;
     QWidget *m_defPopup = nullptr;
     int m_checkFile = -1;
     int m_lastFile = -1;
