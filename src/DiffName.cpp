@@ -40,7 +40,8 @@ QString ledReceiver(const QString &root, const QString &path, int line, int colu
 
 } // namespace
 
-QString DiffCanvas::methodName(int file, int row, bool old, int column, int *line, QString *receiver) const
+QString DiffCanvas::methodName(int file, int row, bool old, int column, int *line, QString *receiver,
+                               bool *onDef) const
 {
     const FileDiff &fileDiff = m_doc.files.at(file);
     const DiffRow &lineRow = fileDiff.rows.at(row);
@@ -53,5 +54,7 @@ QString DiffCanvas::methodName(int file, int row, bool old, int column, int *lin
         name = rubyGroupName(m_root, path, *line, column);
     if (receiver)
         *receiver = ledReceiver(m_root, path, *line, column, name, text, dotReceiver(text, spans, column));
+    if (onDef)
+        *onDef = rubyLineDeclares(text, name);
     return name;
 }

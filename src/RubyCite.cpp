@@ -94,13 +94,29 @@ bool canCite(const LangDef &mine)
     return mine.found() && !rubyNamedStart(mine.signature);
 }
 
+// Sole citeable def in this file when the visible def line and the index line disagree.
+LangDef pathMine(const QList<LangDef> &hits, const QString &path)
+{
+    LangDef found;
+    for (const LangDef &hit : hits) {
+        if (hit.path != path || !defSig(hit) || !canCite(hit))
+            continue;
+        if (found.found())
+            return {};
+        found = hit;
+    }
+    return found;
+}
+
 LangDef mineAt(const LangSpot &spot)
 {
     const LangTune *tune = langTune(langFor(spot.path));
     if (!tune || !tune->use || !langSought(spot.root, spot.name))
         return {};
-    const LangDef mine = defHere(langHits(spot.root, spot.name, tune->lang), spot);
-    return canCite(mine) ? mine : LangDef();
+    const QList<LangDef> hits = langHits(spot.root, spot.name, tune->lang);
+    if (const LangDef mine = defHere(hits, spot); canCite(mine))
+        return mine;
+    return spot.onDef ? pathMine(hits, spot.path) : LangDef();
 }
 
 LangDef initUse(const LangSpot &spot, const LangDef &mine)
@@ -112,20 +128,28 @@ LangDef initUse(const LangSpot &spot, const LangDef &mine)
 
 } // namespace
 
+bool rubyLineDeclares(const QString &text, const QString &name)
+{
+    if (name.isEmpty())
+        return false;
+    QString found;
+    if (rubyDefName(text, &found) && found == name)
+        return true;
+    if (!rubyTypeName(text, &found))
+        return false;
+    return found == name || found.endsWith(QLatin1String("::") + name);
+}
+
 bool rubyDeclared(const LangSpot &spot)
 {
+    if (spot.onDef)
+        return true;
     if (spot.line < 1 || spot.name.isEmpty())
         return false;
     const QStringList lines = linesFor(spot.root, spot.path);
     if (spot.line > lines.size())
         return false;
-    QString name;
-    const QString &text = lines.at(spot.line - 1);
-    if (rubyDefName(text, &name) && name == spot.name)
-        return true;
-    if (!rubyTypeName(text, &name))
-        return false;
-    return name == spot.name || name.endsWith(QLatin1String("::") + spot.name);
+    return rubyLineDeclares(lines.at(spot.line - 1), spot.name);
 }
 
 QString moreUse(const LangSpot &spot)

@@ -123,6 +123,7 @@ QString rubyGroupSeek(const QString &root, const QString &path, int line, const 
 bool rubyGroupExtra(const LangSpot &spot, LangDef *out);
 LangDef rubyGroupChoose(const QList<LangDef> &hits, const LangSpot &spot);
 // True when this line declares that name as a def, class, or module.
+bool rubyLineDeclares(const QString &text, const QString &name);
 bool rubyDeclared(const LangSpot &spot);
 void rubyGroupNote(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out);
 void rubyWrap(LangDef *def, const QStringList &opens);

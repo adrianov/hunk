@@ -26,6 +26,7 @@ struct LangDef {
 };
 
 // One name under the cursor. `line` is the source line, `column` the character on that line.
+// `onDef` is set when the visible diff line declares that name (def / class / module).
 struct LangSpot {
     QString root;
     QString path;
@@ -33,6 +34,7 @@ struct LangSpot {
     int column = 0;
     QString name;
     QString receiver;
+    bool onDef = false;
 };
 
 // Definition of the name at `spot`, or an empty result when that language has none.
@@ -42,7 +44,7 @@ LangDef lookupUse(const LangSpot &spot);
 // Another name to index before `lookupUse`, such as the class for `initialize`.
 QString moreUse(const LangSpot &spot);
 LangSpot defSpot(const QString &root, const QString &path, int line, int column, const QString &name,
-                 const QString &receiver = {});
+                 const QString &receiver = {}, bool onDef = false);
 // Remembers the project root. A new root clears every language cache. `done` runs on `watch`.
 void warmLang(const QString &root, QPointer<QObject> watch = {}, std::function<void()> done = {});
 // Drops every found name, so a definition added or moved since is found on the next hover.

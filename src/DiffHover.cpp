@@ -106,6 +106,7 @@ void DiffCanvas::clearDef()
     m_defLine = 0;
     m_defColumn = 0;
     m_defReceiver.clear();
+    m_defOnDef = false;
     m_defWait = false;
 }
 
@@ -139,14 +140,16 @@ void DiffCanvas::stopDef()
     clearDef();
     m_link.clear();
     m_jumpName.clear();
-    m_jumpReceiver.clear();
+    m_jumpOnDef = false;
     if (m_defPopup)
         m_defPopup->hide();
 }
 
-void DiffCanvas::keepDef(const QString &name, const QString &path, int line, int column, const QString &receiver)
+void DiffCanvas::keepDef(const QString &name, const QString &path, int line, int column, const QString &receiver,
+                         bool onDef)
 {
-    if (name == m_defName && path == m_defPath && line == m_defLine && receiver == m_defReceiver) {
+    if (name == m_defName && path == m_defPath && line == m_defLine && receiver == m_defReceiver
+        && onDef == m_defOnDef) {
         m_defHide.stop();
         return;
     }
@@ -156,6 +159,7 @@ void DiffCanvas::keepDef(const QString &name, const QString &path, int line, int
     m_defLine = line;
     m_defColumn = column;
     m_defReceiver = receiver;
+    m_defOnDef = onDef;
     if (m_defPopup)
         m_defPopup->hide();
     m_defTimer.start();
@@ -167,12 +171,14 @@ void DiffCanvas::hoverDef(int x, int y)
     m_link = linkPath(hit);
     int line = 0;
     QString receiver;
-    const QString name = hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver) : QString();
+    bool onDef = false;
+    const QString name =
+        hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver, &onDef) : QString();
     if (name.isEmpty() || line <= 0 || m_root.isEmpty()) {
         dropDef();
         return;
     }
-    keepDef(name, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, receiver);
+    keepDef(name, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, receiver, onDef);
 }
 
 DefPopup *DiffCanvas::ensurePopup()
@@ -201,7 +207,8 @@ void DiffCanvas::showDef()
     }
     if (awaitSeek())
         return;
-    const LangDef def = defOrUse(defSpot(m_root, m_defPath, m_defLine, m_defColumn, m_defName, m_defReceiver));
+    const LangDef def =
+        defOrUse(defSpot(m_root, m_defPath, m_defLine, m_defColumn, m_defName, m_defReceiver, m_defOnDef));
     m_defWait = false;
     if (def.found()) {
         ensurePopup()->present(def, m_mono, QCursor::pos(), m_defPath);

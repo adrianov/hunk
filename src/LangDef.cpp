@@ -32,7 +32,7 @@ bool langReady(const QString &root, const QString &path)
 }
 
 LangSpot defSpot(const QString &root, const QString &path, int line, int column, const QString &name,
-                 const QString &receiver)
+                 const QString &receiver, bool onDef)
 {
     LangSpot spot;
     spot.root = root;
@@ -41,6 +41,7 @@ LangSpot defSpot(const QString &root, const QString &path, int line, int column,
     spot.column = column;
     spot.name = name;
     spot.receiver = receiver;
+    spot.onDef = onDef;
     return spot;
 }
 
@@ -49,10 +50,12 @@ LangDef lookupDef(const LangSpot &spot)
     const LangTune *tune = langTune(langFor(spot.path));
     if (!tune || spot.name.isEmpty() || spot.root.isEmpty())
         return {};
+    langEnsure(spot.root, spot.name);
+    if (spot.onDef)
+        return {};
     LangDef extra;
     if (tune->extra && tune->extra(spot, &extra))
         return showDef(tune, spot, extra);
-    langEnsure(spot.root, spot.name);
     const QList<LangDef> hits = langHits(spot.root, spot.name, tune->lang);
     if (hereDef(hits, spot))
         return {};

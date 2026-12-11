@@ -23,7 +23,8 @@ bool DiffCanvas::canFollow() const
     const QString name = langSeek(m_root, m_defPath, m_defLine, m_defName);
     if (name.isEmpty() || m_root.isEmpty() || !langSought(m_root, name))
         return false;
-    const LangSpot spot = defSpot(m_root, m_defPath, m_defLine, m_defColumn, m_defName, m_defReceiver);
+    const LangSpot spot =
+        defSpot(m_root, m_defPath, m_defLine, m_defColumn, m_defName, m_defReceiver, m_defOnDef);
     return lookupDef(spot).found() || !moreUse(spot).isEmpty() || lookupUse(spot).found();
 }
 
@@ -45,21 +46,24 @@ void DiffCanvas::placeCursor()
     followHand();
 }
 
-void DiffCanvas::holdJump(const QString &name, const QString &path, int line, int column, const QString &receiver)
+void DiffCanvas::holdJump(const QString &name, const QString &path, int line, int column, const QString &receiver,
+                          bool onDef)
 {
     m_jumpName = name;
     m_jumpPath = path;
     m_jumpLine = line;
     m_jumpColumn = column;
     m_jumpReceiver = receiver;
+    m_jumpOnDef = onDef;
 }
 
-bool DiffCanvas::deferJump(const QString &name, const QString &path, int line, int column, const QString &receiver)
+bool DiffCanvas::deferJump(const QString &name, const QString &path, int line, int column, const QString &receiver,
+                           bool onDef)
 {
     const QString sought = langSeek(m_root, path, line, name);
     if (sought.isEmpty() || langSought(m_root, sought))
         return false;
-    holdJump(name, path, line, column, receiver);
+    holdJump(name, path, line, column, receiver, onDef);
     seek(sought);
     return true;
 }
@@ -69,7 +73,9 @@ void DiffCanvas::chooseDef(int x, int y)
     const TextMark hit = textAt(x, y);
     int line = 0;
     QString receiver;
-    const QString name = hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver) : QString();
+    bool onDef = false;
+    const QString name =
+        hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver, &onDef) : QString();
     stopDef();
     if (const QString link = linkPath(hit); !link.isEmpty()) {
         emit openDefinition(link, 1, false);
@@ -78,21 +84,22 @@ void DiffCanvas::chooseDef(int x, int y)
     if (name.isEmpty() || line <= 0 || m_root.isEmpty())
         return;
     const QString path = sidePath(m_doc.files.at(hit.file), hit.old);
-    if (deferJump(name, path, line, hit.pos, receiver))
+    if (deferJump(name, path, line, hit.pos, receiver, onDef))
         return;
-    openSpot(path, line, hit.pos, name, receiver);
+    openSpot(path, line, hit.pos, name, receiver, onDef);
 }
 
-bool DiffCanvas::openSpot(const QString &path, int line, int column, const QString &name, const QString &receiver)
+bool DiffCanvas::openSpot(const QString &path, int line, int column, const QString &name, const QString &receiver,
+                          bool onDef)
 {
-    const LangSpot spot = defSpot(m_root, path, line, column, name, receiver);
+    const LangSpot spot = defSpot(m_root, path, line, column, name, receiver, onDef);
     LangDef def = lookupDef(spot);
     if (def.found()) {
         emit openDefinition(def.path, def.line, def.prior);
         return false;
     }
     if (!moreUse(spot).isEmpty()) {
-        holdJump(name, path, line, column, receiver);
+        holdJump(name, path, line, column, receiver, onDef);
         seek(moreUse(spot));
         return true;
     }
@@ -106,6 +113,6 @@ void DiffCanvas::finishJump()
 {
     if (m_jumpName.isEmpty())
         return;
-    if (!openSpot(m_jumpPath, m_jumpLine, m_jumpColumn, m_jumpName, m_jumpReceiver))
+    if (!openSpot(m_jumpPath, m_jumpLine, m_jumpColumn, m_jumpName, m_jumpReceiver, m_jumpOnDef))
         m_jumpName.clear();
 }
