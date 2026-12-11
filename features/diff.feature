@@ -463,6 +463,7 @@ Feature: Diff view
     And a line such as "use def things" does not
     And a field of that name on another class, such as Current.status_change_context, does not
     And a string such as 'http.response.status_code' or a longer name such as http_response does not
+    And result.failure in another module that only shares a short class name such as Client does not
     And for initialize that call is .new on the class
 
   Scenario: Hover a call on a class
