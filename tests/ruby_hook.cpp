@@ -239,12 +239,80 @@ void checkStringNotUse(const QString &root)
     CHECK(use.path == spot.path && use.signature.contains(QLatin1String("http.get")));
 }
 
+void putFailureClash(const QString &root, bool localCall)
+{
+    const char *client = localCall ? "module TimeSlots\n"
+                                     "  class Client\n"
+                                     "    def call\n"
+                                     "      failure(errors)\n"
+                                     "    end\n"
+                                     "    def failure(errors)\n"
+                                     "      { ok: false, errors: errors }\n"
+                                     "    end\n"
+                                     "  end\n"
+                                     "end\n"
+                                   : "module TimeSlots\n"
+                                     "  class Client\n"
+                                     "    def failure(errors)\n"
+                                     "      { ok: false, errors: errors }\n"
+                                     "    end\n"
+                                     "  end\n"
+                                     "end\n";
+    CHECK(putFile(root, "app/services/time_slots/client.rb", client));
+    CHECK(putFile(root, "app/services/online_activity/complete.rb",
+                  "module OnlineActivity\n"
+                  "  module Http\n"
+                  "    class Client\n"
+                  "    end\n"
+                  "  end\n"
+                  "  class Complete\n"
+                  "    def call\n"
+                  "      handle_failure(result.failure)\n"
+                  "    end\n"
+                  "  end\n"
+                  "end\n"));
+}
+
+LangSpot failureSpot(const QString &root, int line)
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/services/time_slots/client.rb");
+    spot.name = QLatin1String("failure");
+    spot.line = line;
+    spot.onDef = true;
+    return spot;
+}
+
+void checkForeignFailure(const QString &root)
+{
+    putFailureClash(root, true);
+    forgetLang();
+    warmLang(root);
+    const LangSpot spot = failureSpot(root, 6);
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.path == spot.path && use.signature.contains(QLatin1String("failure(errors)")));
+}
+
+void checkFailureQuiet(const QString &root)
+{
+    putFailureClash(root, false);
+    forgetLang();
+    warmLang(root);
+    const LangSpot spot = failureSpot(root, 3);
+    CHECK(!lookupDef(spot).found());
+    CHECK(!lookupUse(spot).found());
+}
+
 void checkForeignHooks(const QString &root)
 {
     checkForeignQuiet(root);
     checkForeignOwned(root);
     checkDefDrift(root);
     checkStringNotUse(root);
+    checkForeignFailure(root);
+    checkFailureQuiet(root);
 }
 
 } // namespace
