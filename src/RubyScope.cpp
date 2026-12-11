@@ -26,6 +26,13 @@ QString nestName(const QList<Scope> &stack, const QString &name)
     return stack.constLast().name + QStringLiteral("::") + name;
 }
 
+// Short name for `class TimeSlots::Fallback` so bare Fallback still finds it.
+QString typeTail(const QString &full)
+{
+    const int cut = full.lastIndexOf(QLatin1String("::"));
+    return cut >= 0 ? full.mid(cut + 2) : QString();
+}
+
 QString pushScope(const QString &text, int line, const QString &name, QList<Scope> *stack)
 {
     Scope scope;
@@ -53,6 +60,15 @@ void noteOwned(const QStringList &lines, int line, const QString &path, const QS
     LangDef def = rubyAt(lines, line, path);
     def.owner = owner;
     (*out)[name].push_back(def);
+}
+
+void noteType(const QStringList &lines, int line, const QString &path, const QString &full, const QStringList &opens,
+              QHash<QString, QList<LangDef>> *out)
+{
+    noteOwned(lines, line, path, full, {}, out);
+    rubyWrap(&(*out)[full].last(), opens);
+    if (const QString tail = typeTail(full); !tail.isEmpty())
+        (*out)[tail].append((*out)[full].constLast());
 }
 
 QString classOwner(const QList<Scope> &stack)
@@ -100,10 +116,7 @@ bool noteScope(const QStringList &lines, int line, const QString &path, const QS
     if (!rubyTypeName(text, &name))
         return false;
     const QString full = pushScope(text, line, name, stack);
-    noteOwned(lines, line, path, full, {}, out);
-    rubyWrap(&(*out)[full].last(), parentOpens(lines, *stack));
-    if (full != name)
-        (*out)[name].append((*out)[full].constLast());
+    noteType(lines, line, path, full, parentOpens(lines, *stack), out);
     if (rubyClosed(text))
         stack->removeLast();
     return true;
