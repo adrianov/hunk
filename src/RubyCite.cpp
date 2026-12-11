@@ -43,7 +43,9 @@ bool ownedUse(const LangDef &use, const LangDef &def, const QString &name)
         return false;
     if (def.owner.isEmpty() || use.path == def.path)
         return true;
-    return namesOwner(use.signature, def.owner) || namesOwner(use.owner, def.owner);
+    // Signature may use a short class (CatalogSource.model). Scopes need the full owner so
+    // Aws::Client in another file does not count as TimeSlots::Client for result.failure.
+    return namesOwner(use.signature, def.owner) || hasWord(use.owner, def.owner);
 }
 
 int useRank(const QString &root, const LangDef &use, const LangDef &def, const QString &name)
