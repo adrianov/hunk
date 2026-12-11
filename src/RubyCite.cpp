@@ -46,32 +46,6 @@ bool ownedUse(const LangDef &use, const LangDef &def, const QString &name)
     return namesOwner(use.signature, def.owner) || namesOwner(use.owner, def.owner);
 }
 
-bool bareCall(const QString &line, const QString &name)
-{
-    int from = 0;
-    while (from < line.size()) {
-        const int at = line.indexOf(name, from);
-        if (at < 0)
-            return false;
-        if (rubyWordHit(line, at, name) && (at < 1 || line.at(at - 1) != QLatin1Char('.')))
-            return true;
-        from = at + 1;
-    }
-    return false;
-}
-
-// Mixin hook: bare call in a file that also defines this method, such as Caching::Base#hash_key.
-bool hookUse(const QString &root, const LangDef &use, const QString &name)
-{
-    if (!methodName(name) || !bareCall(use.signature, name))
-        return false;
-    for (const LangDef &hit : langHits(root, name, Lang::Ruby)) {
-        if (hit.path == use.path && defSig(hit))
-            return true;
-    }
-    return false;
-}
-
 int useRank(const QString &root, const LangDef &use, const LangDef &def, const QString &name)
 {
     if (use.path == def.path && use.line == def.line)
@@ -84,7 +58,7 @@ int useRank(const QString &root, const LangDef &use, const LangDef &def, const Q
             score += 2;
         return score;
     }
-    if (hookUse(root, use, name))
+    if (rubyHookUse(root, use, def, name))
         return rubySpecPath(use.path) ? 1 : 3;
     return 0;
 }

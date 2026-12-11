@@ -30,7 +30,36 @@ LangDef pickMix(const QList<LangDef> &uses, const QString &owner, const QString 
     return spec;
 }
 
+bool bareCall(const QString &line, const QString &name)
+{
+    int from = 0;
+    while (from < line.size()) {
+        const int at = line.indexOf(name, from);
+        if (at < 0)
+            return false;
+        if (rubyWordHit(line, at, name) && (at < 1 || line.at(at - 1) != QLatin1Char('.')))
+            return true;
+        from = at + 1;
+    }
+    return false;
+}
+
 } // namespace
+
+// Mixin hook: bare call in a mixed-in module that also defines this method, such as
+// Caching::Base calling cache_init_params for a class that prepends it.
+bool rubyHookUse(const QString &root, const LangDef &use, const LangDef &def, const QString &name)
+{
+    if (name.isEmpty() || name.at(0).isUpper() || def.owner.isEmpty() || !bareCall(use.signature, name))
+        return false;
+    for (const LangDef &hit : langHits(root, name, Lang::Ruby)) {
+        if (hit.path != use.path || !defSig(hit) || hit.owner.isEmpty())
+            continue;
+        if (hit.owner == def.owner || rubyHosts(hit.owner).contains(def.owner))
+            return true;
+    }
+    return false;
+}
 
 // From a local's assignment (or block parameter), the first later use in that method.
 LangDef rubyLocalUse(const LangSpot &spot)
