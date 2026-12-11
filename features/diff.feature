@@ -462,6 +462,7 @@ Feature: Diff view
     And "private def", "public def", and "protected def" open the same way
     And a line such as "use def things" does not
     And a field of that name on another class, such as Current.status_change_context, does not
+    And a string such as 'http.response.status_code' or a longer name such as http_response does not
     And for initialize that call is .new on the class
 
   Scenario: Hover a call on a class
