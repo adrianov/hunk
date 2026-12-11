@@ -17,16 +17,18 @@ Describe behavior with ordinary, public phrases only.
 
 ## Do
 
-- Prefer stock Rails / Ruby / git wording: `User`, `Post`, `Order`, `has_many :comments`,
-  `require_relative 'helper'`, `require 'rails_helper'`, `app/models/user.rb`,
-  `RETENTION_HOURS`, `origin/main`, `described_class`
-- Keep examples short and interchangeable; one generic name is enough to show the idea
-- When a real project suggested the feature, rewrite the example before documenting it
+- Prefer describing the behavior over listing identifiers
+- When an example helps, use one short stock Rails / Ruby / git phrase:
+  `User`, `has_many`, `require_relative 'helper'`, `app/models/user.rb`,
+  `described_class`, `origin/main`
+- Keep examples short and interchangeable
+- When a real project suggested the feature, rewrite before documenting it
 
 ## Do not
 
-- Paste class, module, method, constant, env-key, path, or branch names from employer or
-  personal app trees into README, Gherkin, or structure blurbs
+- Paste class, module, method, constant, env-key, path, or branch names from
+  employer or personal app trees into README, Gherkin, or structure blurbs
+- Stack many invented class, method, or env names in README or Gherkin even when they sound generic
 - Treat test fixtures as a license to repeat those identifiers in product docs
   (tests may keep their own fixtures; docs stay generic)
 
@@ -34,8 +36,9 @@ Describe behavior with ordinary, public phrases only.
 
 ```markdown
 # Prefer
-`require_relative 'helper'` opens that file beside the one that names it
+A call on a class shows that class's method.
+`require_relative 'helper'` opens that file beside the one that names it.
 
 # Avoid
-A concrete path or type taken from a private app under review
+A long chain of concrete types and methods, even with made-up names
 ```
