@@ -383,14 +383,14 @@ Feature: Diff view
 
   Scenario: An env file colors keys and values
     Given a diff of "env.example"
-    When a line adds "MANZANA_URL=http://manzana-api # local"
-    Then "MANZANA_URL" is colored like a constant
-    And "http://manzana-api" is colored as a string
+    When a line adds "API_URL=http://api.example # local"
+    Then "API_URL" is colored like a constant
+    And "http://api.example" is colored as a string
     And "# local" is colored as a comment
     And ".env", ".env.production", "app.env", and other KEY=value files are colored the same way
     And a shell script or other non-assignment file stays uncolored
     And "env.rb" and "env.d.ts" keep their language coloring
-    When I hover "PRODUCT_IMAGE_RETENTION_HOURS" on "PRODUCT_IMAGE_RETENTION_HOURS=48"
+    When I hover "RETENTION_HOURS" on "RETENTION_HOURS=48"
     Then a popup shows the ENV.fetch or ENV[] line that reads that key
     And Command-click, or Control-click on Linux, opens that line
 
@@ -407,11 +407,11 @@ Feature: Diff view
     Then a popup shows a call to that method
     And that call is in the application when one exists, not a spec
     And the popup does not show that method's own body, even when the diff line and the worktree line disagree
-    And a call such as "Badges::AddPriceFromPricePriority.call(" shows every argument through the closing parenthesis
-    When I hover a call such as ".zero_out" before its method is written
-    And "def self.zero_out" is added and the diff reloads
-    Then hovering or Command-clicking ".zero_out" opens that method
-    When I hover a call that exists only in the previous version, such as "put_main_image_to_zip" on the old side
+    And a call such as "Orders::Create.call(" shows every argument through the closing parenthesis
+    When I hover a call such as ".clear_cache" before its method is written
+    And "def self.clear_cache" is added and the diff reloads
+    Then hovering or Command-clicking ".clear_cache" opens that method
+    When I hover a call that exists only in the previous version, such as "archive_attachment" on the old side
     Then a popup shows that method, labeled "(previous)"
     And Command-click, or Control-click on Linux, opens that definition on the old side
 
@@ -424,67 +424,67 @@ Feature: Diff view
     When I Command-click a call to a method on macOS, or Control-click it on Linux
     Then the diff shows the file where that method is defined, at that line
     And that file stays listed even when it has no added or removed lines
-    When I Command-click ":check_api_token" in "before_action :check_api_token"
-    Then the diff shows "def check_api_token", not that before_action line
+    When I Command-click ":require_login" in "before_action :require_login"
+    Then the diff shows "def require_login", not that before_action line
     And the same holds for other callbacks such as after_save, around_action, skip_before_action, validate, and helper_method
-    When I Command-click the name in "include_context 'when the instance processes bot orders'"
+    When I Command-click the name in "include_context 'when the order is paid'"
     Then the diff shows that shared context
     And hovering that name, or include_context itself, shows the shared context, its comment, and its body
     And the same holds for include_examples, it_behaves_like, and it_should_behave_like
     And a call split over lines, such as it_behaves_like with the name on the next line, opens it too
     And a later argument, such as the path, does not
     And those open shared_examples and shared_examples_for the same way
-    When I hover a use such as "older_trade" or "request_params"
+    When I hover a use such as "older_order" or "query_params"
     Then a popup shows that let or let!, its comment, and its body
     And Command-click opens that let
     And a let from an included shared context opens the same way
     And hovering the let line itself stays quiet
-    When I Command-click ":bot_task" in "use :pagination_filters, :bot_task"
-    Then the diff shows "params :bot_task" from named_params
+    When I Command-click ":filters" in "use :paging, :filters"
+    Then the diff shows "params :filters" from named_params
     And hovering that name, or use itself, shows that params group, its comment, and its body
-    And ":pagination_filters" on the same line opens its own params group
-    And Rack middleware such as "use BotServiceMiddleware" does not
-    When I Command-click "BotOrderAccess" in "helpers ::APIv1::BotOrderAccess"
+    And ":paging" on the same line opens its own params group
+    And Rack middleware such as "use AuthMiddleware" does not
+    When I Command-click "OrderAccess" in "helpers ::Admin::OrderAccess"
     Then the diff shows that module
     And hovering that name, or helpers itself, shows the module, its comment, and its body
     And "helpers do" does not open a module
     When I Command-click a method name on its def on macOS, or Control-click it on Linux
     Then the diff shows a call to that method
     And that call is in the application when one exists, not a spec
-    And a short class name such as CatalogSource.model counts
+    And a short class name such as Source.model counts
     And a bare call in the same module counts
-    And a bare call in a module that also defines that method counts, such as Caching::Base calling cache_init_params
+    And a bare call in a module that also defines that method counts, such as Cache::Base calling cache_key
     And an unrelated class that defines and calls the same name, such as a controller cache_key, does not
-    And a sole method on a concern counts, such as Exchangable#order_volume opening ask.order_volume
-    And a callback such as "validate :possibility_creating_admin_user_with_roles" counts
+    And a sole method on a concern counts, such as Billable#total opening order.total
+    And a callback such as "validate :ensure_admin_roles" counts
     And the same holds for before_action, after_save, helper_method, and private :name
-    And a method written as "memoize def cart_items" opens from "cart_items.filter_map"
+    And a method written as "memoize def line_items" opens from "line_items.filter_map"
     And "private def", "public def", and "protected def" open the same way
     And a line such as "use def things" does not
-    And a field of that name on another class, such as Current.status_change_context, does not
-    And a string such as 'http.response.status_code' or a longer name such as http_response does not
+    And a field of that name on another class, such as Current.request_context, does not
+    And a string such as 'jobs.queue.depth' or a longer name such as http_response does not
     And result.failure in another module that only shares a short class name such as Client does not
     And for initialize that call is .new on the class
 
   Scenario: Hover a call on a class
     Given a diff of a Ruby file that defines its own call method
-    When I hover a call such as "Products::AdditionalFieldsFromPostgres.call"
+    When I hover a call such as "Orders::Create.call"
     Then a popup shows that class's call method
     And it does not show the call method in the file I am reading
     When I hover a call on a local such as "io.write"
     Then no definition popup appears
-    When this method assigned "parent = order_trigger.tpsl_exchanger" and I hover "parent.store_leg_quantity!"
-    And tpsl_exchanger belongs to Exchanger, or that method returns Exchanger
-    Then a popup shows store_leg_quantity! on Exchanger
-    When this method assigned "scope = current_user.exchanger_triggers.active" and I hover "scope.public_find"
-    And Member has_many exchanger_triggers and active is a scope
-    Then a popup shows public_find on ExchangerTrigger
+    When this method assigned "parent = order.account" and I hover "parent.charge!"
+    And account belongs to Account, or that method returns Account
+    Then a popup shows charge! on Account
+    When this method assigned "scope = current_user.orders.active" and I hover "scope.find_public"
+    And Member has_many orders and active is a scope
+    Then a popup shows find_public on Order
     And that still works through a query such as where or distinct, and through has_many :children as Child
-    When this file defines settings as MarketSettings.for, that returns Local or Broken, and those inherit Base
-    And I hover "settings.precision_for"
-    Then a popup shows precision_for on MarketSettings::Base
-    When I hover a call such as "MarketSettings.precision"
-    Then a popup shows precision on MarketSettings
+    When this file defines settings as AppSettings.for, that returns Local or Broken, and those inherit Base
+    And I hover "settings.rate_for"
+    Then a popup shows rate_for on AppSettings::Base
+    When I hover a call such as "AppSettings.rate"
+    Then a popup shows rate on AppSettings
     And it does not show a schema column of the same name
     When I hover a call such as "Carts::Items.price" and that method is "def self.price(...) = new(...).price"
     Then the popup shows that shortcut and the body of "def price"
@@ -493,9 +493,9 @@ Feature: Diff view
 
   Scenario: Hover a class DSL declaration
     Given a diff of a Ruby file
-    When I hover a call such as "Post.comments", "http.active_requests", or "Telemetry::Metrics::VirtualProducts.missing_items"
-    Then a popup shows that declaration, such as has_many, up_down, or counter
-    When I hover add or measure on a chain such as "Telemetry::Metrics::VirtualProducts.errors.add", "Telemetry::Metrics::VirtualProducts.operation_duration.measure", or "metrics.generate_duration.measure" where this file has "def metrics = Telemetry::Metrics::ProductFeeds"
+    When I hover a call such as "Post.comments", "jobs.active_jobs", or "Metrics::Orders.failed_jobs"
+    Then a popup shows that declaration, such as has_many, gauge, or counter
+    When I hover add or measure on a chain such as "Metrics::Orders.errors.add", "Metrics::Orders.duration.measure", or "metrics.duration.measure" where this file has "def metrics = Metrics::Orders"
     Then a popup shows that method on the class the declaration builds
     And that still opens when the mix is split, such as "Histogram.prepend (" with "Measure" on the next line
     When I hover a declaration such as "counter(:download, 'document')"
@@ -506,20 +506,20 @@ Feature: Diff view
     When I hover a name that is defined in more than one file
     And no definition sits under a closer folder
     Then no definition popup appears
-    When one definition sits under a closer folder, such as api_v1/helpers beside api_v1/endpoints
+    When one definition sits under a closer folder, such as admin/helpers beside admin/controllers
     Then that definition opens
-    When I hover a call on an instance variable such as "@api.set_raven_context"
-    And the closer folder still decides, such as api_v1/helpers beside api_v2/helpers
+    When I hover a call on an instance variable such as "@api.set_request_context"
+    And the closer folder still decides, such as admin/helpers beside admin/v2/helpers
     Then that definition opens
-    And a call such as "@exchanger.store_leg_quantity!" opens that method on Exchanger
+    And a call such as "@account.charge!" opens that method on Account
 
   Scenario: Hover a Ruby class
     Given a diff of a Ruby file
-    When I hover a class or module name, including one nested in a module such as "Telemetry::KarafkaMonitor"
+    When I hover a class or module name, including one nested in a module such as "Admin::ReportRunner"
     Then a popup shows the file and line where it is defined
     And the popup shows the comment above it, the class or module line, and the whole body, using the free screen space and scrolling only when it still does not fit
     And a nested class also shows the module around it
-    And a bare name such as Fallback opens TimeSlots::Fallback when written as "class TimeSlots::Fallback"
+    And a bare name such as Runner opens Reports::Runner when written as "class Reports::Runner"
     When I hover User and another file also reopens class User
     Then the popup shows app/models/user.rb
     When I Command-click that name on macOS, or Control-click it on Linux
@@ -529,8 +529,8 @@ Feature: Diff view
 
   Scenario: Hover a Ruby constant
     Given a diff of a Ruby file
-    When I hover a constant such as "DEFAULT_PAYMENT", ":DEFAULT_PAYMENT", or "ExchangerTrigger::ACCESSIBLE_EXTRA_DATA"
-    Then a popup shows its assignment, such as "DEFAULT_PAYMENT = 'card'"
+    When I hover a constant such as "DEFAULT_STATUS", ":DEFAULT_STATUS", or "Order::EXTRA_FIELDS"
+    Then a popup shows its assignment, such as "DEFAULT_STATUS = 'open'"
     And an array value shows every element, through the closing bracket
     And a heredoc value such as "<<~SQL.squish.freeze" shows every line, through the closing "SQL"
     And a line that opens several heredocs, such as "[<<~SQL, <<~OTHER]", shows through the last closing tag
@@ -539,9 +539,9 @@ Feature: Diff view
     When I hover that constant on its assignment
     Then a popup shows a real use such as "SIZES.include?", not "private_constant :SIZES"
     And the popup shows only that use line, not other "::" lines from that file
-    When the constant sits inside string interpolation, such as "COALESCE(quantum, #{DEFAULT_MIN_AVAILABLE_STOCK})"
+    When the constant sits inside string interpolation, such as "COALESCE(qty, #{DEFAULT_STOCK})"
     Then it is colored as code, and hover and Command-click work the same way
-    When I hover "described_class::BATCH_SIZE" in a spec under "RSpec.describe Products::FindOrderedByGoldErpIds"
+    When I hover "described_class::LIMIT" in a spec under "RSpec.describe Orders::FindPaid"
     Then a popup shows that constant on the described class
     And Command-click opens that assignment
     And hovering or Command-clicking "described_class" opens that class
@@ -549,8 +549,8 @@ Feature: Diff view
 
   Scenario: Hover an Active Record column
     Given a diff of a Ruby file
-    When I hover a call such as "online_order.final_delivery_price" or "address.city"
-    And I hover a column such as ":product_gold_erp_id" or "manzana_session_id"
+    When I hover a call such as "order.total_price" or "address.city"
+    And I hover a column such as ":sku" or "session_token"
     Then a popup shows that column from schema.rb, or from another schema file
     And the popup shows the column type and options such as precision
     And when several tables have that column, the popup shows the table named on the line, or the model file's table
@@ -563,7 +563,7 @@ Feature: Diff view
 
   Scenario: Hover a Ruby local
     Given a diff of a Ruby file
-    When I hover a use of a local such as "no_notice" after "no_notice = bot_event? || ..."
+    When I hover a use of a local such as "skip_mail" after "skip_mail = draft? || ..."
     Then a popup shows that assignment, and the comment above it
     And when that assignment is "name = if ...", the popup shows the whole if through end
     And Command-click opens that line
@@ -571,7 +571,7 @@ Feature: Diff view
     Then no definition popup appears
     When I Command-click that assignment
     Then the diff shows a later use of that local in the same method
-    When I hover a shorthand keyword such as "online_order:" in a file with "memoize def online_order"
+    When I hover a shorthand keyword such as "checkout:" in a file with "memoize def checkout"
     Then a popup shows that method in the same file
     And Command-click opens that method
     And hovering that name after the block opens the method
@@ -592,17 +592,17 @@ Feature: Diff view
     And the "**", "*", and "~~" marks are colored as keywords
 
   Scenario: Open a file a markdown link names
-    Given a diff of "docs/README.md"
-    When I hold Command on macOS, or Control on Linux, over "[METRICS.md](OPENTELEMETRY/METRICS.md)"
+    Given a diff of "README.md"
+    When I hold Command on macOS, or Control on Linux, over "[guide.md](docs/guide.md)"
     Then the pointer is a hand
     When I Command-click that link on macOS, or Control-click it on Linux
-    Then the diff shows "docs/OPENTELEMETRY/METRICS.md" from its first line
+    Then the diff shows "docs/guide.md" from its first line
     And that file stays listed even when it has no added or removed lines
     And a link that starts with "/" is read from the repository root
     And a web link, an "#anchor" link, or a link to a missing file keeps the text cursor
 
   Scenario: Open a file a path in the code names
-    Given a diff of "app/services/dixy_bitrix_api/base.rb"
+    Given a diff of "app/services/orders/base.rb"
     And a line reads "# global ssl_context in config/initializers/http.rb"
     When I hold Command on macOS, or Control on Linux, over "config/initializers/http.rb"
     Then the pointer is a hand
@@ -613,18 +613,18 @@ Feature: Diff view
     And a path to a missing file, or the blank space after a path, keeps the text cursor
 
   Scenario: Open a file require_relative names
-    Given a diff of "app/api/api_v1/validations.rb"
-    And a line reads "require_relative 'bot_task_id'"
-    When I hold Command on macOS, or Control on Linux, over "bot_task_id"
+    Given a diff of "app/api/admin/validations.rb"
+    And a line reads "require_relative 'helper'"
+    When I hold Command on macOS, or Control on Linux, over "helper"
     Then the pointer is a hand
     When I Command-click that name on macOS, or Control-click it on Linux
-    Then the diff shows "app/api/api_v1/bot_task_id.rb" from its first line
+    Then the diff shows "app/api/admin/helper.rb" from its first line
     And require_relative with double quotes or parentheses opens the same way
     And a path with ".rb", or with "./" or "../", is read beside that file
     And a missing file keeps the text cursor
 
   Scenario: Open a file require names
-    Given a diff of "spec/api/my_trades_spec.rb"
+    Given a diff of "spec/api/orders_spec.rb"
     And a line reads "require 'rails_helper'"
     When I hold Command on macOS, or Control on Linux, over "rails_helper"
     Then the pointer is a hand

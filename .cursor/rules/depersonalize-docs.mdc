@@ -1,0 +1,41 @@
+---
+description: Keep README and UX docs free of private project identifiers
+alwaysApply: true
+---
+
+# Depersonalize product docs
+
+User-facing docs must not echo names from private working repositories.
+Describe behavior with ordinary, public phrases only.
+
+## Where this applies
+
+- `README.md`
+- `features/*.feature`
+- Feature blurbs in `.cursorrules` that name example identifiers
+- Any other committed prose that ships as product documentation
+
+## Do
+
+- Prefer stock Rails / Ruby / git wording: `User`, `Post`, `Order`, `has_many :comments`,
+  `require_relative 'helper'`, `require 'rails_helper'`, `app/models/user.rb`,
+  `RETENTION_HOURS`, `origin/main`, `described_class`
+- Keep examples short and interchangeable; one generic name is enough to show the idea
+- When a real project suggested the feature, rewrite the example before documenting it
+
+## Do not
+
+- Paste class, module, method, constant, env-key, path, or branch names from employer or
+  personal app trees into README, Gherkin, or structure blurbs
+- Treat test fixtures as a license to repeat those identifiers in product docs
+  (tests may keep their own fixtures; docs stay generic)
+
+## Shape
+
+```markdown
+# Prefer
+`require_relative 'helper'` opens that file beside the one that names it
+
+# Avoid
+A concrete path or type taken from a private app under review
+```
