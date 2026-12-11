@@ -139,6 +139,30 @@ void testNestedClass()
     CHECK(nestedClass(root));
 }
 
+void testCompactNest()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString root = dir.path();
+    CHECK(putFile(root, "app/services/time_slots/client.rb",
+                  "module TimeSlots\n"
+                  "  class Client\n"
+                  "    def initialize\n"
+                  "      @fallback = Fallback.new(shop_number: 1)\n"
+                  "    end\n"
+                  "  end\n"
+                  "end\n"));
+    CHECK(putFile(root, "app/services/time_slots/fallback.rb",
+                  "class TimeSlots::Fallback\n"
+                  "  def initialize(shop_number:, receive_by:)\n"
+                  "  end\n"
+                  "end\n"));
+    warmLang(root);
+    const LangDef def = lookupName(root, "app/services/time_slots/client.rb", "Fallback");
+    CHECK(def.path == QLatin1String("app/services/time_slots/fallback.rb") && def.line == 1
+          && def.signature.contains(QLatin1String("class TimeSlots::Fallback")));
+}
+
 bool localNav(const QString &root)
 {
     const LangDef local = lookupAt(root, "path_normalizer.rb", 8, 4, "normalized");
@@ -191,6 +215,7 @@ int rubyNameTests()
     testConstArray();
     testModel();
     testNestedClass();
+    testCompactNest();
     testLocal();
     testRubyClass();
     return g_fails + rubyRecvTests();
