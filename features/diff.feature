@@ -406,6 +406,7 @@ Feature: Diff view
     When I hover that method's definition
     Then a popup shows a call to that method
     And that call is in the application when one exists, not a spec
+    And the popup does not show that method's own body, even when the diff line and the worktree line disagree
     And a call such as "Badges::AddPriceFromPricePriority.call(" shows every argument through the closing parenthesis
     When I hover a call such as ".zero_out" before its method is written
     And "def self.zero_out" is added and the diff reloads
@@ -516,6 +517,7 @@ Feature: Diff view
     Then a popup shows the file and line where it is defined
     And the popup shows the comment above it, the class or module line, and the whole body, using the free screen space and scrolling only when it still does not fit
     And a nested class also shows the module around it
+    And a bare name such as Fallback opens TimeSlots::Fallback when written as "class TimeSlots::Fallback"
     When I hover User and another file also reopens class User
     Then the popup shows app/models/user.rb
     When I Command-click that name on macOS, or Control-click it on Linux
