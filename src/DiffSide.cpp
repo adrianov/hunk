@@ -165,13 +165,13 @@ void DiffCanvas::paintTextMark(QPainter &painter, int cellX, int cellW, int top,
 
 void DiffCanvas::paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle style, RowHeat heat, const QString &text,
                               int number, const QList<Piece> &pieces, bool note, int top, int height, int file, int row,
-                              bool oldSide)
+                              bool oldSide, const QString &path)
 {
     const SideColors colors = colorsFor(style, heat);
-    const int margin = sideMargin(oldSide);
+    const int margin = sideMargin(oldSide, path);
     fillCell(painter, cellX, cellW, top, height, margin, colors);
-    if (!oldSide && file >= 0 && file < m_doc.files.size())
-        paintBlame(painter, cellX, top, m_rowH, number, m_doc.files.at(file).path());
+    if (!oldSide)
+        paintBlame(painter, cellX, top, m_rowH, number, path);
     paintSearch(painter, cellX, cellW, top, height, text, pieces, margin);
     paintTextMark(painter, cellX, cellW, top, height, file, row, oldSide, text, pieces, margin);
     if (note)

@@ -40,16 +40,25 @@ void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, co
                      QFontMetrics(font).elidedText(label, Qt::ElideRight, rect.width()));
 }
 
-} // namespace
-
-int DiffCanvas::blameWidth() const
+int blameIndex(const DiffDoc &doc, const QString &path)
 {
-    return m_blame.isEmpty() ? 0 : m_blameW;
+    for (int index = 0; index < doc.files.size(); ++index) {
+        if (doc.files.at(index).path() == path)
+            return index;
+    }
+    return -1;
 }
 
-int DiffCanvas::sideMargin(bool oldSide) const
+} // namespace
+
+int DiffCanvas::blameWidth(const QString &path) const
 {
-    return m_gutterW + (oldSide ? 0 : blameWidth());
+    return m_blame.contains(path) ? m_blameW : 0;
+}
+
+int DiffCanvas::sideMargin(bool oldSide, const QString &path) const
+{
+    return m_gutterW + (oldSide ? 0 : blameWidth(path));
 }
 
 const BlameLine *DiffCanvas::blameAt(const QString &path, int number) const
@@ -63,33 +72,54 @@ const BlameLine *DiffCanvas::blameAt(const QString &path, int number) const
     return line.hash.isEmpty() ? nullptr : &line;
 }
 
-void DiffCanvas::relayoutBlame(bool wider)
+void DiffCanvas::relayoutBlame()
 {
-    if (!wider) {
+    const int y = scrollTop();
+    dropPieces();
+    rebuild();
+    setScrollTop(y);
+}
+
+void DiffCanvas::applyBlameWidth(const QString &path, bool spanChanged)
+{
+    if (spanChanged) {
+        relayoutBlame();
+        return;
+    }
+    const int index = blameIndex(m_doc, path);
+    if (index < 0 || index >= m_doc.files.size()) {
         viewport()->update();
         return;
     }
+    for (DiffRow &row : m_doc.files[index].rows) {
+        row.leftPiece.clear();
+        row.rightPiece.clear();
+    }
     const int y = scrollTop();
-    rebuild();
+    relayoutFile(index);
     setScrollTop(y);
+    publishLayout();
 }
 
 void DiffCanvas::setBlame(const QString &path, const BlameFile &blame)
 {
     if (path.isEmpty())
         return;
-    const bool wasEmpty = m_blame.isEmpty();
+    const bool had = m_blame.contains(path);
     BlameFile ready = blame;
     fillBlameLabels(&ready);
     m_blame.insert(path, ready);
-    relayoutBlame(wasEmpty);
+    if (had)
+        viewport()->update();
+    else
+        applyBlameWidth(path, m_blame.size() == 1);
 }
 
 void DiffCanvas::clearBlame(const QString &path)
 {
     if (!m_blame.remove(path))
         return;
-    relayoutBlame(m_blame.isEmpty());
+    applyBlameWidth(path, m_blame.isEmpty());
 }
 
 void DiffCanvas::clearAllBlame()
@@ -97,19 +127,20 @@ void DiffCanvas::clearAllBlame()
     if (m_blame.isEmpty())
         return;
     m_blame.clear();
-    relayoutBlame(true);
+    relayoutBlame();
 }
 
 bool DiffCanvas::blameHit(const FileDiff &file, int x) const
 {
-    if (blameWidth() <= 0)
+    const int width = blameWidth(file.path());
+    if (width <= 0)
         return false;
     bool left = false;
     const int origin = sideOrigin(file.singlePane(), x, &left);
     if (left)
         return false;
     const int local = x - origin;
-    return local >= m_gutterW && local < m_gutterW + blameWidth();
+    return local >= m_gutterW && local < m_gutterW + width;
 }
 
 void DiffCanvas::hoverBlame(const Band *band, int x)
@@ -127,7 +158,7 @@ void DiffCanvas::hoverBlame(const Band *band, int x)
 
 void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path)
 {
-    const int width = blameWidth();
+    const int width = blameWidth(path);
     const BlameLine *line = blameAt(path, number);
     if (width <= 0 || !line)
         return;

@@ -145,7 +145,7 @@ int DiffCanvas::paneX(int x) const
     const bool left = single || m_anchor.old;
     const int origin = left ? 0 : paneW;
     const int width = left ? paneW : viewW - paneW;
-    return clampCode(x, origin, width, sideMargin(m_anchor.old));
+    return clampCode(x, origin, width, sideMargin(m_anchor.old, m_doc.files.at(m_anchor.file).path()));
 }
 
 void DiffCanvas::dragEdge(int x, int y, bool upward)

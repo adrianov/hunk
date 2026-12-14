@@ -43,18 +43,19 @@ void DiffCanvas::paintSingle(QPainter &painter, const Band &band, const FileDiff
 {
     const bool note = row.rightNum > 0 && m_notes.contains(noteKey(file.path(), false, row.rightNum));
     paintOneSide(painter, 0, viewW, rightStyle(row.kind), row.heat, row.rightText, row.rightNum, row.rightPiece, note,
-                 band.y, band.h, band.file, band.row, false);
+                 band.y, band.h, band.file, band.row, false, file.path());
 }
 
 void DiffCanvas::paintPair(QPainter &painter, const Band &band, const FileDiff &file, const DiffRow &row, int viewW)
 {
     const int paneW = pairSplit(viewW);
-    const bool leftNote = row.leftNum > 0 && m_notes.contains(noteKey(file.path(), true, row.leftNum));
-    const bool rightNote = row.rightNum > 0 && m_notes.contains(noteKey(file.path(), false, row.rightNum));
+    const QString path = file.path();
+    const bool leftNote = row.leftNum > 0 && m_notes.contains(noteKey(path, true, row.leftNum));
+    const bool rightNote = row.rightNum > 0 && m_notes.contains(noteKey(path, false, row.rightNum));
     paintOneSide(painter, 0, paneW, leftStyle(row.kind), row.heat, row.leftText, row.leftNum, row.leftPiece, leftNote,
-                 band.y, band.h, band.file, band.row, true);
+                 band.y, band.h, band.file, band.row, true, path);
     paintOneSide(painter, paneW, viewW - paneW, rightStyle(row.kind), row.heat, row.rightText, row.rightNum,
-                 row.rightPiece, rightNote, band.y, band.h, band.file, band.row, false);
+                 row.rightPiece, rightNote, band.y, band.h, band.file, band.row, false, path);
     painter.setPen(kLine);
     painter.drawLine(paneW, band.y, paneW, band.y + band.h);
 }

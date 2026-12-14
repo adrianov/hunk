@@ -104,7 +104,7 @@ private:
     void showHidden(int file, int first, int last);
     void revealRow(int file, int row);
     void ensureRow(int fileIndex, int rowIndex, bool single);
-    void wrapRow(DiffRow *row, bool single);
+    void wrapRow(DiffRow *row, bool single, const QString &path);
     int rowHeight(const DiffRow &row, bool single) const;
     void updateScroll();
     void updateVertical(int viewH);
@@ -123,15 +123,16 @@ private:
     void paintSelection(QPainter &painter, const Band &band, int viewW);
     void paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle style, RowHeat heat, const QString &text,
                       int number, const QList<Piece> &pieces, bool note, int top, int height, int file, int row,
-                      bool oldSide);
+                      bool oldSide, const QString &path);
     void paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path);
     void paintTextMark(QPainter &painter, int cellX, int cellW, int top, int height, int file, int row, bool oldSide,
                        const QString &text, const QList<Piece> &pieces, int margin);
     void paintSearch(QPainter &painter, int cellX, int cellW, int top, int height, const QString &text,
                      const QList<Piece> &pieces, int margin);
-    void relayoutBlame(bool wider);
-    int sideMargin(bool oldSide) const;
-    int blameWidth() const;
+    void relayoutBlame();
+    void applyBlameWidth(const QString &path, bool spanChanged);
+    int sideMargin(bool oldSide, const QString &path) const;
+    int blameWidth(const QString &path) const;
     const BlameLine *blameAt(const QString &path, int number) const;
     bool blameHit(const FileDiff &file, int x) const;
     void hoverBlame(const Band *band, int x);

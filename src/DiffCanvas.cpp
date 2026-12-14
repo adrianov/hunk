@@ -124,19 +124,20 @@ void DiffCanvas::setSkipped(const QSet<int> &files)
     setScrollTop(y);
 }
 
-void DiffCanvas::wrapRow(DiffRow *row, bool single)
+void DiffCanvas::wrapRow(DiffRow *row, bool single, const QString &path)
 {
     const int width = m_viewW > 0 ? m_viewW : 1;
+    const int margin = sideMargin(false, path);
     if (single) {
         row->leftPiece.clear();
-        row->rightPiece =
-            sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono, paneText(width, sideMargin(false)));
+        row->rightPiece = sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono, paneText(width, margin));
         return;
     }
     const int left = pairSplit(width);
-    row->leftPiece = sidePieces(row->leftText, row->leftSpans, row->leftSyn, m_mono, paneText(left, sideMargin(true)));
-    row->rightPiece = sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono,
-                                 paneText(width - left, sideMargin(false)));
+    row->leftPiece =
+        sidePieces(row->leftText, row->leftSpans, row->leftSyn, m_mono, paneText(left, sideMargin(true, path)));
+    row->rightPiece =
+        sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono, paneText(width - left, margin));
 }
 
 int DiffCanvas::rowHeight(const DiffRow &row, bool single) const

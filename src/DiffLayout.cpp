@@ -20,7 +20,7 @@ void DiffCanvas::ensureRow(int fileIndex, int rowIndex, bool single)
     DiffRow &row = m_doc.files[fileIndex].rows[rowIndex];
     if (m_wrapW.value(fileIndex) == m_viewW && (!row.leftPiece.isEmpty() || !row.rightPiece.isEmpty()))
         return;
-    wrapRow(&row, single);
+    wrapRow(&row, single, m_doc.files.at(fileIndex).path());
     m_wrapW[fileIndex] = m_viewW;
 }
 
