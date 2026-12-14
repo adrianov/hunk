@@ -73,6 +73,19 @@ void checkOlder(const BlameFile &file)
     CHECK(!file.lines.at(3).label.contains(QLatin1Char('*')));
 }
 
+void checkTones(const BlameFile &file)
+{
+    CHECK(file.lines.at(1).tone == file.lines.at(2).tone);
+    CHECK(file.lines.at(1).tone != file.lines.at(3).tone);
+}
+
+void checkSummary(const BlameFile &file)
+{
+    CHECK(file.lines.at(1).summary == QLatin1String("first"));
+    CHECK(file.lines.at(2).summary == QLatin1String("first"));
+    CHECK(file.lines.at(3).summary == QLatin1String("second"));
+}
+
 void parseSample()
 {
     BlameFile file = parseBlame(sampleBlame());
@@ -80,6 +93,8 @@ void parseSample()
     checkAuthors(file);
     checkNewest(file);
     checkOlder(file);
+    checkTones(file);
+    checkSummary(file);
 }
 
 } // namespace

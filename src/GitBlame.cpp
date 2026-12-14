@@ -7,11 +7,13 @@
 
 #include <QDateTime>
 #include <QHash>
+#include <QSet>
 
 namespace {
 
 struct BlameMeta {
     QString author;
+    QString summary;
     qint64 time = 0;
 };
 
@@ -61,6 +63,10 @@ bool takeMeta(const QString &row, const QString &hash, QHash<QString, BlameMeta>
         (*meta)[hash].time = row.mid(12).toLongLong();
         return true;
     }
+    if (row.startsWith(QLatin1String("summary "))) {
+        (*meta)[hash].summary = row.mid(8);
+        return true;
+    }
     return false;
 }
 
@@ -70,7 +76,7 @@ void takeLine(BlameFile *file, const QHash<QString, BlameMeta> &meta, const QStr
         return;
     const BlameMeta info = meta.value(hash);
     growLines(file, finalLine);
-    file->lines[finalLine] = BlameLine{hash, info.author, info.time, {}, false};
+    file->lines[finalLine] = BlameLine{hash, info.author, info.summary, info.time, {}, false, 0};
 }
 
 } // namespace
@@ -117,6 +123,61 @@ QString blameLabel(const BlameLine &line, bool newest)
     return label;
 }
 
+int freeTone(const QString &hash, const QSet<int> &used)
+{
+    if (hash.startsWith(QLatin1String("0000000")))
+        return 2;
+    const int pick = int(qHash(hash) % kBlameTones);
+    for (int step = 0; step < kBlameTones; ++step) {
+        const int tone = (pick + step) % kBlameTones;
+        if (tone != 2 && !used.contains(tone))
+            return tone;
+    }
+    return 0;
+}
+
+void noteBeside(QHash<QString, QSet<QString>> *beside, QStringList *order, QString *prev, const QString &hash)
+{
+    if (hash.isEmpty())
+        return;
+    if (!beside->contains(hash)) {
+        beside->insert(hash, {});
+        order->append(hash);
+    }
+    if (prev->isEmpty() || *prev == hash) {
+        *prev = hash;
+        return;
+    }
+    (*beside)[hash].insert(*prev);
+    (*beside)[*prev].insert(hash);
+    *prev = hash;
+}
+
+QSet<int> usedTones(const QSet<QString> &near, const QHash<QString, int> &tone)
+{
+    QSet<int> used;
+    for (const QString &hash : near) {
+        const auto known = tone.constFind(hash);
+        if (known != tone.cend())
+            used.insert(*known);
+    }
+    return used;
+}
+
+void fillBlameTones(BlameFile *file)
+{
+    QHash<QString, QSet<QString>> beside;
+    QStringList order;
+    QString prev;
+    for (int index = 1; index < file->lines.size(); ++index)
+        noteBeside(&beside, &order, &prev, file->lines.at(index).hash);
+    QHash<QString, int> tone;
+    for (const QString &hash : order)
+        tone.insert(hash, freeTone(hash, usedTones(beside.value(hash), tone)));
+    for (int index = 1; index < file->lines.size(); ++index)
+        file->lines[index].tone = tone.value(file->lines.at(index).hash);
+}
+
 void fillBlameLabels(BlameFile *file)
 {
     if (!file)
@@ -131,4 +192,5 @@ void fillBlameLabels(BlameFile *file)
         line.newest = line.hash == file->newest;
         line.label = blameLabel(line, line.newest);
     }
+    fillBlameTones(file);
 }

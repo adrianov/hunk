@@ -133,6 +133,8 @@ private:
     int sideMargin(bool oldSide) const;
     int blameWidth() const;
     const BlameLine *blameAt(const QString &path, int number) const;
+    bool blameHit(const FileDiff &file, int x) const;
+    void hoverBlame(const Band *band, int x);
     void paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, const QFont &font, bool hot);
     QRect titleCheck(const QRect &header) const;
     bool stickyZone(int viewY, int scrollY) const;

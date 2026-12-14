@@ -11,15 +11,22 @@
 
 namespace {
 
-QColor blameTint(const QString &hash)
+QColor blameTint(const QString &hash, int tone)
 {
     const bool dark = kBg.lightness() < 128;
     if (hash.isEmpty() || hash.startsWith(QLatin1String("0000000")))
         return dark ? QColor(70, 70, 40, 160) : QColor(255, 250, 200, 220);
-    static const int hues[] = {100, 200, 45, 0, 280, 160, 320, 30};
+    static const int hues[] = {120, 300, 210, 30, 180, 0, 55, 270, 85, 330};
     QColor color;
-    color.setHsv(hues[qHash(hash) % 8], dark ? 50 : 70, dark ? 70 : 230, dark ? 160 : 200);
+    color.setHsv(hues[tone % kBlameTones], dark ? 60 : 90, dark ? 80 : 235, dark ? 170 : 210);
     return color;
+}
+
+QString blameTip(const BlameLine &line)
+{
+    if (line.summary.isEmpty())
+        return line.label;
+    return line.label + QLatin1Char('\n') + line.summary;
 }
 
 void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const QString &label)
@@ -111,7 +118,7 @@ void DiffCanvas::hoverBlame(const Band *band, int x)
         const FileDiff &file = m_doc.files.at(band->file);
         const BlameLine *line = blameHit(file, x) ? blameAt(file.path(), file.rows.at(band->row).rightNum) : nullptr;
         if (line)
-            tip = line->label;
+            tip = blameTip(*line);
     }
     if (toolTip() != tip)
         setToolTip(tip);
@@ -124,6 +131,6 @@ void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, i
     if (width <= 0 || !line)
         return;
     const int left = cellX + m_gutterW;
-    painter.fillRect(left, top, width, height, blameTint(line->hash));
+    painter.fillRect(left, top, width, height, blameTint(line->hash, line->tone));
     paintBlameLabel(painter, m_mono, QRect(left + 6, top, width - 10, height), line->label);
 }
