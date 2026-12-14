@@ -101,6 +101,8 @@ Feature: Diff view
     When I open the context menu on that file in the file list
     And I choose "Show Git Blame"
     Then the new side gutter shows each line's date and author
+    And a line from today says "Today"
+    And a line from yesterday says "Yesterday"
     And lines from the same commit share one soft color
     And a commit beside a different commit uses another color
     And the newest commit's lines end with "*"

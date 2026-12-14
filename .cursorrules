@@ -16,7 +16,8 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/MainFilePane.cpp` — file list, name filter, content search, and the totals bar
 - `src/MainPathMenu.cpp` — copy relative paths, and show or hide every file in a folder
 - `src/MainBlame.cpp` — Show Git Blame / Hide Git Blame on a file; loads porcelain blame in the background
-- `src/GitBlame.cpp` / `GitBlame.hpp` — parse `git blame --porcelain` into per-line author, date, commit summary, newest commit, and a color distinct from the commit beside it
+- `src/GitBlame.cpp` / `GitBlame.hpp` — parse `git blame --porcelain` into per-line author, date, commit summary, and newest commit
+- `src/GitTone.cpp` — blame color for each commit, different from every commit beside it
 - `src/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison
 - `src/MainDir.cpp` — open or close all files under a folder; lists and reads those files in the background (coalesced on watch like repository search hits). Cache stays until a new listing arrives; unchanged mtimes skip a re-read
 - `src/MainTree.cpp` — folder tree, and a repository search when the changeset has no match
