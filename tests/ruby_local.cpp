@@ -59,8 +59,10 @@ bool readerIvar(const QString &root)
     const LangDef use = lookupAt(root, "fetch.rb", 14, 4, "activated_user_coupons");
     const LangDef mid = lookupAt(root, "fetch.rb", 15, 4, "all_coupons");
     const LangDef quiet = lookupAt(root, "fetch.rb", 16, 4, "other_coupons");
+    const LangDef below = lookupAt(root, "later.rb", 5, 4, "token");
     return use.line == 6 && use.signature.contains(QLatin1String("@activated_user_coupons ="))
-        && mid.line == 5 && mid.signature.contains(QLatin1String("@all_coupons =")) && !quiet.found();
+        && mid.line == 5 && mid.signature.contains(QLatin1String("@all_coupons =")) && !quiet.found()
+        && below.line == 9 && below.signature.contains(QLatin1String("@token ="));
 }
 
 void putLocal(const QString &root)
@@ -80,6 +82,9 @@ void putLocal(const QString &root)
                   "    @all_coupons = []\n    @activated_user_coupons = yield load\n  end\n\n  private\n\n"
                   "  attr_reader :user, :all_coupons, :activated_user_coupons\n\n  def fetch_not_activated\n"
                   "    activated_user_coupons.pluck(:id)\n    all_coupons\n    other_coupons\n  end\nend\n"));
+    CHECK(putFile(root, "later.rb",
+                  "class Later\n  attr_reader :token\n\n  def peek\n    token\n  end\n\n"
+                  "  def call\n    @token = 1\n  end\nend\n"));
 }
 
 } // namespace
