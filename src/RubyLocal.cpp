@@ -107,6 +107,11 @@ int localLine(const LangSpot &spot)
 
 } // namespace
 
+int rubyLocalLine(const LangSpot &spot)
+{
+    return localLine(spot);
+}
+
 int rubyLocalBind(const LangSpot &spot)
 {
     const int at = localLine(spot);

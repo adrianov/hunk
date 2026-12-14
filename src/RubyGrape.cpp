@@ -124,5 +124,5 @@ QString rubyGrapeSeek(const QString &root, const QString &path, int line, const 
 bool rubyGrapeExtra(const LangSpot &spot, LangDef *out)
 {
     return rubyDescribeExtra(spot, out) || rubyHelpersExtra(spot, out) || rubyGroupExtra(spot, out)
-        || rubyLetExtra(spot, out) || rubyExtra(spot, out);
+        || rubyLetExtra(spot, out) || rubyReaderExtra(spot, out) || rubyExtra(spot, out);
 }

@@ -76,6 +76,8 @@ add_library(hunk_core STATIC
   src/RubyScope.cpp
   src/RubyNest.cpp
   src/RubyLocal.cpp
+  src/RubyReader.cpp
+  src/RubyAttr.cpp
   src/RubyAssign.cpp
   src/RubyDsl.cpp
   src/RubyArg.cpp

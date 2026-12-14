@@ -152,11 +152,19 @@ LangDef rubyMixUse(const QString &root, const QList<LangDef> &uses, const LangDe
 // Bare call in a mixed-in module that also defines this method (Caching::Base#cache_init_params).
 bool rubyHookUse(const QString &root, const LangDef &use, const LangDef &def, const QString &name);
 bool rubyAssigned(const QString &line, const QString &name);
+// attr_reader / attr_accessor lists this name as a symbol.
+bool rubyAttrReader(const QString &line, const QString &name);
+// `@name =` assignment, not a class variable.
+bool rubyIvarAssigned(const QString &line, const QString &name);
 bool rubyBlockArg(const QString &line, const QString &name);
 bool rubyBareName(const QString &line, const QString &name);
+// Method-local assignment or block parameter for this bare name, else 0.
+int rubyLocalLine(const LangSpot &spot);
 // Spot is on that local's assignment or block parameter: bind line, else 0.
 int rubyLocalBind(const LangSpot &spot);
 int rubyMethodLastAt(const LangSpot &spot);
+// Bare attr_reader / attr_accessor use → `@name =` in that class.
+bool rubyReaderExtra(const LangSpot &spot, LangDef *out);
 // From a local's assignment (or block parameter), the first later use in that method.
 LangDef rubyLocalUse(const LangSpot &spot);
 QString rubyMethodAt(const QString &root, const QString &path, int line);

@@ -54,6 +54,15 @@ bool ifAssign(const QString &root)
         && def.body.contains(QLatin1String("else")) && def.body.trimmed().endsWith(QLatin1String("end"));
 }
 
+bool readerIvar(const QString &root)
+{
+    const LangDef use = lookupAt(root, "fetch.rb", 14, 4, "activated_user_coupons");
+    const LangDef mid = lookupAt(root, "fetch.rb", 15, 4, "all_coupons");
+    const LangDef quiet = lookupAt(root, "fetch.rb", 16, 4, "other_coupons");
+    return use.line == 6 && use.signature.contains(QLatin1String("@activated_user_coupons ="))
+        && mid.line == 5 && mid.signature.contains(QLatin1String("@all_coupons =")) && !quiet.found();
+}
+
 void putLocal(const QString &root)
 {
     CHECK(putFile(root, "path_normalizer.rb",
@@ -66,6 +75,11 @@ void putLocal(const QString &root)
     CHECK(putFile(root, "match.rb",
                   "class Match\n  def price\n    # bridge\n    effective_price = if left\n      a\n    else\n      b\n"
                   "    end\n\n    effective_price\n  end\nend\n"));
+    CHECK(putFile(root, "fetch.rb",
+                  "class Fetch\n  def call\n    @other_coupons = []\n\n"
+                  "    @all_coupons = []\n    @activated_user_coupons = yield load\n  end\n\n  private\n\n"
+                  "  attr_reader :user, :all_coupons, :activated_user_coupons\n\n  def fetch_not_activated\n"
+                  "    activated_user_coupons.pluck(:id)\n    all_coupons\n    other_coupons\n  end\nend\n"));
 }
 
 } // namespace
@@ -78,5 +92,6 @@ int rubyLocalTests()
     warmLang(dir.path());
     CHECK(localUse(dir.path()));
     CHECK(ifAssign(dir.path()));
+    CHECK(readerIvar(dir.path()));
     return g_fails;
 }
