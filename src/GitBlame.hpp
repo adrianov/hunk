@@ -11,6 +11,8 @@ struct BlameLine {
     QString hash;
     QString author;
     qint64 time = 0;
+    QString label;
+    bool newest = false;
 };
 
 struct BlameFile {
@@ -23,3 +25,5 @@ struct BlameFile {
 BlameFile loadBlame(const QString &root, const QString &path);
 BlameFile parseBlame(const QString &porcelain);
 QString blameLabel(const BlameLine &line, bool newest);
+// Fill each line's display label and newest flag from `newest` hash.
+void fillBlameLabels(BlameFile *file);

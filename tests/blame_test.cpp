@@ -62,18 +62,21 @@ void checkAuthors(const BlameFile &file)
 void checkNewest(const BlameFile &file)
 {
     CHECK(file.newest == QLatin1String("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
-    CHECK(blameLabel(file.lines.at(1), true).contains(QLatin1String("JaneDoe *")));
+    CHECK(file.lines.at(1).newest);
+    CHECK(file.lines.at(1).label.contains(QLatin1String("JaneDoe *")));
 }
 
 void checkOlder(const BlameFile &file)
 {
-    CHECK(blameLabel(file.lines.at(3), false).contains(QLatin1String("JohnDoe")));
-    CHECK(!blameLabel(file.lines.at(3), false).contains(QLatin1Char('*')));
+    CHECK(!file.lines.at(3).newest);
+    CHECK(file.lines.at(3).label.contains(QLatin1String("JohnDoe")));
+    CHECK(!file.lines.at(3).label.contains(QLatin1Char('*')));
 }
 
 void parseSample()
 {
-    const BlameFile file = parseBlame(sampleBlame());
+    BlameFile file = parseBlame(sampleBlame());
+    fillBlameLabels(&file);
     checkAuthors(file);
     checkNewest(file);
     checkOlder(file);
