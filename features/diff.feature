@@ -103,8 +103,16 @@ Feature: Diff view
     Then the new side gutter shows each line's date and author
     And lines from the same commit share one soft color
     And the newest commit's lines end with "*"
+    When I hover a blame line whose author is cut short
+    Then the tip shows the full date and author
     When I open the context menu on that file again
     And I choose "Hide Git Blame"
+    Then that blame gutter is gone
+    When I choose "Show Git Blame" on that file again
+    And that file leaves the diff
+    Then that blame gutter is gone
+    And the new-side margin is normal again
+    When blame cannot be loaded for a file I showed
     Then that blame gutter is gone
 
   Scenario: Discard changes to a file
