@@ -102,9 +102,10 @@ Feature: Diff view
     And I choose "Show Git Blame"
     Then the new side gutter shows each line's date and author
     And lines from the same commit share one soft color
+    And a commit beside a different commit uses another color
     And the newest commit's lines end with "*"
-    When I hover a blame line whose author is cut short
-    Then the tip shows the full date and author
+    When I hover a blame line
+    Then the tip shows the full date, author, and commit description
     When I open the context menu on that file again
     And I choose "Hide Git Blame"
     Then that blame gutter is gone
