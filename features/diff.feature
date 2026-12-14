@@ -567,6 +567,11 @@ Feature: Diff view
     Then no definition popup appears
     When I Command-click that assignment
     Then the diff shows a later use of that local in the same method
+    When I hover a bare attr_reader or attr_accessor name
+    And that class assigns the matching instance variable
+    Then a popup shows that assignment
+    And Command-click opens that line
+    And a bare name without that reader stays a normal call
     When I hover a shorthand keyword for a same-file method, including memoize def
     Then a popup shows that method in the same file
     And Command-click opens that method
