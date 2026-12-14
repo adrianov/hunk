@@ -55,6 +55,15 @@ bool bareUse(const QString &line, int column, const QString &name)
     return false;
 }
 
+void noteAssign(int at, int hover, int *before, int *after)
+{
+    if (at <= hover)
+        *before = at;
+    else if (*after == 0)
+        *after = at;
+}
+
+// Nearest `@name =` at or above hover, else the first one below in that class.
 int readerIvar(const QStringList &lines, int hover, const QString &name)
 {
     const int opened = typeAt(lines, hover);
@@ -62,15 +71,16 @@ int readerIvar(const QStringList &lines, int hover, const QString &name)
         return 0;
     const int last = typeLast(lines, opened);
     bool reader = false;
-    int assign = 0;
+    int before = 0;
+    int after = 0;
     for (int at = opened; at <= last; ++at) {
         const QString text = lines.at(at - 1);
         if (rubyAttrReader(text, name))
             reader = true;
-        if (rubyIvarAssigned(text, name) && at <= hover)
-            assign = at;
+        if (rubyIvarAssigned(text, name))
+            noteAssign(at, hover, &before, &after);
     }
-    return reader ? assign : 0;
+    return reader ? (before > 0 ? before : after) : 0;
 }
 
 LangDef assignDef(const QStringList &lines, int line, const QString &path)
@@ -81,8 +91,6 @@ LangDef assignDef(const QStringList &lines, int line, const QString &path)
     return def;
 }
 
-} // namespace
-
 int readerAt(const LangSpot &spot)
 {
     if (spot.line < 1 || spot.name.isEmpty() || spot.name.at(0).isUpper() || spot.name.startsWith(QLatin1Char('@')))
@@ -92,6 +100,8 @@ int readerAt(const LangSpot &spot)
         return 0;
     return readerIvar(lines, spot.line, spot.name);
 }
+
+} // namespace
 
 bool rubyReaderExtra(const LangSpot &spot, LangDef *out)
 {
