@@ -1,0 +1,99 @@
+// Copyright © 2026 Peter Adrianov
+// SPDX-License-Identifier: MIT
+
+#include "MainWindow.hpp"
+
+#include "DiffCanvas.hpp"
+#include "GitBlame.hpp"
+
+#include <QFutureWatcher>
+#include <QMenu>
+#include <QTreeWidget>
+#include <QtConcurrent>
+
+namespace {
+
+bool fileMenuHit(const QTreeWidgetItem *hit)
+{
+    if (!hit)
+        return false;
+    if (hit->data(0, Qt::UserRole).toInt() >= 0)
+        return true;
+    return !hit->data(0, Qt::UserRole + 3).toString().isEmpty();
+}
+
+QString blamePath(const QTreeWidgetItem *hit, const QString &path)
+{
+    if (!fileMenuHit(hit) || path.isEmpty() || path.contains(QLatin1Char('\n')))
+        return {};
+    return path;
+}
+
+} // namespace
+
+QAction *MainWindow::blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path)
+{
+    const QString file = blamePath(m_tree->itemAt(pos), path);
+    if (file.isEmpty() || !m_diff)
+        return nullptr;
+    const bool on = m_blameWant.contains(file);
+    QAction *action = menu->addAction(on ? QStringLiteral("Hide Git Blame") : QStringLiteral("Show Git Blame"));
+    action->setData(file);
+    return action;
+}
+
+void MainWindow::takeBlame(QAction *action)
+{
+    if (!action || !m_diff)
+        return;
+    const QString path = action->data().toString();
+    if (path.isEmpty())
+        return;
+    if (m_blameWant.contains(path)) {
+        m_blameWant.remove(path);
+        ++m_blameToken[path];
+        m_diff->clearBlame(path);
+        return;
+    }
+    m_blameWant.insert(path);
+    armBlame(path);
+}
+
+void MainWindow::applyBlame(const QString &path, int token, const BlameFile &blame)
+{
+    if (m_blameToken.value(path) != token || !m_blameWant.contains(path) || !m_diff)
+        return;
+    if (blame.lines.size() <= 1) {
+        m_blameWant.remove(path);
+        return;
+    }
+    m_diff->setBlame(path, blame);
+}
+
+void MainWindow::armBlame(const QString &path)
+{
+    if (m_root.isEmpty() || path.isEmpty() || !m_blameWant.contains(path))
+        return;
+    const int token = ++m_blameToken[path];
+    const QString root = m_root;
+    auto *watcher = new QFutureWatcher<BlameFile>(this);
+    connect(watcher, &QFutureWatcher<BlameFile>::finished, this, [this, watcher, token, path]() {
+        applyBlame(path, token, watcher->result());
+        watcher->deleteLater();
+    });
+    watcher->setFuture(QtConcurrent::run([root, path]() { return loadBlame(root, path); }));
+}
+
+void MainWindow::refreshBlame()
+{
+    for (const QString &path : m_blameWant)
+        armBlame(path);
+}
+
+void MainWindow::dropBlame()
+{
+    m_blameWant.clear();
+    m_blameToken.clear();
+    if (m_diff)
+        m_diff->clearAllBlame();
+}

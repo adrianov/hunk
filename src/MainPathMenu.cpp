@@ -68,19 +68,31 @@ QAction *dirToggle(QMenu *menu, QTreeWidgetItem *hit, const QSet<QString> &fullD
                                                       : QStringLiteral("Show All Files in the Directory"));
 }
 
+void nameAction(QAction *action, const char *name)
+{
+    if (action)
+        action->setObjectName(QLatin1String(name));
+}
+
 } // namespace
 
-void MainWindow::finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder)
+void MainWindow::takePathAction(QAction *picked, const QString &path, const QString &folder)
 {
-    QAction *picked = menu->exec(m_tree->viewport()->mapToGlobal(pos));
-    if (!picked)
-        return;
     if (picked->objectName() == QLatin1String("copyPath"))
         QGuiApplication::clipboard()->setText(path);
     else if (picked->objectName() == QLatin1String("dirToggle"))
         toggleDirFiles(folder);
     else if (picked->objectName() == QLatin1String("discard"))
         takeDiscard(picked);
+    else if (picked->objectName() == QLatin1String("blame"))
+        takeBlame(picked);
+}
+
+void MainWindow::finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder)
+{
+    QAction *picked = menu->exec(m_tree->viewport()->mapToGlobal(pos));
+    if (picked)
+        takePathAction(picked, path, folder);
 }
 
 void MainWindow::filePathMenu(const QPoint &pos)
@@ -91,10 +103,9 @@ void MainWindow::filePathMenu(const QPoint &pos)
         return;
     QMenu menu(m_tree);
     QString folder;
-    menu.addAction(QStringLiteral("Copy Relative Path"))->setObjectName(QLatin1String("copyPath"));
-    if (QAction *toggle = dirToggle(&menu, hit, m_fullDirs, &folder))
-        toggle->setObjectName(QLatin1String("dirToggle"));
-    if (QAction *discard = discardMenuAction(&menu, pos))
-        discard->setObjectName(QLatin1String("discard"));
+    nameAction(menu.addAction(QStringLiteral("Copy Relative Path")), "copyPath");
+    nameAction(dirToggle(&menu, hit, m_fullDirs, &folder), "dirToggle");
+    nameAction(blameMenuAction(&menu, pos, path), "blame");
+    nameAction(discardMenuAction(&menu, pos), "discard");
     finishPathMenu(&menu, pos, path, folder);
 }

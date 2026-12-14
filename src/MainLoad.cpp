@@ -31,6 +31,7 @@ void MainWindow::rememberRoot(const QString &root)
         dropOpened();
         loadSeen();
         dropHits();
+        dropBlame();
     }
 }
 
@@ -140,6 +141,7 @@ void MainWindow::showDiff(const GitResult &result, int scroll)
     }
     m_diff->setDoc(m_doc, result.leftLabel, result.rightLabel, hiddenIndexes(m_doc, m_hidden));
     m_diff->setScrollTop(scroll);
+    refreshBlame();
 }
 
 void MainWindow::showLoadedTitle()

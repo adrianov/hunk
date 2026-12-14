@@ -49,12 +49,12 @@ SideColors colorsFor(SideStyle style, RowHeat heat)
     return colors;
 }
 
-void fillCell(QPainter &painter, int cellX, int cellW, int top, int height, int gutterW, const SideColors &colors)
+void fillCell(QPainter &painter, int cellX, int cellW, int top, int height, int margin, const SideColors &colors)
 {
     painter.fillRect(cellX, top, cellW, height, colors.bg);
-    painter.fillRect(cellX, top, gutterW, height, kGutter);
+    painter.fillRect(cellX, top, margin, height, kGutter);
     if (colors.mark)
-        painter.fillRect(cellX + gutterW, top, 3, height, colors.border);
+        painter.fillRect(cellX + margin, top, 3, height, colors.border);
 }
 
 void paintNoteDot(QPainter &painter, int cellX, int top, int height)
@@ -134,20 +134,20 @@ void paintQuery(QPainter &painter, const QFontMetrics &metrics, const QString &t
 } // namespace
 
 void DiffCanvas::paintSearch(QPainter &painter, int cellX, int cellW, int top, int height, const QString &text,
-                             const QList<Piece> &pieces)
+                             const QList<Piece> &pieces, int margin)
 {
     if (m_search.isEmpty() || text.isEmpty())
         return;
     painter.save();
-    painter.setClipRect(cellX + m_gutterW, top, qMax(1, cellW - m_gutterW), height);
+    painter.setClipRect(cellX + margin, top, qMax(1, cellW - margin), height);
     painter.setPen(Qt::NoPen);
-    paintQuery(painter, QFontMetrics(m_mono), text, pieces, cellX + m_gutterW + 8, top, m_rowH, m_search,
+    paintQuery(painter, QFontMetrics(m_mono), text, pieces, cellX + margin + 8, top, m_rowH, m_search,
                QColor(226, 168, 32, 150));
     painter.restore();
 }
 
 void DiffCanvas::paintTextMark(QPainter &painter, int cellX, int cellW, int top, int height, int file, int row,
-                               bool oldSide, const QString &text, const QList<Piece> &pieces)
+                               bool oldSide, const QString &text, const QList<Piece> &pieces, int margin)
 {
     int start = 0;
     int end = 0;
@@ -156,10 +156,10 @@ void DiffCanvas::paintTextMark(QPainter &painter, int cellX, int cellW, int top,
     QColor color = kAccent;
     color.setAlpha(140);
     painter.save();
-    const int codeW = cellW - m_gutterW;
-    painter.setClipRect(cellX + m_gutterW, top, codeW > 0 ? codeW : 1, height);
+    const int codeW = cellW - margin;
+    painter.setClipRect(cellX + margin, top, codeW > 0 ? codeW : 1, height);
     painter.setPen(Qt::NoPen);
-    paintRuns(painter, QFontMetrics(m_mono), text, pieces, cellX + m_gutterW + 8, top, m_rowH, start, end, color);
+    paintRuns(painter, QFontMetrics(m_mono), text, pieces, cellX + margin + 8, top, m_rowH, start, end, color);
     painter.restore();
 }
 
@@ -168,12 +168,15 @@ void DiffCanvas::paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle
                               bool oldSide)
 {
     const SideColors colors = colorsFor(style, heat);
-    fillCell(painter, cellX, cellW, top, height, m_gutterW, colors);
-    paintSearch(painter, cellX, cellW, top, height, text, pieces);
-    paintTextMark(painter, cellX, cellW, top, height, file, row, oldSide, text, pieces);
+    const int margin = sideMargin(oldSide);
+    fillCell(painter, cellX, cellW, top, height, margin, colors);
+    if (!oldSide && file >= 0 && file < m_doc.files.size())
+        paintBlame(painter, cellX, top, m_rowH, number, m_doc.files.at(file).path());
+    paintSearch(painter, cellX, cellW, top, height, text, pieces, margin);
+    paintTextMark(painter, cellX, cellW, top, height, file, row, oldSide, text, pieces, margin);
     if (note)
         paintNoteDot(painter, cellX, top, m_rowH);
     paintNumber(painter, m_mono, cellX, top, m_rowH, m_gutterW, number);
-    paintWrapped(painter, m_mono, cellX, cellW, m_gutterW, top, height, m_rowH, text, pieces, colors.fg,
+    paintWrapped(painter, m_mono, cellX, cellW, margin, top, height, m_rowH, text, pieces, colors.fg,
                  colors.mark ? colors.word : QColor());
 }

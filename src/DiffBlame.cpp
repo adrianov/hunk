@@ -1,0 +1,103 @@
+// Copyright © 2026 Peter Adrianov
+// SPDX-License-Identifier: MIT
+
+#include "DiffCanvas.hpp"
+
+#include "DiffColors.hpp"
+#include "GitBlame.hpp"
+
+#include <QFontMetrics>
+#include <QPainter>
+
+namespace {
+
+QColor blameTint(const QString &hash)
+{
+    const bool dark = kBg.lightness() < 128;
+    if (hash.isEmpty() || hash.startsWith(QLatin1String("0000000")))
+        return dark ? QColor(70, 70, 40, 160) : QColor(255, 250, 200, 220);
+    static const int hues[] = {100, 200, 45, 0, 280, 160, 320, 30};
+    QColor color;
+    color.setHsv(hues[qHash(hash) % 8], dark ? 50 : 70, dark ? 70 : 230, dark ? 160 : 200);
+    return color;
+}
+
+void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const QString &label)
+{
+    if (label.isEmpty())
+        return;
+    painter.setFont(font);
+    painter.setPen(kMuted);
+    painter.drawText(rect, Qt::AlignLeft | Qt::AlignVCenter,
+                     QFontMetrics(font).elidedText(label, Qt::ElideRight, rect.width()));
+}
+
+} // namespace
+
+int DiffCanvas::blameWidth() const
+{
+    return m_blame.isEmpty() ? 0 : m_blameW;
+}
+
+int DiffCanvas::sideMargin(bool oldSide) const
+{
+    return m_gutterW + (oldSide ? 0 : blameWidth());
+}
+
+const BlameLine *DiffCanvas::blameAt(const QString &path, int number) const
+{
+    if (number <= 0)
+        return nullptr;
+    const auto found = m_blame.constFind(path);
+    if (found == m_blame.cend() || number >= found->lines.size())
+        return nullptr;
+    const BlameLine &line = found->lines.at(number);
+    return line.hash.isEmpty() ? nullptr : &line;
+}
+
+void DiffCanvas::relayoutBlame(bool wider)
+{
+    if (!wider) {
+        viewport()->update();
+        return;
+    }
+    const int y = scrollTop();
+    rebuild();
+    setScrollTop(y);
+}
+
+void DiffCanvas::setBlame(const QString &path, const BlameFile &blame)
+{
+    if (path.isEmpty())
+        return;
+    const bool wasEmpty = m_blame.isEmpty();
+    m_blame.insert(path, blame);
+    relayoutBlame(wasEmpty);
+}
+
+void DiffCanvas::clearBlame(const QString &path)
+{
+    if (!m_blame.remove(path))
+        return;
+    relayoutBlame(m_blame.isEmpty());
+}
+
+void DiffCanvas::clearAllBlame()
+{
+    if (m_blame.isEmpty())
+        return;
+    m_blame.clear();
+    relayoutBlame(true);
+}
+
+void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path)
+{
+    const int width = blameWidth();
+    const BlameLine *line = blameAt(path, number);
+    if (width <= 0 || !line)
+        return;
+    const int left = cellX + m_gutterW;
+    painter.fillRect(left, top, width, height, blameTint(line->hash));
+    paintBlameLabel(painter, m_mono, QRect(left + 6, top, width - 10, height),
+                    blameLabel(*line, m_blame.value(path).newest == line->hash));
+}

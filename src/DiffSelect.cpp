@@ -101,9 +101,10 @@ DiffCanvas::TextMark DiffCanvas::textAt(int x, int y) const
     mark.file = band->file;
     mark.row = band->row;
     mark.old = left;
-    if (x - origin < m_gutterW)
+    const int margin = sideMargin(left);
+    if (x - origin < margin)
         return mark;
-    return codeAt(mark, file.rows.at(band->row), x - origin - m_gutterW - 8, y - band->y);
+    return codeAt(mark, file.rows.at(band->row), x - origin - margin - 8, y - band->y);
 }
 
 void DiffCanvas::holdText()

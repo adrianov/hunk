@@ -119,6 +119,7 @@ add_executable(hunk
   src/MainFilePane.cpp
   src/MainDir.cpp
   src/MainPathMenu.cpp
+  src/MainBlame.cpp
   src/MainDiscard.cpp
   src/MainTree.cpp
   src/MainHits.cpp
@@ -171,11 +172,13 @@ add_executable(hunk
   src/DiffFoldView.cpp
   src/DiffLayout.cpp
   src/DiffSide.cpp
+  src/DiffBlame.cpp
   src/DiffSyntax.cpp
   src/DiffColors.cpp
   src/GitRepo.cpp
   src/GitRename.cpp
   src/GitBlob.cpp
+  src/GitBlame.cpp
   src/GitCmd.cpp
   src/GitGrep.cpp
   src/GitStamp.cpp
@@ -290,15 +293,21 @@ add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/GitCmd.cpp 
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
 
+add_executable(hunk_blame tests/blame_test.cpp src/GitBlame.cpp src/GitCmd.cpp src/GitFork.cpp
+  src/GitPoint.cpp)
+target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Core)
+
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk_core PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_test PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_syntax PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_fork PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(hunk_blame PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 enable_testing()
 add_test(NAME parse COMMAND hunk_test)
 add_test(NAME syntax COMMAND hunk_syntax)
 add_test(NAME fork COMMAND hunk_fork)
+add_test(NAME blame COMMAND hunk_blame)

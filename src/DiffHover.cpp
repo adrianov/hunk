@@ -91,6 +91,7 @@ void DiffCanvas::setRoot(const QString &root)
         return;
     m_root = root;
     m_seeking.clear();
+    clearAllBlame();
     stopDef();
     if (root.isEmpty())
         return;

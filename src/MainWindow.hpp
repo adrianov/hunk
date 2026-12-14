@@ -4,6 +4,7 @@
 #pragma once
 
 #include "DiffDoc.hpp"
+#include "GitBlame.hpp"
 #include "MainDetail.hpp"
 
 #include <QFileSystemWatcher>
@@ -195,6 +196,13 @@ private:
     QAction *discardMenuAction(QMenu *menu, const QPoint &pos);
     void takeDiscard(QAction *action);
     void discardFiles(const QStringList &paths);
+    QAction *blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path);
+    void takeBlame(QAction *action);
+    void applyBlame(const QString &path, int token, const BlameFile &blame);
+    void armBlame(const QString &path);
+    void refreshBlame();
+    void dropBlame();
+    void takePathAction(QAction *picked, const QString &path, const QString &folder);
     void finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder);
 
     GitRepo *m_git = nullptr;
@@ -211,6 +219,8 @@ private:
     bool m_hitsName = false;
     QSet<QString> m_changeset;
     int m_grepGen = 0;
+    QSet<QString> m_blameWant;
+    QHash<QString, int> m_blameToken;
     QComboBox *m_mode = nullptr;
     QComboBox *m_base = nullptr;
     QComboBox *m_head = nullptr;

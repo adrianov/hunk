@@ -60,6 +60,7 @@ void DiffCanvas::ensureFont()
     const QFontMetrics metrics(m_mono);
     m_rowH = metrics.height() + 4;
     m_gutterW = metrics.horizontalAdvance(QStringLiteral("00000")) + 22;
+    m_blameW = metrics.horizontalAdvance(QStringLiteral("00.00.00 Mmmmmmmmmm *")) + 16;
 }
 
 void DiffCanvas::setMessage(const QString &text)
@@ -74,6 +75,7 @@ void DiffCanvas::setMessage(const QString &text)
     m_bands.clear();
     m_docH = 0;
     m_selFile = m_selRow = m_hoverFile = m_hoverRow = m_checkFile = m_lastFile = -1;
+    clearAllBlame();
     clearMark();
     stopDef();
     updateScroll();
@@ -127,12 +129,14 @@ void DiffCanvas::wrapRow(DiffRow *row, bool single)
     const int width = m_viewW > 0 ? m_viewW : 1;
     if (single) {
         row->leftPiece.clear();
-        row->rightPiece = sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono, paneText(width, m_gutterW));
+        row->rightPiece =
+            sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono, paneText(width, sideMargin(false)));
         return;
     }
     const int left = pairSplit(width);
-    row->leftPiece = sidePieces(row->leftText, row->leftSpans, row->leftSyn, m_mono, paneText(left, m_gutterW));
-    row->rightPiece = sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono, paneText(width - left, m_gutterW));
+    row->leftPiece = sidePieces(row->leftText, row->leftSpans, row->leftSyn, m_mono, paneText(left, sideMargin(true)));
+    row->rightPiece = sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono,
+                                 paneText(width - left, sideMargin(false)));
 }
 
 int DiffCanvas::rowHeight(const DiffRow &row, bool single) const

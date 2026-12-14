@@ -28,7 +28,7 @@ int DiffCanvas::sideOrigin(bool single, int x, bool *left) const
 
 int DiffCanvas::clampSplit(int viewW, int x) const
 {
-    const int minW = qMin(m_gutterW + 24, viewW / 2);
+    const int minW = qMin(sideMargin(false) + 24, viewW / 2);
     return qBound(minW, x, qMax(minW, viewW - minW));
 }
 

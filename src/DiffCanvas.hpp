@@ -6,9 +6,11 @@
 #include "DiffDoc.hpp"
 #include "DiffFold.hpp"
 #include "DiffPopup.hpp"
+#include "GitBlame.hpp"
 #include "LangDef.hpp"
 
 #include <QAbstractScrollArea>
+#include <QHash>
 #include <QSet>
 #include <QTimer>
 #include <QVector>
@@ -33,6 +35,9 @@ public:
     void setSkipped(const QSet<int> &files);
     void setNoteKeys(const QSet<QString> &keys);
     void setSearch(const QString &text);
+    void setBlame(const QString &path, const BlameFile &blame);
+    void clearBlame(const QString &path);
+    void clearAllBlame();
     void showFile(int file);
     void showRow(int file, int row, bool oldSide);
     int scrollTop() const;
@@ -119,10 +124,15 @@ private:
     void paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle style, RowHeat heat, const QString &text,
                       int number, const QList<Piece> &pieces, bool note, int top, int height, int file, int row,
                       bool oldSide);
+    void paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path);
     void paintTextMark(QPainter &painter, int cellX, int cellW, int top, int height, int file, int row, bool oldSide,
-                       const QString &text, const QList<Piece> &pieces);
+                       const QString &text, const QList<Piece> &pieces, int margin);
     void paintSearch(QPainter &painter, int cellX, int cellW, int top, int height, const QString &text,
-                     const QList<Piece> &pieces);
+                     const QList<Piece> &pieces, int margin);
+    void relayoutBlame(bool wider);
+    int sideMargin(bool oldSide) const;
+    int blameWidth() const;
+    const BlameLine *blameAt(const QString &path, int number) const;
     void paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, const QFont &font, bool hot);
     QRect titleCheck(const QRect &header) const;
     bool stickyZone(int viewY, int scrollY) const;
@@ -272,6 +282,8 @@ private:
     int m_headerH = 34;
     int m_labelH = 24;
     int m_gutterW = 56;
+    int m_blameW = 0;
+    QHash<QString, BlameFile> m_blame;
     int m_docH = 0;
     int m_viewW = -1;
     double m_split = 0.5;
