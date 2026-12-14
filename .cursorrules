@@ -15,6 +15,8 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/MainAbout.cpp` — About dialog
 - `src/MainFilePane.cpp` — file list, name filter, content search, and the totals bar
 - `src/MainPathMenu.cpp` — copy relative paths, and show or hide every file in a folder
+- `src/MainBlame.cpp` — Show Git Blame / Hide Git Blame on a file; loads porcelain blame in the background
+- `src/GitBlame.cpp` / `GitBlame.hpp` — parse `git blame --porcelain` into per-line author, date, and newest commit
 - `src/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison
 - `src/MainDir.cpp` — open or close all files under a folder; lists and reads those files in the background (coalesced on watch like repository search hits). Cache stays until a new listing arrives; unchanged mtimes skip a re-read
 - `src/MainTree.cpp` — folder tree, and a repository search when the changeset has no match
@@ -53,6 +55,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/DiffHeader.cpp` — file header and labels
 - `src/DiffPaint.cpp` — row paint
 - `src/DiffSide.cpp` — one pane, word highlights, search highlights, selected text
+- `src/DiffBlame.cpp` — git blame gutter width, colors, and date/author paint on the new side
 - `src/DiffSyntax.cpp` / `DiffSyntax.hpp` — paint syntax colors
 - `src/Syntax.hpp` / `SyntaxRule.hpp` / `SyntaxLang.cpp` / `SyntaxScan.cpp` / `SyntaxSide.cpp` / `SyntaxText.cpp` / `SyntaxRegex.cpp` / `SyntaxInterp.cpp` / `SyntaxWord.cpp` / `SyntaxMd.cpp` / `SyntaxEmph.cpp` / `SyntaxEnv.cpp` / `SyntaxErb.cpp` / `SyntaxSlim.cpp` — language tokens; a `.env` / `env.*` key is a constant and its value a string, and an unknown path whose lines are KEY=value colors the same way; Ruby `#{...}` inside a string is colored as code; a Ruby or JavaScript regex is one string; ERB (`.erb`, `.app`) and Slim color Ruby in their tags and the same hover opens those names
 - `src/LangDef.hpp` / `LangDef.cpp` / `LangTune.hpp` / `LangTune.cpp` / `LangIndex.cpp` / `LangWalk.cpp` / `LangRev.cpp` / `EnvTune.cpp` — shared hover lookup. One walk stores every queued name, dropped on Refresh or when a reload brings a changed diff. When the worktree has no definition, the previous revision supplies it. Both walks skip the same folders at any depth. Each language is a layer of names, exclusions, and ranking. A `.env` / `env.*` key opens the `ENV.fetch` or `ENV[]` line that reads it

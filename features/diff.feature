@@ -96,6 +96,17 @@ Feature: Diff view
     And I copy their relative paths
     Then the clipboard contains each path on its own line
 
+  Scenario: Show git blame on a file
+    Given a diff of "src/app.rb"
+    When I open the context menu on that file in the file list
+    And I choose "Show Git Blame"
+    Then the new side gutter shows each line's date and author
+    And lines from the same commit share one soft color
+    And the newest commit's lines end with "*"
+    When I open the context menu on that file again
+    And I choose "Hide Git Blame"
+    Then that blame gutter is gone
+
   Scenario: Discard changes to a file
     Given an uncommitted or merge-request diff of "src/app.rb"
     When I open the context menu on that file in the file list
