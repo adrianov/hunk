@@ -106,6 +106,7 @@ Feature: Diff view
     And lines from the same commit share one soft color
     And a commit beside a different commit uses another color
     And the newest commit's lines end with "*"
+    And other files keep the normal margin
     When I hover a blame line
     Then the tip shows the full date, author, and commit description
     When I open the context menu on that file again
