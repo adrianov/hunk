@@ -29,6 +29,14 @@ QString blamePath(const QTreeWidgetItem *hit, const QString &path)
     return path;
 }
 
+QSet<QString> docPaths(const DiffDoc &doc)
+{
+    QSet<QString> paths;
+    for (const FileDiff &file : doc.files)
+        paths.insert(file.path());
+    return paths;
+}
+
 } // namespace
 
 QAction *MainWindow::blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path)
@@ -65,6 +73,7 @@ void MainWindow::applyBlame(const QString &path, int token, const BlameFile &bla
         return;
     if (blame.lines.size() <= 1) {
         m_blameWant.remove(path);
+        m_diff->clearBlame(path);
         return;
     }
     m_diff->setBlame(path, blame);
@@ -84,8 +93,24 @@ void MainWindow::armBlame(const QString &path)
     watcher->setFuture(QtConcurrent::run([root, path]() { return loadBlame(root, path); }));
 }
 
+void MainWindow::forgetGoneBlame()
+{
+    if (!m_diff)
+        return;
+    const QSet<QString> live = docPaths(m_doc);
+    const QStringList wanted(m_blameWant.begin(), m_blameWant.end());
+    for (const QString &path : wanted) {
+        if (live.contains(path))
+            continue;
+        m_blameWant.remove(path);
+        ++m_blameToken[path];
+        m_diff->clearBlame(path);
+    }
+}
+
 void MainWindow::refreshBlame()
 {
+    forgetGoneBlame();
     for (const QString &path : m_blameWant)
         armBlame(path);
 }

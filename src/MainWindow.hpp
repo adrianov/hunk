@@ -200,6 +200,7 @@ private:
     void takeBlame(QAction *action);
     void applyBlame(const QString &path, int token, const BlameFile &blame);
     void armBlame(const QString &path);
+    void forgetGoneBlame();
     void refreshBlame();
     void dropBlame();
     void takePathAction(QAction *picked, const QString &path, const QString &folder);
