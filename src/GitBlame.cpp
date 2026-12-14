@@ -7,7 +7,6 @@
 
 #include <QDateTime>
 #include <QHash>
-#include <QSet>
 
 namespace {
 
@@ -112,77 +111,29 @@ BlameFile loadBlame(const QString &root, const QString &path)
     return parseBlame(blamed.out);
 }
 
+namespace {
+
+QString blameWhen(qint64 time)
+{
+    const QDate day = QDateTime::fromSecsSinceEpoch(time).date();
+    const QDate today = QDate::currentDate();
+    if (day == today)
+        return QStringLiteral("Today");
+    if (day == today.addDays(-1))
+        return QStringLiteral("Yesterday");
+    return day.toString(QStringLiteral("dd.MM.yy"));
+}
+
+} // namespace
+
 QString blameLabel(const BlameLine &line, bool newest)
 {
     if (line.hash.isEmpty())
         return {};
-    const QString date = QDateTime::fromSecsSinceEpoch(line.time).toString(QStringLiteral("dd.MM.yy"));
-    QString label = date + QLatin1Char(' ') + line.author;
+    QString label = blameWhen(line.time) + QLatin1Char(' ') + line.author;
     if (newest)
         label += QStringLiteral(" *");
     return label;
-}
-
-int tonePick(const QString &hash, const QSet<int> &used)
-{
-    if (used.isEmpty())
-        return int(qHash(hash) % kBlameTones);
-    return (*used.constBegin() + kBlameTones / 2) % kBlameTones;
-}
-
-int freeTone(const QString &hash, const QSet<int> &used)
-{
-    if (hash.startsWith(QLatin1String("0000000")))
-        return 2;
-    const int pick = tonePick(hash, used);
-    for (int step = 0; step < kBlameTones; ++step) {
-        const int tone = (pick + step) % kBlameTones;
-        if (tone != 2 && !used.contains(tone))
-            return tone;
-    }
-    return 0;
-}
-
-void noteBeside(QHash<QString, QSet<QString>> *beside, QStringList *order, QString *prev, const QString &hash)
-{
-    if (hash.isEmpty())
-        return;
-    if (!beside->contains(hash)) {
-        beside->insert(hash, {});
-        order->append(hash);
-    }
-    if (prev->isEmpty() || *prev == hash) {
-        *prev = hash;
-        return;
-    }
-    (*beside)[hash].insert(*prev);
-    (*beside)[*prev].insert(hash);
-    *prev = hash;
-}
-
-QSet<int> usedTones(const QSet<QString> &near, const QHash<QString, int> &tone)
-{
-    QSet<int> used;
-    for (const QString &hash : near) {
-        const auto known = tone.constFind(hash);
-        if (known != tone.cend())
-            used.insert(*known);
-    }
-    return used;
-}
-
-void fillBlameTones(BlameFile *file)
-{
-    QHash<QString, QSet<QString>> beside;
-    QStringList order;
-    QString prev;
-    for (int index = 1; index < file->lines.size(); ++index)
-        noteBeside(&beside, &order, &prev, file->lines.at(index).hash);
-    QHash<QString, int> tone;
-    for (const QString &hash : order)
-        tone.insert(hash, freeTone(hash, usedTones(beside.value(hash), tone)));
-    for (int index = 1; index < file->lines.size(); ++index)
-        file->lines[index].tone = tone.value(file->lines.at(index).hash);
 }
 
 void fillBlameLabels(BlameFile *file)

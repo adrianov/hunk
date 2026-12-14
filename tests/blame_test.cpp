@@ -4,6 +4,7 @@
 #include "GitBlame.hpp"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDebug>
 
 namespace {
@@ -73,10 +74,44 @@ void checkOlder(const BlameFile &file)
     CHECK(!file.lines.at(3).label.contains(QLatin1Char('*')));
 }
 
+BlameFile interleaved()
+{
+    BlameFile file;
+    file.lines.resize(5);
+    file.lines[1].hash = QStringLiteral("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+    file.lines[2].hash = QStringLiteral("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+    file.lines[3].hash = QStringLiteral("cccccccccccccccccccccccccccccccccccccccc");
+    file.lines[4].hash = file.lines.at(1).hash;
+    fillBlameLabels(&file);
+    return file;
+}
+
 void checkTones(const BlameFile &file)
 {
+    const BlameFile mixed = interleaved();
     CHECK(file.lines.at(1).tone == file.lines.at(2).tone);
     CHECK(file.lines.at(1).tone != file.lines.at(3).tone);
+    CHECK(mixed.lines.at(1).tone == mixed.lines.at(4).tone);
+    CHECK(mixed.lines.at(3).tone != mixed.lines.at(4).tone);
+}
+
+BlameLine datedLine(int offset)
+{
+    BlameLine line;
+    line.hash = QStringLiteral("cccccccccccccccccccccccccccccccccccccccc");
+    line.author = QStringLiteral("JaneDoe");
+    line.time = QDateTime(QDate::currentDate().addDays(offset), QTime(12, 0)).toSecsSinceEpoch();
+    return line;
+}
+
+void checkToday()
+{
+    CHECK(blameLabel(datedLine(0), false).startsWith(QLatin1String("Today ")));
+}
+
+void checkYesterday()
+{
+    CHECK(blameLabel(datedLine(-1), false).startsWith(QLatin1String("Yesterday ")));
 }
 
 void checkSummary(const BlameFile &file)
@@ -95,6 +130,8 @@ void parseSample()
     checkOlder(file);
     checkTones(file);
     checkSummary(file);
+    checkToday();
+    checkYesterday();
 }
 
 } // namespace

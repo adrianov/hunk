@@ -60,7 +60,7 @@ void DiffCanvas::ensureFont()
     const QFontMetrics metrics(m_mono);
     m_rowH = metrics.height() + 4;
     m_gutterW = metrics.horizontalAdvance(QStringLiteral("00000")) + 22;
-    m_blameW = metrics.horizontalAdvance(QStringLiteral("00.00.00 Mmmmmmmmmm *")) + 16;
+    m_blameW = metrics.horizontalAdvance(QStringLiteral("Yesterday Mmmmmmmmmm *")) + 16;
 }
 
 void DiffCanvas::setMessage(const QString &text)

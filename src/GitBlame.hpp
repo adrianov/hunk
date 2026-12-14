@@ -30,5 +30,7 @@ struct BlameFile {
 BlameFile loadBlame(const QString &root, const QString &path);
 BlameFile parseBlame(const QString &porcelain);
 QString blameLabel(const BlameLine &line, bool newest);
-// Fill each line's display label, newest flag, and a color distinct from the commits beside it.
+// Give each commit a color different from every commit beside it.
+void fillBlameTones(BlameFile *file);
+// Fill each line's display label, newest flag, and that color.
 void fillBlameLabels(BlameFile *file);

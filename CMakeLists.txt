@@ -179,6 +179,7 @@ add_executable(hunk
   src/GitRename.cpp
   src/GitBlob.cpp
   src/GitBlame.cpp
+  src/GitTone.cpp
   src/GitCmd.cpp
   src/GitGrep.cpp
   src/GitStamp.cpp
@@ -293,7 +294,7 @@ add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/GitCmd.cpp 
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_blame tests/blame_test.cpp src/GitBlame.cpp src/GitCmd.cpp src/GitFork.cpp
+add_executable(hunk_blame tests/blame_test.cpp src/GitBlame.cpp src/GitTone.cpp src/GitCmd.cpp src/GitFork.cpp
   src/GitPoint.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Core)
 
