@@ -123,11 +123,18 @@ QString blameLabel(const BlameLine &line, bool newest)
     return label;
 }
 
+int tonePick(const QString &hash, const QSet<int> &used)
+{
+    if (used.isEmpty())
+        return int(qHash(hash) % kBlameTones);
+    return (*used.constBegin() + kBlameTones / 2) % kBlameTones;
+}
+
 int freeTone(const QString &hash, const QSet<int> &used)
 {
     if (hash.startsWith(QLatin1String("0000000")))
         return 2;
-    const int pick = int(qHash(hash) % kBlameTones);
+    const int pick = tonePick(hash, used);
     for (int step = 0; step < kBlameTones; ++step) {
         const int tone = (pick + step) % kBlameTones;
         if (tone != 2 && !used.contains(tone))

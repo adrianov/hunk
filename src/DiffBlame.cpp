@@ -8,6 +8,7 @@
 
 #include <QFontMetrics>
 #include <QPainter>
+#include <QTextDocument>
 
 namespace {
 
@@ -16,17 +17,17 @@ QColor blameTint(const QString &hash, int tone)
     const bool dark = kBg.lightness() < 128;
     if (hash.isEmpty() || hash.startsWith(QLatin1String("0000000")))
         return dark ? QColor(70, 70, 40, 160) : QColor(255, 250, 200, 220);
-    static const int hues[] = {120, 300, 210, 30, 180, 0, 55, 270, 85, 330};
     QColor color;
-    color.setHsv(hues[tone % kBlameTones], dark ? 60 : 90, dark ? 80 : 235, dark ? 170 : 210);
+    color.setHsv((tone % kBlameTones) * (360 / kBlameTones), dark ? 70 : 95, dark ? 85 : 235, dark ? 180 : 220);
     return color;
 }
 
 QString blameTip(const BlameLine &line)
 {
-    if (line.summary.isEmpty())
-        return line.label;
-    return line.label + QLatin1Char('\n') + line.summary;
+    QString tip = line.label;
+    if (!line.summary.isEmpty())
+        tip += QLatin1Char('\n') + line.summary;
+    return tip.isEmpty() ? tip : Qt::convertFromPlainText(tip);
 }
 
 void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const QString &label)
