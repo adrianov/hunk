@@ -126,7 +126,7 @@ void pickRefs(GitResult &result, const QString &baseRef, const QString &headRef)
 }
 
 GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-                   const QString &previous, bool quiet, bool listIgnored)
+                   const QString &previous, bool quiet, bool listIgnored, bool follow)
 {
     GitResult result;
     QString cwd;
@@ -138,11 +138,11 @@ GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRe
     QString headShort;
     if (!readHead(result, &headShort))
         return result;
-    if (reuseDiff(result, mode, baseRef, headRef, previous, quiet)) {
+    if (reuseDiff(result, mode, baseRef, headRef, previous, quiet, follow)) {
         result.unchanged = true;
         return result;
     }
-    pickRefs(result, baseRef, headRef);
+    pickRefs(result, baseRef, result.headRef);
     result.stamp = stampKey(mode, result.baseRef, result.headRef, result.diskStamp);
     QStringList args = diffFlags();
     if (!applyMode(result, mode, headShort, &args))
@@ -159,7 +159,7 @@ GitRepo::GitRepo(QObject *parent)
 }
 
 void GitRepo::load(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-                    const QString &stamp, bool quiet, bool listIgnored)
+                    const QString &stamp, bool quiet, bool listIgnored, bool follow)
 {
     const int token = ++generation;
     auto *watcher = new QFutureWatcher<GitResult>(this);
@@ -170,7 +170,7 @@ void GitRepo::load(const QString &startPath, DiffMode mode, const QString &baseR
             return;
         emit ready(result);
     });
-    watcher->setFuture(QtConcurrent::run([startPath, mode, baseRef, headRef, stamp, quiet, listIgnored]() {
-        return loadGit(startPath, mode, baseRef, headRef, stamp, quiet, listIgnored);
+    watcher->setFuture(QtConcurrent::run([startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow]() {
+        return loadGit(startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow);
     }));
 }

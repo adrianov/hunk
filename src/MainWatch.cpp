@@ -32,8 +32,9 @@ void MainWindow::startLoad(const QString &path)
     m_loading = true;
     const bool sameRoot = !m_watchRoot.isEmpty() && QDir::cleanPath(path) == m_watchRoot;
     const bool listIgnored = m_diskGap || !sameRoot;
-    m_git->load(path, mode, m_base->currentText().trimmed(), m_head->currentText().trimmed(), m_appliedStamp, m_quiet,
-                listIgnored);
+    const QString head = m_head->currentText().trimmed();
+    m_git->load(path, mode, m_base->currentText().trimmed(), head, m_appliedStamp, m_quiet, listIgnored,
+                head == m_appliedHead);
 }
 
 void MainWindow::askLoad(bool keepScroll, bool quiet)

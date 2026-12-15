@@ -32,7 +32,7 @@ QString branchDrift(const QString &root);
 QStringList ignoredDirs(const QString &root);
 QString stampKey(DiffMode mode, const QString &baseRef, const QString &headRef, const QString &disk);
 bool reuseDiff(GitResult &result, DiffMode mode, const QString &baseRef, const QString &headRef, const QString &previous,
-               bool quiet);
+               bool quiet, bool follow);
 void addUntracked(GitResult *result);
 // Put worktree and index paths back to `source`, or delete a path that is not in that revision.
 bool discardPaths(const QString &root, const QString &source, const QStringList &paths, QString *error);
