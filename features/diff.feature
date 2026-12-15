@@ -258,6 +258,11 @@ Feature: Diff view
     When the selected base moves to another commit
     Then the diff updates
 
+  Scenario: Renaming the current branch updates the selector
+    Given the merge request is on screen
+    When I rename the current branch
+    Then the branch selector shows the new name
+
   Scenario: A short changed block stays open
     Given a diff whose unchanged lines in the block are 200 or fewer
     Then those unchanged lines stay visible
