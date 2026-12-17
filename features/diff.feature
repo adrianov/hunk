@@ -6,10 +6,11 @@ Feature: Diff view
   Scenario: Run hunk in a repository
     Given I run hunk in a git repository
     Then the window shows the last diff mode, or that repository's merge request
+    And on main or master, opening selects "Uncommitted" when the worktree is dirty, "Today's Changes" when a commit was made today, and otherwise "Last Commit"
     And the window title shows the full path to that repository
     And the toolbar shows the path to that repository
     And toolbar labels use the normal text color
-    And the Merge request menu uses the same arrow as Base and Branch
+    And the "Merge Request" menu uses the same arrow as Base and Branch
     And the dock or taskbar shows the Hunk icon
     And on macOS the dock and the app switcher show that icon sharp, in the system rounded shape
 
@@ -61,17 +62,33 @@ Feature: Diff view
 
   Scenario: Uncommitted, staged, and last commit diffs
     Given a repository is on screen
-    When I choose Uncommitted
+    When I choose "Uncommitted"
     Then the diff is staged and unstaged changes against HEAD
     And a new file that is not committed yet is listed
-    And Uncommitted is still selected the next time hunk opens
-    When I choose Staged
+    And "Uncommitted" is still selected the next time hunk opens on a branch other than main or master
+    When I choose "Staged"
     Then the diff is staged changes only
-    When I choose Last commit
+    When I choose "Last Commit"
     Then the diff is the HEAD commit against its first parent
     And Base and Branch are disabled
     And the panes are labeled with the parent and the HEAD commit
     And in a repository with one commit, every file of that commit is added
+    When I choose "Today's Changes"
+    Then the diff is commits from today against the last commit on this branch from before today
+    And Base and Branch are disabled
+    And the panes are labeled with that earlier commit and the HEAD commit
+    And when every commit is from today, every file of those commits is added
+
+  Scenario: Main or master opens on today's work
+    Given I open a repository checked out on main or master
+    When the worktree has uncommitted changes
+    Then "Uncommitted" is selected
+    When the worktree is clean and a commit was made today
+    Then "Today's Changes" is selected
+    When the worktree is clean and no commit is from today
+    Then "Last Commit" is selected
+    When I choose another mode
+    Then that mode stays until I open the repository again
 
   Scenario: The file list shows added and removed lines
     Given a diff is on screen
@@ -715,6 +732,6 @@ Feature: Diff view
     When I view uncommitted changes or this branch's merge request
     Then the file list shows the old name and the new name
     And the diff is that one rename
-    When I choose Staged
+    When I choose "Staged"
     Then the file list shows the old name and the new name
     And the diff is the staged copy of that rename

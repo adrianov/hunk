@@ -1,12 +1,12 @@
 ---
-description: Title-style capitalization for menu entries (macOS HIG)
+description: Title-style capitalization for menus and popup values (macOS HIG)
 alwaysApply: true
 ---
 
 # Menu title case
 
-Menu bar items, menu commands, and context-menu actions use macOS title-style
-capitalization (Apple HIG).
+Menu bar items, menu commands, context-menu actions, and toolbar popup values
+use macOS title-style capitalization (Apple HIG).
 
 ## Rules
 
@@ -15,7 +15,14 @@ capitalization (Apple HIG).
 - Do not capitalize articles (`a`, `an`, `the`), coordinating conjunctions
   (`and`, `or`, `but`), or short prepositions (`in`, `of`, `to`, `for`, `on`,
   `at`, `by`, `as`, …) unless they are the first or last word
-- Keep the same title when the same command also appears on a toolbar or button
+- Keep the same title when the same command also appears on a toolbar, button,
+  or popup
+
+## Popup values
+
+A combo box or popup that chooses a mode or command uses that same title case
+for each value. The mode list is `Merge Request`, `Uncommitted`, `Staged`,
+`Last Commit`, and `Today's Changes`.
 
 ## Examples
 
@@ -29,9 +36,12 @@ capitalization (Apple HIG).
 | Copy Branch Name | Copy branch name |
 | Mark as Reviewed | Mark as reviewed |
 | No Recent Projects | No recent projects |
+| Merge Request | Merge request |
+| Last Commit | Last commit |
+| Today's Changes | Today's changes |
 
-## Not menus
+## Not commands
 
 Field placeholders, status text, tooltips, and prose stay sentence case
-(`Filter files`, `Loading…`). When Gherkin or README names a menu command,
-quote the title-cased label.
+(`Filter files`, `Loading…`). When Gherkin or README names a menu command or
+popup value, quote the title-cased label.
