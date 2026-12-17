@@ -10,7 +10,7 @@
 #include <QStringList>
 
 // What to ask git for.
-enum class DiffMode { MergeRequest, Uncommitted, Staged, LastCommit };
+enum class DiffMode { MergeRequest, Uncommitted, Staged, LastCommit, Today };
 
 // Result of one git diff load. `error` is empty on success.
 struct GitResult {
@@ -29,6 +29,7 @@ struct GitResult {
     QString leftRev;
     QString rightRev;
     bool worktree = false;
+    DiffMode mode = DiffMode::MergeRequest;
     QStringList untracked;
     DiffDoc doc;
     QString error;
@@ -45,7 +46,7 @@ class GitRepo : public QObject {
 public:
     explicit GitRepo(QObject *parent = nullptr);
     void load(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-              const QString &stamp, bool quiet, bool listIgnored, bool follow);
+              const QString &stamp, bool quiet, bool listIgnored, bool follow, bool pick);
 
 signals:
     void ready(const GitResult &result);

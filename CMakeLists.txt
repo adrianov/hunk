@@ -189,6 +189,7 @@ add_executable(hunk
   src/GitRef.cpp
   src/GitRange.cpp
   src/GitLast.cpp
+  src/GitToday.cpp
   src/GitPoint.cpp
   src/GitFork.cpp
   src/ReviewStore.cpp
@@ -298,6 +299,10 @@ add_executable(hunk_blame tests/blame_test.cpp src/GitBlame.cpp src/GitTone.cpp 
   src/GitPoint.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Core)
 
+add_executable(hunk_day tests/day_test.cpp src/GitCmd.cpp src/GitToday.cpp src/GitDiscard.cpp src/GitFork.cpp
+  src/GitPoint.cpp)
+target_link_libraries(hunk_day PRIVATE hunk_core Qt6::Core)
+
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk_core PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk PRIVATE -Wall -Wextra -Wpedantic)
@@ -305,6 +310,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk_syntax PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_fork PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_blame PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(hunk_day PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 enable_testing()
@@ -312,3 +318,4 @@ add_test(NAME parse COMMAND hunk_test)
 add_test(NAME syntax COMMAND hunk_syntax)
 add_test(NAME fork COMMAND hunk_fork)
 add_test(NAME blame COMMAND hunk_blame)
+add_test(NAME day COMMAND hunk_day)

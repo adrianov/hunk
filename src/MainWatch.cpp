@@ -23,9 +23,33 @@ bool editingRef(const QComboBox *box)
 
 } // namespace
 
+void MainWindow::applyPicked(int mode)
+{
+    if (!m_mode || mode < 0 || mode >= m_mode->count())
+        return;
+    if (mode != m_mode->currentIndex()) {
+        if (m_heldMode < 0)
+            m_heldMode = m_mode->currentIndex();
+        m_keepMode = false;
+        m_mode->blockSignals(true);
+        m_mode->setCurrentIndex(mode);
+        m_mode->blockSignals(false);
+    }
+    const bool merge = mode == static_cast<int>(DiffMode::MergeRequest);
+    m_base->setEnabled(merge);
+    m_head->setEnabled(merge);
+}
+
+int MainWindow::loadMode(bool pick) const
+{
+    return pick && m_heldMode >= 0 ? m_heldMode : m_mode->currentIndex();
+}
+
 void MainWindow::startLoad(const QString &path)
 {
-    const auto mode = static_cast<DiffMode>(m_mode->currentIndex());
+    const bool pick = m_pickMode;
+    m_pickMode = false;
+    const auto mode = static_cast<DiffMode>(loadMode(pick));
     const bool merge = mode == DiffMode::MergeRequest;
     m_base->setEnabled(merge);
     m_head->setEnabled(merge);
@@ -34,7 +58,7 @@ void MainWindow::startLoad(const QString &path)
     const bool listIgnored = m_diskGap || !sameRoot;
     const QString head = m_head->currentText().trimmed();
     m_git->load(path, mode, m_base->currentText().trimmed(), head, m_appliedStamp, m_quiet, listIgnored,
-                head == m_appliedHead);
+                head == m_appliedHead, pick);
 }
 
 void MainWindow::askLoad(bool keepScroll, bool quiet)

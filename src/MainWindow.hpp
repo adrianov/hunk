@@ -117,6 +117,8 @@ private:
     void rememberRecent(const QString &root);
     void openRecent();
     void onReady(const GitResult &result);
+    void applyPicked(int mode);
+    int loadMode(bool pick) const;
     bool sameDiff(const GitResult &result) const;
     bool stopForError(const GitResult &result);
     void rememberRoot(const QString &root);
@@ -271,5 +273,8 @@ private:
     bool m_noteLock = false;
     bool m_navLock = false;
     bool m_smoke = false;
+    bool m_pickMode = false;
+    bool m_keepMode = true;
+    int m_heldMode = -1;
     bool m_dockSized = false;
 };

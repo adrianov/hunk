@@ -40,6 +40,9 @@ bool discardPaths(const QString &root, const QString &source, const QStringList 
 QString discardSource(DiffMode mode, bool worktree, const QString &leftRev);
 bool fillMerge(GitResult &result, QStringList *args);
 void fillLast(GitResult &result, const QString &headShort, QStringList *args);
+void fillToday(GitResult &result, const QString &headShort, QStringList *args);
+// On main or master, when opening: a dirty worktree, then commits since local midnight, then the last commit.
+DiffMode settleMode(const QString &branch, DiffMode mode, bool pick, const QString &root);
 void fillDocGaps(DiffDoc *doc, const GitResult &result);
 // Tracked and untracked worktree files whose text contains `query`. Binary files are skipped.
 QStringList grepFiles(const QString &root, const QString &query);

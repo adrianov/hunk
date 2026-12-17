@@ -107,6 +107,8 @@ void MainWindow::restoreWindow()
 
 void MainWindow::reloadFresh()
 {
+    m_heldMode = -1;
+    m_keepMode = true;
     if (!m_smoke)
         QSettings().setValue(QStringLiteral("mode"), m_mode->currentIndex());
     reload(false);
@@ -134,6 +136,7 @@ void MainWindow::openAt(const QString &path)
     m_appliedStamp.clear();
     m_appliedDiff.clear();
     m_title.clear();
+    m_pickMode = true;
     m_watch.stop();
     clearDisk();
     reload(false);
@@ -163,7 +166,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
         QSettings settings;
         settings.setValue(QStringLiteral("geometry"), saveGeometry());
         settings.setValue(QStringLiteral("windowState"), saveState());
-        settings.setValue(QStringLiteral("mode"), m_mode->currentIndex());
+        if (m_keepMode)
+            settings.setValue(QStringLiteral("mode"), m_mode->currentIndex());
     }
     QMainWindow::closeEvent(event);
 }

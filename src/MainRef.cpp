@@ -147,15 +147,29 @@ void armMode(QComboBox *box)
     edit->installEventFilter(new ModePress(box));
 }
 
+namespace {
+
+QStringList modeLabels()
+{
+    return {QStringLiteral("Merge Request"), QStringLiteral("Uncommitted"), QStringLiteral("Staged"),
+            QStringLiteral("Last Commit"), QStringLiteral("Today's Changes")};
+}
+
+QStringList modeTips()
+{
+    return {QStringLiteral("Three-dot diff from the base, including uncommitted changes"),
+            QStringLiteral("Staged and unstaged changes against HEAD"), QStringLiteral("Staged changes only"),
+            QStringLiteral("Changes in the HEAD commit against its first parent"),
+            QStringLiteral("Commits since local midnight against the last commit from before today")};
+}
+
+} // namespace
+
 void MainWindow::addModeBox(QToolBar *bar)
 {
     m_mode = new QComboBox(this);
-    const QStringList labels{QStringLiteral("Merge request"), QStringLiteral("Uncommitted"), QStringLiteral("Staged"),
-                             QStringLiteral("Last commit")};
-    const QStringList tips{QStringLiteral("Three-dot diff from the base, including uncommitted changes"),
-                           QStringLiteral("Staged and unstaged changes against HEAD"),
-                           QStringLiteral("Staged changes only"),
-                           QStringLiteral("Changes in the HEAD commit against its first parent")};
+    const QStringList labels = modeLabels();
+    const QStringList tips = modeTips();
     for (int index = 0; index < labels.size(); ++index) {
         m_mode->addItem(labels.at(index));
         m_mode->setItemData(index, tips.at(index), Qt::ToolTipRole);

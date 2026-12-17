@@ -1,0 +1,243 @@
+// Copyright © 2026 Peter Adrianov
+// SPDX-License-Identifier: MIT
+
+#include "GitDetail.hpp"
+
+#include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+
+namespace {
+
+int g_fails = 0;
+
+void check(bool ok, const char *text, int line)
+{
+    if (ok)
+        return;
+    qCritical() << "fail" << text << "at" << line;
+    ++g_fails;
+}
+
+#define CHECK(cond) check(static_cast<bool>(cond), #cond, __LINE__)
+
+bool run(const QString &root, const QStringList &args)
+{
+    const GitCmd cmd = runGit(root, args);
+    if (cmd.code == 0)
+        return true;
+    qCritical().noquote() << args.join(QLatin1Char(' ')) << cmd.err;
+    return false;
+}
+
+bool writeAt(const QString &path, const QString &text)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(text.toUtf8()) >= 0;
+}
+
+bool commitFile(const QString &root, const QString &text, const QString &message, const char *when)
+{
+    const QString path = QDir(root).filePath(QStringLiteral("a.txt"));
+    if (!writeAt(path, text) || !run(root, {QStringLiteral("add"), QStringLiteral("a.txt")}))
+        return false;
+    if (when) {
+        qputenv("GIT_AUTHOR_DATE", when);
+        qputenv("GIT_COMMITTER_DATE", when);
+    }
+    const bool ok = run(root, {QStringLiteral("commit"), QStringLiteral("-m"), message});
+    if (when) {
+        qunsetenv("GIT_AUTHOR_DATE");
+        qunsetenv("GIT_COMMITTER_DATE");
+    }
+    return ok;
+}
+
+bool initRepo(const QString &root)
+{
+    return QDir().mkpath(root) && run(root, {QStringLiteral("init"), QStringLiteral("-b"), QStringLiteral("main")})
+        && run(root, {QStringLiteral("config"), QStringLiteral("user.email"), QStringLiteral("test@example.com")})
+        && run(root, {QStringLiteral("config"), QStringLiteral("user.name"), QStringLiteral("Test")});
+}
+
+bool commitText(const QString &root, const char *text, const char *message, const char *when)
+{
+    return commitFile(root, QString::fromUtf8(text), QString::fromUtf8(message), when);
+}
+
+void expectMode(const char *branch, DiffMode from, bool pick, const QString &root, DiffMode want)
+{
+    CHECK(settleMode(QString::fromUtf8(branch), from, pick, root) == want);
+}
+
+QString fullRev(const QString &root, const QString &rev)
+{
+    return runGit(root, {QStringLiteral("rev-parse"), rev}).out.trimmed();
+}
+
+bool sameCommit(const QString &root, const QString &left, const char *right)
+{
+    const QString other = fullRev(root, QString::fromUtf8(right));
+    return !other.isEmpty() && fullRev(root, left) == other;
+}
+
+QString headShort(const QString &root)
+{
+    return runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--short"), QStringLiteral("HEAD")}).out.trimmed();
+}
+
+GitResult fillHead(const QString &root, QStringList *args)
+{
+    GitResult result;
+    result.root = root;
+    result.branch = QStringLiteral("main");
+    *args = {QStringLiteral("diff"), QStringLiteral("--no-prefix")};
+    fillToday(result, headShort(root), args);
+    return result;
+}
+
+bool diffHas(const QString &root, const QStringList &args, const char *text)
+{
+    const GitCmd diff = runGit(root, args);
+    return diff.code == 0 && diff.out.contains(QString::fromUtf8(text));
+}
+
+void checkKept(const QString &root)
+{
+    expectMode("feature", DiffMode::MergeRequest, true, root, DiffMode::MergeRequest);
+    expectMode("HEAD", DiffMode::MergeRequest, true, root, DiffMode::MergeRequest);
+    expectMode("main", DiffMode::Uncommitted, false, root, DiffMode::Uncommitted);
+}
+
+void checkHome(const QString &root, DiffMode want)
+{
+    expectMode("main", DiffMode::MergeRequest, true, root, want);
+    expectMode("master", DiffMode::MergeRequest, true, root, want);
+}
+
+void checkOldDiff(const QString &root)
+{
+    QStringList args;
+    const GitResult result = fillHead(root, &args);
+    CHECK(sameCommit(root, result.leftRev, "HEAD"));
+    CHECK(result.rightLabel == headShort(root));
+}
+
+void checkTodayDiff(const QString &root)
+{
+    QStringList args;
+    const GitResult result = fillHead(root, &args);
+    CHECK(sameCommit(root, result.leftRev, "HEAD~1"));
+    CHECK(diffHas(root, args, "today-line"));
+}
+
+bool branchSide(const QString &root)
+{
+    return run(root, {QStringLiteral("checkout"), QStringLiteral("-b"), QStringLiteral("side")})
+        && commitText(root, "base\nside\n", "side", "2019-06-02T12:00:00");
+}
+
+bool mergeSide(const QString &root)
+{
+    return run(root, {QStringLiteral("checkout"), QStringLiteral("main")})
+        && run(root, {QStringLiteral("merge"), QStringLiteral("--no-ff"), QStringLiteral("-m"), QStringLiteral("land"),
+                      QStringLiteral("side")});
+}
+
+void checkMergeDiff(const QString &root)
+{
+    QStringList args;
+    const GitResult result = fillHead(root, &args);
+    CHECK(sameCommit(root, result.leftRev, "HEAD^1"));
+    CHECK(diffHas(root, args, "side"));
+}
+
+void checkDirty(const QString &root)
+{
+    const QString extra = QDir(root).filePath(QStringLiteral("extra.txt"));
+    CHECK(writeAt(extra, QStringLiteral("x\n")));
+    expectMode("main", DiffMode::Today, true, root, DiffMode::Uncommitted);
+    expectMode("feature", DiffMode::MergeRequest, true, root, DiffMode::MergeRequest);
+    CHECK(QFile::remove(extra));
+}
+
+void checkStaged(const QString &root)
+{
+    CHECK(writeAt(QDir(root).filePath(QStringLiteral("a.txt")), QStringLiteral("base\nstaged\n")));
+    CHECK(run(root, {QStringLiteral("add"), QStringLiteral("a.txt")}));
+    expectMode("main", DiffMode::LastCommit, true, root, DiffMode::Uncommitted);
+}
+
+void checkFreshDiff(const QString &root)
+{
+    QStringList args;
+    const GitResult result = fillHead(root, &args);
+    CHECK(result.leftLabel == QLatin1String("Empty"));
+    CHECK(diffHas(root, args, "born"));
+}
+
+void checkOldRepo(const QString &root)
+{
+    CHECK(initRepo(root));
+    CHECK(commitText(root, "base\n", "start", "2019-06-01T12:00:00"));
+    checkKept(root);
+    checkHome(root, DiffMode::LastCommit);
+    checkOldDiff(root);
+}
+
+void checkTodayRepo(const QString &root)
+{
+    CHECK(commitText(root, "base\ntoday-line\n", "today", nullptr));
+    expectMode("main", DiffMode::Staged, true, root, DiffMode::Today);
+    checkTodayDiff(root);
+    checkDirty(root);
+    checkStaged(root);
+}
+
+void checkMergeRepo(const QString &root)
+{
+    CHECK(initRepo(root));
+    CHECK(commitText(root, "base\n", "start", "2019-06-01T12:00:00"));
+    CHECK(branchSide(root));
+    CHECK(mergeSide(root));
+    expectMode("main", DiffMode::MergeRequest, true, root, DiffMode::Today);
+    checkMergeDiff(root);
+}
+
+void checkFreshRepo(const QString &root)
+{
+    CHECK(initRepo(root));
+    CHECK(commitText(root, "born\n", "start", nullptr));
+    expectMode("main", DiffMode::MergeRequest, true, root, DiffMode::Today);
+    checkFreshDiff(root);
+}
+
+QString childPath(const QString &path, const char *name)
+{
+    return QDir(path).filePath(QString::fromUtf8(name));
+}
+
+void runRepos(const QString &path)
+{
+    checkOldRepo(childPath(path, "work"));
+    checkTodayRepo(childPath(path, "work"));
+    checkMergeRepo(childPath(path, "merged"));
+    checkFreshRepo(childPath(path, "fresh"));
+    CHECK(discardSource(DiffMode::Today, false, QStringLiteral("abc")).isEmpty());
+}
+
+} // namespace
+
+int main()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    if (dir.isValid())
+        runRepos(dir.path());
+    if (g_fails)
+        qCritical() << g_fails << "failures";
+    return g_fails == 0 ? 0 : 1;
+}

@@ -75,6 +75,7 @@ void selectRef(QComboBox *box, const QStringList &items, const QString &selected
 
 void MainWindow::applyBases(const GitResult &result)
 {
+    applyPicked(static_cast<int>(result.mode));
     setBaseBlocked(m_base, true);
     setBaseBlocked(m_head, true);
     selectRef(m_base, result.bases, result.baseRef);

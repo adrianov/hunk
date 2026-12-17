@@ -90,7 +90,7 @@ bool discardPaths(const QString &root, const QString &source, const QStringList 
 
 QString discardSource(DiffMode mode, bool worktree, const QString &leftRev)
 {
-    if (mode == DiffMode::LastCommit || (mode == DiffMode::MergeRequest && !worktree))
+    if (mode == DiffMode::LastCommit || mode == DiffMode::Today || (mode == DiffMode::MergeRequest && !worktree))
         return {};
     return leftRev;
 }

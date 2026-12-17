@@ -88,6 +88,8 @@ bool applyMode(GitResult &result, DiffMode mode, const QString &headShort, QStri
         return fillMerge(result, args);
     if (mode == DiffMode::LastCommit)
         fillLast(result, headShort, args);
+    else if (mode == DiffMode::Today)
+        fillToday(result, headShort, args);
     else
         fillWorktree(result, headShort, mode == DiffMode::Staged, args);
     return true;
@@ -125,19 +127,27 @@ void pickRefs(GitResult &result, const QString &baseRef, const QString &headRef)
     result.baseRef = base.isEmpty() || isBranchPoint(result.root, result.headRef, base) ? result.bases.value(0) : base;
 }
 
-GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-                   const QString &previous, bool quiet, bool listIgnored, bool follow)
+bool openRepo(GitResult &result, const QString &startPath, bool listIgnored, QString *headShort)
 {
-    GitResult result;
     QString cwd;
     if (!readCwd(result, startPath, &cwd) || !readRoot(result, cwd))
-        return result;
+        return false;
     if (listIgnored)
         fillIgnored(result);
     readBranch(result);
+    return readHead(result, headShort);
+}
+
+GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
+                   const QString &previous, bool quiet, bool listIgnored, bool follow, bool pick)
+{
+    GitResult result;
+    result.mode = mode;
     QString headShort;
-    if (!readHead(result, &headShort))
+    if (!openRepo(result, startPath, listIgnored, &headShort))
         return result;
+    mode = settleMode(result.branch, mode, pick, result.root);
+    result.mode = mode;
     if (reuseDiff(result, mode, baseRef, headRef, previous, quiet, follow)) {
         result.unchanged = true;
         return result;
@@ -159,7 +169,7 @@ GitRepo::GitRepo(QObject *parent)
 }
 
 void GitRepo::load(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-                    const QString &stamp, bool quiet, bool listIgnored, bool follow)
+                    const QString &stamp, bool quiet, bool listIgnored, bool follow, bool pick)
 {
     const int token = ++generation;
     auto *watcher = new QFutureWatcher<GitResult>(this);
@@ -170,7 +180,7 @@ void GitRepo::load(const QString &startPath, DiffMode mode, const QString &baseR
             return;
         emit ready(result);
     });
-    watcher->setFuture(QtConcurrent::run([startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow]() {
-        return loadGit(startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow);
+    watcher->setFuture(QtConcurrent::run([startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow, pick]() {
+        return loadGit(startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow, pick);
     }));
 }
