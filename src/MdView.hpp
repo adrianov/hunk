@@ -16,7 +16,7 @@ class QSplitter;
 class QStackedWidget;
 class QWebEngineView;
 
-// Source or rendered view for the markdown file currently in the diff.
+// Source or rendered view for the markdown file in the diff.
 class MdView : public QWidget {
 public:
     explicit MdView(DiffCanvas *canvas, QWidget *parent = nullptr);

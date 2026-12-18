@@ -144,6 +144,7 @@ add_executable(hunk
   src/MainJump.cpp
   src/MainPath.cpp
   src/MainRef.cpp
+  src/MainRefShow.cpp
   src/MainRefFilter.cpp
   src/MainRefCopy.cpp
   src/MainWatch.cpp
@@ -155,6 +156,9 @@ add_executable(hunk
   src/MdView.cpp
   src/MdChrome.cpp
   src/MdRead.cpp
+  src/PicRead.cpp
+  src/PicLoad.cpp
+  src/PicBand.cpp
   src/MdHtml.cpp
   src/MdMark.cpp
   src/DiffScroll.cpp

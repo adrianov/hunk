@@ -1,0 +1,124 @@
+// Copyright © 2026 Peter Adrianov
+// SPDX-License-Identifier: MIT
+
+#include "PicRead.hpp"
+
+#include "GitText.hpp"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QImageReader>
+#include <QProcess>
+
+namespace {
+
+QString imageKind(const QString &path)
+{
+    QString ext = QFileInfo(path).suffix().toLower();
+    if (ext == QLatin1String("jpg"))
+        return QStringLiteral("jpeg");
+    if (ext == QLatin1String("tif"))
+        return QStringLiteral("tiff");
+    return ext;
+}
+
+bool knownImage(const QString &ext)
+{
+    if (ext.isEmpty())
+        return false;
+    const QList<QByteArray> formats = QImageReader::supportedImageFormats();
+    for (const QByteArray &fmt : formats)
+        if (ext == QString::fromLatin1(fmt).toLower())
+            return true;
+    return false;
+}
+
+QByteArray diskBytes(const QString &root, const QString &path)
+{
+    QFile file(QDir(root).filePath(path));
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+QString blobName(const QString &rev, const QString &path)
+{
+    if (rev == QLatin1String(":"))
+        return QStringLiteral(":") + path;
+    return rev + QLatin1Char(':') + path;
+}
+
+bool ran(QProcess *process)
+{
+    process->start();
+    return process->waitForFinished(30000) && process->exitCode() == 0;
+}
+
+QByteArray gitBytes(const QString &root, const QString &rev, const QString &path)
+{
+    QProcess process;
+    process.setProgram(QStringLiteral("git"));
+    process.setArguments({QStringLiteral("-C"), root, QStringLiteral("cat-file"), QStringLiteral("-p"),
+                          blobName(rev, path)});
+    if (!ran(&process))
+        return {};
+    return process.readAllStandardOutput();
+}
+
+QByteArray sideBytes(const QString &root, const QString &rev, const QString &path)
+{
+    if (path.isEmpty())
+        return {};
+    return rev.isEmpty() ? diskBytes(root, path) : gitBytes(root, rev, path);
+}
+
+QImage loadImage(const QByteArray &bytes)
+{
+    QImage image;
+    image.loadFromData(bytes);
+    return image;
+}
+
+} // namespace
+
+bool imageFile(const FileDiff &file)
+{
+    return knownImage(imageKind(file.path())) || knownImage(imageKind(file.oldPath));
+}
+
+PicRaw readPics(const FileDiff &file, const QString &root, const QString &leftRev, const QString &rightRev)
+{
+    PicRaw raw;
+    raw.oldOnly = file.removed;
+    raw.pair = !file.removed && !file.added;
+    if (!file.added)
+        raw.left = loadImage(sideBytes(root, leftRev, revPath(file, true)));
+    if (!file.removed)
+        raw.right = loadImage(sideBytes(root, rightRev, revPath(file, false)));
+    return raw;
+}
+
+namespace {
+
+QPixmap asPix(const QImage &image, qreal ratio)
+{
+    if (image.isNull())
+        return {};
+    QPixmap pix = QPixmap::fromImage(image);
+    pix.setDevicePixelRatio(ratio > 0 ? ratio : 1);
+    return pix;
+}
+
+} // namespace
+
+PicSides showPics(const PicRaw &raw, qreal ratio)
+{
+    PicSides pics;
+    pics.pair = raw.pair;
+    pics.oldOnly = raw.oldOnly;
+    pics.leftPx = raw.left.size();
+    pics.rightPx = raw.right.size();
+    pics.left = asPix(raw.left, ratio);
+    pics.right = asPix(raw.right, ratio);
+    return pics;
+}

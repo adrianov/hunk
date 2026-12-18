@@ -167,8 +167,9 @@ void DiffCanvas::addFileBands(int fileIndex, int *y)
     m_bands.push_back(Band{Band::Labels, fileIndex, -1, *y, m_labelH});
     *y += m_labelH;
     if (file.binary || file.rows.isEmpty()) {
-        m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, m_rowH});
-        *y += m_rowH;
+        const int high = noteHigh(fileIndex);
+        m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, high});
+        *y += high;
     } else {
         addRowBands(fileIndex, y);
     }

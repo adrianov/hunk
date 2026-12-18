@@ -5,6 +5,7 @@
 
 #include "DiffDoc.hpp"
 #include "DiffFold.hpp"
+#include "PicRead.hpp"
 #include "DiffPopup.hpp"
 #include "DiffRevert.hpp"
 #include "GitBlame.hpp"
@@ -34,6 +35,7 @@ public:
 
     void setMessage(const QString &text);
     void setRoot(const QString &root);
+    void setRevs(const QString &left, const QString &right);
     void setRevertOn(bool on);
     void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
     void setSkipped(const QSet<int> &files);
@@ -103,6 +105,13 @@ private:
     void publishLayout();
     void applyNotePaths(const QSet<QString> &keys);
     void addFileBands(int fileIndex, int *y);
+    int noteHigh(int fileIndex);
+    QString picKey(int fileIndex) const;
+    QString headerNote(int fileIndex);
+    void armPic(int fileIndex);
+    bool paintLoaded(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
+    int picIndex(const QString &key) const;
+    void takePic(const QString &key, const PicSides &pics);
     void addRowBands(int fileIndex, int *y);
     void addFoldBand(int fileIndex, const FoldSpan &span, int *y);
     void addCodeBand(int fileIndex, int rowIndex, bool single, int *y);
@@ -142,7 +151,8 @@ private:
     const BlameLine *blameAt(const QString &path, int number) const;
     bool blameHit(const FileDiff &file, int x) const;
     void hoverBlame(const Band *band, int x);
-    void paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, const QFont &font, bool hot);
+    void paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, int fileIndex, const QFont &font,
+                         bool hot);
     QRect titleCheck(const QRect &header) const;
     bool stickyZone(int viewY, int scrollY) const;
     int stuckTitle(int scrollY, QRect *check) const;
@@ -283,6 +293,10 @@ private:
 
     DiffDoc m_doc;
     QString m_root;
+    QString m_leftRev;
+    QString m_rightRev;
+    QHash<QString, PicSides> m_picBy;
+    QSet<QString> m_picWait;
     bool m_revertOn = false;
     QString m_leftLabel;
     QString m_rightLabel;

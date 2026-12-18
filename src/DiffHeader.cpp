@@ -98,14 +98,15 @@ QRect DiffCanvas::titleCheck(const QRect &header) const
     return QRect(header.left() + kCheckX, header.top() + (header.height() - kCheckSide) / 2, kCheckSide, kCheckSide);
 }
 
-void DiffCanvas::paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, const QFont &font, bool hot)
+void DiffCanvas::paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, int fileIndex,
+                                 const QFont &font, bool hot)
 {
     painter.fillRect(rect, kHeaderBg);
     painter.fillRect(rect.left(), rect.top(), 3, rect.height(), kAccent);
     painter.setFont(font);
     const QFontMetrics metrics(font);
     const StatText stat = measureStats(metrics, file);
-    const QString when = file.modifiedText();
+    const QString when = headerNote(fileIndex);
     const int whenW = modifiedWidth(font, when);
     const int statsW = stat.plusW + stat.minusW + 28;
     const int baseline = headerBaseline(rect, metrics);
@@ -119,7 +120,7 @@ void DiffCanvas::paintHeaderBand(QPainter &painter, const Band &band, const File
 {
     QFont headerFont = font();
     headerFont.setBold(true);
-    paintFileHeader(painter, QRect(0, band.y, viewW, band.h), file, headerFont, band.file == m_checkFile);
+    paintFileHeader(painter, QRect(0, band.y, viewW, band.h), file, band.file, headerFont, band.file == m_checkFile);
 }
 
 void DiffCanvas::paintLabels(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
@@ -135,10 +136,3 @@ void DiffCanvas::paintLabels(QPainter &painter, const Band &band, const FileDiff
     paintPairLabels(painter, band.y, band.h, pairSplit(viewW), viewW, m_leftLabel, m_rightLabel);
 }
 
-void DiffCanvas::paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
-{
-    painter.setPen(kMuted);
-    painter.setFont(font());
-    const QString text = file.binary ? QStringLiteral("Binary file") : QStringLiteral("No line changes");
-    painter.drawText(QRect(12, band.y, viewW - 16, band.h), Qt::AlignVCenter | Qt::AlignLeft, text);
-}
