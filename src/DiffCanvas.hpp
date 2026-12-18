@@ -106,6 +106,7 @@ private:
     void applyNotePaths(const QSet<QString> &keys);
     void addFileBands(int fileIndex, int *y);
     int noteHigh(int fileIndex);
+    int picSplit(const FileDiff &file, int viewW) const;
     QString picKey(int fileIndex) const;
     QString headerNote(int fileIndex);
     void armPic(int fileIndex);

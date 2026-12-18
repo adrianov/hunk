@@ -88,16 +88,22 @@ QString DiffCanvas::headerNote(int fileIndex)
     return size + QStringLiteral("  ") + when;
 }
 
+int DiffCanvas::picSplit(const FileDiff &file, int viewW) const
+{
+    return file.singlePane() ? 0 : pairSplit(qMax(1, viewW));
+}
+
 int DiffCanvas::noteHigh(int fileIndex)
 {
-    if (!imageFile(m_doc.files.at(fileIndex)))
+    const FileDiff &file = m_doc.files.at(fileIndex);
+    if (!imageFile(file))
         return m_rowH;
     armPic(fileIndex);
     const QString key = picKey(fileIndex);
     if (!m_picBy.contains(key))
         return m_rowH;
     const int wide = qMax(1, m_viewW);
-    return qMax(m_rowH, picBandHeight(m_picBy.value(key), pairSplit(wide), wide));
+    return qMax(m_rowH, picBandHeight(m_picBy.value(key), picSplit(file, wide), wide));
 }
 
 namespace {
@@ -120,7 +126,7 @@ bool DiffCanvas::paintLoaded(QPainter &painter, const Band &band, const FileDiff
     const QString key = picKey(band.file);
     if (!m_picBy.contains(key))
         return false;
-    paintPicBand(&painter, QRect(0, band.y, viewW, band.h), pairSplit(viewW), m_picBy.value(key));
+    paintPicBand(&painter, QRect(0, band.y, viewW, band.h), picSplit(file, viewW), m_picBy.value(key));
     return true;
 }
 

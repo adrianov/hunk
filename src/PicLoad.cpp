@@ -90,8 +90,8 @@ PicRaw readPics(const FileDiff &file, const QString &root, const QString &leftRe
 {
     PicRaw raw;
     raw.oldOnly = file.removed;
-    raw.pair = !file.removed && !file.added;
-    if (!file.added)
+    raw.pair = !file.removed && !file.added && !file.singlePane();
+    if (raw.pair || file.removed)
         raw.left = loadImage(sideBytes(root, leftRev, revPath(file, true)));
     if (!file.removed)
         raw.right = loadImage(sideBytes(root, rightRev, revPath(file, false)));
