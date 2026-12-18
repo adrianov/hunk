@@ -3,8 +3,6 @@
 
 #include "SyntaxRule.hpp"
 
-namespace {
-
 // Color the code after "#{" and return the index of the "}" that closes it.
 int codeEnd(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
@@ -17,6 +15,8 @@ int codeEnd(const QString &text, int index, const Rule &rule, Scan *scan, QList<
     }
     return index;
 }
+
+namespace {
 
 // Index of the closing quote or of the next "#{" in a Ruby string.
 int partEnd(const QString &text, int cursor)

@@ -101,12 +101,46 @@ void testRubyInterp()
     CHECK(rightHas(row, SynKind::String, "}\""));
 }
 
+void testRubyRegexCode()
+{
+    const DiffRow row = firstRow("lib/app.rb", "FORMAT_REGEX = /\\A#{MASK_PATTERN}\\z/o");
+    CHECK(rightHas(row, SynKind::String, "/\\A#{"));
+    CHECK(rightHas(row, SynKind::Type, "MASK_PATTERN"));
+    CHECK(rightHas(row, SynKind::String, "}\\z/o"));
+    const DiffRow call = firstRow("lib/app.rb", "re = /pre#{user.name}post/");
+    CHECK(rightHas(call, SynKind::Variable, "user"));
+    CHECK(rightHas(call, SynKind::Method, "name"));
+    CHECK(rightHas(call, SynKind::String, "}post/"));
+}
+
+void testRubyRegexSlash()
+{
+    const DiffRow quoted = firstRow("lib/app.rb", "re = /#{ \"a/b\" }/");
+    CHECK(rightHas(quoted, SynKind::String, "\"a/b\""));
+    CHECK(rightHas(quoted, SynKind::String, "}/"));
+    const DiffRow klass = firstRow("lib/app.rb", "re = /[#{NAME}/]/");
+    CHECK(rightHas(klass, SynKind::Type, "NAME"));
+    CHECK(rightHas(klass, SynKind::String, "}/]/"));
+}
+
+void testRubyRegexPlain()
+{
+    const DiffRow row = firstRow("lib/app.rb", "re = /\\#{MASK}/");
+    CHECK(rightHas(row, SynKind::String, "/\\#{MASK}/"));
+    CHECK(!rightHas(row, SynKind::Type, "MASK"));
+    CHECK(!rightHas(firstRow("lib/app.rb", "re = /foo#{BAR}"), SynKind::Type, "BAR"));
+    CHECK(rightHas(firstRow("app.js", "const re = /a#{b}/;"), SynKind::String, "/a#{b}/"));
+}
+
 void testRubyRegex()
 {
     const DiffRow row = firstRow("spec/a_spec.rb", "expect(io.scan(/id=\"([^\"]+)\"/).flatten).to eq(ids / 2 + rest / 3)");
     CHECK(rightHas(row, SynKind::String, "/id=\"([^\"]+)\"/"));
     CHECK(rightHas(row, SynKind::Variable, "rest"));
     CHECK(rightHas(firstRow("app.tsx", "<Foo /> x /= 2; <p>a</p>"), SynKind::Variable, "a"));
+    testRubyRegexCode();
+    testRubyRegexSlash();
+    testRubyRegexPlain();
 }
 
 void testBlock()
