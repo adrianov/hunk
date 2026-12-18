@@ -279,40 +279,40 @@ QString repoRoot()
 
 QStringList repoScan(const QString &root)
 {
-    return linesFor(root, QStringLiteral("src/SyntaxScan.cpp"));
+    return linesFor(root, QStringLiteral("src/syntax/SyntaxScan.cpp"));
 }
 
 void testRepoCall(const QString &root)
 {
-    const LangDef eat = hitAt(root, "src/SyntaxScan.cpp", repoScan(root), "eatTriple(", "eatTriple");
-    CHECK(eat.path == QLatin1String("src/SyntaxText.cpp"));
+    const LangDef eat = hitAt(root, "src/syntax/SyntaxScan.cpp", repoScan(root), "eatTriple(", "eatTriple");
+    CHECK(eat.path == QLatin1String("src/syntax/SyntaxText.cpp"));
     CHECK(eat.body.contains(QLatin1String("tripleAt")));
 }
 
 void testRepoType(const QString &root)
 {
-    const LangDef rule = hitAt(root, "src/SyntaxScan.cpp", repoScan(root), "const Rule &rule", "Rule");
-    CHECK(rule.path == QLatin1String("src/SyntaxRule.hpp"));
+    const LangDef rule = hitAt(root, "src/syntax/SyntaxScan.cpp", repoScan(root), "const Rule &rule", "Rule");
+    CHECK(rule.path == QLatin1String("src/syntax/SyntaxRule.hpp"));
     CHECK(rule.signature.startsWith(QLatin1String("struct Rule")));
 }
 
 void testRepoLocal(const QString &root)
 {
     const QStringList scan = repoScan(root);
-    const LangDef gt = hitAt(root, "src/SyntaxScan.cpp", scan, "return gt", "gt");
+    const LangDef gt = hitAt(root, "src/syntax/SyntaxScan.cpp", scan, "return gt", "gt");
     CHECK(gt.line == lineOf(scan, QLatin1String("const int gt")));
 }
 
 void testRepoMiss(const QString &root)
 {
-    const LangDef missed = hitAt(root, "src/SyntaxScan.cpp", repoScan(root), ".indexOf", "indexOf", "text");
+    const LangDef missed = hitAt(root, "src/syntax/SyntaxScan.cpp", repoScan(root), ".indexOf", "indexOf", "text");
     CHECK(!missed.found());
 }
 
 void testRepo()
 {
     const QString root = repoRoot();
-    if (!QFileInfo(root + QStringLiteral("/src/SyntaxText.cpp")).isFile())
+    if (!QFileInfo(root + QStringLiteral("/src/syntax/SyntaxText.cpp")).isFile())
         return;
     warmLang(root);
     testRepoCall(root);

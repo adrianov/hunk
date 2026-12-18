@@ -53,21 +53,27 @@ void appendMarked(QStringList *lines, const FileDiff &file, const QList<FoldSpan
     lines->append(lineSlice(line, old, row, fromRow, fromPos, toRow, toPos));
 }
 
+bool sideKept(int num, const QString &text)
+{
+    return num > 0 || !text.isEmpty();
+}
+
+void appendMark(QStringList *lines, QChar mark, const QString &text, bool keep)
+{
+    if (keep)
+        lines->append(mark + text);
+}
+
 void appendDiff(QStringList *lines, const DiffRow &row)
 {
-    if (row.kind == RowKind::Del || row.kind == RowKind::Mod) {
-        if (row.leftNum > 0 || !row.leftText.isEmpty())
-            lines->append(QLatin1Char('-') + row.leftText);
-    }
-    if (row.kind == RowKind::Add || row.kind == RowKind::Mod) {
-        if (row.rightNum > 0 || !row.rightText.isEmpty())
-            lines->append(QLatin1Char('+') + row.rightText);
-    }
+    if (row.kind == RowKind::Del || row.kind == RowKind::Mod)
+        appendMark(lines, QLatin1Char('-'), row.leftText, sideKept(row.leftNum, row.leftText));
+    if (row.kind == RowKind::Add || row.kind == RowKind::Mod)
+        appendMark(lines, QLatin1Char('+'), row.rightText, sideKept(row.rightNum, row.rightText));
     if (row.kind != RowKind::Context)
         return;
-    const QString text = !row.rightText.isEmpty() ? row.rightText : row.leftText;
-    if (row.leftNum > 0 || row.rightNum > 0 || !text.isEmpty())
-        lines->append(QLatin1Char(' ') + text);
+    const QString text = row.rightText.isEmpty() ? row.leftText : row.rightText;
+    appendMark(lines, QLatin1Char(' '), text, sideKept(row.leftNum, text) || row.rightNum > 0);
 }
 
 } // namespace

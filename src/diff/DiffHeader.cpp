@@ -74,6 +74,13 @@ void drawModified(QPainter &painter, const QRect &rect, int baseline, const QFon
     painter.setFont(font);
 }
 
+void paintHeaderBar(QPainter &painter, const QRect &rect, const QFont &font)
+{
+    painter.fillRect(rect, kHeaderBg);
+    painter.fillRect(rect.left(), rect.top(), 3, rect.height(), kAccent);
+    painter.setFont(font);
+}
+
 void paintLabelBar(QPainter &painter, int y, int height, int viewW)
 {
     painter.fillRect(0, y, viewW, height, kGutter);
@@ -101,9 +108,7 @@ QRect DiffCanvas::titleCheck(const QRect &header) const
 void DiffCanvas::paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, int fileIndex,
                                  const QFont &font, bool hot)
 {
-    painter.fillRect(rect, kHeaderBg);
-    painter.fillRect(rect.left(), rect.top(), 3, rect.height(), kAccent);
-    painter.setFont(font);
+    paintHeaderBar(painter, rect, font);
     const QFontMetrics metrics(font);
     const StatText stat = measureStats(metrics, file);
     const QString when = headerNote(fileIndex);

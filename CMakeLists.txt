@@ -35,192 +35,203 @@ FetchContent_MakeAvailable(cmark_gfm)
 set(CMAKE_AUTOMOC ON)
 
 add_library(hunk_core STATIC
-  src/DiffDoc.cpp
-  src/DiffParse.cpp
-  src/DiffGap.cpp
-  src/DiffPath.cpp
-  src/Dedent.cpp
-  src/WordDiff.cpp
-  src/WordScan.cpp
-  src/WordAlign.cpp
-  src/DiffRevert.cpp
-  src/DiffZip.cpp
-  src/DiffFold.cpp
-  src/SyntaxLang.cpp
-  src/SyntaxScan.cpp
-  src/SyntaxText.cpp
-  src/SyntaxRegex.cpp
-  src/SyntaxInterp.cpp
-  src/SyntaxWord.cpp
-  src/SyntaxMd.cpp
-  src/SyntaxEnv.cpp
-  src/SyntaxCmake.cpp
-  src/SyntaxEmph.cpp
-  src/SyntaxErb.cpp
-  src/SyntaxSlim.cpp
-  src/SyntaxSide.cpp
-  src/LangDef.cpp
-  src/LangTune.cpp
-  src/LangIndex.cpp
-  src/LangWalk.cpp
-  src/LangRev.cpp
-  src/EnvTune.cpp
-  src/CppWord.cpp
-  src/CppFunc.cpp
-  src/CppVar.cpp
-  src/CppType.cpp
-  src/CppId.cpp
-  src/CppStep.cpp
-  src/CppWalk.cpp
-  src/CppBind.cpp
-  src/CppRange.cpp
-  src/CppSpot.cpp
-  src/CppTune.cpp
-  src/RubyDef.cpp
-  src/RubyScan.cpp
-  src/RubySig.cpp
-  src/RubyConst.cpp
-  src/RubyParent.cpp
-  src/RubySchema.cpp
-  src/RubyColumn.cpp
-  src/RubyTable.cpp
-  src/RubySuper.cpp
-  src/RubyMix.cpp
-  src/RubyHost.cpp
-  src/RubyCiteMix.cpp
-  src/RubyScope.cpp
-  src/RubyNest.cpp
-  src/RubyLocal.cpp
-  src/RubyReader.cpp
-  src/RubyAttr.cpp
-  src/RubyAssign.cpp
-  src/RubyDsl.cpp
-  src/RubyEnum.cpp
-  src/RubyEnumHost.cpp
-  src/RubyArg.cpp
-  src/RubyGroup.cpp
-  src/RubyParams.cpp
-  src/RubyLet.cpp
-  src/RubyDescribe.cpp
-  src/RubyGrape.cpp
-  src/RubyHelpers.cpp
-  src/RubyChain.cpp
-  src/RubyLead.cpp
-  src/RubyDetail.cpp
-  src/RubyType.cpp
-  src/RubyProc.cpp
-  src/RubyReturn.cpp
-  src/RubyQuote.cpp
-  src/RubyFollow.cpp
-  src/RubyForward.cpp
-  src/RubyOwner.cpp
-  src/RubyFactory.cpp
-  src/RubyReceiver.cpp
-  src/RubyBuilt.cpp
-  src/RubyBody.cpp
-  src/RubyUse.cpp
-  src/RubyCite.cpp
-  src/RubyTune.cpp
-  src/ReviewExport.cpp
+  src/diff/DiffDoc.cpp
+  src/diff/DiffParse.cpp
+  src/diff/DiffGap.cpp
+  src/diff/DiffPath.cpp
+  src/diff/Dedent.cpp
+  src/diff/WordDiff.cpp
+  src/diff/WordScan.cpp
+  src/diff/WordAlign.cpp
+  src/diff/DiffRevert.cpp
+  src/diff/DiffZip.cpp
+  src/diff/DiffFold.cpp
+  src/syntax/SyntaxLang.cpp
+  src/syntax/SyntaxScan.cpp
+  src/syntax/SyntaxText.cpp
+  src/syntax/SyntaxRegex.cpp
+  src/syntax/SyntaxInterp.cpp
+  src/syntax/SyntaxWord.cpp
+  src/syntax/SyntaxMd.cpp
+  src/syntax/SyntaxEnv.cpp
+  src/syntax/SyntaxCmake.cpp
+  src/syntax/SyntaxEmph.cpp
+  src/syntax/SyntaxErb.cpp
+  src/syntax/SyntaxSlim.cpp
+  src/syntax/SyntaxSide.cpp
+  src/lang/LangDef.cpp
+  src/lang/LangTune.cpp
+  src/lang/LangIndex.cpp
+  src/lang/LangWalk.cpp
+  src/lang/LangRev.cpp
+  src/lang/EnvTune.cpp
+  src/cpp/CppWord.cpp
+  src/cpp/CppFunc.cpp
+  src/cpp/CppVar.cpp
+  src/cpp/CppType.cpp
+  src/cpp/CppId.cpp
+  src/cpp/CppStep.cpp
+  src/cpp/CppWalk.cpp
+  src/cpp/CppBind.cpp
+  src/cpp/CppRange.cpp
+  src/cpp/CppSpot.cpp
+  src/cpp/CppTune.cpp
+  src/ruby/RubyDef.cpp
+  src/ruby/RubyScan.cpp
+  src/ruby/RubySig.cpp
+  src/ruby/RubyConst.cpp
+  src/ruby/RubyParent.cpp
+  src/ruby/RubySchema.cpp
+  src/ruby/RubyColumn.cpp
+  src/ruby/RubyTable.cpp
+  src/ruby/RubySuper.cpp
+  src/ruby/RubyMix.cpp
+  src/ruby/RubyHost.cpp
+  src/ruby/RubyCiteMix.cpp
+  src/ruby/RubyScope.cpp
+  src/ruby/RubyNest.cpp
+  src/ruby/RubyLocal.cpp
+  src/ruby/RubyReader.cpp
+  src/ruby/RubyAttr.cpp
+  src/ruby/RubyAssign.cpp
+  src/ruby/RubyDsl.cpp
+  src/ruby/RubyEnum.cpp
+  src/ruby/RubyEnumHost.cpp
+  src/ruby/RubyArg.cpp
+  src/ruby/RubyGroup.cpp
+  src/ruby/RubyParams.cpp
+  src/ruby/RubyLet.cpp
+  src/ruby/RubyDescribe.cpp
+  src/ruby/RubyGrape.cpp
+  src/ruby/RubyHelpers.cpp
+  src/ruby/RubyChain.cpp
+  src/ruby/RubyLead.cpp
+  src/ruby/RubyDetail.cpp
+  src/ruby/RubyType.cpp
+  src/ruby/RubyProc.cpp
+  src/ruby/RubyReturn.cpp
+  src/ruby/RubyQuote.cpp
+  src/ruby/RubyFollow.cpp
+  src/ruby/RubyForward.cpp
+  src/ruby/RubyOwner.cpp
+  src/ruby/RubyFactory.cpp
+  src/ruby/RubyReceiver.cpp
+  src/ruby/RubyBuilt.cpp
+  src/ruby/RubyBody.cpp
+  src/ruby/RubyUse.cpp
+  src/ruby/RubyCite.cpp
+  src/ruby/RubyTune.cpp
+  src/review/ReviewExport.cpp
 )
-target_include_directories(hunk_core PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(hunk_core PUBLIC
+  ${CMAKE_SOURCE_DIR}/src/app
+  ${CMAKE_SOURCE_DIR}/src/window
+  ${CMAKE_SOURCE_DIR}/src/diff
+  ${CMAKE_SOURCE_DIR}/src/preview
+  ${CMAKE_SOURCE_DIR}/src/syntax
+  ${CMAKE_SOURCE_DIR}/src/lang
+  ${CMAKE_SOURCE_DIR}/src/cpp
+  ${CMAKE_SOURCE_DIR}/src/ruby
+  ${CMAKE_SOURCE_DIR}/src/git
+  ${CMAKE_SOURCE_DIR}/src/review
+)
 target_link_libraries(hunk_core PUBLIC Qt6::Core)
 
 add_executable(hunk
-  src/main.cpp
-  src/Smoke.cpp
-  src/MainWindow.cpp
-  src/MainActions.cpp
-  src/MainRecent.cpp
-  src/BarIcon.cpp
-  src/MainChrome.cpp
-  src/MainAbout.cpp
-  src/MainFilePane.cpp
-  src/MainDir.cpp
-  src/MainPathMenu.cpp
-  src/MainBlame.cpp
-  src/MainDiscard.cpp
-  src/MainTree.cpp
-  src/MainHits.cpp
-  src/MainHide.cpp
-  src/MainNext.cpp
-  src/MainSeen.cpp
-  src/MainFileRow.cpp
-  src/MainHeat.cpp
-  src/MainNotes.cpp
-  src/MainNoteList.cpp
-  src/MainNoteKeep.cpp
-  src/MainReview.cpp
-  src/MainLoad.cpp
-  src/MainJump.cpp
-  src/MainPath.cpp
-  src/MainRef.cpp
-  src/MainRefShow.cpp
-  src/MainRefFilter.cpp
-  src/MainRefCopy.cpp
-  src/MainWatch.cpp
-  src/MainDisk.cpp
-  src/MainDiskWalk.cpp
-  src/Theme.cpp
-  src/MainTheme.cpp
-  src/DiffCanvas.cpp
-  src/MdView.cpp
-  src/MdChrome.cpp
-  src/MdRead.cpp
-  src/PicRead.cpp
-  src/PicLoad.cpp
-  src/PicBand.cpp
-  src/MdHtml.cpp
-  src/MdMark.cpp
-  src/DiffScroll.cpp
-  src/DiffInput.cpp
-  src/DiffHover.cpp
-  src/DiffName.cpp
-  src/DiffJump.cpp
-  src/DiffLink.cpp
-  src/DiffPopup.cpp
-  src/DefCode.cpp
-  src/DiffTitle.cpp
-  src/DiffSplit.cpp
-  src/DiffSelect.cpp
-  src/DiffDrag.cpp
-  src/DiffCopy.cpp
-  src/DiffMark.cpp
-  src/DiffAll.cpp
-  src/DiffMove.cpp
-  src/DiffStep.cpp
-  src/DiffLine.cpp
-  src/DiffHeader.cpp
-  src/DiffPaint.cpp
-  src/DiffFoldView.cpp
-  src/DiffLayout.cpp
-  src/DiffSide.cpp
-  src/DiffBlame.cpp
-  src/DiffSyntax.cpp
-  src/DiffColors.cpp
-  src/GitRepo.cpp
-  src/GitRename.cpp
-  src/GitBlob.cpp
-  src/GitBlame.cpp
-  src/GitTone.cpp
-  src/GitCmd.cpp
-  src/GitGrep.cpp
-  src/GitStamp.cpp
-  src/GitFresh.cpp
-  src/GitDiscard.cpp
-  src/GitText.cpp
-  src/GitRevert.cpp
-  src/GitDrift.cpp
-  src/GitRef.cpp
-  src/GitRange.cpp
-  src/GitLast.cpp
-  src/GitToday.cpp
-  src/GitPoint.cpp
-  src/GitFork.cpp
-  src/ReviewStore.cpp
-  src/ReviewSync.cpp
-  src/ReviewShift.cpp
-  src/ReviewSpan.cpp
+  src/app/main.cpp
+  src/app/Smoke.cpp
+  src/window/MainWindow.cpp
+  src/window/MainActions.cpp
+  src/window/MainRecent.cpp
+  src/app/BarIcon.cpp
+  src/window/MainChrome.cpp
+  src/window/MainAbout.cpp
+  src/window/MainFilePane.cpp
+  src/window/MainDir.cpp
+  src/window/MainPathMenu.cpp
+  src/window/MainBlame.cpp
+  src/window/MainDiscard.cpp
+  src/window/MainTree.cpp
+  src/window/MainHits.cpp
+  src/window/MainHide.cpp
+  src/window/MainNext.cpp
+  src/window/MainSeen.cpp
+  src/window/MainFileRow.cpp
+  src/window/MainHeat.cpp
+  src/window/MainNotes.cpp
+  src/window/MainNoteList.cpp
+  src/window/MainNoteKeep.cpp
+  src/window/MainReview.cpp
+  src/window/MainLoad.cpp
+  src/window/MainJump.cpp
+  src/window/MainPath.cpp
+  src/window/MainRef.cpp
+  src/window/MainRefShow.cpp
+  src/window/MainRefFilter.cpp
+  src/window/MainRefCopy.cpp
+  src/window/MainWatch.cpp
+  src/window/MainDisk.cpp
+  src/window/MainDiskWalk.cpp
+  src/app/Theme.cpp
+  src/window/MainTheme.cpp
+  src/diff/DiffCanvas.cpp
+  src/preview/MdView.cpp
+  src/preview/MdChrome.cpp
+  src/preview/MdRead.cpp
+  src/preview/PicRead.cpp
+  src/preview/PicLoad.cpp
+  src/preview/PicBand.cpp
+  src/preview/MdHtml.cpp
+  src/preview/MdMark.cpp
+  src/diff/DiffScroll.cpp
+  src/diff/DiffInput.cpp
+  src/diff/DiffHover.cpp
+  src/diff/DiffName.cpp
+  src/diff/DiffJump.cpp
+  src/diff/DiffLink.cpp
+  src/diff/DiffPopup.cpp
+  src/diff/DefCode.cpp
+  src/diff/DiffTitle.cpp
+  src/diff/DiffSplit.cpp
+  src/diff/DiffSelect.cpp
+  src/diff/DiffDrag.cpp
+  src/diff/DiffCopy.cpp
+  src/diff/DiffMark.cpp
+  src/diff/DiffAll.cpp
+  src/diff/DiffMove.cpp
+  src/diff/DiffStep.cpp
+  src/diff/DiffLine.cpp
+  src/diff/DiffHeader.cpp
+  src/diff/DiffPaint.cpp
+  src/diff/DiffFoldView.cpp
+  src/diff/DiffLayout.cpp
+  src/diff/DiffSide.cpp
+  src/diff/DiffBlame.cpp
+  src/diff/DiffSyntax.cpp
+  src/diff/DiffColors.cpp
+  src/git/GitRepo.cpp
+  src/git/GitRename.cpp
+  src/git/GitBlob.cpp
+  src/git/GitBlame.cpp
+  src/git/GitTone.cpp
+  src/git/GitCmd.cpp
+  src/git/GitGrep.cpp
+  src/git/GitStamp.cpp
+  src/git/GitFresh.cpp
+  src/git/GitDiscard.cpp
+  src/git/GitText.cpp
+  src/git/GitRevert.cpp
+  src/git/GitDrift.cpp
+  src/git/GitRef.cpp
+  src/git/GitRange.cpp
+  src/git/GitLast.cpp
+  src/git/GitToday.cpp
+  src/git/GitPoint.cpp
+  src/git/GitFork.cpp
+  src/review/ReviewStore.cpp
+  src/review/ReviewSync.cpp
+  src/review/ReviewShift.cpp
+  src/review/ReviewSpan.cpp
 )
 target_include_directories(hunk PRIVATE
   ${cmark_gfm_SOURCE_DIR}/src
@@ -254,7 +265,7 @@ qt_add_resources(hunk hunk_md PREFIX "/md" FILES
 
 if(APPLE)
   configure_file(icons/Info.plist.in ${CMAKE_BINARY_DIR}/Info.plist @ONLY)
-  target_sources(hunk PRIVATE src/MacIcon.mm icons/hunk.icns)
+  target_sources(hunk PRIVATE src/app/MacIcon.mm icons/hunk.icns)
   set_source_files_properties(icons/hunk.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   target_link_libraries(hunk PRIVATE "-framework AppKit")
   set_target_properties(hunk PROPERTIES
@@ -307,10 +318,10 @@ add_executable(hunk_test
   tests/ruby_hook.cpp
   tests/env_nav.cpp
   tests/cpp_nav.cpp
-  src/ReviewStore.cpp
-  src/ReviewSync.cpp
-  src/ReviewShift.cpp
-  src/ReviewSpan.cpp
+  src/review/ReviewStore.cpp
+  src/review/ReviewSync.cpp
+  src/review/ReviewShift.cpp
+  src/review/ReviewSpan.cpp
 )
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
@@ -318,16 +329,16 @@ add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_te
   tests/erb_test.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/GitCmd.cpp src/GitFork.cpp src/GitPoint.cpp)
+add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_blame tests/blame_test.cpp src/GitBlame.cpp src/GitTone.cpp src/GitCmd.cpp src/GitFork.cpp
-  src/GitPoint.cpp)
+add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitTone.cpp src/git/GitCmd.cpp src/git/GitFork.cpp
+  src/git/GitPoint.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_day tests/day_test.cpp src/GitCmd.cpp src/GitToday.cpp src/GitDiscard.cpp src/GitText.cpp
-  src/GitRevert.cpp src/GitFork.cpp src/GitPoint.cpp)
+add_executable(hunk_day tests/day_test.cpp src/git/GitCmd.cpp src/git/GitToday.cpp src/git/GitDiscard.cpp src/git/GitText.cpp
+  src/git/GitRevert.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_link_libraries(hunk_day PRIVATE hunk_core Qt6::Core)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

@@ -61,24 +61,30 @@ void tagCounts(QTreeWidgetItem *item, const FileDiff &file)
     item->setData(0, Qt::UserRole + 2, file.dels);
 }
 
+QString fileTip(const FileDiff &file, bool stale)
+{
+    QString tip = file.title();
+    if (const QString when = file.modifiedText(); !when.isEmpty())
+        tip += QLatin1Char('\n') + when;
+    if (stale)
+        tip += QStringLiteral("\nChanged since you reviewed it");
+    return tip;
+}
+
 void addFileItem(QTreeWidgetItem *folderItem, const FileDiff &file, int fileIndex, const QHash<QString, QString> &seen,
                  const QWidget *tree)
 {
     auto *item = new QTreeWidgetItem(folderItem, {file.shortName()});
     item->setData(0, Qt::UserRole, fileIndex);
     tagCounts(item, file);
-    QString tip = file.title();
-    if (const QString when = file.modifiedText(); !when.isEmpty())
-        tip += QLatin1Char('\n') + when;
     if (file.added)
         item->setForeground(0, kAddFg);
     else if (file.removed)
         item->setForeground(0, kDelFg);
-    if (staleFile(file, seen)) {
+    const bool stale = staleFile(file, seen);
+    if (stale)
         item->setBackground(0, staleBg(tree));
-        tip += QStringLiteral("\nChanged since you reviewed it");
-    }
-    item->setToolTip(0, tip);
+    item->setToolTip(0, fileTip(file, stale));
 }
 
 void addFolder(QTreeWidget *tree, const Group &group, const DiffDoc &doc, const QHash<QString, QString> &seen)
