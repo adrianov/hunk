@@ -4,6 +4,7 @@
 #include "MainWindow.hpp"
 
 #include "DiffCanvas.hpp"
+#include "MainRef.hpp"
 #include "GitRepo.hpp"
 #include "RubyDetail.hpp"
 
@@ -36,8 +37,8 @@ void MainWindow::applyPicked(int mode)
         m_mode->blockSignals(false);
     }
     const bool merge = mode == static_cast<int>(DiffMode::MergeRequest);
-    m_base->setEnabled(merge);
-    m_head->setEnabled(merge);
+    setRefEnabled(m_base, merge);
+    setRefEnabled(m_head, merge);
 }
 
 int MainWindow::loadMode(bool pick) const
@@ -51,14 +52,17 @@ void MainWindow::startLoad(const QString &path)
     m_pickMode = false;
     const auto mode = static_cast<DiffMode>(loadMode(pick));
     const bool merge = mode == DiffMode::MergeRequest;
-    m_base->setEnabled(merge);
-    m_head->setEnabled(merge);
+    setRefEnabled(m_base, merge);
+    setRefEnabled(m_head, merge);
     m_loading = true;
     const bool sameRoot = !m_watchRoot.isEmpty() && QDir::cleanPath(path) == m_watchRoot;
     const bool listIgnored = m_diskGap || !sameRoot;
-    const QString head = m_head->currentText().trimmed();
-    m_git->load(path, mode, m_base->currentText().trimmed(), head, m_appliedStamp, m_quiet, listIgnored,
-                head == m_appliedHead, pick);
+    QString base;
+    QString head;
+    bool follow = true;
+    takeRefs(&m_typedRefs, m_base->currentText().trimmed(), m_head->currentText().trimmed(), m_appliedBase, m_appliedHead,
+             &base, &head, &follow);
+    m_git->load(path, mode, base, head, m_appliedStamp, m_quiet, listIgnored, follow, pick);
 }
 
 void MainWindow::askLoad(bool keepScroll, bool quiet)

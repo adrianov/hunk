@@ -132,7 +132,38 @@ void checkTodayDiff(const QString &root)
     QStringList args;
     const GitResult result = fillHead(root, &args);
     CHECK(sameCommit(root, result.leftRev, "HEAD~1"));
+    CHECK(result.leftLabel == QLatin1String("main~1"));
+    CHECK(result.rightLabel == QLatin1String("main"));
     CHECK(diffHas(root, args, "today-line"));
+}
+
+bool haveOrigin(const QString &root)
+{
+    if (runGit(root, {QStringLiteral("remote")}).out.split(QLatin1Char('\n')).contains(QLatin1String("origin")))
+        return true;
+    return run(root, {QStringLiteral("remote"), QStringLiteral("add"), QStringLiteral("origin"), root});
+}
+
+bool pointOrigin(const QString &root, const char *rev)
+{
+    return haveOrigin(root)
+        && run(root, {QStringLiteral("config"), QStringLiteral("branch.main.remote"), QStringLiteral("origin")})
+        && run(root, {QStringLiteral("config"), QStringLiteral("branch.main.merge"), QStringLiteral("refs/heads/main")})
+        && run(root, {QStringLiteral("update-ref"), QStringLiteral("refs/remotes/origin/main"), QString::fromUtf8(rev)});
+}
+
+void checkOriginTip(const QString &root)
+{
+    CHECK(pointOrigin(root, "HEAD"));
+    QStringList args;
+    const GitResult named = fillHead(root, &args);
+    CHECK(named.leftLabel == QLatin1String("origin/main~1"));
+    CHECK(named.rightLabel == QLatin1String("origin/main"));
+    CHECK(sameCommit(root, named.leftRev, "HEAD~1"));
+    CHECK(pointOrigin(root, "HEAD~1"));
+    const GitResult behind = fillHead(root, &args);
+    CHECK(behind.leftLabel == QLatin1String("main~1"));
+    CHECK(behind.rightLabel == QLatin1String("main"));
 }
 
 bool branchSide(const QString &root)
@@ -153,6 +184,8 @@ void checkMergeDiff(const QString &root)
     QStringList args;
     const GitResult result = fillHead(root, &args);
     CHECK(sameCommit(root, result.leftRev, "HEAD^1"));
+    CHECK(result.leftLabel == QLatin1String("main~1"));
+    CHECK(result.rightLabel == QLatin1String("main"));
     CHECK(diffHas(root, args, "side"));
 }
 
@@ -194,6 +227,7 @@ void checkTodayRepo(const QString &root)
     CHECK(commitText(root, "base\ntoday-line\n", "today", nullptr));
     expectMode("main", DiffMode::Staged, true, root, DiffMode::Today);
     checkTodayDiff(root);
+    checkOriginTip(root);
     checkDirty(root);
     checkStaged(root);
 }

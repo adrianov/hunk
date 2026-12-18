@@ -31,6 +31,68 @@ QString beforeToday(const QString &root)
     return prior.code == 0 ? prior.out.trimmed() : QString();
 }
 
+QString upstreamName(const QString &root)
+{
+    const GitCmd upstream = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--abbrev-ref"),
+                                          QStringLiteral("HEAD@{upstream}")});
+    if (upstream.code != 0)
+        return {};
+    const QString name = upstream.out.trimmed();
+    if (name.isEmpty() || name.contains(QLatin1String("@{")))
+        return {};
+    return name;
+}
+
+bool namesHead(const QString &root, const QString &name)
+{
+    if (name.isEmpty() || name == QLatin1String("HEAD"))
+        return false;
+    const QString got = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"), QStringLiteral("--quiet"),
+                                      name}).out.trimmed();
+    const QString head = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("HEAD")}).out.trimmed();
+    return !got.isEmpty() && got == head;
+}
+
+QString tipName(const QString &root, const QString &branch)
+{
+    const QString upstream = upstreamName(root);
+    if (namesHead(root, upstream))
+        return upstream;
+    if (namesHead(root, branch))
+        return branch;
+    return QStringLiteral("HEAD");
+}
+
+int todayCount(const QString &root)
+{
+    const GitCmd count = runGit(root, {QStringLiteral("rev-list"), QStringLiteral("--count"), QStringLiteral("--first-parent"),
+                                        QStringLiteral("--since=midnight"), QStringLiteral("HEAD")});
+    return count.code == 0 ? count.out.trimmed().toInt() : 0;
+}
+
+// `origin/main~4` when four first-parent commits landed on that tip today.
+QString todayBase(const QString &root, const QString &branch, const QString &left, QString *tip)
+{
+    const int count = todayCount(root);
+    if (count < 1)
+        return {};
+    *tip = tipName(root, branch);
+    const QString label = *tip + QLatin1Char('~') + QString::number(count);
+    const QString got = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--short"), QStringLiteral("--verify"),
+                                      QStringLiteral("--quiet"), label}).out.trimmed();
+    return got == left ? label : QString();
+}
+
+void setTodaySide(GitResult &result, const QString &left, const QString &headShort)
+{
+    result.leftRev = left;
+    result.rightRev = headShort;
+    QString tip;
+    const QString base = todayBase(result.root, result.branch, left, &tip);
+    result.leftLabel = base.isEmpty() ? left : base;
+    result.rightLabel = base.isEmpty() ? headShort : tip;
+}
+
 void useEmpty(GitResult &result)
 {
     result.leftRev = runGit(result.root, {QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
@@ -58,12 +120,12 @@ void fillToday(GitResult &result, const QString &headShort, QStringList *args)
     const QString left = beforeToday(result.root);
     if (left.isEmpty())
         useEmpty(result);
-    else {
-        result.leftRev = left;
-        result.leftLabel = left;
+    else
+        setTodaySide(result, left, headShort);
+    if (result.rightRev.isEmpty()) {
+        result.rightRev = headShort;
+        result.rightLabel = headShort;
     }
-    result.rightRev = headShort;
-    result.rightLabel = headShort;
     result.title = result.branch + QStringLiteral(" today ") + headShort;
     *args << result.leftRev << headShort;
 }

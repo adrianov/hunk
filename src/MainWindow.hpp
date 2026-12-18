@@ -255,6 +255,7 @@ private:
     QString m_drift;
     QString m_appliedBase;
     QString m_appliedHead;
+    bool m_typedRefs = false;
     QString m_appliedStamp;
     QString m_appliedDiff;
     QString m_discardRev;

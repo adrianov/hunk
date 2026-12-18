@@ -160,7 +160,7 @@ QStringList modeTips()
     return {QStringLiteral("Three-dot diff from the base, including uncommitted changes"),
             QStringLiteral("Staged and unstaged changes against HEAD"), QStringLiteral("Staged changes only"),
             QStringLiteral("Changes in the HEAD commit against its first parent"),
-            QStringLiteral("Commits since local midnight against the last commit from before today")};
+            QStringLiteral("Commits since local midnight. Base is the tip minus those commits, such as origin/main~4")};
 }
 
 } // namespace
@@ -192,5 +192,6 @@ void MainWindow::reloadIfRangeChanged()
 {
     if (m_base->currentText().trimmed() == m_appliedBase && m_head->currentText().trimmed() == m_appliedHead)
         return;
+    m_typedRefs = true;
     reload(false);
 }

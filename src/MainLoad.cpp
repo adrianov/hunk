@@ -4,6 +4,7 @@
 #include "MainWindow.hpp"
 
 #include "DiffCanvas.hpp"
+#include "MainRef.hpp"
 #include "GitRepo.hpp"
 #include "LangDef.hpp"
 #include "MdView.hpp"
@@ -35,8 +36,6 @@ void MainWindow::rememberRoot(const QString &root)
     }
 }
 
-void fitRefBox(QComboBox *box);
-
 namespace {
 
 void setBaseBlocked(QComboBox *base, bool blocked)
@@ -46,31 +45,6 @@ void setBaseBlocked(QComboBox *base, bool blocked)
         base->lineEdit()->blockSignals(blocked);
 }
 
-bool sameRef(const QComboBox *box, const QStringList &items, const QString &selected)
-{
-    if (box->count() != items.size() || box->currentText() != selected)
-        return false;
-    for (int index = 0; index < items.size(); ++index) {
-        if (box->itemText(index) != items.at(index))
-            return false;
-    }
-    return true;
-}
-
-void selectRef(QComboBox *box, const QStringList &items, const QString &selected)
-{
-    if (sameRef(box, items, selected))
-        return;
-    const QString typed = box->currentText();
-    box->clear();
-    box->addItems(items);
-    if (!selected.isEmpty())
-        box->setCurrentText(selected);
-    else if (!typed.isEmpty())
-        box->setCurrentText(typed);
-    fitRefBox(box);
-}
-
 } // namespace
 
 void MainWindow::applyBases(const GitResult &result)
@@ -78,13 +52,12 @@ void MainWindow::applyBases(const GitResult &result)
     applyPicked(static_cast<int>(result.mode));
     setBaseBlocked(m_base, true);
     setBaseBlocked(m_head, true);
-    selectRef(m_base, result.bases, result.baseRef);
-    selectRef(m_head, result.branches, result.headRef);
+    fillRefBoxes(m_base, m_head, result);
     setBaseBlocked(m_base, false);
     setBaseBlocked(m_head, false);
     const bool merge = static_cast<DiffMode>(m_mode->currentIndex()) == DiffMode::MergeRequest;
-    m_base->setEnabled(merge);
-    m_head->setEnabled(merge);
+    setRefEnabled(m_base, merge);
+    setRefEnabled(m_head, merge);
     armDiscardRev(result);
 }
 
@@ -136,6 +109,7 @@ void MainWindow::showLoadedDiff(const GitResult &result)
 
 void MainWindow::showDiff(const GitResult &result, int scroll)
 {
+    m_diff->setRevs(result.leftRev, result.rightRev);
     if (m_doc.files.isEmpty()) {
         m_diff->setMessage(QStringLiteral("No changes."));
         return;

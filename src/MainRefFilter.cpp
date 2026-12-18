@@ -124,12 +124,25 @@ private:
 
     bool editPress(QObject *watched, QEvent *event)
     {
+        // Qt still delivers this press to the filter, then drops it, so the text would stay selected.
+        if (!m_box->isEnabled())
+            return holdStill(event);
         if (event->type() != QEvent::MouseButtonPress || m_box->hasFocus())
             return false;
         if (static_cast<const QMouseEvent *>(event)->button() != Qt::LeftButton)
             return false;
         QTimer::singleShot(0, static_cast<QLineEdit *>(watched), &QLineEdit::selectAll);
         return false;
+    }
+
+    bool holdStill(QEvent *event)
+    {
+        const auto type = event->type();
+        if (type != QEvent::MouseButtonPress && type != QEvent::MouseButtonRelease && type != QEvent::MouseButtonDblClick)
+            return false;
+        if (QLineEdit *edit = m_box->lineEdit())
+            edit->deselect();
+        return true;
     }
 
     QComboBox *m_box;
@@ -152,6 +165,13 @@ void tuneRefPopup(QCompleter *found)
     armRefList(popup);
     popup->setAutoFillBackground(true);
     popup->viewport()->setAutoFillBackground(true);
+}
+
+void setRefEnabled(QComboBox *box, bool on)
+{
+    box->setEnabled(on);
+    if (!on && box->lineEdit())
+        box->lineEdit()->deselect();
 }
 
 void watchRefFilter(QComboBox *box)
