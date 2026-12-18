@@ -74,23 +74,35 @@ QAction *DiffCanvas::prepareRevert(QMenu *menu, const QPoint &global, int *file,
     return action;
 }
 
-void DiffCanvas::takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *revert, int file,
-                          const QList<RevertPick> &picks)
+void DiffCanvas::takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *find, const QString &query,
+                          QAction *revert, int file, const QList<RevertPick> &picks)
 {
     if (picked == copy)
         copyMarked();
     else if (picked == diff)
         copyDiff();
+    else if (find && picked == find)
+        emit searchRequested(query);
     else if (revert && picked == revert)
         emit revertRequested(file, picks);
 }
 
+QAction *DiffCanvas::addTextSearch(QMenu *menu, QString *query)
+{
+    *query = markedText().trimmed().section(QLatin1Char('\n'), 0, 0).trimmed();
+    QAction *find = menu->addAction(QStringLiteral("Find Selected Text in Files"));
+    find->setEnabled(!query->isEmpty());
+    return find;
+}
+
 void DiffCanvas::runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global)
 {
+    QString query;
+    QAction *find = addTextSearch(menu, &query);
     int file = -1;
     QList<RevertPick> picks;
     QAction *revert = prepareRevert(menu, global, &file, &picks);
-    takePane(menu->exec(global), copy, diff, revert, file, picks);
+    takePane(menu->exec(global), copy, diff, find, query, revert, file, picks);
 }
 
 void DiffCanvas::copyDiff()

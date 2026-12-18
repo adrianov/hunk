@@ -61,6 +61,7 @@ signals:
     void fileScrolled(int file);
     void openDefinition(const QString &path, int line, bool prior);
     void revertRequested(int file, const QList<RevertPick> &picks);
+    void searchRequested(const QString &text);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -267,8 +268,9 @@ private:
     const Band *menuBand(const QPoint &global) const;
     QList<RevertPick> revertAsk(const QPoint &global, int *file) const;
     QAction *prepareRevert(QMenu *menu, const QPoint &global, int *file, QList<RevertPick> *picks);
-    void takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *revert, int file,
-                  const QList<RevertPick> &picks);
+    QAction *addTextSearch(QMenu *menu, QString *query);
+    void takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *find, const QString &query,
+                  QAction *revert, int file, const QList<RevertPick> &picks);
     void runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global);
     void clearHover();
     const Band *bandAt(int y) const;

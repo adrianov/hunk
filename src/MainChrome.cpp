@@ -144,6 +144,7 @@ void MainWindow::wireTree()
     connect(m_diff, &DiffCanvas::reviewRequested, this, &MainWindow::hideReviewed);
     connect(m_diff, &DiffCanvas::openDefinition, this, &MainWindow::openDefinition);
     connect(m_diff, &DiffCanvas::revertRequested, this, &MainWindow::revertSelection);
+    connect(m_diff, &DiffCanvas::searchRequested, m_search, &QLineEdit::setText);
 }
 
 void MainWindow::wireNotes()
