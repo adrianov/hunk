@@ -58,6 +58,53 @@ bool scopeOpen(const QString &root)
         && lookupDef(spot).path == QLatin1String("app/models/exchanger_trigger.rb");
 }
 
+const char *kProcFiles[][2] = {
+    {"app/models/user.rb", "class User\n  has_many :orders\nend\n"},
+    {"app/models/shop.rb", "class Shop\n  has_many :orders\nend\n"},
+    {"app/models/order.rb", "class Order\n  def number\n    id\n  end\nend\n"},
+    {"app/models/other.rb", "class Other\n  def number\n    0\n  end\nend\n"},
+    {"app/models/concerns/status.rb",
+     "module Status\n  included do\n    scope :not_carts, -> { where(state: 1) }\n  end\nend\n"},
+    {"app/list.rb", "class List\n  def call\n"
+                    "    nums = user.orders.not_carts.order(created_at: :desc).limit(limit).map(&:number)\n"
+                    "    orders = user.orders.not_carts\n"
+                    "    orders.map(&:number)\n"
+                    "  end\n  def limit\n    10\n  end\nend\n"},
+    {"db/schema.rb", "create_table \"orders\" do |t|\n  t.string \"number\"\nend\n"},
+};
+
+const char *kChain = "    nums = user.orders.not_carts.order(created_at: :desc).limit(limit).map(&:number)";
+const char *kLocal = "    orders.map(&:number)";
+
+bool procHit(const QString &root, const char *path, int line, const char *text)
+{
+    const QString row = QLatin1String(text);
+    const int column = row.indexOf(QLatin1String("&:number")) + 2;
+    LangSpot spot = defSpot(root, QLatin1String(path), line, column, QStringLiteral("number"));
+    spot.receiver = rubyTyped(spot, row);
+    const LangDef def = lookupDef(spot);
+    return spot.receiver == QLatin1String("Order") && def.path == QLatin1String("app/models/order.rb")
+        && def.signature.contains(QLatin1String("def number"));
+}
+
+bool descQuiet(const QString &root)
+{
+    const QString row = QLatin1String(kChain);
+    LangSpot spot = defSpot(root, QStringLiteral("app/list.rb"), 3, row.indexOf(QLatin1String(":desc")),
+                            QStringLiteral("desc"));
+    return rubyTyped(spot, row).isEmpty();
+}
+
+void testProc(const QString &root)
+{
+    for (const auto &file : kProcFiles)
+        CHECK(putFile(root, file[0], file[1]));
+    warmLang(root);
+    CHECK(procHit(root, "app/list.rb", 3, kChain));
+    CHECK(procHit(root, "app/list.rb", 5, kLocal));
+    CHECK(descQuiet(root));
+}
+
 } // namespace
 
 int rubyScopeTests()
@@ -68,5 +115,8 @@ int rubyScopeTests()
         CHECK(putFile(dir.path(), file[0], file[1]));
     warmLang(dir.path());
     CHECK(scopeOpen(dir.path()));
+    QTemporaryDir proc;
+    CHECK(proc.isValid());
+    testProc(proc.path());
     return g_fails;
 }

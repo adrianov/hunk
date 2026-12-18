@@ -109,7 +109,16 @@ QString exprType(const QString &root, const QString &expr)
     return chainType(root, chainCalls(expr));
 }
 
-QString localType(const LangSpot &spot, const RubyBound &bound)
+} // namespace
+
+// Relation chain. The text may include a leading assignment.
+QString rubyOwnedExpr(const LangSpot &spot, const QString &expr)
+{
+    return exprType(spot.root, expr);
+}
+
+// Class a local in this method was assigned from, when that assignment returns one.
+QString rubyLocalType(const LangSpot &spot, const RubyBound &bound)
 {
     if (bound.opened <= 0)
         return {};
@@ -117,17 +126,27 @@ QString localType(const LangSpot &spot, const RubyBound &bound)
     return expr.isEmpty() ? QString() : exprType(spot.root, expr);
 }
 
-} // namespace
+// Class a plain receiver name stands for: that assignment, or the method it follows.
+QString rubyNameType(const LangSpot &spot, const QString &name)
+{
+    if (!plainName(name))
+        return {};
+    LangSpot local = spot;
+    local.receiver = name;
+    const RubyBound bound = rubyBound(local);
+    const QString held = rubyLocalType(local, bound);
+    return held.isEmpty() ? rubyFollow(local, bound) : held;
+}
 
 // A local assigned from a method opens that method on the class it returns.
+// map(&:name) on a relation opens that method on the model.
 QString rubyTyped(const LangSpot &spot, const QString &line)
 {
     const QString lead = rubyLead(spot, line);
     if (!lead.isEmpty())
         return lead;
-    if (!plainName(spot.receiver))
-        return {};
-    const RubyBound bound = rubyBound(spot);
-    const QString local = localType(spot, bound);
-    return local.isEmpty() ? rubyFollow(spot, bound) : local;
+    const QString proc = rubyProcType(spot, line);
+    if (!proc.isEmpty())
+        return proc;
+    return rubyNameType(spot, spot.receiver);
 }

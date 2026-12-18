@@ -24,6 +24,10 @@ void rubyNoteBuilt(const QString &text, QStringList *types, QStringList *calls);
 void rubyFactory(const QString &root, const QString &text, QStringList *types);
 QString rubyLead(const LangSpot &spot, const QString &line = {});
 QString rubyTyped(const LangSpot &spot, const QString &line);
+// Model a relation chain returns. The text may include a leading assignment.
+QString rubyOwnedExpr(const LangSpot &spot, const QString &expr);
+// map(&:name) calls name on each element. The model that relation returns.
+QString rubyProcType(const LangSpot &spot, const QString &line);
 
 // One read of the hovered file and the method that encloses that line.
 struct RubyBound {
@@ -41,6 +45,10 @@ bool keepOwner(QString *found, const QString &owner);
 bool plainName(const QString &name);
 RubyBound rubyBound(const LangSpot &spot);
 QString methodType(const QString &root, const QString &name);
+// Class a local in this method was assigned from, when that assignment returns one.
+QString rubyLocalType(const LangSpot &spot, const RubyBound &bound);
+// Class a plain receiver name stands for: that assignment, or the method it follows.
+QString rubyNameType(const LangSpot &spot, const QString &name);
 bool finderWord(const QString &word);
 QString wordAt(const QString &text, int at);
 QString followText(const QString &root, const QString &text, const QString &nest, const QString &method);

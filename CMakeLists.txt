@@ -94,6 +94,7 @@ add_library(hunk_core STATIC
   src/RubyLead.cpp
   src/RubyDetail.cpp
   src/RubyType.cpp
+  src/RubyProc.cpp
   src/RubyReturn.cpp
   src/RubyFollow.cpp
   src/RubyForward.cpp
