@@ -8,6 +8,8 @@ Hunk is a merge-request diff for the repository on your computer. It runs on mac
 
 Open a branch and you get the view a GitHub or GitLab merge request gives you: the files that changed, the old and new sides, and a comment on the line you are reading. The request stays local, so it includes edits you have not committed yet. A name in the diff opens the definition it points at, including a file this request never touched.
 
+![Hunk with a file list and a side-by-side diff](docs/screenshot.png)
+
 Copyright © 2026 Peter Adrianov. Licensed under the [MIT License](LICENSE).
 
 ## At a glance
@@ -34,7 +36,7 @@ Each changed file has two panes. Drag the border between them, or double-click i
 
 A short changed block stays open. A long one folds down to a few lines beside the edit. Click the bar to open it, or the arrows to reveal 20 lines at a time. The file header stays put while you scroll, and it shows when the file was last saved.
 
-Syntax color follows the language, including Ruby inside an ERB or Slim template, keys and values in an env file, and markdown. A markdown file can switch from the diff to a rendered document. Changed blocks are tinted red on the old side and green on the new, and a change inside a code block tints those lines. A new file, or an unchanged file you open beside the request, uses one pane.
+Syntax color follows the language, including Ruby inside an ERB or Slim template, keys and values in an env file, and markdown. A `.cursorrules` file colors as markdown. A markdown file can switch from the diff to a rendered document. Changed blocks are tinted red on the old side and green on the new, and a change inside a code block tints those lines. A new file, or an unchanged file you open beside the request, uses one pane.
 
 Select text the way you would in an editor. Double-click a word and drag to grow the selection by words; double-click that word again and the whole line is selected. Dragging past the pane scrolls the file and the selection continues. Copy with **"Copy"**, or choose **"Copy Diff"** to put those rows on the clipboard as a unified diff. **"Find Selected Text in Files"** puts the selection into search. **"Revert Selection"** writes the selected text on the right back to the left side, or reverts the changed block under the pointer when nothing is selected.
 

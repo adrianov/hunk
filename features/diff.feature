@@ -653,6 +653,9 @@ Feature: Diff view
     Then a popup shows that assignment
     And Command-click opens that line
     And a bare name without that reader stays a normal call
+    When I hover that name on the attr_reader or attr_accessor line
+    Then a popup shows a call to it
+    And that popup does not show the reader line, even when the diff line and the worktree line disagree
     When I hover a shorthand keyword for a same-file method, including memoize def
     Then a popup shows that method in the same file
     And Command-click opens that method
@@ -672,6 +675,7 @@ Feature: Diff view
     And "italics" is italic
     And "gone" is struck through
     And the "**", "*", and "~~" marks are colored as keywords
+    And a ".cursorrules" file is colored the same way
 
   Scenario: Open a file a markdown link names
     Given a diff of "README.md"
@@ -721,6 +725,7 @@ Feature: Diff view
   Scenario: A markdown file can be read rendered
     Given a diff of "README.md"
     Then Source and Rendered sit on that file's title, beside its added and removed counts
+    And a ".cursorrules" file offers the same switch
     And that title is the only heading for the file
     When I choose Rendered
     Then that file is shown as a GitHub document
