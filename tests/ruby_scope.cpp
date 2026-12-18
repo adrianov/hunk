@@ -139,6 +139,49 @@ void testConcern()
     CHECK(concernOpen(dir.path()));
 }
 
+const char *kEnum[][2] = {
+    {"app/models/order.rb", "class Order\n  include Status\n  enum :status, { pending: 0,\n"
+                            "                  finished: 3 }\nend\n"},
+    {"app/models/other.rb", "class Other\n  enum :state, { finished: 1 }\nend\n"},
+    {"app/models/export.rb", "class Export\n  time_for_a_boolean :finished\nend\n"},
+    {"app/models/concerns/status.rb",
+     "module Status\n  included do\n    scope :handed, -> { where(kind: %w[A B]).finished }\n"
+     "    scope :named, -> { user.orders.where(1).finished }\n  end\nend\n"},
+};
+
+const char *kHanded = "    scope :handed, -> { where(kind: %w[A B]).finished }";
+const char *kNamed = "    scope :named, -> { user.orders.where(1).finished }";
+
+bool enumOpen(const QString &root)
+{
+    const QString line = QLatin1String(kHanded);
+    LangSpot spot = defSpot(root, QStringLiteral("app/models/concerns/status.rb"), 3,
+                            line.indexOf(QLatin1String(".finished")) + 1, QStringLiteral("finished"));
+    spot.receiver = rubyTyped(spot, line);
+    const LangDef def = lookupDef(spot);
+    return spot.receiver == QLatin1String("Order") && def.path == QLatin1String("app/models/order.rb") && def.line == 4
+        && def.signature.contains(QLatin1String("finished:"));
+}
+
+bool enumQuiet(const QString &root)
+{
+    const QString line = QLatin1String(kNamed);
+    LangSpot spot = defSpot(root, QStringLiteral("app/models/concerns/status.rb"), 4,
+                            line.indexOf(QLatin1String(".finished")) + 1, QStringLiteral("finished"));
+    return rubyTyped(spot, line).isEmpty();
+}
+
+void testEnum()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    for (const auto &file : kEnum)
+        CHECK(putFile(dir.path(), file[0], file[1]));
+    warmLang(dir.path());
+    CHECK(enumOpen(dir.path()));
+    CHECK(enumQuiet(dir.path()));
+}
+
 } // namespace
 
 int rubyScopeTests()
@@ -151,5 +194,6 @@ int rubyScopeTests()
     CHECK(scopeOpen(dir.path()));
     testProc();
     testConcern();
+    testEnum();
     return g_fails;
 }

@@ -165,6 +165,8 @@ void scanLine(const QStringList &lines, int line, const QString &path, QList<Sco
     popScope(text, stack);
     if (!noteScope(lines, line, path, text, stack, out))
         noteValue(lines, line, path, text, *stack, out);
+    if (!inMethod(*stack))
+        noteRubyEnum(lines, line, path, classOwner(*stack), out);
     noteMixin(text, *stack);
     noteCallMix(lines, line);
 }

@@ -189,6 +189,53 @@ void testLocal()
     CHECK(localNav(root));
 }
 
+void quoteFiles(const QString &root)
+{
+    CHECK(putFile(root, "app/models/user.rb", "class User\nend\n"));
+    CHECK(putFile(root, "app/models/order.rb", "class Order\n  has_many :vouchers, class_name: 'User'\nend\n"));
+}
+
+void quoteHit(const QString &root)
+{
+    const QString line = QStringLiteral("  has_many :vouchers, -> { valid }, class_name: 'User', dependent: :destroy");
+    const int column = line.indexOf(QLatin1String("User"));
+    CHECK(rubyClassQuote(line, column) == QLatin1String("User"));
+    CHECK(lookupDef(defSpot(root, QStringLiteral("app/models/order.rb"), 2, column, QStringLiteral("User"))).path
+          == QLatin1String("app/models/user.rb"));
+}
+
+void quoteOpen()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString root = dir.path();
+    quoteFiles(root);
+    warmLang(root);
+    quoteHit(root);
+}
+
+void quoteNested()
+{
+    const QString own = QStringLiteral("           class_name: \"Admin::User\",");
+    CHECK(rubyClassQuote(own, own.indexOf(QLatin1String("Admin"))) == QLatin1String("Admin::User"));
+    const QString lead = QStringLiteral("  has_many :cards, class_name: '::User'");
+    CHECK(rubyClassQuote(lead, lead.indexOf(QLatin1String("User"))) == QLatin1String("User"));
+}
+
+void quoteQuiet()
+{
+    const QString line = QStringLiteral("  has_many :vouchers, -> { valid }, class_name: 'User'");
+    CHECK(rubyClassQuote(line, line.indexOf(QLatin1String("valid"))).isEmpty());
+    CHECK(rubyClassQuote(QStringLiteral("  my_class_name: 'User'"), 16).isEmpty());
+}
+
+void testClassQuote()
+{
+    quoteOpen();
+    quoteNested();
+    quoteQuiet();
+}
+
 void testRubyClass()
 {
     QTemporaryDir dir;
@@ -218,5 +265,6 @@ int rubyNameTests()
     testCompactNest();
     testLocal();
     testRubyClass();
+    testClassQuote();
     return g_fails + rubyRecvTests();
 }

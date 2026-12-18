@@ -7,6 +7,22 @@
 
 #include <algorithm>
 
+// A scope such as active, or a query such as where, returns the model of the call before it.
+bool rubyKeeps(const QString &root, const QString &word)
+{
+    static const QStringList queries = {
+        "all", "where", "not", "or", "order", "reorder", "joins", "left_joins", "includes", "preload", "eager_load",
+        "references", "merge", "select", "distinct", "group", "having", "limit", "offset", "lock", "readonly",
+        "unscoped", "none",
+    };
+    if (queries.contains(word))
+        return true;
+    langEnsure(root, word);
+    const QList<LangDef> hits = langHits(root, word, Lang::Ruby);
+    return std::any_of(hits.cbegin(), hits.cend(),
+                       [](const LangDef &def) { return def.signature.trimmed().startsWith(QLatin1String("scope ")); });
+}
+
 namespace {
 
 int skipOp(const QString &line, int at)
@@ -73,29 +89,13 @@ QStringList chainCalls(const QString &expr)
     return calls;
 }
 
-// A scope such as active, or a query such as where, returns the model of the call before it.
-bool keepsModel(const QString &root, const QString &word)
-{
-    static const QStringList queries = {
-        "all", "where", "not", "or", "order", "reorder", "joins", "left_joins", "includes", "preload", "eager_load",
-        "references", "merge", "select", "distinct", "group", "having", "limit", "offset", "lock", "readonly",
-        "unscoped", "none",
-    };
-    if (queries.contains(word))
-        return true;
-    langEnsure(root, word);
-    const QList<LangDef> hits = langHits(root, word, Lang::Ruby);
-    return std::any_of(hits.cbegin(), hits.cend(),
-                       [](const LangDef &def) { return def.signature.trimmed().startsWith(QLatin1String("scope ")); });
-}
-
 QString chainType(const QString &root, const QStringList &calls)
 {
     for (auto call = calls.crbegin(); call != calls.crend(); ++call) {
         if (call->isEmpty() || call->at(0).isUpper())
             return {};
         const QString type = methodType(root, *call);
-        if (!type.isEmpty() || !keepsModel(root, *call))
+        if (!type.isEmpty() || !rubyKeeps(root, *call))
             return type;
     }
     return {};
@@ -148,5 +148,8 @@ QString rubyTyped(const LangSpot &spot, const QString &line)
     const QString proc = rubyProcType(spot, line);
     if (!proc.isEmpty())
         return proc;
+    const QString host = rubyEnumHost(spot, line);
+    if (!host.isEmpty())
+        return host;
     return rubyNameType(spot, spot.receiver);
 }

@@ -83,6 +83,8 @@ add_library(hunk_core STATIC
   src/RubyAttr.cpp
   src/RubyAssign.cpp
   src/RubyDsl.cpp
+  src/RubyEnum.cpp
+  src/RubyEnumHost.cpp
   src/RubyArg.cpp
   src/RubyGroup.cpp
   src/RubyParams.cpp
@@ -96,6 +98,7 @@ add_library(hunk_core STATIC
   src/RubyType.cpp
   src/RubyProc.cpp
   src/RubyReturn.cpp
+  src/RubyQuote.cpp
   src/RubyFollow.cpp
   src/RubyForward.cpp
   src/RubyOwner.cpp

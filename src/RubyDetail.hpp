@@ -80,6 +80,15 @@ bool rubyBlockOpen(const QString &signature);
 bool rubyAssignOpen(const QString &signature);
 bool rubySpecPath(const QString &path);
 bool rubyDsl(const QString &line, QString *name);
+// class_name: 'User' under the column, or empty.
+QString rubyClassQuote(const QString &text, int column);
+// enum :status, { finished: 3 } indexes each value on that class.
+void noteRubyEnum(const QStringList &lines, int line, const QString &path, const QString &owner,
+                  QHash<QString, QList<LangDef>> *out);
+// where(...).finished inside an included module is that enum value on the including class.
+QString rubyEnumHost(const LangSpot &spot, const QString &line);
+// A scope such as active, or a query such as where, returns the model of the call before it.
+bool rubyKeeps(const QString &root, const QString &word);
 // validate :name / before_action :name — a cite of that method for Command-click from its def.
 bool rubyCallbackUse(const QString &line, const QString &name);
 // Named groups: include_context opens shared_context; Grape use :group opens params :group.

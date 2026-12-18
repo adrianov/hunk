@@ -52,6 +52,8 @@ QString DiffCanvas::methodName(int file, int row, bool old, int column, int *lin
     QString name = spanName(text, spans, column, path);
     if (name.isEmpty())
         name = rubyGroupName(m_root, path, *line, column);
+    if (name.isEmpty())
+        name = rubyClassQuote(text, column);
     if (receiver)
         *receiver = ledReceiver(m_root, path, *line, column, name, text, dotReceiver(text, spans, column));
     if (onDef)
