@@ -148,10 +148,9 @@ GitCmd runGit(const QString &cwd, const QStringList &args, const QByteArray &inp
     launchGit(process, cwd, args);
     if (!process.waitForStarted(5000))
         return {-1, {}, QStringLiteral("git not found")};
-    if (!input.isEmpty()) {
+    if (!input.isEmpty())
         process.write(input);
-        process.closeWriteChannel();
-    }
+    process.closeWriteChannel();
     if (!process.waitForFinished(120000))
         return stopGit(process, QStringLiteral("git timed out"));
     return readOutput(process);

@@ -4,6 +4,7 @@
 #pragma once
 
 #include "DiffDoc.hpp"
+#include "DiffRevert.hpp"
 #include "GitBlame.hpp"
 #include "MainDetail.hpp"
 
@@ -198,6 +199,7 @@ private:
     QAction *discardMenuAction(QMenu *menu, const QPoint &pos);
     void takeDiscard(QAction *action);
     void discardFiles(const QStringList &paths);
+    void revertSelection(int file, const QList<RevertPick> &picks);
     QAction *blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path);
     void takeBlame(QAction *action);
     void applyBlame(const QString &path, int token, const BlameFile &blame);
@@ -256,6 +258,8 @@ private:
     QString m_appliedStamp;
     QString m_appliedDiff;
     QString m_discardRev;
+    QString m_leftRev;
+    QString m_rightRev;
     QTimer m_watch;
     QTimer m_grep;
     QTimer m_dir;

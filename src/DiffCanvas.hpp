@@ -6,6 +6,7 @@
 #include "DiffDoc.hpp"
 #include "DiffFold.hpp"
 #include "DiffPopup.hpp"
+#include "DiffRevert.hpp"
 #include "GitBlame.hpp"
 #include "LangDef.hpp"
 
@@ -15,8 +16,10 @@
 #include <QTimer>
 #include <QVector>
 
+class QAction;
 class QContextMenuEvent;
 class QKeyEvent;
+class QMenu;
 class QMouseEvent;
 class QPainter;
 
@@ -31,6 +34,7 @@ public:
 
     void setMessage(const QString &text);
     void setRoot(const QString &root);
+    void setRevertOn(bool on);
     void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
     void setSkipped(const QSet<int> &files);
     void setNoteKeys(const QSet<QString> &keys);
@@ -56,6 +60,7 @@ signals:
     void reviewRequested(int file);
     void fileScrolled(int file);
     void openDefinition(const QString &path, int line, bool prior);
+    void revertRequested(int file, const QList<RevertPick> &picks);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -259,6 +264,12 @@ private:
     void copyMarked();
     void copyDiff();
     bool copyPress(const QKeyEvent *key);
+    const Band *menuBand(const QPoint &global) const;
+    QList<RevertPick> revertAsk(const QPoint &global, int *file) const;
+    QAction *prepareRevert(QMenu *menu, const QPoint &global, int *file, QList<RevertPick> *picks);
+    void takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *revert, int file,
+                  const QList<RevertPick> &picks);
+    void runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global);
     void clearHover();
     const Band *bandAt(int y) const;
     bool inGutter(const FileDiff &file, int x, bool *oldSide) const;
@@ -270,6 +281,7 @@ private:
 
     DiffDoc m_doc;
     QString m_root;
+    bool m_revertOn = false;
     QString m_leftLabel;
     QString m_rightLabel;
     QString m_message;

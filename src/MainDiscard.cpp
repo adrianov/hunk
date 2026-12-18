@@ -3,6 +3,7 @@
 
 #include "MainWindow.hpp"
 
+#include "DiffCanvas.hpp"
 #include "GitDetail.hpp"
 #include "GitRepo.hpp"
 
@@ -95,6 +96,9 @@ bool confirmDiscard(QWidget *parent, const QStringList &shown)
 void MainWindow::armDiscardRev(const GitResult &result)
 {
     m_discardRev = discardSource(static_cast<DiffMode>(m_mode->currentIndex()), result.worktree, result.leftRev);
+    m_leftRev = result.leftRev;
+    m_rightRev = result.rightRev;
+    m_diff->setRevertOn(!m_discardRev.isEmpty());
 }
 
 QAction *MainWindow::discardMenuAction(QMenu *menu, const QPoint &pos)
@@ -115,6 +119,18 @@ void MainWindow::takeDiscard(QAction *action)
     if (!action || !confirmDiscard(this, action->property("shown").toStringList()))
         return;
     discardFiles(action->data().toStringList());
+}
+
+void MainWindow::revertSelection(int file, const QList<RevertPick> &picks)
+{
+    if (m_discardRev.isEmpty() || file < 0 || file >= m_doc.files.size() || picks.isEmpty())
+        return;
+    QString error;
+    if (!revertFile(m_root, m_leftRev, m_rightRev, m_doc.files.at(file), picks, &error)) {
+        statusBar()->showMessage(error);
+        return;
+    }
+    reload(true);
 }
 
 void MainWindow::discardFiles(const QStringList &paths)

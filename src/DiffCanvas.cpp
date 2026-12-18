@@ -10,6 +10,7 @@
 
 #include <QApplication>
 #include <QFontDatabase>
+#include <QMetaType>
 #include <QFontMetrics>
 #include <QScrollBar>
 
@@ -47,6 +48,7 @@ DiffCanvas::DiffCanvas(QWidget *parent)
     armHover();
     connect(verticalScrollBar(), &QScrollBar::valueChanged, this, &DiffCanvas::onScroll);
     qApp->installEventFilter(this);
+    qRegisterMetaType<RevertPick>();
 }
 
 void DiffCanvas::ensureFont()

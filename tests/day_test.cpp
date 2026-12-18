@@ -1,6 +1,7 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
+#include "DiffRevert.hpp"
 #include "GitDetail.hpp"
 
 #include <QDebug>
@@ -220,12 +221,127 @@ QString childPath(const QString &path, const char *name)
     return QDir(path).filePath(QString::fromUtf8(name));
 }
 
+DiffRow dayRow(RowKind kind, int leftNum, int rightNum, const char *left, const char *right)
+{
+    DiffRow line;
+    line.kind = kind;
+    line.leftNum = leftNum;
+    line.rightNum = rightNum;
+    line.leftText = QString::fromUtf8(left);
+    line.rightText = QString::fromUtf8(right);
+    return line;
+}
+
+QString diskText(const QString &root)
+{
+    QFile file(QDir(root).filePath(QStringLiteral("a.txt")));
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    return QString::fromUtf8(file.readAll());
+}
+
+FileDiff textFile(const QList<DiffRow> &rows)
+{
+    FileDiff file;
+    file.oldPath = QStringLiteral("a.txt");
+    file.newPath = file.oldPath;
+    file.rows = rows;
+    return file;
+}
+
+QList<DiffRow> dirtyRows()
+{
+    return {dayRow(RowKind::Context, 1, 1, "keep", "keep"), dayRow(RowKind::Mod, 2, 2, "old", "new"),
+            dayRow(RowKind::Add, 0, 3, "", "extra")};
+}
+
+QList<DiffRow> stagedRows()
+{
+    return {dayRow(RowKind::Context, 1, 1, "keep", "keep"), dayRow(RowKind::Mod, 2, 2, "old", "old"),
+            dayRow(RowKind::Add, 0, 3, "", "extra")};
+}
+
+void prepareRevertRepo(const QString &root)
+{
+    CHECK(initRepo(root));
+    CHECK(commitText(root, "keep\nold\n", "start", nullptr));
+    CHECK(writeAt(QDir(root).filePath(QStringLiteral("a.txt")), QStringLiteral("keep\nnew\nextra\n")));
+}
+
+void checkWorktreeRevert(const QString &root)
+{
+    prepareRevertRepo(root);
+    RevertPick pick;
+    pick.row = 1;
+    pick.entire = true;
+    QString error;
+    CHECK(revertFile(root, QStringLiteral("HEAD"), QString(), textFile(dirtyRows()), {pick}, &error));
+    CHECK(error.isEmpty());
+    CHECK(diskText(root) == QStringLiteral("keep\nold\nextra\n"));
+}
+
+void stageRevert(const QString &root, QString *error)
+{
+    RevertPick pick;
+    pick.row = 2;
+    pick.entire = true;
+    CHECK(revertFile(root, QStringLiteral("HEAD"), QStringLiteral(":"), textFile(stagedRows()), {pick}, error));
+}
+
+void checkIndex(const QString &root)
+{
+    const QString indexed = runGit(root, {QStringLiteral("show"), QStringLiteral(":a.txt")}).out;
+    CHECK(indexed == QStringLiteral("keep\nold\n"));
+    CHECK(diskText(root) == indexed);
+}
+
+void checkStagedRevert(const QString &root)
+{
+    CHECK(run(root, {QStringLiteral("add"), QStringLiteral("a.txt")}));
+    QString error;
+    stageRevert(root, &error);
+    CHECK(error.isEmpty());
+    checkIndex(root);
+}
+
+FileDiff mixedFile()
+{
+    return textFile({dayRow(RowKind::Context, 1, 1, "keep", "keep"), dayRow(RowKind::Mod, 2, 2, "old", "new")});
+}
+
+void writeMixed(const QString &root)
+{
+    CHECK(initRepo(root));
+    CHECK(commitText(root, "keep\nold\n", "start", nullptr));
+    CHECK(writeAt(QDir(root).filePath(QStringLiteral("a.txt")), QStringLiteral("keep\r\nnew\n")));
+}
+
+void checkMixedEnds(const QString &root)
+{
+    writeMixed(root);
+    RevertPick pick;
+    pick.row = 1;
+    pick.entire = true;
+    QString error;
+    CHECK(revertFile(root, QStringLiteral("HEAD"), QString(), mixedFile(), {pick}, &error));
+    CHECK(error.isEmpty());
+    CHECK(diskText(root) == QStringLiteral("keep\r\nold\n"));
+}
+
+void checkRevertRepos(const QString &path)
+{
+    checkWorktreeRevert(childPath(path, "revert"));
+    checkStagedRevert(childPath(path, "revert"));
+    checkMixedEnds(childPath(path, "mixed"));
+}
+
 void runRepos(const QString &path)
 {
     checkOldRepo(childPath(path, "work"));
     checkTodayRepo(childPath(path, "work"));
     checkMergeRepo(childPath(path, "merged"));
     checkFreshRepo(childPath(path, "fresh"));
+    checkRevertRepos(path);
     CHECK(discardSource(DiffMode::Today, false, QStringLiteral("abc")).isEmpty());
 }
 

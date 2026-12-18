@@ -143,6 +143,7 @@ void MainWindow::wireTree()
     connect(m_diff, &DiffCanvas::commentRequested, this, &MainWindow::commentAt);
     connect(m_diff, &DiffCanvas::reviewRequested, this, &MainWindow::hideReviewed);
     connect(m_diff, &DiffCanvas::openDefinition, this, &MainWindow::openDefinition);
+    connect(m_diff, &DiffCanvas::revertRequested, this, &MainWindow::revertSelection);
 }
 
 void MainWindow::wireNotes()

@@ -30,6 +30,16 @@ QString dedent(const QString &text);
 int readPath(const QString &text, int index, QString *path);
 QString pathAfter(const QString &line);
 void wordDiff(const QString &left, const QString &right, QList<WordSpan> *leftSpans, QList<WordSpan> *rightSpans);
+
+// One aligned piece of a line. A zero length is an insertion on the other side.
+struct WordPart {
+    int leftAt = 0;
+    int leftLen = 0;
+    int rightAt = 0;
+    int rightLen = 0;
+};
+
+void wordParts(const QString &left, const QString &right, QList<WordPart> *parts);
 QList<DiffRow> zipRows(const QList<RawLine> &raw);
 void finishFile(ParseCursor &cur, DiffDoc &doc);
 bool startFile(ParseCursor &cur, DiffDoc &doc, const QString &line);

@@ -148,6 +148,7 @@ int rubyAndPriorTests();
 int rubyViewTests();
 int rubyGroupTests();
 int envNavTests();
+int revertTests();
 
 int main(int argc, char **argv)
 {
@@ -162,6 +163,7 @@ int main(int argc, char **argv)
     g_fails += rubyViewTests();
     g_fails += rubyGroupTests();
     g_fails += envNavTests();
+    g_fails += revertTests();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
 }

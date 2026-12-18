@@ -41,6 +41,9 @@ add_library(hunk_core STATIC
   src/DiffPath.cpp
   src/Dedent.cpp
   src/WordDiff.cpp
+  src/WordScan.cpp
+  src/WordAlign.cpp
+  src/DiffRevert.cpp
   src/DiffZip.cpp
   src/DiffFold.cpp
   src/SyntaxLang.cpp
@@ -185,6 +188,8 @@ add_executable(hunk
   src/GitStamp.cpp
   src/GitFresh.cpp
   src/GitDiscard.cpp
+  src/GitText.cpp
+  src/GitRevert.cpp
   src/GitDrift.cpp
   src/GitRef.cpp
   src/GitRange.cpp
@@ -255,6 +260,7 @@ endif()
 
 add_executable(hunk_test
   tests/parse_test.cpp
+  tests/revert_test.cpp
   tests/file_test.cpp
   tests/fold_test.cpp
   tests/gap_test.cpp
@@ -299,8 +305,8 @@ add_executable(hunk_blame tests/blame_test.cpp src/GitBlame.cpp src/GitTone.cpp 
   src/GitPoint.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_day tests/day_test.cpp src/GitCmd.cpp src/GitToday.cpp src/GitDiscard.cpp src/GitFork.cpp
-  src/GitPoint.cpp)
+add_executable(hunk_day tests/day_test.cpp src/GitCmd.cpp src/GitToday.cpp src/GitDiscard.cpp src/GitText.cpp
+  src/GitRevert.cpp src/GitFork.cpp src/GitPoint.cpp)
 target_link_libraries(hunk_day PRIVATE hunk_core Qt6::Core)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

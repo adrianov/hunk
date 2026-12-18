@@ -12,6 +12,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPlainTextEdit>
+#include <QScrollBar>
 
 namespace {
 
@@ -34,6 +35,62 @@ void DiffCanvas::copyMarked()
     if (text.isEmpty())
         return;
     QGuiApplication::clipboard()->setText(text);
+}
+
+void DiffCanvas::setRevertOn(bool on)
+{
+    m_revertOn = on;
+}
+
+const DiffCanvas::Band *DiffCanvas::menuBand(const QPoint &global) const
+{
+    const QPoint local = viewport()->mapFromGlobal(global);
+    const int scroll = verticalScrollBar()->value();
+    if (stickyZone(local.y(), scroll))
+        return nullptr;
+    return bandAt(local.y() + scroll);
+}
+
+QList<RevertPick> DiffCanvas::revertAsk(const QPoint &global, int *file) const
+{
+    const Band *band = menuBand(global);
+    if (!band || band->kind != Band::Row || band->file < 0 || band->file >= m_doc.files.size())
+        return {};
+    *file = band->file;
+    TextMark from;
+    TextMark to;
+    const bool marked = markEnds(&from, &to) && from.file == band->file;
+    return revertPicks(m_doc.files.at(band->file).rows, band->row, marked, from.row, from.pos, to.row, to.pos, from.old);
+}
+
+QAction *DiffCanvas::prepareRevert(QMenu *menu, const QPoint &global, int *file, QList<RevertPick> *picks)
+{
+    if (!m_revertOn)
+        return nullptr;
+    menu->addSeparator();
+    *picks = revertAsk(global, file);
+    QAction *action = menu->addAction(QStringLiteral("Revert Selection"));
+    action->setEnabled(!picks->isEmpty());
+    return action;
+}
+
+void DiffCanvas::takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *revert, int file,
+                          const QList<RevertPick> &picks)
+{
+    if (picked == copy)
+        copyMarked();
+    else if (picked == diff)
+        copyDiff();
+    else if (revert && picked == revert)
+        emit revertRequested(file, picks);
+}
+
+void DiffCanvas::runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global)
+{
+    int file = -1;
+    QList<RevertPick> picks;
+    QAction *revert = prepareRevert(menu, global, &file, &picks);
+    takePane(menu->exec(global), copy, diff, revert, file, picks);
 }
 
 void DiffCanvas::copyDiff()
@@ -83,10 +140,6 @@ void DiffCanvas::contextMenuEvent(QContextMenuEvent *event)
     copy->setEnabled(!markedText().isEmpty());
     QAction *diff = menu.addAction(QStringLiteral("Copy Diff"));
     diff->setEnabled(!markedDiff().isEmpty());
-    const QAction *picked = menu.exec(event->globalPos());
-    if (picked == copy)
-        copyMarked();
-    else if (picked == diff)
-        copyDiff();
+    runPaneMenu(&menu, copy, diff, event->globalPos());
     event->accept();
 }
