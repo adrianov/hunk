@@ -173,11 +173,14 @@ LangDef rubyMixUse(const QString &root, const QList<LangDef> &uses, const LangDe
 // Bare call in a mixed-in module that also defines this method (Caching::Base#cache_init_params).
 bool rubyHookUse(const QString &root, const LangDef &use, const LangDef &def, const QString &name);
 bool rubyAssigned(const QString &line, const QString &name);
-// attr_reader / attr_accessor lists this name as a symbol.
+// An attr_reader or attr_accessor symbol is a method. Hovering it opens a call, not this line
+// and not `@name =`, including when the diff line and the worktree line disagree.
+// List is every symbol. Note indexes each one outside a method. Reader means this visible
+// line declares the name. Sig means a stored signature is that reader line.
 bool rubyAttrReader(const QString &line, const QString &name);
-// First symbol on an attr_reader / attr_accessor line. That symbol is indexed as the method.
-bool rubyAttrHead(const QString &line, const QString &name);
-// True when a stored signature is an attr_reader or attr_accessor line.
+QStringList rubyAttrList(const QString &line);
+bool rubyNoteAttrs(const QStringList &lines, int line, const QString &path, const QString &text, const QString &owner,
+                   bool method, QHash<QString, QList<LangDef>> *out);
 bool rubyAttrSig(const QString &signature);
 // `@name =` assignment, not a class variable.
 bool rubyIvarAssigned(const QString &line, const QString &name);

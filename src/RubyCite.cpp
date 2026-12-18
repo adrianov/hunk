@@ -97,6 +97,7 @@ bool canCite(const LangDef &mine)
 }
 
 // Sole citeable def in this file when the visible def line and the index line disagree.
+// A reader line is that method, same as a def, so the hover still opens a call.
 LangDef pathMine(const QList<LangDef> &hits, const QString &path)
 {
     LangDef found;
@@ -137,7 +138,7 @@ bool rubyLineDeclares(const QString &text, const QString &name)
     QString found;
     if (rubyDefName(text, &found) && found == name)
         return true;
-    if (rubyAttrHead(text, name))
+    if (rubyAttrReader(text, name))
         return true;
     if (!rubyTypeName(text, &found))
         return false;

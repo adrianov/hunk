@@ -58,7 +58,17 @@ bool readerHead()
 {
     const QString head = QStringLiteral("attr_reader :client_phone, :ticket_id");
     return rubyLineDeclares(head, QStringLiteral("client_phone"))
-        && !rubyLineDeclares(head, QStringLiteral("ticket_id"));
+        && rubyLineDeclares(head, QStringLiteral("ticket_id"));
+}
+
+// A later symbol on the reader line opens a call, not the @name assignment.
+bool readerLater(const QString &root)
+{
+    const LangSpot spot = defSpot(root, QStringLiteral("fetch.rb"), 11, 0, QStringLiteral("all_coupons"), {}, true);
+    if (lookupDef(spot).found())
+        return false;
+    const LangDef call = lookupUse(spot);
+    return call.line == 15 && !call.signature.contains(QLatin1String("attr_reader"));
 }
 
 // Old-side line number: the reader symbol opens a call, not the reader line.
@@ -74,7 +84,7 @@ int readerCall(const QString &root)
 bool readerUse(const QString &root)
 {
     const LangDef opened = lookupDef(defSpot(root, QStringLiteral("order.rb"), 4, 36, QStringLiteral("client_phone")));
-    return readerCall(root) == 4 && opened.line == 2 && readerHead();
+    return readerCall(root) == 4 && opened.line == 2 && readerHead() && readerLater(root);
 }
 
 bool readerIvar(const QString &root)

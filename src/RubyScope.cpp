@@ -132,6 +132,9 @@ bool noteValue(const QStringList &lines, int line, const QString &path, const QS
         rubyConstDef(owner, name, out);
         return true;
     }
+    // Each symbol is a method. Hovering it opens a call, not this line.
+    if (rubyNoteAttrs(lines, line, path, text, owner, inMethod(stack), out))
+        return true;
     if (owner.isEmpty() || inMethod(stack) || !rubyDsl(text, &name))
         return false;
     noteMetric(lines, line, path, name, owner, out);

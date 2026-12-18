@@ -10,13 +10,13 @@ bool readerWord(const QString &word)
     return word == QLatin1String("attr_reader") || word == QLatin1String("attr_accessor");
 }
 
-bool symbolNamed(const QString &line, int at, int stop, const QString &name)
+QString symbolAt(const QString &line, int at, int stop, int *end)
 {
+    *end = at + 1;
     if (at + 1 >= stop || line.at(at) != QLatin1Char(':') || line.at(at + 1) == QLatin1Char(':'))
-        return false;
+        return {};
     QString found;
-    int end = 0;
-    return rubyWord(line, at + 1, &found, &end) && found == name;
+    return rubyWord(line, at + 1, &found, end) ? found : QString();
 }
 
 bool afterAssign(const QString &text, int end)
@@ -44,16 +44,39 @@ bool readerLine(const QString &line, int *next)
 
 } // namespace
 
-// First symbol only: that is the name this line is indexed under.
-bool rubyAttrHead(const QString &line, const QString &name)
+QStringList rubyAttrList(const QString &line)
 {
+    QStringList names;
     int next = 0;
-    if (name.isEmpty() || !readerLine(line, &next))
-        return false;
+    if (!readerLine(line, &next))
+        return names;
     const int hash = line.indexOf(QLatin1Char('#'));
     const int stop = hash < 0 ? line.size() : hash;
-    const int colon = line.indexOf(QLatin1Char(':'), next);
-    return colon >= 0 && colon < stop && symbolNamed(line, colon, stop, name);
+    for (int at = next; at < stop; ++at) {
+        int end = at;
+        const QString found = symbolAt(line, at, stop, &end);
+        if (found.isEmpty())
+            continue;
+        names.append(found);
+        at = end - 1;
+    }
+    return names;
+}
+
+bool rubyNoteAttrs(const QStringList &lines, int line, const QString &path, const QString &text, const QString &owner,
+                   bool method, QHash<QString, QList<LangDef>> *out)
+{
+    if (owner.isEmpty() || method)
+        return false;
+    const QStringList names = rubyAttrList(text);
+    if (names.isEmpty())
+        return false;
+    LangDef def = rubyAt(lines, line, path);
+    def.owner = owner;
+    def.body.clear();
+    for (const QString &name : names)
+        (*out)[name].push_back(def);
+    return true;
 }
 
 bool rubyAttrSig(const QString &signature)
@@ -64,16 +87,7 @@ bool rubyAttrSig(const QString &signature)
 
 bool rubyAttrReader(const QString &line, const QString &name)
 {
-    int next = 0;
-    if (!readerLine(line, &next))
-        return false;
-    const int hash = line.indexOf(QLatin1Char('#'));
-    const int stop = hash < 0 ? line.size() : hash;
-    for (int at = next; at < stop; ++at) {
-        if (symbolNamed(line, at, stop, name))
-            return true;
-    }
-    return false;
+    return !name.isEmpty() && rubyAttrList(line).contains(name);
 }
 
 bool rubyIvarAssigned(const QString &line, const QString &name)

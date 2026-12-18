@@ -19,8 +19,9 @@ bool nameAt(const QString &line, const QString &name)
         const int at = line.indexOf(name, from);
         if (at < 0)
             return false;
-        // Skip 'http.response…' / "http…" so method cites need a real call on the line.
-        if (rubyNameHit(line, at, name) && !quotedMethod(line, at, name))
+        // Skip 'http.response…' / "http…" and @name so a cite is a real call, not an ivar write.
+        if (rubyNameHit(line, at, name) && !quotedMethod(line, at, name)
+            && (at == 0 || line.at(at - 1) != QLatin1Char('@')))
             return true;
         from = at + qMax(1, name.size());
     }
