@@ -125,7 +125,7 @@ Feature: Diff view
     And the newest commit's lines end with "*"
     And other files keep the normal margin
     When I hover a blame line
-    Then the tip shows the full date, author, and commit description
+    Then the tip shows the full date, author, email, and commit description
     When I open the context menu on that file again
     And I choose "Hide Git Blame"
     Then that blame gutter is gone
@@ -364,6 +364,20 @@ Feature: Diff view
     When I hold Shift and press an arrow key in that pane
     Then the selection extends in that direction
     And an arrow key without Shift collapses it to that edge
+
+  Scenario: Revert selected text to the left side
+    Given an uncommitted diff of "src/app.rb"
+    When I select changed text in either pane
+    And I open the pane menu on that change
+    Then "Revert Selection" is there
+    When I choose "Revert Selection"
+    Then that selected text on the right matches the left side
+    And the rest of the file stays as it was
+    When I open the pane menu on a changed line with nothing selected
+    And I choose "Revert Selection"
+    Then that changed block on the right matches the left side
+    When I open the pane menu on an unchanged line
+    Then "Revert Selection" is disabled
 
   Scenario: A long line wraps inside the pane
     Given a changed line longer than the pane
