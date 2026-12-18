@@ -468,6 +468,34 @@ Feature: Diff view
     Then a popup shows that read line
     And Command-click, or Control-click on Linux, opens that line
 
+  Scenario: A CMake file colors commands and variables
+    Given a diff of "CMakeLists.txt"
+    When a line adds "set(CMAKE_CXX_STANDARD 20) # c++"
+    Then "set" is colored as a keyword
+    And "20" is colored as a number
+    And "# c++" is colored as a comment
+    When a line adds "target_include_directories(core PUBLIC ${CMAKE_SOURCE_DIR}/src)"
+    Then "PUBLIC" is colored as a keyword
+    And "${CMAKE_SOURCE_DIR}" is colored as a variable
+    And a ".cmake" file is colored the same way
+    And "SET" and "ON" are colored as keywords
+    And a ".txt" file that is not CMakeLists.txt stays uncolored
+
+  Scenario: A Gherkin file colors steps and strings
+    Given a diff of "features/diff.feature"
+    When a line adds "Given a diff of \"README.md\""
+    Then "Given" is colored as a keyword
+    And "\"README.md\"" is colored as a string
+    When a line adds "Feature: Diff view"
+    Then "Feature" is colored as a keyword
+    When a line adds "# a note"
+    Then "# a note" is colored as a comment
+    When a line adds "@wip"
+    Then "@wip" is colored as a variable
+    And "Scenario", "When", "Then", and "And" are colored as keywords
+    And the rest of the step stays uncolored
+    And a file that is not ".feature" stays uncolored
+
   Scenario: Hover a Ruby method
     Given a diff of a Ruby file
     When I hover a call to a method
@@ -653,9 +681,10 @@ Feature: Diff view
     Then a popup shows that assignment
     And Command-click opens that line
     And a bare name without that reader stays a normal call
-    When I hover that name on the attr_reader or attr_accessor line
+    When I hover that name on the attr_reader or attr_accessor line, including a later symbol on the same line
     Then a popup shows a call to it
     And that popup does not show the reader line, even when the diff line and the worktree line disagree
+    And it does not show the instance-variable assignment
     When I hover a shorthand keyword for a same-file method, including memoize def
     Then a popup shows that method in the same file
     And Command-click opens that method
