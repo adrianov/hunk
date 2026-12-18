@@ -54,6 +54,7 @@ add_library(hunk_core STATIC
   src/SyntaxWord.cpp
   src/SyntaxMd.cpp
   src/SyntaxEnv.cpp
+  src/SyntaxCmake.cpp
   src/SyntaxEmph.cpp
   src/SyntaxErb.cpp
   src/SyntaxSlim.cpp

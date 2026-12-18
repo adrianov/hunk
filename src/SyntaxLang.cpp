@@ -71,6 +71,28 @@ const char *kSql[] = {
 const char *kJson[] = {"true", "false", "null", nullptr};
 const char *kYaml[] = {"true", "false", "yes", "no", "null", nullptr};
 const char *kCss[] = {"important", nullptr};
+const char *kCmake[] = {
+    "if", "elseif", "else", "endif", "foreach", "endforeach", "while", "endwhile", "function", "endfunction",
+    "macro", "endmacro", "block", "endblock", "break", "continue", "return", "cmake_minimum_required",
+    "cmake_policy", "project", "set", "unset", "option", "include", "include_guard", "add_subdirectory",
+    "enable_language", "enable_testing", "add_executable", "add_library", "add_custom_command",
+    "add_custom_target", "add_dependencies", "add_test", "add_compile_definitions", "add_compile_options",
+    "add_definitions", "add_link_options", "target_compile_definitions", "target_compile_features",
+    "target_compile_options", "target_include_directories", "target_link_directories", "target_link_libraries",
+    "target_link_options", "target_precompile_headers", "target_sources", "set_target_properties",
+    "set_source_files_properties", "get_target_property", "get_property", "set_property", "get_filename_component",
+    "install", "export", "find_package", "find_library", "find_path", "find_program", "find_file", "message",
+    "file", "configure_file", "execute_process", "string", "list", "math", "separate_arguments",
+    "cmake_parse_arguments", "cmake_path", "fetchcontent_declare", "fetchcontent_makeavailable",
+    "fetchcontent_populate", "qt_add_resources", "qt_add_executable", "on", "off", "true", "false", "yes", "no",
+    "version", "languages", "required", "components", "static", "shared", "interface", "object", "module",
+    "public", "private", "cache", "bool", "filepath", "path", "internal", "force", "and", "or", "not", "matches",
+    "in", "lists", "items", "command", "name", "properties", "files", "prefix", "targets", "destination",
+    "status", "fatal_error", "warning", "notice", "apple", "unix", "win32", "git_repository", "git_tag",
+    "git_shallow", "patch_command", nullptr};
+const char *kGherkin[] = {
+    "Feature", "Rule", "Background", "Scenario", "Outline", "Template", "Examples", "Example", "Scenarios",
+    "Given", "When", "Then", "And", "But", nullptr};
 
 struct Ext {
     const char *ext;
@@ -93,7 +115,7 @@ const Ext kExts[] = {
     {"json", Lang::Json}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"cursorrules", Lang::Markdown},
-    {"env", Lang::Env},
+    {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env},
 };
 
 QString baseName(const QString &path)
@@ -131,6 +153,10 @@ Rule scriptRule(Lang lang)
         return {"#", nullptr, nullptr, kYaml, 0};
     case Lang::Env:
         return {"#", nullptr, nullptr, nullptr, Env};
+    case Lang::Cmake:
+        return {"#", nullptr, nullptr, kCmake, Fold | Cmake};
+    case Lang::Gherkin:
+        return {"#", nullptr, nullptr, kGherkin, Triple | Marks | Gherkin};
     default:
         return {};
     }
@@ -249,6 +275,8 @@ Lang langFor(const QString &path)
         if (ext == QLatin1String(item.ext))
             return item.lang;
     }
+    if (base == QLatin1String("cmakelists.txt"))
+        return Lang::Cmake;
     return envFile(base) ? Lang::Env : Lang::None;
 }
 

@@ -150,9 +150,56 @@ void testBlock()
     CHECK(rightHas(rows.at(2), SynKind::Keyword, "int"));
 }
 
+void testCmakeSet()
+{
+    const DiffRow row = firstRow("CMakeLists.txt", "set(CMAKE_CXX_STANDARD 20) # c++");
+    CHECK(rightHas(row, SynKind::Keyword, "set"));
+    CHECK(rightHas(row, SynKind::Number, "20"));
+    CHECK(rightHas(row, SynKind::Comment, "# c++"));
+}
+
+void testCmakeVar()
+{
+    const DiffRow row = firstRow("src/CMakeLists.txt", "target_include_directories(core PUBLIC ${CMAKE_SOURCE_DIR}/src)");
+    CHECK(rightHas(row, SynKind::Keyword, "target_include_directories"));
+    CHECK(rightHas(row, SynKind::Keyword, "PUBLIC"));
+    CHECK(rightHas(row, SynKind::Variable, "${CMAKE_SOURCE_DIR}"));
+    CHECK(rightHas(firstRow("CMakeLists.txt", "set(FOO \"a ${BAR}\")"), SynKind::String, "\"a ${BAR}\""));
+}
+
+void testCmakeName()
+{
+    CHECK(rightHas(firstRow("mods/extra.cmake", "if(NOT APPLE)"), SynKind::Keyword, "if"));
+    CHECK(rightHas(firstRow("mods/extra.cmake", "SET(FOO ON)"), SynKind::Keyword, "ON"));
+    CHECK(rightHas(firstRow("CMakeLists.txt", "set(FOO $ENV{PATH})"), SynKind::Variable, "$ENV{PATH}"));
+    CHECK(firstRow("notes.txt", "set(FOO 1)").rightSyn.isEmpty());
+}
+
+void testGherkinStep()
+{
+    const DiffRow row = firstRow("features/diff.feature", "  Given a diff of \"README.md\"");
+    CHECK(rightHas(row, SynKind::Keyword, "Given"));
+    CHECK(rightHas(row, SynKind::String, "\"README.md\""));
+    CHECK(!rightHas(row, SynKind::Keyword, "diff"));
+}
+
+void testGherkinHead()
+{
+    CHECK(rightHas(firstRow("features/diff.feature", "Feature: Diff view"), SynKind::Keyword, "Feature"));
+    CHECK(rightHas(firstRow("features/diff.feature", "  And the window title"), SynKind::Keyword, "And"));
+    CHECK(rightHas(firstRow("features/diff.feature", "# a note"), SynKind::Comment, "# a note"));
+    CHECK(rightHas(firstRow("features/diff.feature", "  @wip"), SynKind::Variable, "@wip"));
+    CHECK(firstRow("notes.txt", "Given a diff").rightSyn.isEmpty());
+}
+
 void testPlain()
 {
     CHECK(firstRow("notes.md", "def not code").rightSyn.isEmpty());
+    testCmakeSet();
+    testCmakeVar();
+    testCmakeName();
+    testGherkinStep();
+    testGherkinHead();
 }
 
 void testApos()

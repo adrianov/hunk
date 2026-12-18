@@ -7,7 +7,7 @@
 
 enum class Lang {
     None, Ruby, Py, Js, Cpp, Rust, Go, Java, Kotlin, Swift, Shell, Css, Html, Json, Yaml, Sql, Php, Lua, Elixir,
-    Markdown, Env, Erb, Slim
+    Markdown, Env, Erb, Slim, Cmake, Gherkin
 };
 
 enum RuleFlag : unsigned {
@@ -23,7 +23,9 @@ enum RuleFlag : unsigned {
     Regex = 512,
     Env = 1024,
     Erb = 2048,
-    Slim = 4096
+    Slim = 4096,
+    Cmake = 8192,
+    Gherkin = 16384
 };
 
 struct Rule {
@@ -59,6 +61,7 @@ int eatNumber(const QString &text, int index, QList<SynSpan> *out);
 int eatHex(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatWord(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatMark(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+int eatBrace(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatBlock(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatLine(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatHash(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
