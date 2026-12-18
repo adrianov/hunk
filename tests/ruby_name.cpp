@@ -236,6 +236,64 @@ void testClassQuote()
     quoteQuiet();
 }
 
+void assocLine()
+{
+    const QString line = QStringLiteral("  belongs_to :user");
+    CHECK(rubyAssocClass(line, line.indexOf(QLatin1String("user")), QStringLiteral("user")) == QLatin1String("User"));
+    const QString named = QStringLiteral("  belongs_to :owner, class_name: 'User'");
+    CHECK(rubyAssocClass(named, named.indexOf(QLatin1String("owner")), QStringLiteral("owner")) == QLatin1String("User"));
+}
+
+void assocThrough()
+{
+    const QString many = QStringLiteral("  has_many :orders, through: :user");
+    CHECK(rubyAssocClass(many, many.indexOf(QLatin1String("orders")), QStringLiteral("orders")) == QLatin1String("Order"));
+    CHECK(rubyAssocClass(many, many.lastIndexOf(QLatin1String("user")), QStringLiteral("user")).isEmpty());
+}
+
+void assocFiles(const QString &root)
+{
+    CHECK(putFile(root, "app/models/user.rb", "class User\nend\n"));
+    CHECK(putFile(root, "app/models/review.rb", "class Review\n  belongs_to :user\nend\n"));
+    CHECK(putFile(root, "db/schema.rb", "create_table \"pghero_query_stats\" do |t|\n  t.text \"user\"\nend\n"));
+}
+
+bool assocHit(const QString &root)
+{
+    const QString line = QStringLiteral("  belongs_to :user");
+    const int column = line.indexOf(QLatin1String("user"));
+    const LangDef opened = lookupDef(defSpot(root, QStringLiteral("app/models/review.rb"), 2, column,
+                                            rubyAssocClass(line, column, QStringLiteral("user"))));
+    return opened.path == QLatin1String("app/models/user.rb")
+        && !lookupAt(root, "app/models/review.rb", 2, column, "user").found();
+}
+
+void assocOpen()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString root = dir.path();
+    assocFiles(root);
+    warmLang(root);
+    CHECK(assocHit(root));
+}
+
+void assocNext()
+{
+    const QString line = QStringLiteral("  has_many :events, -> { order(id: :desc) },");
+    const QString sig = line + QStringLiteral("\n    class_name: 'OnlineOrderEvent',");
+    const int column = line.indexOf(QLatin1String("events"));
+    CHECK(rubyAssocClass(line, column, QStringLiteral("events"), sig) == QLatin1String("OnlineOrderEvent"));
+}
+
+void testAssoc()
+{
+    assocLine();
+    assocThrough();
+    assocOpen();
+    assocNext();
+}
+
 void testRubyClass()
 {
     QTemporaryDir dir;
@@ -266,5 +324,6 @@ int rubyNameTests()
     testLocal();
     testRubyClass();
     testClassQuote();
+    testAssoc();
     return g_fails + rubyRecvTests();
 }

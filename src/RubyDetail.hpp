@@ -82,6 +82,10 @@ bool rubySpecPath(const QString &path);
 bool rubyDsl(const QString &line, QString *name);
 // class_name: 'User' under the column, or empty.
 QString rubyClassQuote(const QString &text, int column);
+// belongs_to :user under the column opens User. `signature` is the continued declaration.
+QString rubyAssocClass(const QString &text, int column, const QString &name, const QString &signature = {});
+// belongs_to :user is User, has_many :orders is Order, unless class_name says otherwise.
+QString rubyAssocType(const QString &text, const QString &name);
 // enum :status, { finished: 3 } indexes each value on that class.
 void noteRubyEnum(const QStringList &lines, int line, const QString &path, const QString &owner,
                   QHash<QString, QList<LangDef>> *out);

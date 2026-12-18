@@ -91,8 +91,10 @@ QString singular(const QString &name)
     return name.endsWith(QLatin1Char('s')) ? name.chopped(1) : name;
 }
 
-// belongs_to :market is Market, has_many :exchanger_triggers is ExchangerTrigger, unless class_name says otherwise.
-QString assocType(const QString &signature, const QString &name)
+} // namespace
+
+// belongs_to :user is User, has_many :orders is Order, unless class_name says otherwise.
+QString rubyAssocType(const QString &signature, const QString &name)
 {
     const QString line = signature.trimmed();
     const bool many = line.startsWith(QLatin1String("has_many"));
@@ -102,6 +104,8 @@ QString assocType(const QString &signature, const QString &name)
     return named.isEmpty() ? camelName(many ? singular(name) : name) : named;
 }
 
+namespace {
+
 bool specFile(const QString &path)
 {
     return path.startsWith(QLatin1String("spec/")) || path.startsWith(QLatin1String("test/"))
@@ -110,7 +114,7 @@ bool specFile(const QString &path)
 
 QString defType(const LangDef &def, const QString &name)
 {
-    const QString assoc = assocType(def.signature, name);
+    const QString assoc = rubyAssocType(def.signature, name);
     if (!assoc.isEmpty())
         return assoc;
     if (!defSig(def))

@@ -117,7 +117,8 @@ LangDef schemaFind(const QString &root, const QString &receiver, const QString &
     const QList<LangDef> hits = namedColumns(root, column);
     if (hits.isEmpty())
         return {};
-    if (hits.size() == 1)
+    const QString model = modelTable(path);
+    if (hits.size() == 1 && model.isEmpty())
         return hits.first();
-    return bestColumn(hits, modelTable(path), lineAt(root, path, line));
+    return bestColumn(hits, model, lineAt(root, path, line));
 }

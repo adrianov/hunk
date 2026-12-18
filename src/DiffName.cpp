@@ -38,6 +38,24 @@ QString ledReceiver(const QString &root, const QString &path, int line, int colu
     return lead.isEmpty() ? receiver : lead;
 }
 
+QString assocSig(const QString &root, const QString &path, int line, const QString &text)
+{
+    if (!text.trimmed().endsWith(QLatin1Char(',')))
+        return text;
+    const QStringList lines = linesFor(root, path);
+    if (line < 1 || line > lines.size() || lines.at(line - 1) != text)
+        return text;
+    return rubyJoin(lines, line, rubySigEnd(lines, line));
+}
+
+QString hoverName(const QString &root, const QString &path, int line, int column, QString name, const QString &text)
+{
+    if (name.isEmpty())
+        name = rubyClassQuote(text, column);
+    const QString assoc = rubyAssocClass(text, column, name, assocSig(root, path, line, text));
+    return assoc.isEmpty() ? name : assoc;
+}
+
 } // namespace
 
 QString DiffCanvas::methodName(int file, int row, bool old, int column, int *line, QString *receiver,
@@ -52,8 +70,7 @@ QString DiffCanvas::methodName(int file, int row, bool old, int column, int *lin
     QString name = spanName(text, spans, column, path);
     if (name.isEmpty())
         name = rubyGroupName(m_root, path, *line, column);
-    if (name.isEmpty())
-        name = rubyClassQuote(text, column);
+    name = hoverName(m_root, path, *line, column, name, text);
     if (receiver)
         *receiver = ledReceiver(m_root, path, *line, column, name, text, dotReceiver(text, spans, column));
     if (onDef)
