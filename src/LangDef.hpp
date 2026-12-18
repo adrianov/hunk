@@ -26,7 +26,7 @@ struct LangDef {
 };
 
 // One name under the cursor. `line` is the source line, `column` the character on that line.
-// `onDef` is set when the visible diff line declares that name (def / class / module).
+// `onDef` is set when the visible diff line declares that name (def, class, module, or attr_reader).
 struct LangSpot {
     QString root;
     QString path;

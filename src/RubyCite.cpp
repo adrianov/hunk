@@ -101,7 +101,7 @@ LangDef pathMine(const QList<LangDef> &hits, const QString &path)
 {
     LangDef found;
     for (const LangDef &hit : hits) {
-        if (hit.path != path || !defSig(hit) || !canCite(hit))
+        if (hit.path != path || (!defSig(hit) && !rubyAttrSig(hit.signature)) || !canCite(hit))
             continue;
         if (found.found())
             return {};
@@ -136,6 +136,8 @@ bool rubyLineDeclares(const QString &text, const QString &name)
         return false;
     QString found;
     if (rubyDefName(text, &found) && found == name)
+        return true;
+    if (rubyAttrHead(text, name))
         return true;
     if (!rubyTypeName(text, &found))
         return false;

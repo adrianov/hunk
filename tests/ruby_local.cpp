@@ -54,6 +54,29 @@ bool ifAssign(const QString &root)
         && def.body.contains(QLatin1String("else")) && def.body.trimmed().endsWith(QLatin1String("end"));
 }
 
+bool readerHead()
+{
+    const QString head = QStringLiteral("attr_reader :client_phone, :ticket_id");
+    return rubyLineDeclares(head, QStringLiteral("client_phone"))
+        && !rubyLineDeclares(head, QStringLiteral("ticket_id"));
+}
+
+// Old-side line number: the reader symbol opens a call, not the reader line.
+int readerCall(const QString &root)
+{
+    const LangSpot spot = defSpot(root, QStringLiteral("order.rb"), 1, 0, QStringLiteral("client_phone"), {}, true);
+    if (lookupDef(spot).found())
+        return 0;
+    const LangDef call = lookupUse(spot);
+    return call.signature.contains(QLatin1String("attr_reader")) ? 0 : call.line;
+}
+
+bool readerUse(const QString &root)
+{
+    const LangDef opened = lookupDef(defSpot(root, QStringLiteral("order.rb"), 4, 36, QStringLiteral("client_phone")));
+    return readerCall(root) == 4 && opened.line == 2 && readerHead();
+}
+
 bool readerIvar(const QString &root)
 {
     const LangDef use = lookupAt(root, "fetch.rb", 14, 4, "activated_user_coupons");
@@ -62,7 +85,7 @@ bool readerIvar(const QString &root)
     const LangDef below = lookupAt(root, "later.rb", 5, 4, "token");
     return use.line == 6 && use.signature.contains(QLatin1String("@activated_user_coupons ="))
         && mid.line == 5 && mid.signature.contains(QLatin1String("@all_coupons =")) && !quiet.found()
-        && below.line == 9 && below.signature.contains(QLatin1String("@token ="));
+        && below.line == 9 && below.signature.contains(QLatin1String("@token =")) && readerUse(root);
 }
 
 void putLocal(const QString &root)
@@ -85,6 +108,9 @@ void putLocal(const QString &root)
     CHECK(putFile(root, "later.rb",
                   "class Later\n  attr_reader :token\n\n  def peek\n    token\n  end\n\n"
                   "  def call\n    @token = 1\n  end\nend\n"));
+    CHECK(putFile(root, "order.rb",
+                  "class Order\n  attr_reader :client_phone, :ticket_id\n  def buyer\n"
+                  "    PhonyRails.normalize_number(client_phone, country_code: 'RU')\n  end\nend\n"));
 }
 
 } // namespace

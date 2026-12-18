@@ -145,7 +145,7 @@ QString rubyGroupName(const QString &root, const QString &path, int line, int co
 QString rubyGroupSeek(const QString &root, const QString &path, int line, const QString &name);
 bool rubyGroupExtra(const LangSpot &spot, LangDef *out);
 LangDef rubyGroupChoose(const QList<LangDef> &hits, const LangSpot &spot);
-// True when this line declares that name as a def, class, or module.
+// True when this line declares that name as a def, class, module, or attr_reader / attr_accessor.
 bool rubyLineDeclares(const QString &text, const QString &name);
 bool rubyDeclared(const LangSpot &spot);
 void rubyGroupNote(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out);
@@ -175,6 +175,10 @@ bool rubyHookUse(const QString &root, const LangDef &use, const LangDef &def, co
 bool rubyAssigned(const QString &line, const QString &name);
 // attr_reader / attr_accessor lists this name as a symbol.
 bool rubyAttrReader(const QString &line, const QString &name);
+// First symbol on an attr_reader / attr_accessor line. That symbol is indexed as the method.
+bool rubyAttrHead(const QString &line, const QString &name);
+// True when a stored signature is an attr_reader or attr_accessor line.
+bool rubyAttrSig(const QString &signature);
 // `@name =` assignment, not a class variable.
 bool rubyIvarAssigned(const QString &line, const QString &name);
 bool rubyBlockArg(const QString &line, const QString &name);

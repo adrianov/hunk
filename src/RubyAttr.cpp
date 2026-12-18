@@ -36,13 +36,36 @@ bool ivarWrite(const QString &text, int at, int end)
     return afterAssign(text, end);
 }
 
+bool readerLine(const QString &line, int *next)
+{
+    QString word;
+    return rubyWord(line, rubySkip(line, 0), &word, next) && readerWord(word);
+}
+
 } // namespace
+
+// First symbol only: that is the name this line is indexed under.
+bool rubyAttrHead(const QString &line, const QString &name)
+{
+    int next = 0;
+    if (name.isEmpty() || !readerLine(line, &next))
+        return false;
+    const int hash = line.indexOf(QLatin1Char('#'));
+    const int stop = hash < 0 ? line.size() : hash;
+    const int colon = line.indexOf(QLatin1Char(':'), next);
+    return colon >= 0 && colon < stop && symbolNamed(line, colon, stop, name);
+}
+
+bool rubyAttrSig(const QString &signature)
+{
+    int next = 0;
+    return readerLine(signature.section(QLatin1Char('\n'), 0, 0), &next);
+}
 
 bool rubyAttrReader(const QString &line, const QString &name)
 {
     int next = 0;
-    QString word;
-    if (!rubyWord(line, rubySkip(line, 0), &word, &next) || !readerWord(word))
+    if (!readerLine(line, &next))
         return false;
     const int hash = line.indexOf(QLatin1Char('#'));
     const int stop = hash < 0 ? line.size() : hash;
