@@ -538,6 +538,7 @@ Feature: Diff view
     Then a popup shows that method on the model
     And that still works through a query such as where or distinct, and through has_many :children as Child
     And &:name passed to map on that chain opens that method on the model
+    And hovering a scope in that chain opens its declaration, including one from an included module
     When a same-file helper returns a subclass of Base, and I hover a call through that helper
     Then a popup shows the method on Base
     When I hover a call on that settings class itself
