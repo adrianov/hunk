@@ -92,7 +92,8 @@ const Ext kExts[] = {
     {"erb", Lang::Erb}, {"app", Lang::Erb}, {"slim", Lang::Slim},
     {"json", Lang::Json}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
-    {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"env", Lang::Env},
+    {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"cursorrules", Lang::Markdown},
+    {"env", Lang::Env},
 };
 
 QString baseName(const QString &path)

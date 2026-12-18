@@ -50,6 +50,12 @@ void testMdHead()
     CHECK(hasText(row.rightSyn, SynKind::Keyword, row.rightText, QStringLiteral("#")));
 }
 
+void testCursorRules()
+{
+    const DiffRow row = colorFile(QStringLiteral(".cursorrules"), {QStringLiteral("# Hello")}).files.at(0).rows.at(0);
+    CHECK(hasText(row.rightSyn, SynKind::Keyword, row.rightText, QStringLiteral("#")));
+}
+
 void testMdCode()
 {
     const DiffRow row = colorFile(QStringLiteral("README.md"), {QStringLiteral("see `code`")}).files.at(0).rows.at(0);
@@ -86,6 +92,7 @@ void testMdBlock()
 int mdTests()
 {
     testMdHead();
+    testCursorRules();
     testMdCode();
     testMdLink();
     testMdFence();
