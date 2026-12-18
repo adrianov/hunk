@@ -50,6 +50,8 @@ Hover a method, class, constant, or local. The popup shows the file and line, th
 
 A call on a class shows that class's method, including a chain built from a declaration such as `has_many`. A model such as User opens `app/models/user.rb`, and so does `belongs_to :user`. A column name shows its line in the schema. A constant shows its assignment, including inside `"#{...}"` and `/#{...}/`. A local shows the assignment in that method. The same hover works in an ERB or Slim template, and for a name inside a string or a regex.
 
+In a C++ file, a function call opens that function. A type opens its class, struct, or enum, and an enumerator opens that value. A local, a parameter, or a field opens the line that declares it. A call on a value, such as `text.indexOf`, opens a method only when that type is in the project.
+
 Command-click a markdown link, a path written in a comment or a string, or `require_relative 'helper'` to open that repository file. Hover a key in an env file to see the `ENV.fetch` or `ENV[]` line that reads it.
 
 A name that exists only in the previous version is labeled (previous) and opens on the old side. When several files define the same name, the one in the closer folder opens.

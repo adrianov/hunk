@@ -471,6 +471,18 @@ Feature: Diff view
     Then a popup shows that read line
     And Command-click, or Control-click on Linux, opens that line
 
+  Scenario: Hover a C++ name
+    Given a diff of a C++ file
+    When I hover a call to a function
+    Then a popup shows where that function is defined, with the comment above it, its signature, and its body
+    When I hover a class, a struct, an enum, or an enumerator
+    Then a popup shows that definition
+    When I hover a local, a parameter, or a field
+    Then a popup shows the line that declares it
+    When I hover a call such as text.indexOf and that method is not in the project
+    Then the popup stays closed
+    And Command-click, or Control-click on Linux, opens a C++ definition the same way it opens a method
+
   Scenario: A CMake file colors commands and variables
     Given a diff of "CMakeLists.txt"
     When a line adds "set(CMAKE_CXX_STANDARD 20) # c++"
