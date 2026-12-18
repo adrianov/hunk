@@ -583,6 +583,8 @@ Feature: Diff view
     When I hover User and another file also reopens class User
     Then the popup shows app/models/user.rb
     And class_name: 'User' opens that class, including when the option is on its own line
+    And belongs_to :user opens that class, including when class_name is on the next line
+    And a column of that name on another table does not
     When I Command-click that name on macOS, or Control-click it on Linux
     Then the diff shows that file at that line, even when it has no added or removed lines
     When I Command-click the class name on its class or module line on macOS, or Control-click it on Linux
