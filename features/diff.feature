@@ -71,12 +71,15 @@ Feature: Diff view
     When I choose "Last Commit"
     Then the diff is the HEAD commit against its first parent
     And Base and Branch are disabled
+    And clicking either field does not leave its text selected
     And the panes are labeled with the parent and the HEAD commit
     And in a repository with one commit, every file of that commit is added
     When I choose "Today's Changes"
     Then the diff is commits from today against the last commit on this branch from before today
-    And Base and Branch are disabled
-    And the panes are labeled with that earlier commit and the HEAD commit
+    And Base shows that commit as the tip minus today's commits, such as "origin/main~4" when four commits landed on origin/main today
+    And Branch shows that tip
+    And the panes use those same names
+    And Base and Branch stay disabled
     And when every commit is from today, every file of those commits is added
 
   Scenario: Main or master opens on today's work
@@ -767,6 +770,14 @@ Feature: Diff view
     And neighbouring changed blocks share one full-width band with a colored left edge
     When I choose Source
     Then the diff of that file is on screen again
+
+  Scenario: A picture file is shown in the diff
+    Given a diff of "docs/screenshot.png"
+    When I select that file
+    Then the picture is in the diff, and the diff scrolls through it like a text file
+    And the heading shows the picture's width and height, beside when the file was modified
+    And a changed picture shows the old and new images side by side
+    And the same holds for jpg, gif, and webp
 
   Scenario: A rendered file that leaves the diff returns to the source
     Given I am reading "README.md" rendered

@@ -31,7 +31,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/MainLoad.cpp` — git result applied to the window
 - `src/MainJump.cpp` — open a definition or a project search hit in the diff, including a file with no changes, and close that opened file
 - `src/MainPath.cpp` — project path on the toolbar
-- `src/MainRef.cpp` / `MainRef.hpp` — mode, base, and branch dropdowns
+- `src/MainRef.cpp` / `MainRef.hpp` / `MainRefShow.cpp` — mode, base, and branch dropdowns. Today's Changes shows the tip minus those commits, such as origin/main~4
 - `src/MainRefFilter.cpp` — typing in a base or branch field lists matching branches under it
 - `src/MainRefCopy.cpp` — context menu on Base or Branch copies that branch name
 - `src/MainWatch.cpp` — quiet reload on focus and when watched paths change
@@ -40,7 +40,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/Theme.cpp` — system, dark, and light palettes
 - `src/MainTheme.cpp` — theme menu and live system theme
 - `src/DiffCanvas.cpp` / `DiffCanvas.hpp` — diff view state; new and unchanged opened files use one pane
-- `src/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff
+- `src/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `PicRead.cpp` / `PicLoad.cpp` / `PicBand.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff. A png, jpg, gif, or webp file is a picture in the diff, old beside new when it changed, with its size and modified time in the file heading
 - `src/MdMark.cpp` — changed blocks in that preview tinted red and green
 - `src/DiffScroll.cpp` — scroll, sticky file tracking, and the file list follows the pointer
 - `src/DiffInput.cpp` / `DiffTitle.cpp` — gutter clicks, and the reviewed check on the file title
@@ -86,7 +86,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/GitRef.cpp` — mtime of refs and packed-refs
 - `src/GitRange.cpp` — merge-request range
 - `src/GitLast.cpp` — last commit against its first parent
-- `src/GitToday.cpp` — commits since local midnight; on main or master, open prefers a dirty worktree, then those commits, then the last commit
+- `src/GitToday.cpp` — commits since local midnight, with Base as that tip minus those commits, such as origin/main~4; on main or master, open prefers a dirty worktree, then those commits, then the last commit
 - `src/GitPoint.cpp` / `GitFork.cpp` — branching point: the branch this work was cut from (even when that tip has moved), or `branch^` / `branch~N` against main
 - `src/ReviewStore.cpp` / `ReviewStore.hpp` / `ReviewSync.cpp` — comments in QSettings, and keeping them when lines move
 - `src/ReviewShift.cpp` / `ReviewShift.hpp` / `ReviewSpan.cpp` / `ReviewMatch.hpp` — moved comment line or span
