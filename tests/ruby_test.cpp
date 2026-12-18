@@ -84,7 +84,8 @@ void testRubyHere(const QString &root)
 void testRubyMiss(const QString &root)
 {
     CHECK(!lookupName(root, QStringLiteral("app.rb"), QStringLiteral("missing")).found());
-    CHECK(!lookupName(root, QStringLiteral("app.cpp"), QStringLiteral("counter")).found());
+    const LangDef cpp = lookupName(root, QStringLiteral("app.cpp"), QStringLiteral("counter"));
+    CHECK(cpp.path == QLatin1String("app.cpp") && cpp.signature.contains(QLatin1String("void counter")));
 }
 
 void testMemoize()

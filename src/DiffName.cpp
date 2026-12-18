@@ -8,12 +8,45 @@
 
 namespace {
 
+bool rubyFile(const QString &path)
+{
+    const Lang lang = langFor(path);
+    return lang == Lang::Ruby || lang == Lang::Erb || lang == Lang::Slim;
+}
+
 QString dotReceiver(const QString &text, const QList<SynSpan> &spans, int column)
 {
     for (const SynSpan &span : spans) {
         if (column < span.start || column >= span.end || span.start < 1 || text.at(span.start - 1) != QLatin1Char('.'))
             continue;
         return rubyReceiver(text, span.start);
+    }
+    return {};
+}
+
+bool markBefore(const QString &text, int start, QChar right, QChar left)
+{
+    return start > 1 && text.at(start - 1) == right && text.at(start - 2) == left;
+}
+
+int receiverAt(const QString &text, int start)
+{
+    if (start > 0 && text.at(start - 1) == QLatin1Char('.'))
+        return start;
+    if (markBefore(text, start, QLatin1Char('>'), QLatin1Char('-')) || markBefore(text, start, QLatin1Char(':'), QLatin1Char(':')))
+        return start - 1;
+    return -1;
+}
+
+// The name before ".", "->", or "::" so a C++ call can pick that type's method.
+QString cppReceiver(const QString &text, const QList<SynSpan> &spans, int column)
+{
+    for (const SynSpan &span : spans) {
+        if (column < span.start || column >= span.end)
+            continue;
+        const int at = receiverAt(text, span.start);
+        if (at >= 0)
+            return rubyReceiver(text, at);
     }
     return {};
 }
@@ -56,6 +89,25 @@ QString hoverName(const QString &root, const QString &path, int line, int column
     return assoc.isEmpty() ? name : assoc;
 }
 
+QString fileName(bool ruby, const QString &root, const QString &path, int line, int column, const QString &text,
+                 const QList<SynSpan> &spans)
+{
+    QString name = spanName(text, spans, column, path);
+    if (!ruby)
+        return name;
+    if (name.isEmpty())
+        name = rubyGroupName(root, path, line, column);
+    return hoverName(root, path, line, column, name, text);
+}
+
+QString fileReceiver(bool ruby, const QString &root, const QString &path, int line, int column, const QString &name,
+                     const QString &text, const QList<SynSpan> &spans)
+{
+    if (!ruby)
+        return cppReceiver(text, spans, column);
+    return ledReceiver(root, path, line, column, name, text, dotReceiver(text, spans, column));
+}
+
 } // namespace
 
 QString DiffCanvas::methodName(int file, int row, bool old, int column, int *line, QString *receiver,
@@ -67,13 +119,11 @@ QString DiffCanvas::methodName(int file, int row, bool old, int column, int *lin
     const QString text = old ? lineRow.leftText : lineRow.rightText;
     const QList<SynSpan> spans = old ? lineRow.leftSyn : lineRow.rightSyn;
     *line = old ? lineRow.leftNum : lineRow.rightNum;
-    QString name = spanName(text, spans, column, path);
-    if (name.isEmpty())
-        name = rubyGroupName(m_root, path, *line, column);
-    name = hoverName(m_root, path, *line, column, name, text);
+    const bool ruby = rubyFile(path);
+    const QString name = fileName(ruby, m_root, path, *line, column, text, spans);
     if (receiver)
-        *receiver = ledReceiver(m_root, path, *line, column, name, text, dotReceiver(text, spans, column));
+        *receiver = fileReceiver(ruby, m_root, path, *line, column, name, text, spans);
     if (onDef)
-        *onDef = rubyLineDeclares(text, name);
+        *onDef = ruby && rubyLineDeclares(text, name);
     return name;
 }

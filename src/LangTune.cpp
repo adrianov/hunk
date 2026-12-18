@@ -6,12 +6,13 @@
 const LangTune *rubyLayer();
 const LangTune *tmplLayer();
 const LangTune *envLayer();
+const LangTune *cppLayer();
 
 namespace {
 
 const LangTune *const *layers()
 {
-    static const LangTune *list[] = {rubyLayer(), envLayer(), nullptr};
+    static const LangTune *list[] = {rubyLayer(), envLayer(), cppLayer(), nullptr};
     return list;
 }
 
