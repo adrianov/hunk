@@ -365,6 +365,20 @@ Feature: Diff view
     Then the selection extends in that direction
     And an arrow key without Shift collapses it to that edge
 
+  Scenario: Search files for the selected text
+    Given a diff is on screen
+    When I select text on one line in the left or the right pane
+    And I open the pane menu
+    Then "Find Selected Text in Files" is there
+    When I choose "Find Selected Text in Files"
+    Then Search in files shows that text
+    And the diff highlights that text
+    When I select text that spans lines
+    And I choose "Find Selected Text in Files"
+    Then Search in files shows the first line of text in that selection
+    When I open the pane menu with nothing selected
+    Then "Find Selected Text in Files" is disabled
+
   Scenario: Revert selected text to the left side
     Given an uncommitted diff of "src/app.rb"
     When I select changed text in either pane

@@ -47,7 +47,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/DiffSplit.cpp` — drag the border between panes
 - `src/DiffSelect.cpp` — drag to select text
 - `src/DiffDrag.cpp` — the file scrolls when that drag leaves the view
-- `src/DiffCopy.cpp` — copy that selection from the pane menu or with Ctrl+C, and Revert Selection
+- `src/DiffCopy.cpp` — copy that selection from the pane menu or with Ctrl+C, Copy Diff, Find Selected Text in Files, and Revert Selection
 - `src/DiffMark.cpp` — word selection and the copied text
 - `src/DiffAll.cpp` — Ctrl+A selects that pane's file
 - `src/DiffMove.cpp` — arrow keys move and extend the selection
