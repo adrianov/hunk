@@ -25,6 +25,8 @@ QColor blameTint(const QString &hash, int tone)
 QString blameTip(const BlameLine &line)
 {
     QString tip = line.label;
+    if (!line.mail.isEmpty())
+        tip += QLatin1Char('\n') + line.mail;
     if (!line.summary.isEmpty())
         tip += QLatin1Char('\n') + line.summary;
     return tip.isEmpty() ? tip : Qt::convertFromPlainText(tip);

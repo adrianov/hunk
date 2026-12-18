@@ -12,6 +12,7 @@ namespace {
 
 struct BlameMeta {
     QString author;
+    QString mail;
     QString summary;
     qint64 time = 0;
 };
@@ -52,6 +53,18 @@ bool headerLine(const QString &row, QString *hash, int *finalLine)
     return true;
 }
 
+bool takeMail(const QString &row, const QString &hash, QHash<QString, BlameMeta> *meta)
+{
+    if (!row.startsWith(QLatin1String("author-mail ")))
+        return false;
+    QString mail = row.mid(12);
+    if (mail.startsWith(QLatin1Char('<')) && mail.endsWith(QLatin1Char('>')))
+        mail = mail.mid(1, mail.size() - 2);
+    if (mail != QLatin1String("not.committed.yet"))
+        (*meta)[hash].mail = mail;
+    return true;
+}
+
 bool takeMeta(const QString &row, const QString &hash, QHash<QString, BlameMeta> *meta)
 {
     if (row.startsWith(QLatin1String("author "))) {
@@ -75,7 +88,7 @@ void takeLine(BlameFile *file, const QHash<QString, BlameMeta> &meta, const QStr
         return;
     const BlameMeta info = meta.value(hash);
     growLines(file, finalLine);
-    file->lines[finalLine] = BlameLine{hash, info.author, info.summary, info.time, {}, false, 0};
+    file->lines[finalLine] = BlameLine{hash, info.author, info.mail, info.summary, info.time, {}, false, 0};
 }
 
 } // namespace
@@ -91,7 +104,7 @@ BlameFile parseBlame(const QString &porcelain)
             takeLine(&file, meta, hash, finalLine);
             continue;
         }
-        if (takeMeta(row, hash, &meta))
+        if (takeMail(row, hash, &meta) || takeMeta(row, hash, &meta))
             continue;
         if (headerLine(row, &hash, &finalLine) && !meta.contains(hash))
             meta.insert(hash, {});

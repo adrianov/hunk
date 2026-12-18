@@ -13,6 +13,7 @@ constexpr int kBlameTones = 10;
 struct BlameLine {
     QString hash;
     QString author;
+    QString mail;
     QString summary;
     qint64 time = 0;
     QString label;
