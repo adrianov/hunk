@@ -453,6 +453,7 @@ Feature: Diff view
     And "flatten" is colored as a method
     And "ids" is colored as a variable
     And division such as "total / 2", "x /= 2", and tags such as "<Foo />" or "</p>" are not regexes
+    And interpolation inside a regex, such as /#{name}/, is colored as code, and hover and Command-click open it
 
   Scenario: An env file colors keys and values
     Given a diff of "env.example"
@@ -616,7 +617,7 @@ Feature: Diff view
     When I hover that constant on its assignment
     Then a popup shows a real use, not private_constant
     And the popup shows only that use line, not other "::" lines from that file
-    When the constant sits inside string interpolation
+    When the constant sits inside string interpolation or a regex
     Then it is colored as code, and hover and Command-click work the same way
     When I hover described_class::CONST in a spec under RSpec.describe
     Then a popup shows that constant on the described class
