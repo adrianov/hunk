@@ -777,6 +777,7 @@ Feature: Diff view
     Then the picture is in the diff, and the diff scrolls through it like a text file
     And the heading shows the picture's width and height, beside when the file was modified
     And a changed picture shows the old and new images side by side
+    And an unchanged picture opened beside the diff uses one pane
     And the same holds for jpg, gif, and webp
 
   Scenario: A rendered file that leaves the diff returns to the source

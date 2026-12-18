@@ -40,7 +40,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/Theme.cpp` — system, dark, and light palettes
 - `src/MainTheme.cpp` — theme menu and live system theme
 - `src/DiffCanvas.cpp` / `DiffCanvas.hpp` — diff view state; new and unchanged opened files use one pane
-- `src/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `PicRead.cpp` / `PicLoad.cpp` / `PicBand.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff. A png, jpg, gif, or webp file is a picture in the diff, old beside new when it changed, with its size and modified time in the file heading
+- `src/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `PicRead.cpp` / `PicLoad.cpp` / `PicBand.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff. A png, jpg, gif, or webp file is a picture in the diff, old beside new when it changed, one pane when unchanged, with its size and modified time in the file heading
 - `src/MdMark.cpp` — changed blocks in that preview tinted red and green
 - `src/DiffScroll.cpp` — scroll, sticky file tracking, and the file list follows the pointer
 - `src/DiffInput.cpp` / `DiffTitle.cpp` — gutter clicks, and the reviewed check on the file title
