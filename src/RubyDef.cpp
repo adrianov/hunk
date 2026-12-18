@@ -46,6 +46,16 @@ LangDef selfCall(const QList<LangDef> &defs, const QString &path)
     return langPick(selves.isEmpty() ? defs : selves, path);
 }
 
+// Scope or method defined on a module this class includes, such as scope :not_carts.
+LangDef mixedCall(const QList<LangDef> &hits, const LangSpot &spot)
+{
+    langEnsure(spot.root, spot.receiver);
+    QList<LangDef> mixed;
+    for (const QString &mod : rubyMixed(spot.receiver))
+        mixed += ownedHits(hits, mod);
+    return selfCall(mixed, spot.path);
+}
+
 bool snakeBreak(const QString &word, int i)
 {
     if (i == 0 || !word.at(i).isUpper())
@@ -169,8 +179,10 @@ LangDef rubyChoose(const QList<LangDef> &hits, const LangSpot &spot)
     }
     if (spot.receiver.contains(QLatin1Char('.')))
         return rubyChain(hits, spot);
-    if (classReceiver(spot.receiver))
-        return selfCall(ownedHits(hits, spot.receiver), spot.path);
+    if (classReceiver(spot.receiver)) {
+        const QList<LangDef> owned = ownedHits(hits, spot.receiver);
+        return owned.isEmpty() ? mixedCall(hits, spot) : selfCall(owned, spot.path);
+    }
     if (spot.receiver.isEmpty())
         return rubyViewPick(hits, spot.path);
     return selfCall(looseHits(hits, spot.receiver), spot.path);

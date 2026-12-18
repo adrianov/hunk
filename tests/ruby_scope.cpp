@@ -95,14 +95,48 @@ bool descQuiet(const QString &root)
     return rubyTyped(spot, row).isEmpty();
 }
 
-void testProc(const QString &root)
+void testProc()
 {
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
     for (const auto &file : kProcFiles)
-        CHECK(putFile(root, file[0], file[1]));
-    warmLang(root);
-    CHECK(procHit(root, "app/list.rb", 3, kChain));
-    CHECK(procHit(root, "app/list.rb", 5, kLocal));
-    CHECK(descQuiet(root));
+        CHECK(putFile(dir.path(), file[0], file[1]));
+    warmLang(dir.path());
+    CHECK(procHit(dir.path(), "app/list.rb", 3, kChain));
+    CHECK(procHit(dir.path(), "app/list.rb", 5, kLocal));
+    CHECK(descQuiet(dir.path()));
+}
+
+const char *kConcern[][2] = {
+    {"app/models/user.rb", "class User\n  has_many :orders\nend\n"},
+    {"app/models/order.rb", "class Order\n  include Status\nend\n"},
+    {"app/models/concerns/status.rb",
+     "module Status\n  included do\n    scope :not_carts, -> { where(state: 1) }\n  end\nend\n"},
+    {"app/models/concerns/other.rb",
+     "module Other\n  included do\n    scope :not_carts, -> { none }\n  end\nend\n"},
+    {"app/list.rb", "class List\n  def call\n    user.orders.not_carts\n  end\nend\n"},
+};
+
+bool concernOpen(const QString &root)
+{
+    const QString line = QStringLiteral("    user.orders.not_carts");
+    const int column = line.indexOf(QLatin1String("not_carts"));
+    LangSpot spot = defSpot(root, QStringLiteral("app/list.rb"), 3, column, QStringLiteral("not_carts"),
+                            QStringLiteral("orders"));
+    spot.receiver = rubyTyped(spot, line);
+    const LangDef def = lookupDef(spot);
+    return spot.receiver == QLatin1String("Order") && def.path == QLatin1String("app/models/concerns/status.rb")
+        && def.signature.contains(QLatin1String("scope :not_carts"));
+}
+
+void testConcern()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    for (const auto &file : kConcern)
+        CHECK(putFile(dir.path(), file[0], file[1]));
+    warmLang(dir.path());
+    CHECK(concernOpen(dir.path()));
 }
 
 } // namespace
@@ -115,8 +149,7 @@ int rubyScopeTests()
         CHECK(putFile(dir.path(), file[0], file[1]));
     warmLang(dir.path());
     CHECK(scopeOpen(dir.path()));
-    QTemporaryDir proc;
-    CHECK(proc.isValid());
-    testProc(proc.path());
+    testProc();
+    testConcern();
     return g_fails;
 }

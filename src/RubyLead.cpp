@@ -127,6 +127,15 @@ QString shownLine(const LangSpot &spot, const QString &line)
     return line.isEmpty() ? lineAt(spot.root, spot.path, spot.line) : line;
 }
 
+// Same-file const, or the model the calls before this one return, as in user.orders.not_carts.
+QString leadType(const LangSpot &spot, const QString &head, const QString &rest)
+{
+    const QString type = methodConst(spot, head);
+    if (!type.isEmpty())
+        return type + QLatin1Char('.') + rest;
+    return rubyOwnedExpr(spot, head + QLatin1Char('.') + rest);
+}
+
 } // namespace
 
 // def metrics = SomeClass lets metrics.metric.measure open that class's chain.
@@ -138,6 +147,5 @@ QString rubyLead(const LangSpot &spot, const QString &line)
     const QString head = chainHead(callChain(shownLine(spot, line), spot.column, spot.name), &rest);
     if (head.isEmpty() || rest.isEmpty() || head.at(0).isUpper() || head.contains(QLatin1Char(':')))
         return {};
-    const QString type = methodConst(spot, head);
-    return type.isEmpty() ? QString() : type + QLatin1Char('.') + rest;
+    return leadType(spot, head, rest);
 }
