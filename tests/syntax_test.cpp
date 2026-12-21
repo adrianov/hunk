@@ -1,6 +1,7 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
+#include "DiffCassette.hpp"
 #include "DiffPartial.hpp"
 #include "Syntax.hpp"
 
@@ -211,6 +212,29 @@ void testPartial()
           == QStringList{QStringLiteral("/app/views/shared/_item.jbuilder")});
 }
 
+void testYamlCassette()
+{
+    const DiffRow row = firstRow("spec/cassettes/payments/success.yml", "  method: get # vcr");
+    CHECK(rightHas(row, SynKind::Variable, "method"));
+    CHECK(rightHas(row, SynKind::Variable, "get"));
+    CHECK(rightHas(row, SynKind::Comment, "# vcr"));
+    CHECK(rightHas(firstRow("spec/cassettes/payments/success.yml", "      string: ''"), SynKind::String, "''"));
+}
+
+void testCassette()
+{
+    CHECK(vcrCassettes(QStringLiteral("spec/pay_spec.rb"), QStringLiteral("VCR.use_cassette 'payments/success'"), 20,
+                       QStringLiteral("payments/success"))
+              .contains(QStringLiteral("/spec/cassettes/payments/success.yml")));
+}
+
+void testCassetteLocal()
+{
+    CHECK(vcrCassettes(QStringLiteral("spec/pay_spec.rb"), QStringLiteral("VCR.use_cassette 'paid'"), 18, {})
+              .contains(QStringLiteral("/spec/cassettes/paid.yml")));
+    CHECK(vcrCassettes(QStringLiteral("notes.md"), QStringLiteral("VCR.use_cassette 'paid'"), 18, {}).isEmpty());
+}
+
 void testPartialLocal()
 {
     CHECK(railsPartials(QStringLiteral("app/views/items/show.json.jbuilder"), QStringLiteral("json.partial! 'item'"), 17,
@@ -227,6 +251,9 @@ void testPlain()
     testJbuilder();
     testPartial();
     testPartialLocal();
+    testYamlCassette();
+    testCassette();
+    testCassetteLocal();
     testCmakeSet();
     testCmakeVar();
     testCmakeName();

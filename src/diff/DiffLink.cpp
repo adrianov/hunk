@@ -3,6 +3,7 @@
 
 #include "DiffCanvas.hpp"
 
+#include "DiffCassette.hpp"
 #include "DiffPartial.hpp"
 #include "SyntaxRule.hpp"
 
@@ -92,7 +93,7 @@ QString firstFile(const QString &root, const QString &doc, const QStringList &ta
 }
 
 // require_relative stays beside the file; require uses the root and load paths. Other hits use a
-// markdown link or a plain path, then a Rails partial from a view.
+// markdown link or a plain path, then a Rails partial from a view, then a VCR cassette.
 QStringList linkTargets(Lang lang, const QString &doc, const QString &text, const QList<SynSpan> &spans, int column)
 {
     if (lang == Lang::Ruby) {
@@ -103,12 +104,14 @@ QStringList linkTargets(Lang lang, const QString &doc, const QString &text, cons
     }
     const QString target = lang == Lang::Markdown ? linkTarget(text, spans, column) : QString();
     const QStringList paths = pathTargets(text, column);
-    return QStringList{target} + paths + railsPartials(doc, text, column, paths.value(0));
+    const QString word = paths.value(0);
+    return QStringList{target} + paths + railsPartials(doc, text, column, word)
+        + vcrCassettes(doc, text, column, word);
 }
 
 } // namespace
 
-// The repository file named by the markdown link, require, require_relative, a Rails partial, or the path under the pointer.
+// The repository file named by the markdown link, require, require_relative, a Rails partial, a VCR cassette, or the path under the pointer.
 QString DiffCanvas::linkPath(const TextMark &hit) const
 {
     if (!hit.code || m_root.isEmpty())

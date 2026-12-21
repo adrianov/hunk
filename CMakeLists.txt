@@ -60,6 +60,7 @@ add_library(hunk_core STATIC
   src/syntax/SyntaxSlim.cpp
   src/syntax/SyntaxSide.cpp
   src/diff/DiffPartial.cpp
+  src/diff/DiffCassette.cpp
   src/lang/LangDef.cpp
   src/lang/LangTune.cpp
   src/lang/LangIndex.cpp
