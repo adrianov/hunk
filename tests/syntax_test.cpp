@@ -1,6 +1,7 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
+#include "DiffPartial.hpp"
 #include "Syntax.hpp"
 
 #include <QCoreApplication>
@@ -192,9 +193,40 @@ void testGherkinHead()
     CHECK(firstRow("notes.txt", "Given a diff").rightSyn.isEmpty());
 }
 
+void testJbuilder()
+{
+    const DiffRow row = firstRow("app/views/items/show.json.jbuilder", "json.partial! 'shared/item'");
+    CHECK(rightHas(row, SynKind::Variable, "json"));
+    CHECK(rightHas(row, SynKind::Method, "partial!"));
+    CHECK(rightHas(row, SynKind::String, "'shared/item'"));
+    CHECK(rightHas(firstRow("app/views/items/show.jbuilder", "json.id @item.id"), SynKind::Variable, "@item"));
+}
+
+void testPartial()
+{
+    const QString line = QStringLiteral("json.partial! 'shared/item'");
+    CHECK(railsPartials(QStringLiteral("app/views/items/show.json.jbuilder"), line, 18, QStringLiteral("shared/item"))
+          == QStringList{QStringLiteral("/app/views/shared/_item.json.jbuilder")});
+    CHECK(railsPartials(QStringLiteral("app/views/items/show.jbuilder"), line, 18, QStringLiteral("shared/item"))
+          == QStringList{QStringLiteral("/app/views/shared/_item.jbuilder")});
+}
+
+void testPartialLocal()
+{
+    CHECK(railsPartials(QStringLiteral("app/views/items/show.json.jbuilder"), QStringLiteral("json.partial! 'item'"), 17,
+                        {})
+          == QStringList{QStringLiteral("_item.json.jbuilder")});
+    CHECK(railsPartials(QStringLiteral("lib/app.rb"), QStringLiteral("json.partial! 'shared/item'"), 18,
+                        QStringLiteral("shared/item"))
+              .isEmpty());
+}
+
 void testPlain()
 {
     CHECK(firstRow("notes.md", "def not code").rightSyn.isEmpty());
+    testJbuilder();
+    testPartial();
+    testPartialLocal();
     testCmakeSet();
     testCmakeVar();
     testCmakeName();

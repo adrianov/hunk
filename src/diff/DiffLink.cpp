@@ -3,6 +3,7 @@
 
 #include "DiffCanvas.hpp"
 
+#include "DiffPartial.hpp"
 #include "SyntaxRule.hpp"
 
 #include <QDir>
@@ -91,8 +92,8 @@ QString firstFile(const QString &root, const QString &doc, const QStringList &ta
 }
 
 // require_relative stays beside the file; require uses the root and load paths. Other hits use a
-// markdown link or a plain path.
-QStringList linkTargets(Lang lang, const QString &text, const QList<SynSpan> &spans, int column)
+// markdown link or a plain path, then a Rails partial from a view.
+QStringList linkTargets(Lang lang, const QString &doc, const QString &text, const QList<SynSpan> &spans, int column)
 {
     if (lang == Lang::Ruby) {
         if (const QStringList relative = requireTargets(text, column, true); !relative.isEmpty())
@@ -101,12 +102,13 @@ QStringList linkTargets(Lang lang, const QString &text, const QList<SynSpan> &sp
             return required;
     }
     const QString target = lang == Lang::Markdown ? linkTarget(text, spans, column) : QString();
-    return QStringList{target} + pathTargets(text, column);
+    const QStringList paths = pathTargets(text, column);
+    return QStringList{target} + paths + railsPartials(doc, text, column, paths.value(0));
 }
 
 } // namespace
 
-// The repository file named by the markdown link, require, require_relative, or the path under the pointer.
+// The repository file named by the markdown link, require, require_relative, a Rails partial, or the path under the pointer.
 QString DiffCanvas::linkPath(const TextMark &hit) const
 {
     if (!hit.code || m_root.isEmpty())
@@ -115,5 +117,6 @@ QString DiffCanvas::linkPath(const TextMark &hit) const
     const QString path = sidePath(file, hit.old);
     const DiffRow &row = file.rows.at(hit.row);
     const QString &text = hit.old ? row.leftText : row.rightText;
-    return firstFile(m_root, path, linkTargets(langFor(path), text, hit.old ? row.leftSyn : row.rightSyn, hit.pos));
+    return firstFile(m_root, path,
+                     linkTargets(langFor(path), path, text, hit.old ? row.leftSyn : row.rightSyn, hit.pos));
 }
