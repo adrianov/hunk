@@ -10,6 +10,8 @@
 
 namespace {
 
+const QString kPartialName = QStringLiteral(R"(_?[\w-]+(?:/[\w-]+)*)");
+
 bool viewDoc(const QString &doc)
 {
     const Lang lang = langFor(doc);
@@ -18,7 +20,7 @@ bool viewDoc(const QString &doc)
 
 QString quotedName(const QString &text, int column)
 {
-    static const QRegularExpression quoted(QStringLiteral(R"(['"](_?[\w-]+(?:/[\w-]+)*)['"])"));
+    static const QRegularExpression quoted(QStringLiteral("['\"](") + kPartialName + QStringLiteral(")['\"]"));
     for (auto it = quoted.globalMatch(text); it.hasNext();) {
         const QRegularExpressionMatch match = it.next();
         if (column >= match.capturedStart(1) && column < match.capturedEnd(1))
@@ -29,7 +31,7 @@ QString quotedName(const QString &text, int column)
 
 bool partialWord(const QString &word)
 {
-    static const QRegularExpression name(QStringLiteral(R"(^_?[\w-]+(?:/[\w-]+)*$)"));
+    static const QRegularExpression name(QLatin1Char('^') + kPartialName + QLatin1Char('$'));
     return name.match(word).hasMatch();
 }
 
