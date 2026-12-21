@@ -46,6 +46,21 @@ bool localUse(const QString &root)
         && lookupUse(defSpot(root, QStringLiteral("recorder.rb"), 3, 54, QStringLiteral("normalized"))).line == 6;
 }
 
+bool paramShows(const LangDef &def, int line, const char *part)
+{
+    return def.line == line && def.signature.contains(QLatin1String(part)) && def.body.isEmpty()
+        && !def.path.contains(QLatin1String("schema"));
+}
+
+bool paramUse(const QString &root)
+{
+    const LangSpot bind = defSpot(root, QStringLiteral("slot.rb"), 2, 16, QStringLiteral("from_time"));
+    return paramShows(lookupAt(root, "path_normalizer.rb", 3, 4, "prices"), 2, "def normalized(prices)")
+        && paramShows(lookupAt(root, "slot.rb", 3, 4, "from_time"), 2, "from_time:")
+        && paramShows(lookupAt(root, "slot.rb", 6, 4, "from_time"), 5, "def call(from_time)")
+        && !lookupDef(bind).found() && lookupUse(bind).line == 3;
+}
+
 bool ifAssign(const QString &root)
 {
     const LangDef def = lookupAt(root, "match.rb", 10, 4, "effective_price");
@@ -121,6 +136,10 @@ void putLocal(const QString &root)
     CHECK(putFile(root, "order.rb",
                   "class Order\n  attr_reader :client_phone, :ticket_id\n  def buyer\n"
                   "    PhonyRails.normalize_number(client_phone, country_code: 'RU')\n  end\nend\n"));
+    CHECK(putFile(root, "db/schema.rb", "create_table \"slots\" do |t|\n  t.datetime \"from_time\"\n  t.integer \"prices\"\nend\n"));
+    CHECK(putFile(root, "slot.rb",
+                  "class Slot\n  def self.call(from_time:)\n    from_time\n  end\n"
+                  "  def call(from_time)\n    from_time\n  end\nend\n"));
 }
 
 } // namespace
@@ -131,8 +150,6 @@ int rubyLocalTests()
     CHECK(dir.isValid());
     putLocal(dir.path());
     warmLang(dir.path());
-    CHECK(localUse(dir.path()));
-    CHECK(ifAssign(dir.path()));
-    CHECK(readerIvar(dir.path()));
+    CHECK(localUse(dir.path()) && paramUse(dir.path()) && ifAssign(dir.path()) && readerIvar(dir.path()));
     return g_fails;
 }

@@ -46,11 +46,11 @@ int blockEnd(const QStringList &lines, int open, int last)
     return open;
 }
 
-// Nearest assignment at or above the hover, or the block parameter that covers that line.
+// Nearest assignment at or above the hover, the method parameter, or the block parameter that covers that line.
 int localAt(const QStringList &lines, int defLine, int hover, const QString &name)
 {
     const int last = methodEnd(lines, defLine);
-    int assign = 0;
+    int assign = rubyParamAt(lines, defLine, name);
     for (int at = defLine; at <= last; ++at) {
         const QString text = lines.at(at - 1);
         if (rubyAssigned(text, name) && at <= hover)
@@ -89,7 +89,7 @@ Token tokenAt(const QString &line, int column, const QString &name)
         const int end = at + name.size();
         if (rubyWordHit(line, at, name) && column >= at && column < end)
             return called(line, at, end) ? Token::Call : Token::Bare;
-        from = qMax(end, at + 1);
+        from = end;
     }
     return Token::Miss;
 }

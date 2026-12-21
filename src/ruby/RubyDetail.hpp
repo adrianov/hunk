@@ -186,14 +186,16 @@ bool rubyAttrSig(const QString &signature);
 bool rubyIvarAssigned(const QString &line, const QString &name);
 bool rubyBlockArg(const QString &line, const QString &name);
 bool rubyBareName(const QString &line, const QString &name);
-// Method-local assignment or block parameter for this bare name, else 0.
+// Line of this method parameter, or 0.
+int rubyParamAt(const QStringList &lines, int defLine, const QString &name);
+// Method-local assignment, method parameter, or block parameter for this bare name, else 0.
 int rubyLocalLine(const LangSpot &spot);
-// Spot is on that local's assignment or block parameter: bind line, else 0.
+// Spot is on that local's assignment, method parameter, or block parameter: bind line, else 0.
 int rubyLocalBind(const LangSpot &spot);
 int rubyMethodLastAt(const LangSpot &spot);
 // Bare attr_reader / attr_accessor use → `@name =` in that class.
 bool rubyReaderExtra(const LangSpot &spot, LangDef *out);
-// From a local's assignment (or block parameter), the first later use in that method.
+// From a local's assignment, method parameter, or block parameter, the first later use in that method.
 LangDef rubyLocalUse(const LangSpot &spot);
 QString rubyMethodAt(const QString &root, const QString &path, int line);
 LangDef joined(QList<LangDef> hits);

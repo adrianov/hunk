@@ -94,6 +94,7 @@ add_library(hunk_core STATIC
   src/ruby/RubyReader.cpp
   src/ruby/RubyAttr.cpp
   src/ruby/RubyAssign.cpp
+  src/ruby/RubyParam.cpp
   src/ruby/RubyDsl.cpp
   src/ruby/RubyEnum.cpp
   src/ruby/RubyEnumHost.cpp
