@@ -687,9 +687,12 @@ Feature: Diff view
     Then a popup shows that assignment, and the comment above it
     And when that assignment is "name = if ...", the popup shows the whole if through end
     And Command-click opens that line
-    When I hover the assignment itself, a hash key with a value, or a block parameter
+    When I hover a use of a method parameter
+    Then a popup shows that method's def line
+    And it does not show a schema column of the same name
+    When I hover the assignment itself, a hash key with a value, a block parameter, or a method parameter on the def line
     Then no definition popup appears
-    When I Command-click that assignment
+    When I Command-click that assignment or that method parameter
     Then the diff shows a later use of that local in the same method
     When I hover a bare attr_reader or attr_accessor name
     And that class assigns the matching instance variable
