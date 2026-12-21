@@ -764,6 +764,24 @@ Feature: Diff view
     And the same click in an ERB or Slim template opens that partial
     And a missing partial keeps the text cursor
 
+  Scenario: A YAML cassette colors as YAML
+    Given a diff of "spec/cassettes/payments/success.yml"
+    When a line adds "  method: get"
+    Then "method" and "get" are colored as variables
+    And a quoted value is colored as a string
+    And a comment is colored as a comment
+
+  Scenario: Open a VCR cassette
+    Given a diff of a spec file
+    And a line reads "VCR.use_cassette 'payments/success'"
+    When I hold Command on macOS, or Control on Linux, over "payments/success"
+    Then the pointer is a hand
+    When I Command-click that name on macOS, or Control-click it on Linux
+    Then the diff shows "spec/cassettes/payments/success.yml" from its first line
+    And a cassette name with no slash opens the matching YAML file
+    And a name: entry in a use_cassettes list opens the same way
+    And a missing cassette keeps the text cursor
+
   Scenario: Open a file require_relative names
     Given a diff of a Ruby file beside another
     And a line reads "require_relative 'helper'"
