@@ -36,7 +36,7 @@ Each changed file has two panes. Drag the border between them, or double-click i
 
 A short changed block stays open. A long one folds down to a few lines beside the edit. Click the bar to open it, or the arrows to reveal 20 lines at a time. The file header stays put while you scroll, and it shows when the file was last saved.
 
-Syntax color follows the language, including Ruby inside an ERB or Slim template, keys and values in an env file, and markdown. A `.cursorrules` file colors as markdown. A `CMakeLists.txt` file colors as CMake. A `.feature` file colors as Gherkin. A markdown file can switch from the diff to a rendered document. A png, jpg, gif, or webp file shows the picture in the diff, old and new side by side when it changed, with its size and modified time in the file heading. Changed blocks are tinted red on the old side and green on the new, and a change inside a code block tints those lines. A new file, or an unchanged file you open beside the request, uses one pane.
+Syntax color follows the language, including Ruby inside an ERB or Slim template, keys and values in an env file, and markdown. A `.json.jbuilder` file colors as Ruby. A `.cursorrules` file colors as markdown. A `CMakeLists.txt` file colors as CMake. A `.feature` file colors as Gherkin. A markdown file can switch from the diff to a rendered document. A png, jpg, gif, or webp file shows the picture in the diff, old and new side by side when it changed, with its size and modified time in the file heading. Changed blocks are tinted red on the old side and green on the new, and a change inside a code block tints those lines. A new file, or an unchanged file you open beside the request, uses one pane.
 
 Select text the way you would in an editor. Double-click a word and drag to grow the selection by words; double-click that word again and the whole line is selected. Dragging past the pane scrolls the file and the selection continues. Copy with **"Copy"**, or choose **"Copy Diff"** to put those rows on the clipboard as a unified diff. **"Find Selected Text in Files"** puts the selection into search. **"Revert Selection"** writes the selected text on the right back to the left side, or reverts the changed block under the pointer when nothing is selected.
 
@@ -52,7 +52,7 @@ A call on a class shows that class's method, including a chain built from a decl
 
 In a C++ file, a function call opens that function. A type opens its class, struct, or enum, and an enumerator opens that value. A local, a parameter, or a field opens the line that declares it. A call on a value, such as `text.indexOf`, opens a method only when that type is in the project.
 
-Command-click a markdown link, a path written in a comment or a string, or `require_relative 'helper'` to open that repository file. Hover a key in an env file to see the `ENV.fetch` or `ENV[]` line that reads it.
+Command-click a markdown link, a path written in a comment or a string, or `require_relative 'helper'` to open that repository file. In a view, a partial name such as `shared/item` opens that template. Hover a key in an env file to see the `ENV.fetch` or `ENV[]` line that reads it.
 
 A name that exists only in the previous version is labeled (previous) and opens on the old side. When several files define the same name, the one in the closer folder opens.
 

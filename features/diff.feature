@@ -745,6 +745,25 @@ Feature: Diff view
     And a path that starts with "./" or "../" is read only beside that file
     And a path to a missing file, or the blank space after a path, keeps the text cursor
 
+  Scenario: A Jbuilder file colors as Ruby
+    Given a diff of a ".json.jbuilder" file
+    When a line adds "json.partial! 'shared/item'"
+    Then "json" is colored as a variable
+    And "partial!" is colored as a method
+    And the quoted path is colored as a string
+    And a ".jbuilder" file is colored the same way
+
+  Scenario: Open a Jbuilder partial
+    Given a diff of a Jbuilder file
+    And a line reads "json.partial! 'shared/item'"
+    When I hold Command on macOS, or Control on Linux, over "shared/item"
+    Then the pointer is a hand
+    When I Command-click that path on macOS, or Control-click it on Linux
+    Then the diff shows "app/views/shared/_item.json.jbuilder" from its first line
+    And a name with no slash opens the matching partial beside that file
+    And the same click in an ERB or Slim template opens that partial
+    And a missing partial keeps the text cursor
+
   Scenario: Open a file require_relative names
     Given a diff of a Ruby file beside another
     And a line reads "require_relative 'helper'"
