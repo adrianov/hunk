@@ -34,6 +34,16 @@ bool putFile(const QString &root, const char *rel, const char *text)
     return file.write(text) >= 0;
 }
 
+bool putWide(const QString &root)
+{
+    QByteArray text = "pub struct Wide { pub n: i32 }\nimpl Wide {\n";
+    for (int i = 0; i < 41; ++i)
+        text += "    fn pad(&self) { let _ = self.n; }\n";
+    text += "    fn last(&self) {}\n}\n"
+            "pub fn make_wide() { let _ = Wide { n: 1 }; }\n";
+    return putFile(root, "src/wide.rs", text.constData());
+}
+
 LangSpot spotAt(const QString &root, const char *path, int line, int column, const char *name, const char *receiver = "")
 {
     LangSpot spot;
@@ -165,7 +175,8 @@ bool seedRepo(const QString &root)
                    "}\n"
                    "pub fn make() {\n"
                    "    let _ = Hold { n: 1 };\n"
-                   "}\n");
+                   "}\n")
+        && putWide(root);
 }
 
 void testConst(const QString &root)
@@ -243,6 +254,14 @@ void testHoldCite(const QString &root)
     CHECK(hitAt(root, "src/hold.rs", lines, "let _ = Hold", "Hold").found());
     const LangDef use = lookupUse(spotAt(root, "src/hold.rs", 1, 11, "Hold"));
     CHECK(use.signature.contains(QLatin1String("fn get")));
+}
+
+void testWideCite(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/wide.rs"));
+    CHECK(hitAt(root, "src/wide.rs", lines, "Wide { n:", "Wide").found());
+    const LangDef use = lookupUse(spotAt(root, "src/wide.rs", 1, 11, "Wide"));
+    CHECK(use.signature.contains(QLatin1String("fn last")));
 }
 
 void testField(const QString &root)
@@ -378,6 +397,7 @@ void runConsts(const QString &root)
     testType(root);
     testTypeCite(root);
     testHoldCite(root);
+    testWideCite(root);
 }
 
 void runRustNames(const QString &root)

@@ -117,14 +117,13 @@ int useEnd(const QStringList &codes, int line)
 {
     int nest = 0;
     bool opened = false;
-    const int last = qMin(int(codes.size()), line + 39);
-    for (int at = line; at <= last; ++at) {
+    for (int at = line; at <= codes.size(); ++at) {
         nest = rustNest(codes.at(at - 1), nest);
         opened = opened || nest > 0;
         if (!holdBlock(codes, at, nest, opened))
             return at;
     }
-    return last;
+    return codes.size();
 }
 
 void noteUse(const QStringList &lines, const QStringList &codes, const QString &path, const QString &name, int line,
