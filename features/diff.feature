@@ -489,6 +489,8 @@ Feature: Diff view
     Then a popup shows that definition, with the comment above it and its value
     When I hover that const or static on its definition
     Then a popup shows a use of it
+    When I hover a struct or an enum on its definition
+    Then a popup shows a use of it, and a block such as an impl shows through the closing brace
     When I hover a call to a function
     Then a popup shows where that function is defined, with the comment above it, its signature, and its body
     When I hover a struct, an enum, a trait, a type alias, or an enum variant
