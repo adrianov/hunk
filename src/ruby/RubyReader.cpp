@@ -75,7 +75,7 @@ int readerIvar(const QStringList &lines, int hover, const QString &name)
     int after = 0;
     for (int at = opened; at <= last; ++at) {
         const QString text = lines.at(at - 1);
-        if (rubyAttrReader(text, name))
+        if (rubyAttrOn(lines, at, name))
             reader = true;
         if (rubyIvarAssigned(text, name))
             noteAssign(at, hover, &before, &after);
@@ -96,7 +96,8 @@ int readerAt(const LangSpot &spot)
     if (spot.line < 1 || spot.name.isEmpty() || spot.name.at(0).isUpper() || spot.name.startsWith(QLatin1Char('@')))
         return 0;
     const QStringList lines = linesFor(spot.root, spot.path);
-    if (spot.line > lines.size() || !bareUse(lines.at(spot.line - 1), spot.column, spot.name))
+    if (spot.line > lines.size() || rubyAttrOn(lines, spot.line, spot.name)
+        || !bareUse(lines.at(spot.line - 1), spot.column, spot.name))
         return 0;
     return readerIvar(lines, spot.line, spot.name);
 }

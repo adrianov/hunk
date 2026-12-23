@@ -96,10 +96,22 @@ int readerCall(const QString &root)
     return call.signature.contains(QLatin1String("attr_reader")) ? 0 : call.line;
 }
 
+// A name on a later line of attr_reader, used before a dot, opens `@name =`.
+bool readerSplit(const QString &root)
+{
+    const LangDef opened = lookupAt(root, "later.rb", 18, 4, "claim");
+    const LangSpot spot = defSpot(root, QStringLiteral("later.rb"), 22, 0, QStringLiteral("claim"), {}, true);
+    if (lookupDef(spot).found())
+        return false;
+    const LangDef call = lookupUse(spot);
+    return opened.line == 14 && opened.signature.contains(QLatin1String("@claim =")) && call.line == 18
+        && !call.signature.contains(QLatin1String("attr_reader"));
+}
+
 bool readerUse(const QString &root)
 {
     const LangDef opened = lookupDef(defSpot(root, QStringLiteral("order.rb"), 4, 36, QStringLiteral("client_phone")));
-    return readerCall(root) == 4 && opened.line == 2 && readerHead() && readerLater(root);
+    return readerCall(root) == 4 && opened.line == 2 && readerHead() && readerLater(root) && readerSplit(root);
 }
 
 bool readerIvar(const QString &root)
@@ -132,7 +144,9 @@ void putLocal(const QString &root)
                   "    activated_user_coupons.pluck(:id)\n    all_coupons\n    other_coupons\n  end\nend\n"));
     CHECK(putFile(root, "later.rb",
                   "class Later\n  attr_reader :token\n\n  def peek\n    token\n  end\n\n"
-                  "  def call\n    @token = 1\n  end\nend\n"));
+                  "  def call\n    @token = 1\n  end\nend\n"
+                  "class Hold\n  def initialize\n    @claim = 1\n    @token = 2\n  end\n  def call\n"
+                  "    claim.hold\n    token\n  end\n  attr_reader :token,\n              :claim\nend\n"));
     CHECK(putFile(root, "order.rb",
                   "class Order\n  attr_reader :client_phone, :ticket_id\n  def buyer\n"
                   "    PhonyRails.normalize_number(client_phone, country_code: 'RU')\n  end\nend\n"));

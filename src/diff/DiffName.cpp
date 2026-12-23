@@ -108,6 +108,14 @@ QString fileReceiver(bool ruby, const QString &root, const QString &path, int li
     return ledReceiver(root, path, line, column, name, text, dotReceiver(text, spans, column));
 }
 
+bool rubyOnDef(const QString &root, const QString &path, int line, const QString &text, const QString &name)
+{
+    if (rubyLineDeclares(text, name))
+        return true;
+    const QStringList lines = linesFor(root, path);
+    return line >= 1 && line <= lines.size() && lines.at(line - 1) == text && rubyAttrOn(lines, line, name);
+}
+
 } // namespace
 
 QString DiffCanvas::methodName(int file, int row, bool old, int column, int *line, QString *receiver,
@@ -124,6 +132,6 @@ QString DiffCanvas::methodName(int file, int row, bool old, int column, int *lin
     if (receiver)
         *receiver = fileReceiver(ruby, m_root, path, *line, column, name, text, spans);
     if (onDef)
-        *onDef = ruby && rubyLineDeclares(text, name);
+        *onDef = ruby && rubyOnDef(m_root, path, *line, text, name);
     return name;
 }

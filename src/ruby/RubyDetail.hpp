@@ -175,9 +175,12 @@ bool rubyHookUse(const QString &root, const LangDef &use, const LangDef &def, co
 bool rubyAssigned(const QString &line, const QString &name);
 // An attr_reader or attr_accessor symbol is a method. Hovering it opens a call, not this line
 // and not `@name =`, including when the diff line and the worktree line disagree.
-// List is every symbol. Note indexes each one outside a method. Reader means this visible
-// line declares the name. Sig means a stored signature is that reader line.
+// List is every symbol on that line. Note indexes each one outside a method, including a
+// later line of the same reader. Reader means this visible line declares the name. On means
+// this line of the file declares the name, including a continuation. Sig means a stored
+// signature is that reader line.
 bool rubyAttrReader(const QString &line, const QString &name);
+bool rubyAttrOn(const QStringList &lines, int line, const QString &name);
 QStringList rubyAttrList(const QString &line);
 bool rubyNoteAttrs(const QStringList &lines, int line, const QString &path, const QString &text, const QString &owner,
                    bool method, QHash<QString, QList<LangDef>> *out);
@@ -193,7 +196,8 @@ int rubyLocalLine(const LangSpot &spot);
 // Spot is on that local's assignment, method parameter, or block parameter: bind line, else 0.
 int rubyLocalBind(const LangSpot &spot);
 int rubyMethodLastAt(const LangSpot &spot);
-// Bare attr_reader / attr_accessor use → `@name =` in that class.
+// Bare attr_reader / attr_accessor use, including a name before a dot, → `@name =` in that class.
+// A symbol on a later line of that reader is the declaration, not a use.
 bool rubyReaderExtra(const LangSpot &spot, LangDef *out);
 // From a local's assignment, method parameter, or block parameter, the first later use in that method.
 LangDef rubyLocalUse(const LangSpot &spot);

@@ -42,6 +42,48 @@ bool readerLine(const QString &line, int *next)
     return rubyWord(line, rubySkip(line, 0), &word, next) && readerWord(word);
 }
 
+void addSymbols(const QString &line, QStringList *names)
+{
+    const int hash = line.indexOf(QLatin1Char('#'));
+    const int stop = hash < 0 ? line.size() : hash;
+    for (int at = 0; at < stop; ++at) {
+        int end = at;
+        const QString found = symbolAt(line, at, stop, &end);
+        if (found.isEmpty())
+            continue;
+        names->append(found);
+        at = end - 1;
+    }
+}
+
+bool lineContinues(const QString &line)
+{
+    return line.trimmed().endsWith(QLatin1Char(','));
+}
+
+int attrHead(const QStringList &lines, int line)
+{
+    int next = 0;
+    for (int at = line; at >= 1; --at) {
+        if (readerLine(lines.at(at - 1), &next))
+            return at;
+        if (at == 1 || !lineContinues(lines.at(at - 2)))
+            return 0;
+    }
+    return 0;
+}
+
+QStringList attrNames(const QStringList &lines, int head)
+{
+    QStringList names;
+    for (int at = head; at <= lines.size(); ++at) {
+        addSymbols(lines.at(at - 1), &names);
+        if (!lineContinues(lines.at(at - 1)))
+            break;
+    }
+    return names;
+}
+
 } // namespace
 
 QStringList rubyAttrList(const QString &line)
@@ -50,25 +92,21 @@ QStringList rubyAttrList(const QString &line)
     int next = 0;
     if (!readerLine(line, &next))
         return names;
-    const int hash = line.indexOf(QLatin1Char('#'));
-    const int stop = hash < 0 ? line.size() : hash;
-    for (int at = next; at < stop; ++at) {
-        int end = at;
-        const QString found = symbolAt(line, at, stop, &end);
-        if (found.isEmpty())
-            continue;
-        names.append(found);
-        at = end - 1;
-    }
+    addSymbols(line, &names);
     return names;
 }
 
-bool rubyNoteAttrs(const QStringList &lines, int line, const QString &path, const QString &text, const QString &owner,
+bool rubyNoteAttrs(const QStringList &lines, int line, const QString &path, const QString &, const QString &owner,
                    bool method, QHash<QString, QList<LangDef>> *out)
 {
     if (owner.isEmpty() || method)
         return false;
-    const QStringList names = rubyAttrList(text);
+    const int head = attrHead(lines, line);
+    if (head <= 0)
+        return false;
+    if (head != line)
+        return true;
+    const QStringList names = attrNames(lines, head);
     if (names.isEmpty())
         return false;
     LangDef def = rubyAt(lines, line, path);
@@ -88,6 +126,15 @@ bool rubyAttrSig(const QString &signature)
 bool rubyAttrReader(const QString &line, const QString &name)
 {
     return !name.isEmpty() && rubyAttrList(line).contains(name);
+}
+
+bool rubyAttrOn(const QStringList &lines, int line, const QString &name)
+{
+    if (name.isEmpty() || line < 1 || line > lines.size() || attrHead(lines, line) <= 0)
+        return false;
+    QStringList names;
+    addSymbols(lines.at(line - 1), &names);
+    return names.contains(name);
 }
 
 bool rubyIvarAssigned(const QString &line, const QString &name)

@@ -154,7 +154,7 @@ bool rubyDeclared(const LangSpot &spot)
     const QStringList lines = linesFor(spot.root, spot.path);
     if (spot.line > lines.size())
         return false;
-    return rubyLineDeclares(lines.at(spot.line - 1), spot.name);
+    return rubyLineDeclares(lines.at(spot.line - 1), spot.name) || rubyAttrOn(lines, spot.line, spot.name);
 }
 
 QString moreUse(const LangSpot &spot)
