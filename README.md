@@ -52,6 +52,8 @@ A call on a class shows that class's method, including a chain built from a decl
 
 In a C++ file, a function call opens that function. A type opens its class, struct, or enum, and an enumerator opens that value. A local, a parameter, or a field opens the line that declares it. A call on a value, such as `text.indexOf`, opens a method only when that type is in the project.
 
+In a Rust file, a function call opens that function. A type opens its struct, enum, trait, or alias, and an enum variant opens that value. A const or static opens its definition, and the definition opens a use. A local, a parameter, or a field opens the line that declares it. A call on a value opens a method only when that type is in the project. A `mod` name opens that module file.
+
 Command-click a markdown link, a path written in a comment or a string, or `require_relative 'helper'` to open that repository file. In a view, a partial name such as `shared/item` opens that template. In a spec, a cassette name such as `payments/success` opens that VCR file. Hover a key in an env file to see the `ENV.fetch` or `ENV[]` line that reads it.
 
 A name that exists only in the previous version is labeled (previous) and opens on the old side. When several files define the same name, the one in the closer folder opens.

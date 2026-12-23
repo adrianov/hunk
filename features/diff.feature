@@ -483,6 +483,26 @@ Feature: Diff view
     Then the popup stays closed
     And Command-click, or Control-click on Linux, opens a C++ definition the same way it opens a method
 
+  Scenario: Hover a Rust name
+    Given a diff of a Rust file
+    When I hover a const or a static
+    Then a popup shows that definition, with the comment above it and its value
+    When I hover that const or static on its definition
+    Then a popup shows a use of it
+    When I hover a call to a function
+    Then a popup shows where that function is defined, with the comment above it, its signature, and its body
+    When I hover a struct, an enum, a trait, a type alias, or an enum variant
+    Then a popup shows that definition
+    When I hover a local, a parameter, or a field
+    Then a popup shows the line that declares it
+    When I hover a method on a value whose type is in the project
+    Then a popup shows that method
+    When I hover a method on a value whose type is not in the project
+    Then the popup stays closed
+    When I hover a module name from mod
+    Then a popup shows that module file
+    And Command-click, or Control-click on Linux, opens a Rust definition the same way it opens a method
+
   Scenario: A CMake file colors commands and variables
     Given a diff of "CMakeLists.txt"
     When a line adds "set(CMAKE_CXX_STANDARD 20) # c++"
