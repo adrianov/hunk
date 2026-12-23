@@ -18,6 +18,7 @@ Copyright © 2026 Peter Adrianov. Licensed under the [MIT License](LICENSE).
 - The same window on macOS and Linux
 - A side-by-side diff with word highlights, folding, and syntax color
 - Hover and Command-click navigation through the project
+- Language support listed for navigation and syntax color
 - Review comments you can copy as `` `path:line` `` markdown
 
 ## A branch, as a merge request
@@ -41,6 +42,27 @@ Syntax color follows the language, including Ruby inside an ERB or Slim template
 Select text the way you would in an editor. Double-click a word and drag to grow the selection by words; double-click that word again and the whole line is selected. Dragging past the pane scrolls the file and the selection continues. Copy with **"Copy"**, or choose **"Copy Diff"** to put those rows on the clipboard as a unified diff. **"Find Selected Text in Files"** puts the selection into search. **"Revert Selection"** writes the selected text on the right back to the left side, or reverts the changed block under the pointer when nothing is selected.
 
 Right-click a changed file and choose **"Discard Changes"** to put that whole file back to the old side. Hunk asks first.
+
+## Languages
+
+Hunk indexes the repository on disk. Hover a name to see where it is defined, and Command-click on macOS, or Control-click on Linux, to open that file at the line. The index can cross file kinds: a key in an env file opens the `ENV.fetch` or `ENV[]` line that reads it, and a path in a comment or a string opens that repository file.
+
+Navigation covers these languages:
+
+| Language | Files |
+| --- | --- |
+| Ruby, with Rails and RSpec | `.rb`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`, `.jbuilder` |
+| ERB | `.erb`, `.app` — Ruby names inside the template |
+| Slim | `.slim` — Ruby names inside the template |
+| C and C++ | `.c`, `.h`, `.cpp`, `.hpp`, `.cc`, `.cxx`, and Objective-C `.m` and `.mm` |
+| Rust | `.rs` |
+| Env | `.env`, `env.example`, `app.env`, and other files named `env` or `env.*` |
+
+Ruby navigation includes Rails and RSpec: a model, an association, a schema column, a helper, a `let`, `described_class`, and a shared example open the place they name.
+
+Syntax color covers those languages, and also Python, JavaScript and TypeScript, Go, Java, Kotlin, Swift, shell, CSS and SCSS, HTML, XML, SVG, and Vue, JSON, YAML, SQL, PHP, Lua, Elixir, Markdown, CMake, and Gherkin. A `Dockerfile` or `Makefile` colors as shell. A `.cursorrules` file colors as markdown. An unknown file whose lines are only `KEY=value` colors as env. A markdown file can switch from the diff to a rendered document.
+
+The next section describes what each hover opens.
 
 ## Navigation
 
