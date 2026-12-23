@@ -87,7 +87,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/git/GitRef.cpp` — mtime of refs and packed-refs
 - `src/git/GitRange.cpp` — merge-request range
 - `src/git/GitLast.cpp` — last commit against its first parent
-- `src/git/GitToday.cpp` — commits since local midnight, with Base as that tip minus those commits, such as origin/main~4; on main or master, open prefers a dirty worktree, then those commits, then the last commit
+- `src/git/GitToday.cpp` — commits since local midnight and the worktree, with Base as that tip minus those commits, such as origin/main~4; on main or master, open prefers a dirty worktree, then those commits, then the last commit
 - `src/git/GitPoint.cpp` / `GitFork.cpp` — branching point: the branch this work was cut from (even when that tip has moved), or `branch^` / `branch~N` against main
 - `src/review/ReviewStore.cpp` / `ReviewStore.hpp` / `ReviewSync.cpp` — comments in QSettings, and keeping them when lines move
 - `src/review/ReviewShift.cpp` / `ReviewShift.hpp` / `ReviewSpan.cpp` / `ReviewMatch.hpp` — moved comment line or span

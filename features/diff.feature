@@ -75,12 +75,14 @@ Feature: Diff view
     And the panes are labeled with the parent and the HEAD commit
     And in a repository with one commit, every file of that commit is added
     When I choose "Today's Changes"
-    Then the diff is commits from today against the last commit on this branch from before today
+    Then the diff is today's commits and uncommitted changes against the last commit on this branch from before today
+    And a new file that is not committed yet is listed
     And Base shows that commit as the tip minus today's commits, such as "origin/main~4" when four commits landed on origin/main today
     And Branch shows that tip
     And the panes use those same names
     And Base and Branch stay disabled
     And when every commit is from today, every file of those commits is added
+    And when nothing was committed today, the uncommitted changes on this branch are still shown
 
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master
@@ -140,7 +142,7 @@ Feature: Diff view
     Then that blame gutter is gone
 
   Scenario: Discard changes to a file
-    Given an uncommitted or merge-request diff of "src/app.rb"
+    Given an uncommitted, merge-request, or today's changes diff of "src/app.rb"
     When I open the context menu on that file in the file list
     And I choose "Discard Changes"
     And I confirm Discard Changes
