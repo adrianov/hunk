@@ -18,7 +18,7 @@ Copyright © 2026 Peter Adrianov. Licensed under the [MIT License](LICENSE).
 - The same window on macOS and Linux
 - A side-by-side diff with word highlights, folding, and syntax color
 - Hover and Command-click navigation through the project
-- Language support listed for navigation and syntax color
+- Navigation in Ruby with Rails and RSpec, Jbuilder, ERB, Slim, C++, Rust, and env files
 - Review comments you can copy as `` `path:line` `` markdown
 
 ## A branch, as a merge request
@@ -45,24 +45,60 @@ Right-click a changed file and choose **"Discard Changes"** to put that whole fi
 
 ## Languages
 
-Hunk indexes the repository on disk. Hover a name to see where it is defined, and Command-click on macOS, or Control-click on Linux, to open that file at the line. The index can cross file kinds: a key in an env file opens the `ENV.fetch` or `ENV[]` line that reads it, and a path in a comment or a string opens that repository file.
+Hunk indexes the repository on disk. Hover a name to see where it is defined, and Command-click on macOS, or Control-click on Linux, to open that file at the line. A key in an env file opens the `ENV.fetch` or `ENV[]` line that reads it.
 
-Navigation covers these languages:
+### Navigation
 
 | Language | Files |
 | --- | --- |
-| Ruby, with Rails and RSpec | `.rb`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Rakefile`, `config.ru`, `.jbuilder` |
-| ERB | `.erb`, `.app` — Ruby names inside the template |
-| Slim | `.slim` — Ruby names inside the template |
-| C and C++ | `.c`, `.h`, `.cpp`, `.hpp`, `.cc`, `.cxx`, and Objective-C `.m` and `.mm` |
+| Ruby, with Rails and RSpec | `.rb`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Rakefile`, `Brewfile`, `Vagrantfile`, `config.ru` |
+| Jbuilder | `.jbuilder`, `.json.jbuilder` |
+| ERB | `.erb`, `.app` |
+| Slim | `.slim` |
+| C and C++ | `.c`, `.h`, `.hh`, `.cpp`, `.hpp`, `.cc`, `.cxx`, `.m`, `.mm` |
 | Rust | `.rs` |
 | Env | `.env`, `env.example`, `app.env`, and other files named `env` or `env.*` |
 
+In a Jbuilder, ERB, or Slim file, hover opens the Ruby name. In a view, a partial name opens that template.
+
 Ruby navigation includes Rails and RSpec: a model, an association, a schema column, a helper, a `let`, `described_class`, and a shared example open the place they name.
 
-Syntax color covers those languages, and also Python, JavaScript and TypeScript, Go, Java, Kotlin, Swift, shell, CSS and SCSS, HTML, XML, SVG, and Vue, JSON, YAML, SQL, PHP, Lua, Elixir, Markdown, CMake, and Gherkin. A `Dockerfile` or `Makefile` colors as shell. A `.cursorrules` file colors as markdown. An unknown file whose lines are only `KEY=value` colors as env. A markdown file can switch from the diff to a rendered document.
+### File jumps
 
-The next section describes what each hover opens.
+Command-click, or Control-click on Linux, also opens:
+
+- a markdown link
+- a path written in a comment or a string
+- `require_relative 'helper'`
+- a Rails partial
+- a VCR cassette named in a spec
+
+### Syntax color
+
+Every language in the navigation table is colored. These languages are colored as well:
+
+| Language | Files |
+| --- | --- |
+| Python | `.py`, `.pyi`, `.pyw` |
+| JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |
+| Go | `.go` |
+| Java | `.java` |
+| Kotlin | `.kt`, `.kts` |
+| Swift | `.swift` |
+| Shell | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Makefile` |
+| CSS | `.css`, `.scss` |
+| HTML | `.html`, `.htm`, `.xml`, `.svg`, `.vue` |
+| JSON | `.json` |
+| YAML | `.yml`, `.yaml` |
+| SQL | `.sql` |
+| PHP | `.php` |
+| Lua | `.lua` |
+| Elixir | `.ex`, `.exs` |
+| Markdown | `.md`, `.markdown`, `.cursorrules` |
+| CMake | `CMakeLists.txt`, `.cmake` |
+| Gherkin | `.feature` |
+
+An unknown file whose lines are only `KEY=value` colors as env. A markdown file can switch from the diff to a rendered document.
 
 ## Navigation
 
