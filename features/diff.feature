@@ -718,12 +718,13 @@ Feature: Diff view
     Then no definition popup appears
     When I Command-click that assignment or that method parameter
     Then the diff shows a later use of that local in the same method
-    When I hover a bare attr_reader or attr_accessor name
+    When I hover a bare attr_reader or attr_accessor name, including that name before a dot
     And that class assigns the matching instance variable
     Then a popup shows that assignment
     And Command-click opens that line
+    And a name listed on a later line of that reader opens the same way
     And a bare name without that reader stays a normal call
-    When I hover that name on the attr_reader or attr_accessor line, including a later symbol on the same line
+    When I hover that name on the attr_reader or attr_accessor line, including a later symbol on the same line or on a following line
     Then a popup shows a call to it
     And that popup does not show the reader line, even when the diff line and the worktree line disagree
     And it does not show the instance-variable assignment
