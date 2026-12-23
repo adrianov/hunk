@@ -153,6 +153,18 @@ bool seedRepo(const QString &root)
         && putFile(root, "src/call.rs",
                    "pub fn run() -> i32 {\n"
                    "    check(1)\n"
+                   "}\n")
+        && putFile(root, "src/hold.rs",
+                   "pub struct Hold\n"
+                   "{\n"
+                   "    n: i32,\n"
+                   "}\n"
+                   "impl Hold\n"
+                   "{\n"
+                   "    fn get(&self) -> i32 { self.n }\n"
+                   "}\n"
+                   "pub fn make() {\n"
+                   "    let _ = Hold { n: 1 };\n"
                    "}\n");
 }
 
@@ -217,6 +229,20 @@ void testType(const QString &root)
     const LangDef def = hitAt(root, "src/player.rs", lines, "unit: &Player", "Player");
     CHECK(def.path == QLatin1String("src/player.rs"));
     CHECK(def.signature.contains(QLatin1String("struct Player")));
+}
+
+void testTypeCite(const QString &root)
+{
+    const LangDef use = lookupUse(spotAt(root, "src/player.rs", 1, 11, "Player"));
+    CHECK(use.signature.contains(QLatin1String("fn set_option")));
+}
+
+void testHoldCite(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/hold.rs"));
+    CHECK(hitAt(root, "src/hold.rs", lines, "let _ = Hold", "Hold").found());
+    const LangDef use = lookupUse(spotAt(root, "src/hold.rs", 1, 11, "Hold"));
+    CHECK(use.signature.contains(QLatin1String("fn get")));
 }
 
 void testField(const QString &root)
@@ -350,6 +376,8 @@ void runConsts(const QString &root)
     testConstCite(root);
     testFn(root);
     testType(root);
+    testTypeCite(root);
+    testHoldCite(root);
 }
 
 void runRustNames(const QString &root)

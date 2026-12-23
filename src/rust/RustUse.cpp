@@ -93,6 +93,50 @@ QList<LangDef> otherUses(const QList<LangDef> &uses, const LangDef &def)
     return kept;
 }
 
+bool nextBrace(const QStringList &codes, int line)
+{
+    for (int at = line + 1; at <= codes.size(); ++at) {
+        const QString code = codes.at(at - 1).trimmed();
+        if (!code.isEmpty())
+            return code.startsWith(QLatin1Char('{'));
+    }
+    return false;
+}
+
+bool holdBlock(const QStringList &codes, int at, int nest, bool opened)
+{
+    if (nest > 0)
+        return true;
+    if (opened)
+        return false;
+    const QString code = codes.at(at - 1);
+    return !code.contains(QLatin1Char(';')) && !code.contains(QLatin1Char('}')) && nextBrace(codes, at);
+}
+
+int useEnd(const QStringList &codes, int line)
+{
+    int nest = 0;
+    bool opened = false;
+    const int last = qMin(int(codes.size()), line + 39);
+    for (int at = line; at <= last; ++at) {
+        nest = rustNest(codes.at(at - 1), nest);
+        opened = opened || nest > 0;
+        if (!holdBlock(codes, at, nest, opened))
+            return at;
+    }
+    return last;
+}
+
+void noteUse(const QStringList &lines, const QStringList &codes, const QString &path, const QString &name, int line,
+             QHash<QString, QList<LangDef>> *out)
+{
+    LangDef use;
+    use.path = path;
+    use.line = line;
+    use.signature = lines.mid(line - 1, useEnd(codes, line) - line + 1).join(QLatin1Char('\n'));
+    (*out)[name].append(use);
+}
+
 } // namespace
 
 void rustUses(const QStringList &lines, const QString &path, const QStringList &names,
@@ -104,11 +148,7 @@ void rustUses(const QStringList &lines, const QString &path, const QStringList &
         for (const QString &name : names) {
             if (!hasName(code, name) || definesName(code, name))
                 continue;
-            LangDef use;
-            use.path = path;
-            use.line = line;
-            use.signature = lines.at(line - 1).trimmed();
-            (*out)[name].append(use);
+            noteUse(lines, codes, path, name, line, out);
         }
     }
 }
