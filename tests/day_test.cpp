@@ -124,7 +124,18 @@ void checkOldDiff(const QString &root)
     QStringList args;
     const GitResult result = fillHead(root, &args);
     CHECK(sameCommit(root, result.leftRev, "HEAD"));
+    CHECK(result.worktree);
+    CHECK(result.rightRev.isEmpty());
     CHECK(result.rightLabel == headShort(root));
+}
+
+void checkOldWip(const QString &root)
+{
+    CHECK(writeAt(QDir(root).filePath(QStringLiteral("a.txt")), QStringLiteral("base\nwip\n")));
+    QStringList args;
+    fillHead(root, &args);
+    CHECK(diffHas(root, args, "wip"));
+    CHECK(run(root, {QStringLiteral("checkout"), QStringLiteral("--"), QStringLiteral("a.txt")}));
 }
 
 void checkTodayDiff(const QString &root)
@@ -132,9 +143,21 @@ void checkTodayDiff(const QString &root)
     QStringList args;
     const GitResult result = fillHead(root, &args);
     CHECK(sameCommit(root, result.leftRev, "HEAD~1"));
+    CHECK(result.worktree);
+    CHECK(result.rightRev.isEmpty());
     CHECK(result.leftLabel == QLatin1String("main~1"));
     CHECK(result.rightLabel == QLatin1String("main"));
     CHECK(diffHas(root, args, "today-line"));
+}
+
+void checkTodayWip(const QString &root)
+{
+    CHECK(writeAt(QDir(root).filePath(QStringLiteral("a.txt")), QStringLiteral("base\ntoday-line\nwip\n")));
+    QStringList args;
+    fillHead(root, &args);
+    CHECK(diffHas(root, args, "today-line"));
+    CHECK(diffHas(root, args, "wip"));
+    CHECK(run(root, {QStringLiteral("checkout"), QStringLiteral("--"), QStringLiteral("a.txt")}));
 }
 
 bool haveOrigin(const QString &root)
@@ -220,6 +243,7 @@ void checkOldRepo(const QString &root)
     checkKept(root);
     checkHome(root, DiffMode::LastCommit);
     checkOldDiff(root);
+    checkOldWip(root);
 }
 
 void checkTodayRepo(const QString &root)
@@ -227,6 +251,7 @@ void checkTodayRepo(const QString &root)
     CHECK(commitText(root, "base\ntoday-line\n", "today", nullptr));
     expectMode("main", DiffMode::Staged, true, root, DiffMode::Today);
     checkTodayDiff(root);
+    checkTodayWip(root);
     checkOriginTip(root);
     checkDirty(root);
     checkStaged(root);
@@ -376,7 +401,8 @@ void runRepos(const QString &path)
     checkMergeRepo(childPath(path, "merged"));
     checkFreshRepo(childPath(path, "fresh"));
     checkRevertRepos(path);
-    CHECK(discardSource(DiffMode::Today, false, QStringLiteral("abc")).isEmpty());
+    CHECK(discardSource(DiffMode::Today, false, QStringLiteral("abc")).isEmpty()
+          && discardSource(DiffMode::Today, true, QStringLiteral("abc")) == QLatin1String("abc"));
 }
 
 } // namespace

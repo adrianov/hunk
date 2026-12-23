@@ -86,7 +86,6 @@ QString todayBase(const QString &root, const QString &branch, const QString &lef
 void setTodaySide(GitResult &result, const QString &left, const QString &headShort)
 {
     result.leftRev = left;
-    result.rightRev = headShort;
     QString tip;
     const QString base = todayBase(result.root, result.branch, left, &tip);
     result.leftLabel = base.isEmpty() ? left : base;
@@ -114,7 +113,7 @@ DiffMode settleMode(const QString &branch, DiffMode mode, bool pick, const QStri
     return DiffMode::LastCommit;
 }
 
-// Commits since local midnight, against the last first-parent commit from before then.
+// Commits since local midnight, plus the worktree, against the last first-parent commit from before then.
 void fillToday(GitResult &result, const QString &headShort, QStringList *args)
 {
     const QString left = beforeToday(result.root);
@@ -122,10 +121,10 @@ void fillToday(GitResult &result, const QString &headShort, QStringList *args)
         useEmpty(result);
     else
         setTodaySide(result, left, headShort);
-    if (result.rightRev.isEmpty()) {
-        result.rightRev = headShort;
+    result.worktree = true;
+    result.rightRev.clear();
+    if (result.rightLabel.isEmpty())
         result.rightLabel = headShort;
-    }
     result.title = result.branch + QStringLiteral(" today ") + headShort;
-    *args << result.leftRev << headShort;
+    *args << result.leftRev;
 }
