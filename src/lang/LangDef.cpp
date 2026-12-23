@@ -4,6 +4,8 @@
 #include "LangDef.hpp"
 
 #include "LangTune.hpp"
+#include "RubyDetail.hpp"
+#include "RustNav.hpp"
 
 namespace {
 
@@ -62,4 +64,13 @@ LangDef lookupDef(const LangSpot &spot)
     if (tune->choose)
         return showDef(tune, spot, tune->choose(hits, spot));
     return showDef(tune, spot, langPick(hits, spot.path));
+}
+
+LangDef rubyLookupUse(const LangSpot &spot);
+
+LangDef lookupUse(const LangSpot &spot)
+{
+    if (langFor(spot.path) == Lang::Rust)
+        return rustUse(spot);
+    return rubyLookupUse(spot);
 }

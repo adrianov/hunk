@@ -78,6 +78,20 @@ add_library(hunk_core STATIC
   src/cpp/CppRange.cpp
   src/cpp/CppSpot.cpp
   src/cpp/CppTune.cpp
+  src/rust/RustWord.cpp
+  src/rust/RustRaw.cpp
+  src/rust/RustScan.cpp
+  src/rust/RustItem.cpp
+  src/rust/RustImpl.cpp
+  src/rust/RustStep.cpp
+  src/rust/RustWalk.cpp
+  src/rust/RustParam.cpp
+  src/rust/RustBind.cpp
+  src/rust/RustName.cpp
+  src/rust/RustSpot.cpp
+  src/rust/RustMod.cpp
+  src/rust/RustUse.cpp
+  src/rust/RustTune.cpp
   src/ruby/RubyDef.cpp
   src/ruby/RubyScan.cpp
   src/ruby/RubySig.cpp
@@ -134,6 +148,7 @@ target_include_directories(hunk_core PUBLIC
   ${CMAKE_SOURCE_DIR}/src/syntax
   ${CMAKE_SOURCE_DIR}/src/lang
   ${CMAKE_SOURCE_DIR}/src/cpp
+  ${CMAKE_SOURCE_DIR}/src/rust
   ${CMAKE_SOURCE_DIR}/src/ruby
   ${CMAKE_SOURCE_DIR}/src/git
   ${CMAKE_SOURCE_DIR}/src/review
@@ -321,6 +336,7 @@ add_executable(hunk_test
   tests/ruby_hook.cpp
   tests/env_nav.cpp
   tests/cpp_nav.cpp
+  tests/rust_nav.cpp
   src/review/ReviewStore.cpp
   src/review/ReviewSync.cpp
   src/review/ReviewShift.cpp

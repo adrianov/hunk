@@ -149,11 +149,12 @@ int rubyViewTests();
 int rubyGroupTests();
 int envNavTests();
 int cppNavTests();
+int rustNavTests();
 int revertTests();
 
 int navTests()
 {
-    return envNavTests() + cppNavTests();
+    return envNavTests() + cppNavTests() + rustNavTests();
 }
 
 int main(int argc, char **argv)

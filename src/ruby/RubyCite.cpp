@@ -167,7 +167,7 @@ QString moreUse(const LangSpot &spot)
     return mine.owner;
 }
 
-LangDef lookupUse(const LangSpot &spot)
+LangDef rubyLookupUse(const LangSpot &spot)
 {
     if (const LangDef local = rubyLocalUse(spot); local.found())
         return local;

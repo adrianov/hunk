@@ -7,12 +7,13 @@ const LangTune *rubyLayer();
 const LangTune *tmplLayer();
 const LangTune *envLayer();
 const LangTune *cppLayer();
+const LangTune *rustLayer();
 
 namespace {
 
 const LangTune *const *layers()
 {
-    static const LangTune *list[] = {rubyLayer(), envLayer(), cppLayer(), nullptr};
+    static const LangTune *list[] = {rubyLayer(), envLayer(), cppLayer(), rustLayer(), nullptr};
     return list;
 }
 
@@ -21,7 +22,7 @@ const LangTune *const *layers()
 const char *const *langSkipDirs()
 {
     static const char *names[] = {"vendor", "tmp",        "node_modules", ".git",  "log",
-                                  "coverage", "storage", "public",        "build", "dist", nullptr};
+                                  "coverage", "storage", "public",        "build", "dist",  "target", nullptr};
     return names;
 }
 
