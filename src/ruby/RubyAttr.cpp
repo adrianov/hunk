@@ -58,7 +58,8 @@ void addSymbols(const QString &line, QStringList *names)
 
 bool lineContinues(const QString &line)
 {
-    return line.trimmed().endsWith(QLatin1Char(','));
+    const int hash = line.indexOf(QLatin1Char('#'));
+    return (hash < 0 ? line : line.left(hash)).trimmed().endsWith(QLatin1Char(','));
 }
 
 int attrHead(const QStringList &lines, int line)
@@ -130,7 +131,7 @@ bool rubyAttrReader(const QString &line, const QString &name)
 
 bool rubyAttrOn(const QStringList &lines, int line, const QString &name)
 {
-    if (name.isEmpty() || line < 1 || line > lines.size() || attrHead(lines, line) <= 0)
+    if (line < 1 || line > lines.size() || attrHead(lines, line) <= 0)
         return false;
     QStringList names;
     addSymbols(lines.at(line - 1), &names);

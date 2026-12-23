@@ -146,7 +146,7 @@ void putLocal(const QString &root)
                   "class Later\n  attr_reader :token\n\n  def peek\n    token\n  end\n\n"
                   "  def call\n    @token = 1\n  end\nend\n"
                   "class Hold\n  def initialize\n    @claim = 1\n    @token = 2\n  end\n  def call\n"
-                  "    claim.hold\n    token\n  end\n  attr_reader :token,\n              :claim\nend\n"));
+                  "    claim.hold\n    token\n  end\n  attr_reader :token, # note\n              :claim\nend\n"));
     CHECK(putFile(root, "order.rb",
                   "class Order\n  attr_reader :client_phone, :ticket_id\n  def buyer\n"
                   "    PhonyRails.normalize_number(client_phone, country_code: 'RU')\n  end\nend\n"));
