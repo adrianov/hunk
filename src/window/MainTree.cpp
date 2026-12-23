@@ -155,6 +155,6 @@ void MainWindow::selectTreeFile(int file)
             break;
         }
     }
-    m_navLock = false;
     m_md->track(file, m_doc, m_root);
+    m_navLock = false;
 }
