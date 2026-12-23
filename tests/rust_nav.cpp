@@ -127,6 +127,10 @@ bool seedRepo(const QString &root)
                    "    match kind {\n"
                    "        other => { let _ = other; }\n"
                    "    }\n"
+                   "}\n"
+                   "pub fn edge() {\n"
+                   "    let n = 1;\n"
+                   "(n);\n"
                    "}\n")
         && putFile(root, "src/kind.rs",
                    "pub enum Kind { Fast, Slow }\n"
@@ -250,6 +254,13 @@ void testLocalQuiet(const QString &root)
     CHECK(!hitAt(root, "src/player.rs", lines, "let n = unit.volume", "n").found());
 }
 
+void testNearStart(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/player.rs"));
+    const LangDef def = hitAt(root, "src/player.rs", lines, "(n);", "n");
+    CHECK(def.line == lineOf(lines, QLatin1String("let n = 1")));
+}
+
 void testParam(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/player.rs"));
@@ -348,6 +359,7 @@ void runRustNames(const QString &root)
     testSelf(root);
     testLocal(root);
     testLocalQuiet(root);
+    testNearStart(root);
     testParam(root);
     testAttrParam(root);
 }

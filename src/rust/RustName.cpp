@@ -75,5 +75,5 @@ bool rustDotted(const QString &code, int column, const QString &name)
         return false;
     if (code.at(at - 1) == QLatin1Char('.'))
         return true;
-    return rustScope(code, at - 2);
+    return at >= 2 && rustScope(code, at - 2);
 }

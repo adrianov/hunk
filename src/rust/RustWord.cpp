@@ -86,7 +86,7 @@ QString rustIdent(const QString &code, int *at)
 
 bool rustScope(const QString &code, int at)
 {
-    return at + 1 < code.size() && code.at(at) == QLatin1Char(':') && code.at(at + 1) == QLatin1Char(':');
+    return at >= 0 && at + 1 < code.size() && code.at(at) == QLatin1Char(':') && code.at(at + 1) == QLatin1Char(':');
 }
 
 void rustNoteBind(QList<RustBind> *binds, int line, int start)
