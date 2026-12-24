@@ -139,6 +139,9 @@ add_library(hunk_core STATIC
   src/ruby/RubyOwner.cpp
   src/ruby/RubyFactory.cpp
   src/ruby/RubyReceiver.cpp
+  src/ruby/RubyNew.cpp
+  src/ruby/RubyParen.cpp
+  src/ruby/RubyCall.cpp
   src/ruby/RubyBuilt.cpp
   src/ruby/RubyBody.cpp
   src/ruby/RubyUse.cpp

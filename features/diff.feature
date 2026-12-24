@@ -214,12 +214,24 @@ Feature: Diff view
     When I mark a file reviewed
     Then that file leaves the list and the diff
     And the next file in the list is selected
+    And no other files in the list are selected
     And when that file was the last one, the file before it is selected
     And the totals under the list no longer include it
     When that file changes
     Then it shows in the list and the diff again
     When I open a review comment on a hidden file
     Then that file is shown again
+
+  Scenario: Mark files reviewed from the list menu
+    Given a diff is on screen
+    When I open the context menu on a file in the file list
+    And I choose "Mark as Reviewed"
+    Then that file leaves the list and the diff
+    And the next file in the list is selected
+    When I select more than one file, with Shift or with Command on macOS and Control on Linux
+    And I open the context menu on one of those files
+    And I choose "Mark as Reviewed"
+    Then those files leave the list and the diff
 
   Scenario: Unhide reviewed files
     Given some files are marked reviewed
@@ -586,6 +598,8 @@ Feature: Diff view
     Given a diff of a Ruby file
     When I hover a call to a method
     Then a popup shows the file and line where that method is defined
+    And a call on an object built with new, including one whose arguments span lines, opens that method
+    And the same holds for &.call and for .call on the next line
     And a definition in this file is labeled "Same file" and the line
     And the popup shows the comment above it, its signature, and its whole body, using the free screen space and scrolling only when it still does not fit
     And that code is colored like the diff, and long lines wrap
@@ -593,6 +607,7 @@ Feature: Diff view
     And when I move the pointer off that name, the popup stays for a moment so I can reach it and scroll
     When I hover that method's definition
     Then a popup shows a call to that method
+    And that call is on the same class, not another call of that name in the same file
     And that call is in the application when one exists, not a spec
     And the popup does not show that method's own body, even when the diff line and the worktree line disagree
     And a multi-line .call( shows every argument through the closing parenthesis
