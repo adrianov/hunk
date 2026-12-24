@@ -105,7 +105,10 @@ QString fileReceiver(bool ruby, const QString &root, const QString &path, int li
 {
     if (!ruby)
         return cppReceiver(text, spans, column);
-    return ledReceiver(root, path, line, column, name, text, dotReceiver(text, spans, column));
+    QString receiver = dotReceiver(text, spans, column);
+    if (receiver.isEmpty())
+        receiver = rubyNewRecv(root, path, line, column, text);
+    return ledReceiver(root, path, line, column, name, text, receiver);
 }
 
 bool rubyOnDef(const QString &root, const QString &path, int line, const QString &text, const QString &name)

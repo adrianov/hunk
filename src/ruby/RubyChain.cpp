@@ -128,5 +128,7 @@ LangDef rubyChain(const QList<LangDef> &hits, const LangSpot &spot)
     const QString host = dot > 0 ? spot.receiver.left(dot) : QString();
     if (host.isEmpty() || !host.at(0).isUpper())
         return {};
+    if (spot.receiver.endsWith(QLatin1String(".new")))
+        return rubyBuiltCall(hits, spot);
     return chainPick(hits, spot, host);
 }

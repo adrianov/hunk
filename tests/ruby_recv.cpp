@@ -481,6 +481,62 @@ void testLateDef()
     CHECK(warmed([](const QString &root) { CHECK(putFile(root, "job.rb", "Stock.where(id: 1)\n  .zero_out\n")); }, lateDef));
 }
 
+void builtFiles(const QString &root)
+{
+    CHECK(putFile(root, "app/services/builder.rb",
+                  "class Builder\n  def self.call\n    0\n  end\n  def call\n    1\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/orders/builder.rb",
+                  "class Orders::Builder\n  def call\n    2\n  end\nend\n"));
+    CHECK(putFile(root, "build.rb",
+                  "Builder.new(\n  id: 1\n).call\nBuilder.new.call\nBuilder.new(id: 1).call\n"
+                  "Orders::Builder.new(\n  id: 1\n).call\n"
+                  "Builder.new(id: 1)&.call\n"
+                  "Builder.new(\n  id: 1\n)\n  .call\n"));
+}
+
+bool builtCall(const QString &root, int line, int column, const char *text)
+{
+    const QString receiver = rubyNewRecv(root, QStringLiteral("build.rb"), line, column, QLatin1String(text));
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QStringLiteral("build.rb");
+    spot.line = line;
+    spot.column = column;
+    spot.name = QStringLiteral("call");
+    spot.receiver = receiver;
+    const LangDef def = lookupDef(spot);
+    return receiver == QLatin1String("Builder.new") && def.signature.contains(QLatin1String("def call"))
+        && def.body.contains(QLatin1String("1"));
+}
+
+bool nestedCall(const QString &root)
+{
+    const QString receiver = rubyNewRecv(root, QStringLiteral("build.rb"), 8, 2, QStringLiteral(").call"));
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QStringLiteral("build.rb");
+    spot.name = QStringLiteral("call");
+    spot.receiver = receiver;
+    const LangDef def = lookupDef(spot);
+    return receiver == QLatin1String("Orders::Builder.new") && def.body.contains(QLatin1String("2"));
+}
+
+bool safeCall(const QString &root)
+{
+    return builtCall(root, 9, 20, "Builder.new(id: 1)&.call") && builtCall(root, 13, 3, "  .call");
+}
+
+bool builtHits(const QString &root)
+{
+    return builtCall(root, 3, 2, ").call") && builtCall(root, 4, 12, "Builder.new.call")
+        && builtCall(root, 5, 19, "Builder.new(id: 1).call") && nestedCall(root) && safeCall(root);
+}
+
+void testBuiltCall()
+{
+    CHECK(warmed(builtFiles, builtHits));
+}
+
 void testManySuper()
 {
     CHECK(warmed(manyFiles, manySuper));
@@ -493,6 +549,7 @@ int rubyRecvTests()
     testManySuper();
     testSeekBatch();
     testLateDef();
+    testBuiltCall();
     testBareColumn();
     testClassCall();
     testLocalCall();

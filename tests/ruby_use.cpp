@@ -53,6 +53,14 @@ void testCallUse(const QString &root)
               "Badges::AddPrice.call(\n    badges: badges,\n    discount: discount\n  )")));
 }
 
+void testOwnCall(const QString &root)
+{
+    const LangDef checkout = lookupUse(spotAt(root, "app/services/orders/checkout.rb", 2, "call"));
+    CHECK(checkout.path == QLatin1String("app/orders.rb") && checkout.line == 4);
+    const LangDef built = lookupUse(spotAt(root, "app/services/orders/builder.rb", 2, "call"));
+    CHECK(built.path == QLatin1String("app/orders.rb") && built.line == 3);
+}
+
 void testClassUse(const QString &root)
 {
     const LangSpot spot = spotAt(root, "lib/telemetry/metrics/counter.rb", 1, "Telemetry::Metrics::Counter");
@@ -98,6 +106,7 @@ void testMethodUse(const QString &root)
     CHECK(use.line == 2);
     CHECK(use.signature.contains(QLatin1String(".add")));
     testCallUse(root);
+    testOwnCall(root);
 }
 
 void testInitMore(const QString &root)
@@ -178,6 +187,10 @@ void putCall(const QString &root)
                   "    discount: discount\n"
                   "  )\n"
                   "end\n"));
+    CHECK(putFile(root, "app/services/orders/checkout.rb", "class Orders::Checkout\n  def call\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/orders/builder.rb", "class Orders::Builder\n  def call\n  end\nend\n"));
+    CHECK(putFile(root, "app/orders.rb",
+                  "Orders::Builder.new(\n  id: 1\n).call\nOrders::Checkout.call(\n  id: 1\n)\n"));
 }
 
 void putCounter(const QString &root)
