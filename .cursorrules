@@ -15,7 +15,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainAbout.cpp` — About dialog
 - `src/window/MainFilePane.cpp` — file list, name filter, content search, and the totals bar
 - `src/window/MainPathMenu.cpp` — copy relative paths, and show or hide every file in a folder
-- `src/window/MainBlame.cpp` — Show Git Blame / Hide Git Blame on a file; loads porcelain blame for both sides in the background
+- `src/window/MainBlame.cpp` — Show Git Blame / Hide Git Blame from the file list or the pane menu; loads porcelain blame for both sides in the background
 - `src/git/GitBlame.cpp` / `GitBlame.hpp` / `GitBlameLoad.cpp` — parse `git blame --porcelain` into per-line author, email, date, commit summary, and newest commit; load each side at that comparison's revision, including a new file git cannot blame
 - `src/git/GitTone.cpp` — blame color for each commit, different from every commit beside it
 - `src/window/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison
@@ -47,7 +47,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffSplit.cpp` — drag the border between panes
 - `src/diff/DiffSelect.cpp` — drag to select text
 - `src/diff/DiffDrag.cpp` — the file scrolls when that drag leaves the view
-- `src/diff/DiffCopy.cpp` — copy that selection from the pane menu or with Ctrl+C, Copy Diff, Find Selected Text in Files, and Revert Selection
+- `src/diff/DiffCopy.cpp` — copy that selection from the pane menu or with Ctrl+C, Copy Diff, Find Selected Text in Files, Revert Selection, and Show Git Blame
 - `src/diff/DiffMark.cpp` — word selection and the copied text
 - `src/diff/DiffAll.cpp` — Ctrl+A selects that pane's file
 - `src/diff/DiffMove.cpp` — arrow keys move and extend the selection
@@ -56,7 +56,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffHeader.cpp` — file header and labels
 - `src/diff/DiffPaint.cpp` — row paint
 - `src/diff/DiffSide.cpp` — one pane, word highlights, search highlights, selected text
-- `src/diff/DiffBlame.cpp` — git blame on both sides: gutter width, colors, date/author paint, and the author email on hover
+- `src/diff/DiffBlame.cpp` — git blame on both sides: gutter width, colors, date/author paint, the author email on hover, and the pane menu action
 - `src/diff/DiffSyntax.cpp` / `DiffSyntax.hpp` — paint syntax colors
 - `src/syntax/Syntax.hpp` / `SyntaxRule.hpp` / `SyntaxLang.cpp` / `SyntaxScan.cpp` / `SyntaxSide.cpp` / `SyntaxText.cpp` / `SyntaxRegex.cpp` / `SyntaxInterp.cpp` / `SyntaxWord.cpp` / `SyntaxMd.cpp` / `SyntaxEmph.cpp` / `SyntaxEnv.cpp` / `SyntaxCmake.cpp` / `SyntaxErb.cpp` / `SyntaxSlim.cpp` — language tokens; a `.env` / `env.*` key is a constant and its value a string, and an unknown path whose lines are KEY=value colors the same way; Ruby `#{...}` inside a string or a regex is colored as code; a Ruby or JavaScript regex is one string; ERB (`.erb`, `.app`) and Slim color Ruby in their tags and the same hover opens those names; a `.jbuilder` file colors as Ruby; a `.yml` or `.yaml` file colors as YAML; a `.cursorrules` file colors as markdown; a `CMakeLists.txt` or `.cmake` file colors commands, comments, strings, and `${}` variables; a `.feature` file colors Gherkin keywords, strings, comments, and tags
 - `src/lang/LangDef.hpp` / `LangDef.cpp` / `LangTune.hpp` / `LangTune.cpp` / `LangIndex.cpp` / `LangWalk.cpp` / `LangRev.cpp` / `EnvTune.cpp` / `CppNav.hpp` / `CppWord.cpp` / `CppFunc.cpp` / `CppVar.cpp` / `CppType.cpp` / `CppId.cpp` / `CppStep.cpp` / `CppWalk.cpp` / `CppBind.cpp` / `CppRange.cpp` / `CppSpot.cpp` / `CppTune.cpp` — shared hover lookup. One walk stores every queued name, dropped on Refresh or when a reload brings a changed diff. When the worktree has no definition, the previous revision supplies it. Both walks skip the same folders at any depth. Each language is a layer of names, exclusions, and ranking. A `.env` / `env.*` key opens the `ENV.fetch` or `ENV[]` line that reads it. In C++, a call opens that function, a type or enumerator opens its definition, and a local, parameter, or field opens its declaration. A call on a value opens a method only when that type is in the project

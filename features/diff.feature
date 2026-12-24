@@ -123,6 +123,11 @@ Feature: Diff view
     When I open the context menu on that file in the file list
     And I choose "Show Git Blame"
     Then both gutters show each line's date and author
+    When I open the context menu on that file in the file list
+    And I choose "Hide Git Blame"
+    And I open the pane menu on that file
+    And I choose "Show Git Blame"
+    Then both gutters show each line's date and author
     And a line from today says "Today"
     And a line from yesterday says "Yesterday"
     And lines from the same commit share one soft color
@@ -131,8 +136,9 @@ Feature: Diff view
     And other files keep the normal margin
     When I hover a blame line
     Then the tip shows the full date, author, email, and commit description
-    When I open the context menu on that file again
-    And I choose "Hide Git Blame"
+    When I open the pane menu on that file
+    Then "Hide Git Blame" is there
+    When I choose "Hide Git Blame"
     Then that blame gutter is gone
     When I choose "Show Git Blame" on that file again
     And that file leaves the diff
