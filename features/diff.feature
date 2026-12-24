@@ -270,6 +270,7 @@ Feature: Diff view
     When another program saves a tracked file
     Then the diff updates
     And the scroll position stays
+    And the window stays usable while the diff updates
 
   Scenario: A save of an ignored file leaves the diff still
     Given the merge request is on screen

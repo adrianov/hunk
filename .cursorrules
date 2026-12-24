@@ -59,6 +59,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffHeader.cpp` — file header and labels
 - `src/diff/DiffPaint.cpp` — row paint
 - `src/diff/DiffBits.cpp` — cached pane so a long file only draws the rows that scroll into view
+- `src/diff/DiffLay.cpp` — colors and lays out a loaded diff in slices so the window stays usable
 - `src/diff/DiffSide.cpp` — one pane, word highlights, search highlights, selected text
 - `src/diff/DiffBlame.cpp` — git blame on both sides: gutter width, colors, date/author paint, the author email on hover, and the pane menu action
 - `src/diff/DiffSyntax.cpp` / `DiffSyntax.hpp` — paint syntax colors
