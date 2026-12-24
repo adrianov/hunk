@@ -46,6 +46,8 @@ add_library(hunk_core STATIC
   src/diff/DiffRevert.cpp
   src/diff/DiffZip.cpp
   src/diff/DiffFold.cpp
+  src/diff/DiffBlock.cpp
+  src/diff/DiffHead.cpp
   src/syntax/SyntaxLang.cpp
   src/syntax/SyntaxScan.cpp
   src/syntax/SyntaxText.cpp

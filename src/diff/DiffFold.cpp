@@ -3,6 +3,8 @@
 
 #include "DiffFold.hpp"
 
+#include "DiffBlock.hpp"
+
 namespace {
 
 constexpr int kKeep = 3;
@@ -70,6 +72,7 @@ bool hasGap(const QList<DiffRow> &rows)
 QSet<int> shownRows(const QList<DiffRow> &rows)
 {
     QSet<int> shown;
+    pinBlocks(&shown, rows);
     if (!hasGap(rows))
         return shown;
     int index = 0;

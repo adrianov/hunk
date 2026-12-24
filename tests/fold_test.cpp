@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "DiffFold.hpp"
+#include "DiffParse.hpp"
 
 #include <QDebug>
 
@@ -92,6 +93,159 @@ void testFoldPlain()
     CHECK(foldSpans(rowsOf(QString(30, QLatin1Char('c'))), {}).isEmpty());
 }
 
+DiffRow textRow(RowKind kind, const QString &text, bool gap)
+{
+    DiffRow row;
+    row.kind = kind;
+    row.gap = gap;
+    row.leftNum = 1;
+    row.rightNum = 1;
+    row.leftText = text;
+    row.rightText = text;
+    return row;
+}
+
+QList<DiffRow> padRows(int count)
+{
+    QList<DiffRow> rows;
+    for (int i = 0; i < count; ++i)
+        rows.push_back(textRow(RowKind::Context, QStringLiteral("  pad %1").arg(i), true));
+    return rows;
+}
+
+bool hiddenRow(const QList<FoldSpan> &spans, int row)
+{
+    for (const FoldSpan &span : spans) {
+        if (row >= span.first && row <= span.last)
+            return true;
+    }
+    return false;
+}
+
+void checkOpen(const QList<FoldSpan> &spans, int from, int to)
+{
+    for (int row = from; row <= to; ++row)
+        CHECK(!hiddenRow(spans, row));
+}
+
+void addLines(QList<DiffRow> *rows, const QStringList &lines, const QString &change)
+{
+    for (const QString &line : lines) {
+        const bool hit = line == change;
+        rows->push_back(textRow(hit ? RowKind::Mod : RowKind::Context, line, !hit));
+    }
+}
+
+QList<DiffRow> blockFile(const QStringList &lines, const QString &change)
+{
+    QList<DiffRow> rows = padRows(20);
+    addLines(&rows, lines, change);
+    rows.append(padRows(20));
+    return rows;
+}
+
+void checkBlock(const QList<DiffRow> &rows, int from, int to)
+{
+    const QList<FoldSpan> spans = foldSpans(rows, {});
+    checkOpen(spans, from, to);
+    CHECK(hiddenRow(spans, 0));
+    CHECK(hiddenRow(spans, rows.size() - 1));
+}
+
+void testFoldTable()
+{
+    const QStringList lines = {QStringLiteral("  # voucher records"),
+                               QStringLiteral("  # kept with the table"),
+                               QString(),
+                               QStringLiteral("  create_table \"vouchers\" do |t|"),
+                               QStringLiteral("    t.string \"c0\""),
+                               QStringLiteral("    t.boolean \"ok\""),
+                               QStringLiteral("    t.string \"tail\""),
+                               QStringLiteral("  end")};
+    checkBlock(blockFile(lines, QStringLiteral("    t.boolean \"ok\"")), 20, 19 + lines.size());
+}
+
+void testFoldMethod()
+{
+    const QStringList lines = {QStringLiteral("# helper"),     QStringLiteral("def foo"),
+                               QStringLiteral("  a = 1"),      QStringLiteral("  if ready"),
+                               QStringLiteral("    b = 2"),    QStringLiteral("    c = 3"),
+                               QStringLiteral("    d = 4"),    QStringLiteral("  end"),
+                               QStringLiteral("  e = 5"),      QStringLiteral("end")};
+    checkBlock(blockFile(lines, QStringLiteral("    c = 3")), 20, 19 + lines.size());
+}
+
+void testFoldPlainChange()
+{
+    QList<DiffRow> rows = padRows(20);
+    rows.push_back(textRow(RowKind::Mod, QStringLiteral("VALUE = 2"), false));
+    rows.append(padRows(20));
+    const QList<FoldSpan> spans = foldSpans(rows, {});
+    CHECK(hiddenRow(spans, 0));
+    CHECK(!hiddenRow(spans, 20));
+}
+
+void addCols(QStringList *lines)
+{
+    for (int col = 0; col < 8; ++col)
+        *lines << QStringLiteral("    t.string \"c%1\"").arg(col);
+}
+
+void addTable(QStringList *lines, const QString &name)
+{
+    *lines << QStringLiteral("  create_table \"%1\", force: :cascade do |t|").arg(name);
+    addCols(lines);
+    *lines << QStringLiteral("  end") << QString();
+}
+
+void addTables(QStringList *lines, int from, int to)
+{
+    for (int table = from; table < to; ++table)
+        addTable(lines, QStringLiteral("t%1").arg(table));
+}
+
+void addVoucher(QStringList *lines, bool changed)
+{
+    *lines << QStringLiteral("  # voucher records");
+    *lines << QString();
+    *lines << QStringLiteral("  create_table \"vouchers\", force: :cascade do |t|");
+    addCols(lines);
+    *lines << (changed ? QStringLiteral("    t.boolean \"ok\", default: false")
+                       : QStringLiteral("    t.boolean \"ok\", default: true"));
+    *lines << QStringLiteral("  end") << QString();
+}
+
+QStringList schemaLines(bool changed)
+{
+    QStringList lines{QStringLiteral("ActiveRecord::Schema.define do")};
+    addTables(&lines, 0, 6);
+    addVoucher(&lines, changed);
+    addTables(&lines, 6, 10);
+    lines << QStringLiteral("end");
+    return lines;
+}
+
+QString schemaDiff(int line)
+{
+    return QStringLiteral("diff --git db/schema.rb db/schema.rb\n--- db/schema.rb\n+++ db/schema.rb\n"
+                          "@@ -%1,3 +%1,3 @@\n"
+                          "     t.string \"c7\"\n"
+                          "-    t.boolean \"ok\", default: true\n"
+                          "+    t.boolean \"ok\", default: false\n"
+                          "  end\n")
+        .arg(line);
+}
+
+void testFoldGapTable()
+{
+    const QStringList left = schemaLines(false);
+    const QStringList right = schemaLines(true);
+    FileDiff file = parseDiff(schemaDiff(left.indexOf(QStringLiteral("    t.boolean \"ok\", default: true")))).files.at(0);
+    fillGaps(&file, left, right);
+    const int comment = right.indexOf(QStringLiteral("  # voucher records"));
+    checkBlock(file.rows, comment, comment + 12);
+}
+
 } // namespace
 
 int foldTests()
@@ -102,5 +256,9 @@ int foldTests()
     testFoldEdge();
     testFoldOpen();
     testFoldPlain();
+    testFoldTable();
+    testFoldMethod();
+    testFoldPlainChange();
+    testFoldGapTable();
     return g_fails;
 }
