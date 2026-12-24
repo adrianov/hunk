@@ -100,6 +100,18 @@ void testConstDef()
           && def.comment.contains(QLatin1String("Card")));
 }
 
+void testIncludeConst()
+{
+    QTemporaryDir dir;
+    const QString root = dir.path();
+    CHECK(putFile(root, "status.rb", "module Status\n  DONE = 1\nend\n")
+          && putFile(root, "order.rb", "class Order\n  include Status\nend\n")
+          && putFile(root, "other.rb", "class Other\nend\n"));
+    warmLang(root);
+    CHECK(lookupName(root, "use.rb", "Order::DONE").line == 2
+          && !lookupName(root, "use.rb", "Other::DONE").found());
+}
+
 bool userModel(const QString &root)
 {
     const LangDef model = lookupName(root, "app/services/user/save_promocode_usage_history.rb", "User");
@@ -317,6 +329,7 @@ int rubyNameTests()
     testRubyType();
     testAssign();
     testConstDef();
+    testIncludeConst();
     testConstArray();
     testModel();
     testNestedClass();

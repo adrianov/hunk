@@ -165,7 +165,9 @@ LangDef rubyGroupChoose(const QList<LangDef> &hits, const LangSpot &spot)
 {
     if (rubyDeclared(spot))
         return {};
-    return rubyChoose(codeHits(hits), spot);
+    const QList<LangDef> code = codeHits(hits);
+    const LangDef def = rubyChoose(code, spot);
+    return def.found() || !code.isEmpty() ? def : rubyMixedConst(spot);
 }
 
 void rubyGroupNote(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out)

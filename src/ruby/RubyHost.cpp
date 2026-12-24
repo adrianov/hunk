@@ -3,6 +3,8 @@
 
 #include "RubyDetail.hpp"
 
+#include "LangTune.hpp"
+
 #include <QMutex>
 
 namespace {
@@ -126,4 +128,22 @@ QStringList rubyMixed(const QString &tail)
         }
     }
     return mods;
+}
+
+// Class::CONST when CONST is assigned on a module that class includes.
+LangDef rubyMixedConst(const LangSpot &spot)
+{
+    const int cut = spot.name.lastIndexOf(QLatin1String("::"));
+    if (cut < 1)
+        return {};
+    const QString host = spot.name.left(cut);
+    const QString konst = spot.name.mid(cut + 2);
+    langEnsure(spot.root, host);
+    QList<LangDef> hits;
+    for (const QString &mod : rubyMixed(host)) {
+        const QString key = mod + QStringLiteral("::") + konst;
+        langEnsure(spot.root, key);
+        hits += langHits(spot.root, key, Lang::Ruby);
+    }
+    return langPick(hits, spot.path);
 }

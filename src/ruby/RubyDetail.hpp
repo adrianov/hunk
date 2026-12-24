@@ -165,6 +165,8 @@ LangDef schemaFind(const QString &root, const QString &receiver, const QString &
 bool rubyMixin(const QString &line, QString *name);
 bool rubyCallMix(const QString &line, QString *module, QString *host);
 QStringList rubyMixed(const QString &tail);
+// Class::CONST from a module that class includes, or empty.
+LangDef rubyMixedConst(const LangSpot &spot);
 void rubyAddHost(const QString &module, const QString &host);
 void rubyResetMix();
 QStringList rubyHosts(const QString &module);
