@@ -12,7 +12,6 @@
 #include "Syntax.hpp"
 
 #include <QCheckBox>
-#include <QComboBox>
 
 void MainWindow::showReverted(int file)
 {
@@ -52,12 +51,11 @@ void MainWindow::dropReverted(int file)
     applySeen(&m_doc, m_seen);
     m_store->sync(m_doc, m_cleanup->isChecked());
     rebuildTree();
+    m_diff->dropFile(file);
     if (m_doc.files.isEmpty())
         m_diff->setMessage(QStringLiteral("No changes."));
-    else {
-        m_diff->dropFile(file);
+    else
         m_diff->setSkipped(hiddenIndexes(m_doc, m_hidden));
-    }
     m_md->dropShown(file);
     pushNoteKeys();
     keepApplied();
@@ -66,13 +64,12 @@ void MainWindow::dropReverted(int file)
 
 void MainWindow::keepApplied()
 {
-    const GitResult now =
-        loadShown(m_root, static_cast<DiffMode>(m_mode->currentIndex()), m_appliedBase, m_appliedHead);
-    if (now.error.isEmpty() && !now.stamp.isEmpty()) {
-        m_appliedStamp = now.stamp;
-        m_appliedDiff = now.diffText;
-    }
     refreshLang(m_leftRev);
     refreshBlame();
     m_md->reload(m_doc, m_root);
+    if (m_smoke || !m_seenLoad)
+        return;
+    m_appliedStamp.clear();
+    m_stampLoad = true;
+    askLoad(true, true);
 }

@@ -73,6 +73,8 @@ void MainWindow::askLoad(bool keepScroll, bool quiet)
         return;
     m_scrollKeep = keepScroll ? m_diff->scrollTop() : 0;
     m_quiet = quiet;
+    m_stampOnly = m_stampLoad;
+    m_stampLoad = false;
     if (!quiet) {
         tintRepoLabel();
         m_repoLabel->setText(QStringLiteral("Loading…"));

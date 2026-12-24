@@ -151,11 +151,27 @@ void MainWindow::applyWatch(const GitResult &result)
     armDisk(result.ignored);
 }
 
-void MainWindow::onReady(const GitResult &result)
+bool MainWindow::takeStamp(const GitResult &result)
 {
     m_loading = false;
     if (!result.root.isEmpty())
         m_seenLoad = true;
+    if (!m_stampOnly)
+        return false;
+    m_stampOnly = false;
+    if (result.error.isEmpty() && !result.stamp.isEmpty()) {
+        m_appliedStamp = result.stamp;
+        m_appliedDiff = result.diffText;
+    }
+    applyWatch(result);
+    finishWatch();
+    return true;
+}
+
+void MainWindow::onReady(const GitResult &result)
+{
+    if (takeStamp(result))
+        return;
     if (result.unchanged) {
         applyWatch(result);
         finishWatch();

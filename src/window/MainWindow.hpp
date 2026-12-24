@@ -118,6 +118,7 @@ private:
     void rememberRecent(const QString &root);
     void openRecent();
     void onReady(const GitResult &result);
+    bool takeStamp(const GitResult &result);
     void applyPicked(int mode);
     int loadMode(bool pick) const;
     bool sameDiff(const GitResult &result) const;
@@ -278,6 +279,8 @@ private:
     int m_gapLeft = 0;
     int m_scrollKeep = 0;
     bool m_loading = false;
+    bool m_stampLoad = false;
+    bool m_stampOnly = false;
     bool m_quiet = false;
     bool m_seenLoad = false;
     bool m_watchAgain = false;

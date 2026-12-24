@@ -127,6 +127,14 @@ quint64 rowKey(const DiffRow &row)
     return (quint64(1) << 32) | quint32(row.rightNum);
 }
 
+void shiftFile(int *index, int dropped)
+{
+    if (*index == dropped)
+        *index = -1;
+    else if (*index > dropped)
+        --*index;
+}
+
 } // namespace
 
 void DiffCanvas::keepFileOpen(int file, const FileDiff &next)
@@ -163,6 +171,18 @@ void DiffCanvas::dropFile(int file)
     m_doc.files.removeAt(file);
     m_open.removeAt(file);
     m_wrapW.removeAt(file);
+    shiftFile(&m_barFile, file);
+    shiftFile(&m_selFile, file);
+    if (m_selFile < 0)
+        m_selRow = -1;
+    if (m_hoverFile == file) {
+        m_hoverFile = -1;
+        m_hoverRow = -1;
+    } else {
+        shiftFile(&m_hoverFile, file);
+    }
+    shiftFile(&m_checkFile, file);
+    shiftFile(&m_lastFile, file);
     clearMark();
     rebuild();
     publishLayout();

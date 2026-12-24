@@ -163,11 +163,6 @@ GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRe
 
 } // namespace
 
-GitResult loadShown(const QString &root, DiffMode mode, const QString &baseRef, const QString &headRef)
-{
-    return loadGit(root, mode, baseRef, headRef, QString(), false, false, true, false);
-}
-
 GitRepo::GitRepo(QObject *parent)
     : QObject(parent)
 {
