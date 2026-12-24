@@ -6,15 +6,6 @@
 #include <QMouseEvent>
 #include <QScrollBar>
 
-const DiffCanvas::Band *DiffCanvas::bandAt(int y) const
-{
-    for (const Band &band : m_bands) {
-        if (y >= band.y && y < band.y + band.h)
-            return &band;
-    }
-    return nullptr;
-}
-
 bool DiffCanvas::inGutter(const FileDiff &file, int x, bool *oldSide) const
 {
     bool left = false;
@@ -64,7 +55,7 @@ void DiffCanvas::pressAt(QMouseEvent *mouse, int x, int y)
         chooseDef(x, y);
         return;
     }
-    const Band *band = bandAt(y);
+    const Band *band = paneBand(x, y);
     if (!band || openFold(band, x) || grabSplit(band, x) || band->kind != Band::Row)
         return;
     pressRow(*band, x, y, mouse);
@@ -127,7 +118,7 @@ void DiffCanvas::trackHover(QMouseEvent *mouse, int x, int y)
         stopDef();
         return;
     }
-    const Band *band = bandAt(y);
+    const Band *band = paneBand(x, y);
     hoverRow(band);
     hoverCursor(band, x);
     hoverDef(x, y);

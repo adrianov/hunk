@@ -39,7 +39,7 @@ void DiffCanvas::placeCursor()
     if (!viewport()->rect().contains(local))
         return;
     const int y = local.y() + verticalScrollBar()->value();
-    hoverCursor(bandAt(y), local.x());
+    hoverCursor(paneBand(local.x(), y), local.x());
     followHand();
 }
 

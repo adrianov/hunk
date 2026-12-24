@@ -137,7 +137,7 @@ void DiffCanvas::stepDoc(bool end)
 const DiffCanvas::Band *DiffCanvas::caretBand() const
 {
     for (const Band &band : m_bands) {
-        if (band.kind == Band::Row && band.file == m_caret.file && band.row == m_caret.row)
+        if (band.kind == Band::Row && bandHere(band, m_caret.file, m_caret.row, m_caret.old))
             return &band;
     }
     return nullptr;

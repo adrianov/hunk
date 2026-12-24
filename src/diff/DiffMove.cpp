@@ -100,11 +100,20 @@ bool DiffCanvas::rowShown(int file, int row) const
     int bottom = 0;
     viewEdge(&top, &bottom);
     for (const Band &band : m_bands) {
-        if (band.kind != Band::Row || band.file != file || band.row != row)
+        if (band.kind != Band::Row || !bandHere(band, file, row, m_selOld))
             continue;
         return band.y + band.h > top && band.y < bottom;
     }
     return false;
+}
+
+bool DiffCanvas::shownBand(const Band &band, int file, bool old, int top, int bottom) const
+{
+    if (band.kind != Band::Row || band.file != file)
+        return false;
+    if (band.y + band.h <= top || band.y >= bottom)
+        return false;
+    return !band.split || band.old == old;
 }
 
 int DiffCanvas::shownRow(int file, bool old, int first, int last) const
@@ -113,11 +122,7 @@ int DiffCanvas::shownRow(int file, bool old, int first, int last) const
     int bottom = 0;
     viewEdge(&top, &bottom);
     for (const Band &band : m_bands) {
-        if (band.y >= bottom)
-            break;
-        if (band.kind != Band::Row || band.file != file || band.y + band.h <= top)
-            continue;
-        if (band.row < first || band.row > last)
+        if (!shownBand(band, file, old, top, bottom) || band.row < first || band.row > last)
             continue;
         const DiffRow &line = m_doc.files.at(file).rows.at(band.row);
         if ((old ? line.leftNum : line.rightNum) > 0)

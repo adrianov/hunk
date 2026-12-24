@@ -92,7 +92,7 @@ DiffCanvas::TextMark DiffCanvas::codeAt(TextMark mark, const DiffRow &row, int l
 DiffCanvas::TextMark DiffCanvas::textAt(int x, int y) const
 {
     TextMark mark;
-    const Band *band = bandAt(y);
+    const Band *band = paneBand(x, y);
     if (!band || band->kind != Band::Row)
         return mark;
     const FileDiff &file = m_doc.files.at(band->file);

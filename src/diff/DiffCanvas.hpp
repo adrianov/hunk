@@ -37,6 +37,8 @@ public:
     void setRoot(const QString &root);
     void setRevs(const QString &left, const QString &right);
     void setRevertOn(bool on);
+    void setWritten(const QStringList &paths);
+    QStringList writtenPaths() const;
     void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
     void setFile(int file, const FileDiff &next);
     void dropFile(int file);
@@ -68,6 +70,7 @@ signals:
     void revertRequested(int file, const QList<RevertPick> &picks);
     void searchRequested(const QString &text);
     void blameRequested(const QString &path);
+    void writtenChanged(const QStringList &paths);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -78,13 +81,15 @@ protected:
 
 private:
     struct Band {
-        enum Kind { Header, Labels, Row, Note, Fold };
+        enum Kind { Header, Labels, Row, Note, Fold, Pad };
         Kind kind = Row;
         int file = -1;
         int row = -1;
         int y = 0;
         int h = 0;
         int end = -1;
+        bool split = false;
+        bool old = false;
     };
 
     struct TextMark {
@@ -117,7 +122,11 @@ private:
     bool paintLoaded(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     int picIndex(const QString &key) const;
     void takePic(const QString &key, const PicSides &pics);
+    void addPairBands(int fileIndex, bool single, int *y);
     void addRowBands(int fileIndex, int *y);
+    void addLooseBands(int fileIndex, int *y);
+    void addLooseSide(int fileIndex, bool old, int *y);
+    void addLoosePad(int fileIndex, bool old, int from, int end);
     void addFoldBand(int fileIndex, const FoldSpan &span, int *y);
     void addCodeBand(int fileIndex, int rowIndex, bool single, int *y);
     QSet<int> pinnedRows(int fileIndex) const;
@@ -127,6 +136,7 @@ private:
     void ensureRow(int fileIndex, int rowIndex, bool single);
     void wrapRow(DiffRow *row, bool single, const QString &path);
     int rowHeight(const DiffRow &row, bool single) const;
+    int sideHigh(const DiffRow &row, bool old) const;
     void updateScroll();
     void updateVertical(int viewH);
     void paintContents();
@@ -138,10 +148,13 @@ private:
     void paintLabels(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintRow(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
+    void paintLoose(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
+    void paintPad(QPainter &painter, const Band &band, int viewW);
     void paintFold(QPainter &painter, const Band &band, int viewW);
     void paintSingle(QPainter &painter, const Band &band, const FileDiff &file, const DiffRow &row, int viewW);
     void paintPair(QPainter &painter, const Band &band, const FileDiff &file, const DiffRow &row, int viewW);
     void paintSelection(QPainter &painter, const Band &band, int viewW);
+    void paneRect(const Band &band, int viewW, int *x, int *w) const;
     void paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle style, RowHeat heat, const QString &text,
                       int number, const QList<Piece> &pieces, bool note, int top, int height, int file, int row,
                       bool oldSide, const QString &path);
@@ -209,6 +222,7 @@ private:
     void stopDef();
     bool overDef() const;
     DefPopup *ensurePopup();
+    void foldHit(const Band &band, int x, int *first, int *last) const;
     bool openFold(const Band *band, int x);
     void setHover(int file, int row);
     void onPress(QMouseEvent *mouse);
@@ -255,6 +269,7 @@ private:
     bool placeCaret();
     void viewEdge(int *top, int *bottom) const;
     bool rowShown(int file, int row) const;
+    bool shownBand(const Band &band, int file, bool old, int top, int bottom) const;
     int shownRow(int file, bool old, int first, int last) const;
     int caretRow(int file, bool old, int first, int last) const;
     void seedCaret(int file, bool old, int row);
@@ -287,11 +302,17 @@ private:
     QAction *addTextSearch(QMenu *menu, QString *query);
     QString menuPath(const QPoint &global) const;
     QAction *addBlameAction(QMenu *menu, const QString &path);
+    QAction *addAlignAction(QMenu *menu, const QString &path);
+    bool takeAlign(const QAction *picked, QAction *align, const QString &path);
+    void toggleWritten(const QString &path);
+    bool fileWritten(int fileIndex) const;
     void takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *find, const QString &query,
                   QAction *revert, int file, const QList<RevertPick> &picks);
     void runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global);
     void clearHover();
     const Band *bandAt(int y) const;
+    const Band *paneBand(int x, int y) const;
+    bool bandHere(const Band &band, int file, int row, bool old) const;
     bool inGutter(const FileDiff &file, int x, bool *oldSide) const;
     int pointFile() const;
     void emitVisibleFile();
@@ -306,6 +327,7 @@ private:
     QHash<QString, PicSides> m_picBy;
     QSet<QString> m_picWait;
     bool m_revertOn = false;
+    QSet<QString> m_written;
     QString m_leftLabel;
     QString m_rightLabel;
     QString m_message;

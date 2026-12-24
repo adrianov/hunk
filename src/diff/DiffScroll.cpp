@@ -24,7 +24,7 @@ void DiffCanvas::showRow(int file, int row, bool oldSide)
     m_selOld = oldSide;
     revealRow(file, row);
     for (const Band &band : m_bands) {
-        if (band.file == file && band.kind == Band::Row && band.row == row) {
+        if (band.kind == Band::Row && bandHere(band, file, row, oldSide)) {
             verticalScrollBar()->setValue(qMax(0, band.y - (barHeads(file) ? 8 : m_headerH + 8)));
             break;
         }

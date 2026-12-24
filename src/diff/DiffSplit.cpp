@@ -42,7 +42,7 @@ int DiffCanvas::pairSplit(int viewW) const
 
 bool DiffCanvas::onSplit(const Band *band, int x) const
 {
-    if (!band || (band->kind != Band::Labels && band->kind != Band::Row))
+    if (!band || (band->kind != Band::Labels && band->kind != Band::Row && band->kind != Band::Pad))
         return false;
     if (m_doc.files.at(band->file).singlePane())
         return false;
@@ -83,9 +83,10 @@ void DiffCanvas::moveSplit(int x)
 
 void DiffCanvas::hoverMouse(QMouseEvent *mouse)
 {
-    const Band *band = bandAt(int(mouse->position().y()) + verticalScrollBar()->value());
+    const int x = int(mouse->position().x());
+    const Band *band = paneBand(x, int(mouse->position().y()) + verticalScrollBar()->value());
     hoverRow(band);
-    hoverCursor(band, int(mouse->position().x()));
+    hoverCursor(band, x);
 }
 
 void DiffCanvas::commitSplit()

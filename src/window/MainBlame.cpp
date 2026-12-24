@@ -8,6 +8,7 @@
 
 #include <QFutureWatcher>
 #include <QMenu>
+#include <QSettings>
 #include <QTreeWidget>
 #include <QtConcurrent>
 
@@ -55,6 +56,19 @@ void MainWindow::takeBlame(QAction *action)
     if (!action || !m_diff)
         return;
     toggleBlame(action->data().toString());
+}
+
+void MainWindow::keepWritten(const QStringList &paths)
+{
+    if (!m_smoke)
+        QSettings().setValue(QStringLiteral("writtenFiles"), paths);
+}
+
+void MainWindow::wireAlign()
+{
+    connect(m_diff, &DiffCanvas::writtenChanged, this, &MainWindow::keepWritten);
+    if (!m_smoke)
+        m_diff->setWritten(QSettings().value(QStringLiteral("writtenFiles")).toStringList());
 }
 
 void MainWindow::toggleBlame(const QString &path)

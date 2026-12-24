@@ -208,6 +208,8 @@ private:
     QAction *blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path);
     void takeBlame(QAction *action);
     void toggleBlame(const QString &path);
+    void keepWritten(const QStringList &paths);
+    void wireAlign();
     void applyBlame(const QString &path, int token, const BlameSides &blame);
     void armBlame(const QString &path);
     void startBlame(const QString &path, const FileDiff &file);

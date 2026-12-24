@@ -66,21 +66,27 @@ void DiffCanvas::paintSelection(QPainter &painter, const Band &band, int viewW)
     const bool hovered = band.file == m_hoverFile && band.row == m_hoverRow;
     if (!selected && !hovered)
         return;
+    int x = 0;
+    int width = viewW;
+    paneRect(band, viewW, &x, &width);
     QColor hover = kText;
     hover.setAlpha(48);
     painter.setPen(selected ? kAccent : hover);
     painter.setBrush(Qt::NoBrush);
-    painter.drawRect(0, band.y, viewW - 1, band.h - 1);
+    painter.drawRect(x, band.y, width - 1, band.h - 1);
 }
 
 void DiffCanvas::paintRow(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
 {
     const DiffRow &row = file.rows.at(band.row);
-    if (file.singlePane())
+    if (band.split)
+        paintLoose(painter, band, file, viewW);
+    else if (file.singlePane())
         paintSingle(painter, band, file, row, viewW);
     else
         paintPair(painter, band, file, row, viewW);
-    paintSelection(painter, band, viewW);
+    if (!band.split)
+        paintSelection(painter, band, viewW);
 }
 
 void DiffCanvas::paintBand(QPainter &painter, const Band &band)
@@ -95,6 +101,8 @@ void DiffCanvas::paintBand(QPainter &painter, const Band &band)
         paintNoteBand(painter, band, file, viewW);
     else if (band.kind == Band::Fold)
         paintFold(painter, band, viewW);
+    else if (band.kind == Band::Pad)
+        paintPad(painter, band, viewW);
     else
         paintRow(painter, band, file, viewW);
 }

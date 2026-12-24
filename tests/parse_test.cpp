@@ -140,6 +140,7 @@ DiffDoc sampleDoc()
 }
 
 int foldTests();
+int looseTests();
 int gapTests();
 int fileTests();
 int reviewTests();
@@ -157,13 +158,16 @@ int navTests()
     return envNavTests() + cppNavTests() + rustNavTests();
 }
 
+int diffTests()
+{
+    return fileTests() + foldTests() + looseTests() + gapTests();
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
     testParse();
-    g_fails += fileTests();
-    g_fails += foldTests();
-    g_fails += gapTests();
+    g_fails += diffTests();
     g_fails += reviewTests();
     g_fails += shiftTests();
     g_fails += rubyAndPriorTests();
