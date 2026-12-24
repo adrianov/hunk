@@ -102,6 +102,16 @@ void DiffCanvas::setDoc(const DiffDoc &doc, const QString &leftLabel, const QStr
     rebuild();
 }
 
+void DiffCanvas::setFile(int file, const FileDiff &next)
+{
+    if (file < 0 || file >= m_doc.files.size())
+        return;
+    m_doc.files[file] = next;
+    m_wrapW[file] = -1;
+    relayoutFile(file);
+    publishLayout();
+}
+
 void DiffCanvas::setSearch(const QString &text)
 {
     if (text == m_search)

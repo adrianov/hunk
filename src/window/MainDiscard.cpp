@@ -6,7 +6,11 @@
 #include "DiffCanvas.hpp"
 #include "GitDetail.hpp"
 #include "GitRepo.hpp"
+#include "MainSeen.hpp"
+#include "ReviewStore.hpp"
+#include "Syntax.hpp"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QMessageBox>
 #include <QMenu>
@@ -130,7 +134,39 @@ void MainWindow::revertSelection(int file, const QList<RevertPick> &picks)
         statusBar()->showMessage(error);
         return;
     }
-    reload(true);
+    showReverted(file);
+}
+
+bool MainWindow::takeReverted(int file, FileDiff *next)
+{
+    QString error;
+    return loadReverted(m_root, m_leftRev, m_rightRev, m_doc.files.at(file), next, &error) && !next->rows.isEmpty();
+}
+
+void MainWindow::paintReverted(int file, FileDiff next)
+{
+    next.opened = m_doc.files.at(file).opened;
+    DiffDoc one;
+    one.files.append(next);
+    highlightDoc(&one);
+    m_doc.files[file] = one.files.constFirst();
+    applySeen(&m_doc, m_seen);
+    m_diff->setFile(file, m_doc.files.at(file));
+    m_store->sync(m_doc, m_cleanup->isChecked());
+    rebuildTree();
+    pushNoteKeys();
+    updateStatus();
+}
+
+void MainWindow::showReverted(int file)
+{
+    FileDiff next;
+    if (takeReverted(file, &next)) {
+        paintReverted(file, next);
+        return;
+    }
+    m_appliedStamp.clear();
+    reloadQuiet();
 }
 
 void MainWindow::discardFiles(const QStringList &paths)

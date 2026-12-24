@@ -387,11 +387,21 @@ void checkMixedEnds(const QString &root)
     CHECK(diskText(root) == QStringLiteral("keep\r\nold\n"));
 }
 
+void checkLoadReverted(const QString &root)
+{
+    checkWorktreeRevert(root);
+    FileDiff next;
+    QString error;
+    CHECK(loadReverted(root, QStringLiteral("HEAD"), QString(), textFile(dirtyRows()), &next, &error));
+    CHECK(next.adds == 1 && next.dels == 0 && !next.rows.isEmpty());
+}
+
 void checkRevertRepos(const QString &path)
 {
     checkWorktreeRevert(childPath(path, "revert"));
     checkStagedRevert(childPath(path, "revert"));
     checkMixedEnds(childPath(path, "mixed"));
+    checkLoadReverted(childPath(path, "reload"));
 }
 
 void runRepos(const QString &path)

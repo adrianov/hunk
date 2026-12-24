@@ -38,6 +38,7 @@ public:
     void setRevs(const QString &left, const QString &right);
     void setRevertOn(bool on);
     void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
+    void setFile(int file, const FileDiff &next);
     void setSkipped(const QSet<int> &files);
     void setNoteKeys(const QSet<QString> &keys);
     void setSearch(const QString &text);

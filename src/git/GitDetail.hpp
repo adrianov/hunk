@@ -40,6 +40,9 @@ bool discardPaths(const QString &root, const QString &source, const QStringList 
 // Put `picks` on the right side back to the left. `rightRev` empty is the worktree; ":" is the index.
 bool revertFile(const QString &root, const QString &leftRev, const QString &rightRev, const FileDiff &file,
                 const QList<RevertPick> &picks, QString *error);
+// Rebuild one file after a revert. Empty rows means that file now matches the left side.
+bool loadReverted(const QString &root, const QString &leftRev, const QString &rightRev, const FileDiff &prior,
+                  FileDiff *out, QString *error);
 // Revision for Discard Changes, or empty when that action does not apply.
 QString discardSource(DiffMode mode, bool worktree, const QString &leftRev);
 bool fillMerge(GitResult &result, QStringList *args);

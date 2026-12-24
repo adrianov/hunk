@@ -240,6 +240,7 @@ add_executable(hunk
   src/git/GitDiscard.cpp
   src/git/GitText.cpp
   src/git/GitRevert.cpp
+  src/git/GitReload.cpp
   src/git/GitDrift.cpp
   src/git/GitRef.cpp
   src/git/GitRange.cpp
@@ -358,7 +359,8 @@ add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitB
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_day tests/day_test.cpp src/git/GitCmd.cpp src/git/GitToday.cpp src/git/GitDiscard.cpp src/git/GitText.cpp
-  src/git/GitRevert.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
+  src/git/GitRevert.cpp
+  src/git/GitReload.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_link_libraries(hunk_day PRIVATE hunk_core Qt6::Core)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
