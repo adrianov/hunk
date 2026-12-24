@@ -3,6 +3,7 @@
 
 #include "DiffBlock.hpp"
 
+#include "DiffFold.hpp"
 #include "DiffHead.hpp"
 
 namespace {
@@ -11,7 +12,22 @@ struct OpenBlock {
     int row = -1;
     int indent = 0;
     bool control = false;
+    bool call = false;
 };
+
+bool namedHead(const QString &text)
+{
+    return text.startsWith(QLatin1String("def ")) || text.startsWith(QLatin1String("class "))
+        || text.startsWith(QLatin1String("module "));
+}
+
+bool callHead(const QList<DiffRow> &rows, int at)
+{
+    const QString text = trimText(rows, at);
+    if (namedHead(text) || text.endsWith(QLatin1Char('{')) || text.contains(QLatin1String(" do")))
+        return false;
+    return opensBlock(rows, at);
+}
 
 bool skipLine(const QList<DiffRow> &rows, int at)
 {
@@ -20,10 +36,19 @@ bool skipLine(const QList<DiffRow> &rows, int at)
 
 int pickHead(const QList<OpenBlock> &stack)
 {
+    int call = -1;
     for (int i = stack.size() - 1; i >= 0; --i) {
-        if (!stack.at(i).control)
-            return stack.at(i).row;
+        if (stack.at(i).control)
+            continue;
+        if (stack.at(i).call) {
+            if (call < 0)
+                call = stack.at(i).row;
+            continue;
+        }
+        return stack.at(i).row;
     }
+    if (call >= 0)
+        return call;
     return stack.isEmpty() ? -1 : stack.last().row;
 }
 
@@ -66,7 +91,7 @@ QList<int> blockHeads(const QList<DiffRow> &rows)
         }
         popIndent(&stack, indent);
         if (opensBlock(rows, at))
-            stack.append(OpenBlock{at, indent, controlHead(rows, at)});
+            stack.append(OpenBlock{at, indent, controlHead(rows, at), callHead(rows, at)});
         heads[at] = pickHead(stack);
     }
     return heads;
@@ -116,11 +141,32 @@ QSet<int> changedHeads(const QList<DiffRow> &rows, const QList<int> &heads)
     return used;
 }
 
+int contextCount(const QList<DiffRow> &rows, int from, int to)
+{
+    int count = 0;
+    for (int row = from; row <= to; ++row) {
+        if (rows.at(row).kind == RowKind::Context)
+            ++count;
+    }
+    return count;
+}
+
+bool keepBlock(const QList<DiffRow> &rows, int head, int from, int to)
+{
+    if (trimText(rows, head).startsWith(QLatin1String("def ")))
+        return true;
+    return contextCount(rows, from, to) <= kFoldWide;
+}
+
 } // namespace
 
 void pinBlocks(QSet<int> *shown, const QList<DiffRow> &rows)
 {
     const QList<int> heads = blockHeads(rows);
-    for (int head : changedHeads(rows, heads))
-        pinRange(shown, rows, commentHead(rows, head), blockTail(rows, head));
+    for (int head : changedHeads(rows, heads)) {
+        const int from = commentHead(rows, head);
+        const int to = blockTail(rows, head);
+        if (keepBlock(rows, head, from, to))
+            pinRange(shown, rows, from, to);
+    }
 }

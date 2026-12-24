@@ -175,6 +175,18 @@ void testFoldMethod()
     checkBlock(blockFile(lines, QStringLiteral("    c = 3")), 20, 19 + lines.size());
 }
 
+void testFoldCall()
+{
+    const QStringList lines = {QStringLiteral("def foo"),
+                               QStringLiteral("  result = bar.call("),
+                               QStringLiteral("    name: name,"),
+                               QStringLiteral("    count: count"),
+                               QStringLiteral("  )"),
+                               QStringLiteral("  result"),
+                               QStringLiteral("end")};
+    checkBlock(blockFile(lines, QStringLiteral("    count: count")), 20, 19 + lines.size());
+}
+
 void testFoldPlainChange()
 {
     QList<DiffRow> rows = padRows(20);
@@ -236,6 +248,41 @@ QString schemaDiff(int line)
         .arg(line);
 }
 
+void addWideTables(QStringList *lines)
+{
+    for (int table = 0; table < 30; ++table)
+        addTable(lines, QStringLiteral("t%1").arg(table));
+}
+
+QList<DiffRow> wideRows(const QStringList &left, const QStringList &right)
+{
+    QList<DiffRow> rows;
+    for (int i = 0; i < left.size(); ++i) {
+        DiffRow row = textRow(left.at(i) == right.at(i) ? RowKind::Context : RowKind::Mod, right.at(i), false);
+        row.leftText = left.at(i);
+        rows.push_back(row);
+    }
+    return rows;
+}
+
+void checkWideFold(const QList<DiffRow> &rows, const QStringList &lines, int change)
+{
+    const QList<FoldSpan> spans = foldSpans(rows, {});
+    CHECK(hiddenRow(spans, lines.indexOf(QStringLiteral("  create_table \"t2\", force: :cascade do |t|"))));
+    checkOpen(spans, change - 2, change + 2);
+}
+
+void testFoldWideFile()
+{
+    QStringList left{QStringLiteral("Schema.define do")};
+    addWideTables(&left);
+    left << QStringLiteral("end");
+    QStringList right = left;
+    const int change = right.indexOf(QStringLiteral("  create_table \"t20\", force: :cascade do |t|")) + 2;
+    right[change] = QStringLiteral("    t.string \"changed\"");
+    checkWideFold(wideRows(left, right), right, change);
+}
+
 void testFoldGapTable()
 {
     const QStringList left = schemaLines(false);
@@ -258,7 +305,9 @@ int foldTests()
     testFoldPlain();
     testFoldTable();
     testFoldMethod();
+    testFoldCall();
     testFoldPlainChange();
+    testFoldWideFile();
     testFoldGapTable();
     return g_fails;
 }
