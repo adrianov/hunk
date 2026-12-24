@@ -165,6 +165,7 @@ private:
     void rebuildTree();
     void fillTree(bool project);
     void fillGroups();
+    void wireTreePin();
     void restoreTree(const QStringList &keep, const TreePin &pin, bool project);
     TreePin treePin(bool project) const;
     QStringList selectedTreePaths(bool project) const;
