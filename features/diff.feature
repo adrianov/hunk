@@ -408,6 +408,14 @@ Feature: Diff view
     When I open the pane menu on an unchanged line
     Then "Revert Selection" is disabled
 
+  Scenario: Revert the last change in a file
+    Given an uncommitted diff with two files
+    And a fold is open in the second file
+    When I revert the last change in the first file
+    Then the first file leaves the list
+    And the diff stays on screen
+    And the opened fold stays open
+
   Scenario: A long line wraps inside the pane
     Given a changed line longer than the pane
     Then the rest of the line continues on the next lines in that pane
