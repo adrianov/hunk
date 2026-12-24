@@ -132,7 +132,6 @@ void DiffCanvas::paintDoc(QPainter &painter, const QRegion &dirty)
     painter.translate(0, -scrollY);
     paintVisible(painter, scrollY, dirty);
     painter.restore();
-    paintSticky(painter, scrollY, dirty);
 }
 
 QString canvasNotice(const QString &message, bool files, bool bands)

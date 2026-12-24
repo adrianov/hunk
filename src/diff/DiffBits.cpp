@@ -50,7 +50,6 @@ void DiffCanvas::paintMoved(int shift)
 {
     shiftBits(shift);
     paintBits(scrollGap(shift, viewport()->width(), viewport()->height()));
-    paintBits(QRect(0, 0, viewport()->width(), m_headerH));
 }
 
 void DiffCanvas::scrollBits(int scrollY)
@@ -107,6 +106,7 @@ void DiffCanvas::paintContents(const QRegion &dirty)
     syncBits(dirty.isEmpty() ? QRegion(viewport()->rect()) : dirty);
     QPainter painter(viewport());
     painter.drawImage(0, 0, m_bits);
+    paintSticky(painter, verticalScrollBar()->value(), QRegion(viewport()->rect()));
 }
 
 void DiffCanvas::updateHover(int file, int row)
