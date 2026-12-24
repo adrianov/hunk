@@ -144,7 +144,10 @@ QHash<QString, QString> revTexts(const QString &root, const QString &rev, const 
     QByteArray raw;
     if (root.isEmpty() || rev.isEmpty() || names.isEmpty())
         return {};
-    QStringList args = grepArgs(rev, names);
+    QStringList sought = names;
+    if (!sought.contains(QLatin1String("define_method")))
+        sought.append(QStringLiteral("define_method"));
+    QStringList args = grepArgs(rev, sought);
     addSkip(&args);
     if (gitBytes(root, args, {}, &raw) != 0)
         return {};

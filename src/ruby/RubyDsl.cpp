@@ -61,7 +61,7 @@ bool rubyDsl(const QString &line, QString *name)
     // Grape `use :group` copies a params group; it does not declare one. Rack `use Middleware` is not DSL.
     // `params :group` is a named group, not a has_many-style declaration.
     if (!rubyWord(line, rubySkip(line, 0), &word, &next) || callWord(word) || rubyUseWord(word)
-        || rubyParamsWord(word))
+        || rubyParamsWord(word) || word == QLatin1String("define_method"))
         return false;
     return dslArg(line, next, name);
 }

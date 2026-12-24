@@ -184,6 +184,8 @@ void testEnum()
 
 } // namespace
 
+int rubyDefineTests();
+
 int rubyScopeTests()
 {
     QTemporaryDir dir;
@@ -195,5 +197,5 @@ int rubyScopeTests()
     testProc();
     testConcern();
     testEnum();
-    return g_fails;
+    return g_fails + rubyDefineTests();
 }

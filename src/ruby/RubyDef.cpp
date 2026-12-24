@@ -114,39 +114,6 @@ int modelScore(const LangDef &def, const QString &file)
     return score;
 }
 
-QString camelWord(const QString &word)
-{
-    QString out;
-    bool upper = true;
-    for (const QChar ch : word) {
-        if (ch == QLatin1Char('_') || ch == QLatin1Char('@')) {
-            upper = true;
-            continue;
-        }
-        out += upper ? ch.toUpper() : ch.toLower();
-        upper = false;
-    }
-    return out;
-}
-
-QList<LangDef> looseHits(const QList<LangDef> &hits, const QString &receiver)
-{
-    const QString camel = camelWord(receiver);
-    const QString file = snakeWord(camel) + QStringLiteral(".rb");
-    QList<LangDef> owned;
-    QList<LangDef> paths;
-    for (const LangDef &def : hits) {
-        if (rubyOwns(def.owner, camel))
-            owned.append(def);
-        else if (fileFits(def.path, file))
-            paths.append(def);
-    }
-    if (!owned.isEmpty())
-        return owned;
-    // @api.foo with no Api owner: same hits as a bare foo.
-    return paths.isEmpty() && receiver.startsWith(QLatin1Char('@')) ? hits : paths;
-}
-
 LangDef rubyModel(const QList<LangDef> &defs, const QString &name)
 {
     const QString file = modelFile(name);
@@ -185,6 +152,6 @@ LangDef rubyChoose(const QList<LangDef> &hits, const LangSpot &spot)
     }
     if (spot.receiver.isEmpty())
         return rubyViewPick(hits, spot.path);
-    return selfCall(looseHits(hits, spot.receiver), spot.path);
+    return rubyLooseDef(hits, spot);
 }
 

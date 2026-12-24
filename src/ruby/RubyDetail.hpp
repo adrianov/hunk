@@ -80,6 +80,11 @@ bool rubyBlockOpen(const QString &signature);
 bool rubyAssignOpen(const QString &signature);
 bool rubySpecPath(const QString &path);
 bool rubyDsl(const QString &line, QString *name);
+// define_method :name, a quoted name, or a name built in an each over a word list.
+bool rubyNoteDefine(const QStringList &lines, int line, const QString &path, const QString &owner,
+                    QHash<QString, QList<LangDef>> *out);
+QString rubyInflect(const QString &word, const QString &how);
+QStringList rubyEachWords(const QStringList &lines, int line, QString *var);
 // class_name: 'User' under the column, or empty.
 QString rubyClassQuote(const QString &text, int column);
 // belongs_to :user under the column opens User. `signature` is the continued declaration.
@@ -165,6 +170,8 @@ LangDef schemaFind(const QString &root, const QString &receiver, const QString &
 bool rubyMixin(const QString &line, QString *name);
 bool rubyCallMix(const QString &line, QString *module, QString *host);
 QStringList rubyMixed(const QString &tail);
+// Method on the class a snake_case receiver names, or on a module that class includes.
+LangDef rubyLooseDef(const QList<LangDef> &hits, const LangSpot &spot);
 // Class::CONST from a module that class includes, or empty.
 LangDef rubyMixedConst(const LangSpot &spot);
 void rubyAddHost(const QString &module, const QString &host);

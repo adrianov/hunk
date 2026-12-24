@@ -93,17 +93,24 @@ void appendNamed(const QStringList &names, const QHash<QString, QList<LangDef>> 
     }
 }
 
+// A generated method name may be missing from the define_method line.
+bool defineFile(const QString &text)
+{
+    return text.contains(QLatin1String("define_method"));
+}
+
 void noteText(const QString &text, const QString &path, const QStringList &names, const LangTune *tune,
               QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses)
 {
     const QStringList hit = namesIn(text, names);
-    if (hit.isEmpty())
+    const bool generated = hit.isEmpty() && defineFile(text);
+    if (hit.isEmpty() && !generated)
         return;
     const QStringList lines = textLines(text);
     QHash<QString, QList<LangDef>> local;
     tune->note(lines, path, &local);
-    appendNamed(hit, local, out);
-    if (!uses || !tune->use)
+    appendNamed(generated ? names : hit, local, out);
+    if (!uses || !tune->use || generated)
         return;
     local.clear();
     tune->use(lines, path, hit, &local);
