@@ -44,6 +44,9 @@ void DiffCanvas::armHover()
 
 void DiffCanvas::onScroll()
 {
+    // Qt blits the scrolled backing store and repaints only the exposed strip; the strip
+    // alone would keep stale pixels wherever a full render was pending, so ask for the whole view.
+    viewport()->update();
     emitVisibleFile();
     stopDef();
 }

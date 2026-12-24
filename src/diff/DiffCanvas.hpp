@@ -9,6 +9,7 @@
 #include "DiffPopup.hpp"
 #include "DiffRevert.hpp"
 #include "GitBlame.hpp"
+#include "I18nKey.hpp"
 #include "LangDef.hpp"
 
 #include <QAbstractScrollArea>
@@ -157,9 +158,7 @@ private:
     void keepBars();
     void resetBits();
     void paintBits(const QRect &rect);
-    void shiftBits(int shift);
-    void paintMoved(int shift);
-    void scrollBits(int scrollY);
+    void scrollBits();
     void syncBits(const QRegion &dirty);
     bool paintNotice();
     void paintBand(QPainter &painter, const Band &band);
@@ -189,6 +188,7 @@ private:
     const BlameLine *blameAt(const QString &path, int number, bool oldSide) const;
     bool blameHit(const FileDiff &file, int x, bool *oldSide) const;
     void hoverBlame(const Band *band, int x);
+    void hoverI18n(int x, int y);
     void paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, int fileIndex, const QFont &font,
                          bool hot);
     QRect titleCheck(const QRect &header) const;
@@ -214,7 +214,9 @@ private:
     void hoverRow(const Band *band);
     void hoverCursor(const Band *band, int x);
     void placeCursor();
-    bool canFollow() const;
+    bool canFollow(int x, int y) const;
+    bool defFollows() const;
+    bool openMark(const TextMark &hit);
     void followHand();
     void seek(const QString &name);
     void afterSeek(const QString &name);
@@ -223,6 +225,9 @@ private:
     bool deferJump(const LangSpot &spot);
     void armHover();
     void onScroll();
+    QString hoverI18nKey(int file, int row, bool old, int pos) const;
+    I18nDef i18nJump(const TextMark &hit) const;
+    bool openI18n(const TextMark &hit);
     QString methodName(int file, int row, bool old, int column, int *line, QString *receiver,
                        bool *onDef = nullptr) const;
     QString linkPath(const TextMark &hit) const;

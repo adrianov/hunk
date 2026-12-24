@@ -10,8 +10,6 @@
 #include <QRegion>
 #include <QScrollBar>
 
-#include <cstring>
-
 void DiffCanvas::resetBits()
 {
     const qreal dpr = viewport()->devicePixelRatioF();
@@ -30,34 +28,11 @@ void DiffCanvas::paintBits(const QRect &rect)
     paintDoc(painter, QRegion(rect));
 }
 
-void DiffCanvas::shiftBits(int shift)
+// A scroll re-renders the whole cache: a pending repaint (new blame, reheat, a theme touch)
+// can collapse into the scroll's exposed strip, so blitting the kept region would show stale pixels.
+void DiffCanvas::scrollBits()
 {
-    const int dy = qRound(shift * m_bits.devicePixelRatio());
-    const int rows = m_bits.height() - qAbs(dy);
-    if (dy == 0 || rows <= 0)
-        return;
-    const int from = dy < 0 ? -dy : 0;
-    const int to = dy > 0 ? dy : 0;
-    std::memmove(m_bits.scanLine(to), m_bits.scanLine(from), size_t(rows) * size_t(m_bits.bytesPerLine()));
-}
-
-QRect scrollGap(int shift, int viewW, int viewH)
-{
-    return QRect(0, shift < 0 ? viewH + shift : 0, viewW, qAbs(shift));
-}
-
-void DiffCanvas::paintMoved(int shift)
-{
-    shiftBits(shift);
-    paintBits(scrollGap(shift, viewport()->width(), viewport()->height()));
-}
-
-void DiffCanvas::scrollBits(int scrollY)
-{
-    if (m_bitsY < 0 || qAbs(scrollY - m_bitsY) >= viewport()->height())
-        paintBits(viewport()->rect());
-    else
-        paintMoved(m_bitsY - scrollY);
+    paintBits(viewport()->rect());
 }
 
 bool bitsStale(const QImage &bits, const QWidget *view)
@@ -72,7 +47,7 @@ void DiffCanvas::syncBits(const QRegion &dirty)
         resetBits();
     const int scrollY = verticalScrollBar()->value();
     if (scrollY != m_bitsY)
-        scrollBits(scrollY);
+        scrollBits();
     else if (dirty.isEmpty())
         paintBits(viewport()->rect());
     else {
