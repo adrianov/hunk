@@ -307,12 +307,16 @@ void colorPath(FileDiff *file, bool left)
         colorSide(file, left, rule);
 }
 
+void highlightFile(FileDiff *file)
+{
+    if (file->binary)
+        return;
+    colorPath(file, true);
+    colorPath(file, false);
+}
+
 void highlightDoc(DiffDoc *doc)
 {
-    for (FileDiff &file : doc->files) {
-        if (file.binary)
-            continue;
-        colorPath(&file, true);
-        colorPath(&file, false);
-    }
+    for (FileDiff &file : doc->files)
+        highlightFile(&file);
 }

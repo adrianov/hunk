@@ -12,6 +12,7 @@
 #include "LangDef.hpp"
 
 #include <QAbstractScrollArea>
+#include <QElapsedTimer>
 #include <QHash>
 #include <QImage>
 #include <QRegion>
@@ -109,6 +110,12 @@ private:
     bool layoutStale() const;
     int sideOrigin(bool single, int x, bool *left) const;
     void dropPieces();
+    void holdPaint(bool on);
+    void keepUi();
+    void colorDoc();
+    bool takeWait();
+    void applyDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
+    void layBands();
     void rebuild();
     void relayoutFile(int fileIndex);
     int fileBands(int fileIndex, int *end) const;
@@ -366,6 +373,15 @@ private:
     bool m_dragSplit = false;
     int m_splitDx = 0;
     QTimer m_wrapTimer;
+    QElapsedTimer m_uiClock;
+    bool m_laying = false;
+    bool m_layAgain = false;
+    bool m_docWait = false;
+    int m_paintHold = 0;
+    DiffDoc m_waitDoc;
+    QString m_waitLeft;
+    QString m_waitRight;
+    QSet<int> m_waitSkip;
     int m_selFile = -1;
     int m_selRow = -1;
     bool m_selOld = false;

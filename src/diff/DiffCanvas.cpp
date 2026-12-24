@@ -86,20 +86,29 @@ void DiffCanvas::setMessage(const QString &text)
 
 void DiffCanvas::setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip)
 {
-    m_wrapTimer.stop();
-    m_message.clear();
-    m_doc = doc;
-    m_skip = skip;
-    m_open = QVector<QSet<int>>(m_doc.files.size());
-    m_wrapW = QVector<int>(m_doc.files.size(), -1);
-    m_viewW = -1;
-    highlightDoc(&m_doc);
-    m_leftLabel = leftLabel;
-    m_rightLabel = rightLabel;
-    m_selFile = m_selRow = m_hoverFile = m_hoverRow = m_checkFile = m_lastFile = -1;
-    clearMark();
-    stopDef();
-    rebuild();
+    if (m_laying) {
+        m_waitDoc = doc;
+        m_waitLeft = leftLabel;
+        m_waitRight = rightLabel;
+        m_waitSkip = skip;
+        m_docWait = true;
+        return;
+    }
+    m_laying = true;
+    m_uiClock.invalidate();
+    holdPaint(true);
+    applyDoc(doc, leftLabel, rightLabel, skip);
+    layBands();
+    holdPaint(false);
+    m_laying = false;
+    if (takeWait())
+        return;
+    if (m_layAgain) {
+        m_layAgain = false;
+        rebuild();
+        return;
+    }
+    publishLayout();
 }
 
 void DiffCanvas::setSearch(const QString &text)
@@ -177,15 +186,22 @@ void DiffCanvas::addFileBands(int fileIndex, int *y)
 
 void DiffCanvas::rebuild()
 {
-    m_wrapTimer.stop();
-    ensureFont();
-    prepareWidth();
-    m_bands.clear();
-    int y = 0;
-    for (int fileIndex : listedOrder(m_doc)) {
-        if (!m_skip.contains(fileIndex))
-            addFileBands(fileIndex, &y);
+    if (m_laying) {
+        m_layAgain = true;
+        return;
     }
-    m_docH = y + 12;
+    m_laying = true;
+    m_uiClock.invalidate();
+    holdPaint(true);
+    layBands();
+    holdPaint(false);
+    m_laying = false;
+    if (takeWait())
+        return;
+    if (m_layAgain) {
+        m_layAgain = false;
+        rebuild();
+        return;
+    }
     publishLayout();
 }
