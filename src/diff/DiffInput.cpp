@@ -122,6 +122,7 @@ void DiffCanvas::trackHover(QMouseEvent *mouse, int x, int y)
     const Band *band = paneBand(x, y);
     hoverRow(band);
     hoverCursor(band, x);
+    hoverI18n(x, y);
     hoverDef(x, y);
     followHand();
 }

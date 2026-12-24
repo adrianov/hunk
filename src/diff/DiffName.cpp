@@ -3,6 +3,7 @@
 
 #include "DiffCanvas.hpp"
 
+#include "I18nKey.hpp"
 #include "LangTune.hpp"
 #include "RubyDetail.hpp"
 
@@ -120,6 +121,15 @@ bool rubyOnDef(const QString &root, const QString &path, int line, const QString
 }
 
 } // namespace
+
+// The translation key under the pointer, when it is the argument of an I18n.t call.
+QString DiffCanvas::hoverI18nKey(int file, int row, bool old, int pos) const
+{
+    const FileDiff &fileDiff = m_doc.files.at(file);
+    const DiffRow &lineRow = fileDiff.rows.at(row);
+    const QString text = old ? lineRow.leftText : lineRow.rightText;
+    return i18nKeyAt(text, pos);
+}
 
 QString DiffCanvas::methodName(int file, int row, bool old, int column, int *line, QString *receiver,
                                bool *onDef) const

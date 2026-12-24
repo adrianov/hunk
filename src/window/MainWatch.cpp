@@ -4,6 +4,7 @@
 #include "MainWindow.hpp"
 
 #include "DiffCanvas.hpp"
+#include "I18nKey.hpp"
 #include "MainRef.hpp"
 #include "GitRepo.hpp"
 #include "RubyDetail.hpp"
@@ -69,6 +70,7 @@ void MainWindow::askLoad(bool keepScroll, bool quiet)
 {
     rubyForgetLines();
     const QString path = m_root.isEmpty() ? m_startPath : m_root;
+    i18nForget(path);
     if (path.isEmpty())
         return;
     m_scrollKeep = keepScroll ? m_diff->scrollTop() : 0;

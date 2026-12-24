@@ -15,10 +15,16 @@ bool DiffCanvas::jumpMod(Qt::KeyboardModifiers mods) const
     return mods.testFlag(Qt::ControlModifier);
 }
 
-bool DiffCanvas::canFollow() const
+bool DiffCanvas::canFollow(int x, int y) const
 {
-    if (!m_link.isEmpty())
+    if (!m_link.isEmpty() || i18nJump(textAt(x, y)).found())
         return true;
+    return defFollows();
+}
+
+// Whether the held definition spot, when it resolves, gives the hand cursor and a jump.
+bool DiffCanvas::defFollows() const
+{
     const QString name = langSeek(m_defSpot.root, m_defSpot.path, m_defSpot.line, m_defSpot.name);
     if (name.isEmpty() || m_root.isEmpty() || !langSought(m_root, name))
         return false;
@@ -27,8 +33,12 @@ bool DiffCanvas::canFollow() const
 
 void DiffCanvas::followHand()
 {
-    if (jumpMod(QGuiApplication::queryKeyboardModifiers()) && canFollow())
-        viewport()->setCursor(Qt::PointingHandCursor);
+    const QPoint local = viewport()->mapFromGlobal(QCursor::pos());
+    if (jumpMod(QGuiApplication::queryKeyboardModifiers()) && viewport()->rect().contains(local)) {
+        const int y = local.y() + verticalScrollBar()->value();
+        if (canFollow(local.x(), y))
+            viewport()->setCursor(Qt::PointingHandCursor);
+    }
 }
 
 void DiffCanvas::placeCursor()
@@ -67,10 +77,8 @@ void DiffCanvas::chooseDef(int x, int y)
     const QString name =
         hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver, &onDef) : QString();
     stopDef();
-    if (const QString link = linkPath(hit); !link.isEmpty()) {
-        emit openDefinition(link, 1, false);
+    if (openMark(hit))
         return;
-    }
     if (name.isEmpty() || line <= 0 || m_root.isEmpty())
         return;
     const LangSpot spot =
@@ -96,6 +104,17 @@ bool DiffCanvas::openSpot(const LangSpot &spot)
     if (def.found())
         emit openDefinition(def.path, def.line, def.prior);
     return false;
+}
+
+// A mark that opens a repository file without going through the name lookup:
+// a written link, or a translation key with a locale entry.
+bool DiffCanvas::openMark(const TextMark &hit)
+{
+    if (const QString link = linkPath(hit); !link.isEmpty()) {
+        emit openDefinition(link, 1, false);
+        return true;
+    }
+    return openI18n(hit);
 }
 
 void DiffCanvas::finishJump()

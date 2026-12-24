@@ -148,6 +148,7 @@ int shiftTests();
 int rubyAndPriorTests();
 int rubyViewTests();
 int rubyGroupTests();
+int i18nTests();
 int envNavTests();
 int cppNavTests();
 int rustNavTests();
@@ -175,6 +176,7 @@ int main(int argc, char **argv)
     g_fails += rubyGroupTests();
     g_fails += navTests();
     g_fails += revertTests();
+    g_fails += i18nTests();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
 }
