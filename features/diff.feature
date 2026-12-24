@@ -304,6 +304,8 @@ Feature: Diff view
     Then the whole block is shown
     And the comment is shown
     And unchanged lines outside that block are hidden
+    When the change is inside a call in that function
+    Then the function is still shown from its def through its end
 
   Scenario: A hunk collapses when the rest of the file is missing
     Given a diff that only includes the lines git printed
@@ -315,6 +317,10 @@ Feature: Diff view
     And the change is not inside a function or another block
     Then those unchanged lines are hidden
     And a few lines stay visible beside the change
+    When the file is a long list of short blocks
+    And one of those blocks has a change
+    Then that block stays open
+    And the unchanged blocks fold
     When I click that bar
     Then the unchanged lines are shown
 
@@ -423,6 +429,20 @@ Feature: Diff view
     Then the first file leaves the list
     And the diff stays on screen
     And the opened fold stays open
+
+  Scenario: Show one file as written
+    Given a diff of two files, each with a change that has more lines on one side
+    Then blank rows line each change up across the two panes
+    When I open the pane menu on the left or the right pane of the first file
+    And I choose "Show File as Written"
+    Then each pane of that file shows its lines in order, without those blank rows
+    And a removed line stays red and an added line stays green
+    And the other file still lines its change up with blank rows
+    And a long unchanged stretch still folds
+    When I open the pane menu on that file
+    And I choose "Align Changes"
+    Then corresponding lines of that file sit on the same row again
+    And the next time hunk opens, that file is still shown as written if that was last used
 
   Scenario: A long line wraps inside the pane
     Given a changed line longer than the pane
@@ -648,6 +668,7 @@ Feature: Diff view
     And &:name passed to map on that chain opens that method on the model
     And hovering a scope in that chain opens its declaration, including one from an included module
     And a query such as where(...).finished in an included module opens that enum value on the class
+    And a method from an included module opens the same way when the receiver is a local named after that class
     And a same-named declaration on another class does not
     When a same-file helper returns a subclass of Base, and I hover a call through that helper
     Then a popup shows the method on Base
@@ -668,6 +689,9 @@ Feature: Diff view
     And that still opens when the mix is split across lines
     When I hover the declaration line itself
     Then the popup shows that declaration line, not the following lines of the class
+    When I hover a call to a method declared with define_method, including a name built from a word list
+    Then a popup shows that define_method
+    And a call on a local whose name matches that class opens the same method, including one from an included module
 
   Scenario: Hover an ambiguous Ruby name
     Given a diff of a Ruby file

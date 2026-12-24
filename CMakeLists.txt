@@ -45,6 +45,7 @@ add_library(hunk_core STATIC
   src/diff/WordAlign.cpp
   src/diff/DiffRevert.cpp
   src/diff/DiffZip.cpp
+  src/diff/DiffLoose.cpp
   src/diff/DiffFold.cpp
   src/diff/DiffBlock.cpp
   src/diff/DiffHead.cpp
@@ -114,6 +115,9 @@ add_library(hunk_core STATIC
   src/ruby/RubyAssign.cpp
   src/ruby/RubyParam.cpp
   src/ruby/RubyDsl.cpp
+  src/ruby/RubyDefine.cpp
+  src/ruby/RubyEach.cpp
+  src/ruby/RubyLoose.cpp
   src/ruby/RubyEnum.cpp
   src/ruby/RubyEnumHost.cpp
   src/ruby/RubyArg.cpp
@@ -196,6 +200,8 @@ add_executable(hunk
   src/app/Theme.cpp
   src/window/MainTheme.cpp
   src/diff/DiffCanvas.cpp
+  src/diff/DiffAlign.cpp
+  src/diff/DiffLoosePaint.cpp
   src/preview/MdView.cpp
   src/preview/MdChrome.cpp
   src/preview/MdRead.cpp
@@ -317,6 +323,7 @@ add_executable(hunk_test
   tests/revert_test.cpp
   tests/file_test.cpp
   tests/fold_test.cpp
+  tests/loose_test.cpp
   tests/gap_test.cpp
   tests/review_test.cpp
   tests/shift_test.cpp
@@ -339,6 +346,7 @@ add_executable(hunk_test
   tests/ruby_scope.cpp
   tests/ruby_use.cpp
   tests/ruby_hook.cpp
+  tests/ruby_define.cpp
   tests/env_nav.cpp
   tests/cpp_nav.cpp
   tests/rust_nav.cpp
