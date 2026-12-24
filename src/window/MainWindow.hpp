@@ -201,8 +201,9 @@ private:
     void discardFiles(const QStringList &paths);
     void revertSelection(int file, const QList<RevertPick> &picks);
     void showReverted(int file);
-    bool takeReverted(int file, FileDiff *next);
     void paintReverted(int file, FileDiff next);
+    void dropReverted(int file);
+    void keepApplied();
     QAction *blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path);
     void takeBlame(QAction *action);
     void toggleBlame(const QString &path);

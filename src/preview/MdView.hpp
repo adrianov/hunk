@@ -26,6 +26,7 @@ public:
     void leaveFile(int file);
     void track(int file, const DiffDoc &doc, const QString &root);
     void reload(const DiffDoc &doc, const QString &root);
+    void dropShown(int file);
     void showSource();
     void applyTheme();
 

@@ -123,6 +123,14 @@ void MdView::reload(const DiffDoc &doc, const QString &root)
     track(m_file, doc, root);
 }
 
+void MdView::dropShown(int file)
+{
+    if (m_file == file)
+        m_file = -1;
+    else if (m_file > file)
+        --m_file;
+}
+
 void MdView::showSource()
 {
     if (!m_on)

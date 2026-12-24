@@ -39,6 +39,7 @@ public:
     void setRevertOn(bool on);
     void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
     void setFile(int file, const FileDiff &next);
+    void dropFile(int file);
     void setSkipped(const QSet<int> &files);
     void setNoteKeys(const QSet<QString> &keys);
     void setSearch(const QString &text);
@@ -120,6 +121,7 @@ private:
     void addFoldBand(int fileIndex, const FoldSpan &span, int *y);
     void addCodeBand(int fileIndex, int rowIndex, bool single, int *y);
     QSet<int> pinnedRows(int fileIndex) const;
+    void keepFileOpen(int file, const FileDiff &next);
     void showHidden(int file, int first, int last);
     void revealRow(int file, int row);
     void ensureRow(int fileIndex, int rowIndex, bool single);

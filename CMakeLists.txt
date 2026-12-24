@@ -169,6 +169,7 @@ add_executable(hunk
   src/window/MainPathMenu.cpp
   src/window/MainBlame.cpp
   src/window/MainDiscard.cpp
+  src/window/MainRevert.cpp
   src/window/MainTree.cpp
   src/window/MainHits.cpp
   src/window/MainHide.cpp

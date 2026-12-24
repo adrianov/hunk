@@ -43,6 +43,8 @@ bool revertFile(const QString &root, const QString &leftRev, const QString &righ
 // Rebuild one file after a revert. Empty rows means that file now matches the left side.
 bool loadReverted(const QString &root, const QString &leftRev, const QString &rightRev, const FileDiff &prior,
                   FileDiff *out, QString *error);
+// Stamp and unified diff for the comparison on screen, after a local write.
+GitResult loadShown(const QString &root, DiffMode mode, const QString &baseRef, const QString &headRef);
 // Revision for Discard Changes, or empty when that action does not apply.
 QString discardSource(DiffMode mode, bool worktree, const QString &leftRev);
 bool fillMerge(GitResult &result, QStringList *args);

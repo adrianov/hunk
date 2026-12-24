@@ -117,3 +117,53 @@ void DiffCanvas::relayoutFile(int fileIndex)
     addFileBands(fileIndex, &y);
     appendTail(tail, y - nextY);
 }
+
+namespace {
+
+quint64 rowKey(const DiffRow &row)
+{
+    if (row.leftNum > 0)
+        return quint64(quint32(row.leftNum));
+    return (quint64(1) << 32) | quint32(row.rightNum);
+}
+
+} // namespace
+
+void DiffCanvas::keepFileOpen(int file, const FileDiff &next)
+{
+    QSet<quint64> lines;
+    const QList<DiffRow> &prior = m_doc.files.at(file).rows;
+    for (int row : m_open.at(file)) {
+        if (row >= 0 && row < prior.size())
+            lines.insert(rowKey(prior.at(row)));
+    }
+    m_open[file].clear();
+    for (int row = 0; row < next.rows.size(); ++row) {
+        if (lines.contains(rowKey(next.rows.at(row))))
+            m_open[file].insert(row);
+    }
+}
+
+void DiffCanvas::setFile(int file, const FileDiff &next)
+{
+    if (file < 0 || file >= m_doc.files.size())
+        return;
+    keepFileOpen(file, next);
+    m_doc.files[file] = next;
+    m_wrapW[file] = -1;
+    clearMark();
+    relayoutFile(file);
+    publishLayout();
+}
+
+void DiffCanvas::dropFile(int file)
+{
+    if (file < 0 || file >= m_doc.files.size())
+        return;
+    m_doc.files.removeAt(file);
+    m_open.removeAt(file);
+    m_wrapW.removeAt(file);
+    clearMark();
+    rebuild();
+    publishLayout();
+}
