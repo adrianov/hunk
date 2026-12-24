@@ -8,6 +8,7 @@
 
 #include <QFontMetrics>
 #include <QPainter>
+#include <QRegion>
 #include <QScrollBar>
 
 namespace {
@@ -28,13 +29,6 @@ SideStyle rightStyle(RowKind kind)
     if (kind == RowKind::Add || kind == RowKind::Mod)
         return SideStyle::Add;
     return SideStyle::Plain;
-}
-
-void paintMessage(QPainter &painter, const QRect &rect, const QFont &font, const QString &message)
-{
-    painter.setPen(kMuted);
-    painter.setFont(font);
-    painter.drawText(rect.adjusted(24, 24, -24, -24), Qt::AlignCenter | Qt::TextWordWrap, message);
 }
 
 } // namespace
@@ -107,18 +101,20 @@ void DiffCanvas::paintBand(QPainter &painter, const Band &band)
         paintRow(painter, band, file, viewW);
 }
 
-void DiffCanvas::paintVisible(QPainter &painter, int scrollY)
+void DiffCanvas::paintVisible(QPainter &painter, int scrollY, const QRegion &dirty)
 {
+    const int viewW = viewport()->width();
+    const int viewH = viewport()->height();
     for (const Band &band : m_bands) {
-        if (band.y + band.h < scrollY || band.y > scrollY + viewport()->height())
-            continue;
-        paintBand(painter, band);
+        const QRect view(0, band.y - scrollY, viewW, band.h);
+        if (view.bottom() >= 0 && view.top() <= viewH && dirty.intersects(view))
+            paintBand(painter, band);
     }
 }
 
-void DiffCanvas::paintSticky(QPainter &painter, int scrollY)
+void DiffCanvas::paintSticky(QPainter &painter, int scrollY, const QRegion &dirty)
 {
-    if (!headerStuck(scrollY))
+    if (!headerStuck(scrollY) || !dirty.intersects(QRect(0, 0, viewport()->width(), m_headerH)))
         return;
     const int file = fileAt(scrollY);
     if (file < 0)
@@ -129,15 +125,14 @@ void DiffCanvas::paintSticky(QPainter &painter, int scrollY)
                     file == m_checkFile);
 }
 
-void DiffCanvas::paintDoc(QPainter &painter)
+void DiffCanvas::paintDoc(QPainter &painter, const QRegion &dirty)
 {
     const int scrollY = verticalScrollBar()->value();
     painter.save();
     painter.translate(0, -scrollY);
-    painter.setClipRect(0, scrollY, viewport()->width(), viewport()->height());
-    paintVisible(painter, scrollY);
+    paintVisible(painter, scrollY, dirty);
     painter.restore();
-    paintSticky(painter, scrollY);
+    paintSticky(painter, scrollY, dirty);
 }
 
 QString canvasNotice(const QString &message, bool files, bool bands)
@@ -147,16 +142,4 @@ QString canvasNotice(const QString &message, bool files, bool bands)
     if (files && !bands)
         return QStringLiteral("Reviewed files stay hidden until they change.");
     return {};
-}
-
-void DiffCanvas::paintContents()
-{
-    QPainter painter(viewport());
-    painter.fillRect(viewport()->rect(), kBg);
-    const QString notice = canvasNotice(m_message, !m_doc.files.isEmpty(), !m_bands.isEmpty());
-    if (notice.isEmpty()) {
-        paintDoc(painter);
-        return;
-    }
-    paintMessage(painter, viewport()->rect(), font(), notice);
 }

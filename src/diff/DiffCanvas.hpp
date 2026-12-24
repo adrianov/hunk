@@ -13,6 +13,8 @@
 
 #include <QAbstractScrollArea>
 #include <QHash>
+#include <QImage>
+#include <QRegion>
 #include <QSet>
 #include <QTimer>
 #include <QVector>
@@ -139,10 +141,18 @@ private:
     int sideHigh(const DiffRow &row, bool old) const;
     void updateScroll();
     void updateVertical(int viewH);
-    void paintContents();
-    void paintDoc(QPainter &painter);
-    void paintVisible(QPainter &painter, int scrollY);
-    void paintSticky(QPainter &painter, int scrollY);
+    void paintContents(const QRegion &dirty);
+    void paintDoc(QPainter &painter, const QRegion &dirty);
+    void paintVisible(QPainter &painter, int scrollY, const QRegion &dirty);
+    void paintSticky(QPainter &painter, int scrollY, const QRegion &dirty);
+    void keepBars();
+    void resetBits();
+    void paintBits(const QRect &rect);
+    void shiftBits(int shift);
+    void paintMoved(int shift);
+    void scrollBits(int scrollY);
+    void syncBits(const QRegion &dirty);
+    bool paintNotice();
     void paintBand(QPainter &painter, const Band &band);
     void paintHeaderBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintLabels(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
@@ -225,6 +235,7 @@ private:
     void foldHit(const Band &band, int x, int *first, int *last) const;
     bool openFold(const Band *band, int x);
     void setHover(int file, int row);
+    void updateHover(int file, int row);
     void onPress(QMouseEvent *mouse);
     void pressAt(QMouseEvent *mouse, int x, int y);
     void onMove(QMouseEvent *mouse);
@@ -348,6 +359,8 @@ private:
     QSet<QString> m_blameWait;
     int m_docH = 0;
     int m_viewW = -1;
+    QImage m_bits;
+    int m_bitsY = -1;
     double m_split = 0.5;
     int m_splitW = -1;
     bool m_dragSplit = false;

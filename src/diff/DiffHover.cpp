@@ -33,6 +33,7 @@ bool sameHover(const LangSpot &left, const LangSpot &right)
 
 void DiffCanvas::armHover()
 {
+    keepBars();
     m_defTimer.setSingleShot(true);
     m_defTimer.setInterval(280);
     connect(&m_defTimer, &QTimer::timeout, this, &DiffCanvas::showDef);
@@ -43,7 +44,6 @@ void DiffCanvas::armHover()
 
 void DiffCanvas::onScroll()
 {
-    viewport()->update();
     emitVisibleFile();
     stopDef();
 }

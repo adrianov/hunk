@@ -4,6 +4,7 @@
 #include "DiffCanvas.hpp"
 
 #include <QMouseEvent>
+#include <QPaintEvent>
 #include <QScrollBar>
 
 bool DiffCanvas::inGutter(const FileDiff &file, int x, bool *oldSide) const
@@ -84,9 +85,12 @@ void DiffCanvas::setHover(int file, int row)
 {
     if (file == m_hoverFile && row == m_hoverRow)
         return;
+    const int oldFile = m_hoverFile;
+    const int oldRow = m_hoverRow;
     m_hoverFile = file;
     m_hoverRow = row;
-    viewport()->update();
+    updateHover(oldFile, oldRow);
+    updateHover(file, row);
 }
 
 void DiffCanvas::hoverRow(const Band *band)
@@ -165,7 +169,7 @@ bool DiffCanvas::mouseEvent(QEvent *event)
 bool DiffCanvas::viewportEvent(QEvent *event)
 {
     if (event->type() == QEvent::Paint) {
-        paintContents();
+        paintContents(static_cast<QPaintEvent *>(event)->region());
         return true;
     }
     if (event->type() == QEvent::Leave) {

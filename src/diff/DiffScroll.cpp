@@ -3,9 +3,42 @@
 
 #include "DiffCanvas.hpp"
 
+#include <QApplication>
 #include <QCursor>
+#include <QProxyStyle>
 #include <QResizeEvent>
 #include <QScrollBar>
+#include <QStyle>
+
+namespace {
+
+class SolidBars : public QProxyStyle {
+public:
+    using QProxyStyle::QProxyStyle;
+    int styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget,
+                  QStyleHintReturn *data) const override
+    {
+        if (hint == SH_ScrollBar_Transient)
+            return 0;
+        return QProxyStyle::styleHint(hint, option, widget, data);
+    }
+    int pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const override
+    {
+        if (metric == PM_ScrollView_ScrollBarOverlap)
+            return 0;
+        return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+};
+
+} // namespace
+
+void DiffCanvas::keepBars()
+{
+    static SolidBars bars(qApp->style());
+    setStyle(&bars);
+    verticalScrollBar()->setStyle(&bars);
+    horizontalScrollBar()->setStyle(&bars);
+}
 
 void DiffCanvas::showFile(int file)
 {
