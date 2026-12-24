@@ -3,8 +3,6 @@
 
 #include "GitBlame.hpp"
 
-#include "GitDetail.hpp"
-
 #include <QDateTime>
 #include <QHash>
 
@@ -60,7 +58,7 @@ bool takeMail(const QString &row, const QString &hash, QHash<QString, BlameMeta>
     QString mail = row.mid(12);
     if (mail.startsWith(QLatin1Char('<')) && mail.endsWith(QLatin1Char('>')))
         mail = mail.mid(1, mail.size() - 2);
-    if (mail != QLatin1String("not.committed.yet"))
+    if (mail != QLatin1String("not.committed.yet") && mail != QLatin1String("external.file"))
         (*meta)[hash].mail = mail;
     return true;
 }
@@ -68,7 +66,10 @@ bool takeMail(const QString &row, const QString &hash, QHash<QString, BlameMeta>
 bool takeMeta(const QString &row, const QString &hash, QHash<QString, BlameMeta> *meta)
 {
     if (row.startsWith(QLatin1String("author "))) {
-        (*meta)[hash].author = row.mid(7);
+        QString author = row.mid(7);
+        if (author == QLatin1String("External file (--contents)"))
+            author = QStringLiteral("Not Committed Yet");
+        (*meta)[hash].author = author;
         return true;
     }
     if (row.startsWith(QLatin1String("author-time "))) {
@@ -111,17 +112,6 @@ BlameFile parseBlame(const QString &porcelain)
     }
     finishNewest(&file);
     return file;
-}
-
-BlameFile loadBlame(const QString &root, const QString &path)
-{
-    if (root.isEmpty() || path.isEmpty() || path == QLatin1String("/dev/null"))
-        return {};
-    const GitCmd blamed = runGit(root, {QStringLiteral("blame"), QStringLiteral("--porcelain"), QStringLiteral("--"),
-                                        path});
-    if (blamed.code != 0)
-        return {};
-    return parseBlame(blamed.out);
 }
 
 namespace {

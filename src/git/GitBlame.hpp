@@ -27,8 +27,17 @@ struct BlameFile {
     QString newest;
 };
 
-// Worktree blame for `path`, including uncommitted lines. Empty on failure.
-BlameFile loadBlame(const QString &root, const QString &path);
+// Old and new sides of one file. Either side is empty when that revision has no blame.
+struct BlameSides {
+    BlameFile left;
+    BlameFile right;
+};
+
+// Blame for `path` at `rev`. Empty `rev` is the worktree; ":" is the index. Empty on failure.
+BlameFile loadBlame(const QString &root, const QString &rev, const QString &path);
+// Left blame of `oldPath` at `leftRev`, and right blame of `newPath` at `rightRev`.
+BlameSides loadBlameSides(const QString &root, const QString &leftRev, const QString &rightRev, const QString &oldPath,
+                          const QString &newPath);
 BlameFile parseBlame(const QString &porcelain);
 QString blameLabel(const BlameLine &line, bool newest);
 // Give each commit a color different from every commit beside it.

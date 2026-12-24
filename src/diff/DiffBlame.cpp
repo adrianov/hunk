@@ -58,19 +58,22 @@ int DiffCanvas::blameWidth(const QString &path) const
     return m_blame.contains(path) ? m_blameW : 0;
 }
 
-int DiffCanvas::sideMargin(bool oldSide, const QString &path) const
+int DiffCanvas::sideMargin(const QString &path) const
 {
-    return m_gutterW + (oldSide ? 0 : blameWidth(path));
+    return m_gutterW + blameWidth(path);
 }
 
-const BlameLine *DiffCanvas::blameAt(const QString &path, int number) const
+const BlameLine *DiffCanvas::blameAt(const QString &path, int number, bool oldSide) const
 {
     if (number <= 0)
         return nullptr;
     const auto found = m_blame.constFind(path);
-    if (found == m_blame.cend() || number >= found->lines.size())
+    if (found == m_blame.cend())
         return nullptr;
-    const BlameLine &line = found->lines.at(number);
+    const BlameFile &file = oldSide ? found->left : found->right;
+    if (number >= file.lines.size())
+        return nullptr;
+    const BlameLine &line = file.lines.at(number);
     return line.hash.isEmpty() ? nullptr : &line;
 }
 
@@ -103,13 +106,14 @@ void DiffCanvas::applyBlameWidth(const QString &path, bool spanChanged)
     publishLayout();
 }
 
-void DiffCanvas::setBlame(const QString &path, const BlameFile &blame)
+void DiffCanvas::setBlame(const QString &path, const BlameSides &blame)
 {
     if (path.isEmpty())
         return;
     const bool had = m_blame.contains(path);
-    BlameFile ready = blame;
-    fillBlameLabels(&ready);
+    BlameSides ready = blame;
+    fillBlameLabels(&ready.left);
+    fillBlameLabels(&ready.right);
     m_blame.insert(path, ready);
     if (had)
         viewport()->update();
@@ -132,15 +136,15 @@ void DiffCanvas::clearAllBlame()
     relayoutBlame();
 }
 
-bool DiffCanvas::blameHit(const FileDiff &file, int x) const
+bool DiffCanvas::blameHit(const FileDiff &file, int x, bool *oldSide) const
 {
     const int width = blameWidth(file.path());
     if (width <= 0)
         return false;
     bool left = false;
     const int origin = sideOrigin(file.singlePane(), x, &left);
-    if (left)
-        return false;
+    if (oldSide)
+        *oldSide = left;
     const int local = x - origin;
     return local >= m_gutterW && local < m_gutterW + width;
 }
@@ -150,7 +154,10 @@ void DiffCanvas::hoverBlame(const Band *band, int x)
     QString tip;
     if (band && band->kind == Band::Row && band->file >= 0 && band->file < m_doc.files.size()) {
         const FileDiff &file = m_doc.files.at(band->file);
-        const BlameLine *line = blameHit(file, x) ? blameAt(file.path(), file.rows.at(band->row).rightNum) : nullptr;
+        bool oldSide = false;
+        const DiffRow &row = file.rows.at(band->row);
+        const int number = blameHit(file, x, &oldSide) ? (oldSide ? row.leftNum : row.rightNum) : 0;
+        const BlameLine *line = blameAt(file.path(), number, oldSide);
         if (line)
             tip = blameTip(*line);
     }
@@ -158,10 +165,11 @@ void DiffCanvas::hoverBlame(const Band *band, int x)
         setToolTip(tip);
 }
 
-void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path)
+void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path,
+                            bool oldSide)
 {
     const int width = blameWidth(path);
-    const BlameLine *line = blameAt(path, number);
+    const BlameLine *line = blameAt(path, number, oldSide);
     if (width <= 0 || !line)
         return;
     const int left = cellX + m_gutterW;

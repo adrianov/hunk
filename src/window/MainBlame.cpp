@@ -67,11 +67,11 @@ void MainWindow::takeBlame(QAction *action)
     armBlame(path);
 }
 
-void MainWindow::applyBlame(const QString &path, int token, const BlameFile &blame)
+void MainWindow::applyBlame(const QString &path, int token, const BlameSides &blame)
 {
     if (m_blameToken.value(path) != token || !m_blameWant.contains(path) || !m_diff)
         return;
-    if (blame.lines.size() <= 1) {
+    if (blame.left.lines.size() <= 1 && blame.right.lines.size() <= 1) {
         m_blameWant.remove(path);
         m_diff->clearBlame(path);
         return;
@@ -83,14 +83,28 @@ void MainWindow::armBlame(const QString &path)
 {
     if (m_root.isEmpty() || path.isEmpty() || !m_blameWant.contains(path))
         return;
+    const int index = fileNamed(m_doc, path);
+    if (index < 0)
+        return;
+    startBlame(path, m_doc.files.at(index));
+}
+
+void MainWindow::startBlame(const QString &path, const FileDiff &file)
+{
     const int token = ++m_blameToken[path];
     const QString root = m_root;
-    auto *watcher = new QFutureWatcher<BlameFile>(this);
-    connect(watcher, &QFutureWatcher<BlameFile>::finished, this, [this, watcher, token, path]() {
+    const QString leftRev = m_leftRev;
+    const QString rightRev = m_rightRev;
+    const QString oldPath = file.oldPath;
+    const QString newPath = file.newPath;
+    auto *watcher = new QFutureWatcher<BlameSides>(this);
+    connect(watcher, &QFutureWatcher<BlameSides>::finished, this, [this, watcher, token, path]() {
         applyBlame(path, token, watcher->result());
         watcher->deleteLater();
     });
-    watcher->setFuture(QtConcurrent::run([root, path]() { return loadBlame(root, path); }));
+    watcher->setFuture(QtConcurrent::run([root, leftRev, rightRev, oldPath, newPath]() {
+        return loadBlameSides(root, leftRev, rightRev, oldPath, newPath);
+    }));
 }
 
 void MainWindow::forgetGoneBlame()

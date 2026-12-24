@@ -134,6 +134,19 @@ void checkUncommittedMail()
     CHECK(file.lines.at(1).mail.isEmpty());
 }
 
+void checkExternalFile()
+{
+    const BlameFile file = parseBlame(QStringLiteral(
+        "0000000000000000000000000000000000000000 1 1 1\n"
+        "author External file (--contents)\n"
+        "author-mail <external.file>\n"
+        "author-time 1634745600\n"
+        "summary stdin\n"
+        "\tlocal\n"));
+    CHECK(file.lines.at(1).author == QLatin1String("Not Committed Yet"));
+    CHECK(file.lines.at(1).mail.isEmpty());
+}
+
 void checkSummary(const BlameFile &file)
 {
     CHECK(file.lines.at(1).summary == QLatin1String("first"));
@@ -152,6 +165,7 @@ void parseSample()
     checkTones(file);
     checkSummary(file);
     checkUncommittedMail();
+    checkExternalFile();
     checkToday();
     checkYesterday();
 }

@@ -168,10 +168,9 @@ void DiffCanvas::paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle
                               bool oldSide, const QString &path)
 {
     const SideColors colors = colorsFor(style, heat);
-    const int margin = sideMargin(oldSide, path);
+    const int margin = sideMargin(path);
     fillCell(painter, cellX, cellW, top, height, margin, colors);
-    if (!oldSide)
-        paintBlame(painter, cellX, top, m_rowH, number, path);
+    paintBlame(painter, cellX, top, m_rowH, number, path, oldSide);
     paintSearch(painter, cellX, cellW, top, height, text, pieces, margin);
     paintTextMark(painter, cellX, cellW, top, height, file, row, oldSide, text, pieces, margin);
     if (note)

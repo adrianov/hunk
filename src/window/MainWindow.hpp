@@ -202,8 +202,9 @@ private:
     void revertSelection(int file, const QList<RevertPick> &picks);
     QAction *blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path);
     void takeBlame(QAction *action);
-    void applyBlame(const QString &path, int token, const BlameFile &blame);
+    void applyBlame(const QString &path, int token, const BlameSides &blame);
     void armBlame(const QString &path);
+    void startBlame(const QString &path, const FileDiff &file);
     void forgetGoneBlame();
     void refreshBlame();
     void dropBlame();

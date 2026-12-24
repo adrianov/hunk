@@ -41,7 +41,7 @@ public:
     void setSkipped(const QSet<int> &files);
     void setNoteKeys(const QSet<QString> &keys);
     void setSearch(const QString &text);
-    void setBlame(const QString &path, const BlameFile &blame);
+    void setBlame(const QString &path, const BlameSides &blame);
     void clearBlame(const QString &path);
     void clearAllBlame();
     void showFile(int file);
@@ -140,17 +140,17 @@ private:
     void paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle style, RowHeat heat, const QString &text,
                       int number, const QList<Piece> &pieces, bool note, int top, int height, int file, int row,
                       bool oldSide, const QString &path);
-    void paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path);
+    void paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path, bool oldSide);
     void paintTextMark(QPainter &painter, int cellX, int cellW, int top, int height, int file, int row, bool oldSide,
                        const QString &text, const QList<Piece> &pieces, int margin);
     void paintSearch(QPainter &painter, int cellX, int cellW, int top, int height, const QString &text,
                      const QList<Piece> &pieces, int margin);
     void relayoutBlame();
     void applyBlameWidth(const QString &path, bool spanChanged);
-    int sideMargin(bool oldSide, const QString &path) const;
+    int sideMargin(const QString &path) const;
     int blameWidth(const QString &path) const;
-    const BlameLine *blameAt(const QString &path, int number) const;
-    bool blameHit(const FileDiff &file, int x) const;
+    const BlameLine *blameAt(const QString &path, int number, bool oldSide) const;
+    bool blameHit(const FileDiff &file, int x, bool *oldSide) const;
     void hoverBlame(const Band *band, int x);
     void paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, int fileIndex, const QFont &font,
                          bool hot);
@@ -315,7 +315,7 @@ private:
     int m_labelH = 24;
     int m_gutterW = 56;
     int m_blameW = 0;
-    QHash<QString, BlameFile> m_blame;
+    QHash<QString, BlameSides> m_blame;
     int m_docH = 0;
     int m_viewW = -1;
     double m_split = 0.5;
