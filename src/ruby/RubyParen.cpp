@@ -18,11 +18,13 @@ bool stepBack(const QStringList &lines, int *line, int *at)
         --*at;
         return true;
     }
-    if (*line <= 1)
-        return false;
-    --*line;
-    *at = lines.at(*line - 1).size() - 1;
-    return *at >= 0;
+    while (*line > 1) {
+        --*line;
+        *at = lines.at(*line - 1).size() - 1;
+        if (*at >= 0)
+            return true;
+    }
+    return false;
 }
 
 bool openParen(const QStringList &lines, int line, int closeAt, int *openLine, int *openAt)

@@ -491,7 +491,8 @@ void builtFiles(const QString &root)
                   "Builder.new(\n  id: 1\n).call\nBuilder.new.call\nBuilder.new(id: 1).call\n"
                   "Orders::Builder.new(\n  id: 1\n).call\n"
                   "Builder.new(id: 1)&.call\n"
-                  "Builder.new(\n  id: 1\n)\n  .call\n"));
+                  "Builder.new(\n  id: 1\n)\n  .call\n"
+                  "Builder.new(\n  id: 1\n\n).call\n"));
 }
 
 bool builtCall(const QString &root, int line, int column, const char *text)
@@ -523,7 +524,8 @@ bool nestedCall(const QString &root)
 
 bool safeCall(const QString &root)
 {
-    return builtCall(root, 9, 20, "Builder.new(id: 1)&.call") && builtCall(root, 13, 3, "  .call");
+    return builtCall(root, 9, 20, "Builder.new(id: 1)&.call") && builtCall(root, 13, 3, "  .call")
+        && builtCall(root, 17, 2, ").call");
 }
 
 bool builtHits(const QString &root)
