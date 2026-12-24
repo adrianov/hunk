@@ -91,7 +91,11 @@ void MainWindow::takePathAction(QAction *picked, const QString &path, const QStr
 void MainWindow::finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder)
 {
     QAction *picked = menu->exec(m_tree->viewport()->mapToGlobal(pos));
-    if (picked)
+    if (!picked)
+        return;
+    if (picked->objectName() == QLatin1String("review"))
+        hideReviewedFiles(picked->data().toStringList());
+    else
         takePathAction(picked, path, folder);
 }
 
@@ -104,6 +108,7 @@ void MainWindow::filePathMenu(const QPoint &pos)
     QMenu menu(m_tree);
     QString folder;
     nameAction(menu.addAction(QStringLiteral("Copy Relative Path")), "copyPath");
+    nameAction(reviewMenuAction(&menu, pos), "review");
     nameAction(dirToggle(&menu, hit, m_fullDirs, &folder), "dirToggle");
     nameAction(blameMenuAction(&menu, pos, path), "blame");
     nameAction(discardMenuAction(&menu, pos), "discard");

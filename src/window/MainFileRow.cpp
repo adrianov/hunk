@@ -4,10 +4,25 @@
 #include "MainSeen.hpp"
 
 #include "DiffColors.hpp"
+#include "MainWindow.hpp"
 
 #include <QPainter>
 #include <QStyledItemDelegate>
 #include <QTreeWidget>
+
+QString MainWindow::fileTip(const QTreeWidgetItem *item) const
+{
+    const int file = item->data(0, Qt::UserRole).toInt();
+    if (file < 0 || file >= m_doc.files.size())
+        return item->toolTip(0);
+    const FileDiff &diff = m_doc.files.at(file);
+    QString tip = diff.title();
+    if (const QString when = diff.modifiedText(); !when.isEmpty())
+        tip += QLatin1Char('\n') + when;
+    if (staleFile(diff, m_seen))
+        tip += QStringLiteral("\nChanged since you reviewed it");
+    return tip;
+}
 
 namespace {
 

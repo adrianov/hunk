@@ -10,20 +10,6 @@
 #include <QMouseEvent>
 #include <QTreeWidget>
 
-QString MainWindow::fileTip(const QTreeWidgetItem *item) const
-{
-    const int file = item->data(0, Qt::UserRole).toInt();
-    if (file < 0 || file >= m_doc.files.size())
-        return item->toolTip(0);
-    const FileDiff &diff = m_doc.files.at(file);
-    QString tip = diff.title();
-    if (const QString when = diff.modifiedText(); !when.isEmpty())
-        tip += QLatin1Char('\n') + when;
-    if (staleFile(diff, m_seen))
-        tip += QStringLiteral("\nChanged since you reviewed it");
-    return tip;
-}
-
 namespace {
 
 QTreeWidgetItem *checkItem(QTreeWidget *tree, const QPoint &pos)
@@ -58,18 +44,38 @@ void MainWindow::hoverCheck(const QPoint &pos)
     m_tree->viewport()->update();
 }
 
+bool MainWindow::pressCheck(const QPoint &pos)
+{
+    QTreeWidgetItem *item = checkItem(m_tree, pos);
+    if (!item)
+        return false;
+    m_checkFile = item->data(0, Qt::UserRole).toInt();
+    return true;
+}
+
+bool MainWindow::releaseCheck(const QPoint &pos)
+{
+    QTreeWidgetItem *item = checkItem(m_tree, pos);
+    if (m_checkFile < 0)
+        return item != nullptr;
+    const int file = m_checkFile;
+    m_checkFile = -1;
+    if (item && item->data(0, Qt::UserRole).toInt() == file)
+        hideReviewed(file);
+    return true;
+}
+
 bool MainWindow::takeCheck(QEvent *event)
 {
     const auto type = event->type();
     if (type != QEvent::MouseButtonPress && type != QEvent::MouseButtonRelease && type != QEvent::MouseButtonDblClick)
         return false;
     auto *mouse = static_cast<QMouseEvent *>(event);
-    QTreeWidgetItem *item = checkItem(m_tree, mouse->position().toPoint());
-    if (!item || mouse->button() != Qt::LeftButton)
+    if (mouse->button() != Qt::LeftButton)
         return false;
     if (type == QEvent::MouseButtonPress)
-        hideReviewed(item->data(0, Qt::UserRole).toInt());
-    return true;
+        return pressCheck(mouse->position().toPoint());
+    return releaseCheck(mouse->position().toPoint());
 }
 
 bool MainWindow::fileCheckEvent(QObject *object, QEvent *event)
@@ -81,6 +87,8 @@ bool MainWindow::fileCheckEvent(QObject *object, QEvent *event)
         return false;
     }
     if (event->type() == QEvent::MouseMove) {
+        if (m_checkFile >= 0)
+            return true;
         hoverCheck(static_cast<QMouseEvent *>(event)->position().toPoint());
         return false;
     }
@@ -117,16 +125,9 @@ void MainWindow::noteReviewed(const FileDiff &diff)
 
 void MainWindow::hideReviewed(int file)
 {
-    if (m_smoke || m_root.isEmpty() || file < 0 || file >= m_doc.files.size())
+    if (file < 0 || file >= m_doc.files.size())
         return;
-    if (m_doc.files.at(file).opened) {
-        closeOpened(file);
-        return;
-    }
-    const int next = nextListed(file);
-    noteReviewed(m_doc.files.at(file));
-    applyHidden();
-    showListed(next);
+    hideReviewedFiles({m_doc.files.at(file).path()});
 }
 
 void MainWindow::unhideReviewed()
