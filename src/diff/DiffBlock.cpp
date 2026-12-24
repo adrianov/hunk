@@ -7,53 +7,69 @@
 
 namespace {
 
+struct OpenBlock {
+    int row = -1;
+    int indent = 0;
+    bool control = false;
+};
+
 bool skipLine(const QList<DiffRow> &rows, int at)
 {
     return blankLine(rows, at) || commentLine(rows, at);
 }
 
-// Walk one line above the change. Returns the header, -2 when the walk should stop, or -1 to keep going.
-int headStep(const QList<DiffRow> &rows, int at, int *want, bool *same, int *inner)
+int pickHead(const QList<OpenBlock> &stack)
 {
-    if (skipLine(rows, at))
-        return -1;
-    const int indent = lineIndent(rows, at);
-    if (*same && indent > *want)
-        return -1;
-    if (*same && indent < *want)
-        return -2;
-    if (!*same && indent >= *want)
-        return -1;
-    if (!opensBlock(rows, at)) {
-        *want = indent;
-        *same = false;
-        return -1;
+    for (int i = stack.size() - 1; i >= 0; --i) {
+        if (!stack.at(i).control)
+            return stack.at(i).row;
     }
-    if (*inner < 0)
-        *inner = at;
-    if (!controlHead(rows, at))
-        return at;
-    *want = indent;
-    *same = false;
-    return -1;
+    return stack.isEmpty() ? -1 : stack.last().row;
 }
 
-// Innermost enclosing opener. A control line such as `if` yields to the function around it.
-int blockHead(const QList<DiffRow> &rows, int at)
+void popIndent(QList<OpenBlock> *stack, int indent)
 {
-    if (opensBlock(rows, at) && !controlHead(rows, at))
-        return at;
-    int inner = opensBlock(rows, at) ? at : -1;
-    int want = lineIndent(rows, at);
-    bool same = closerLine(rows, at);
-    for (int i = at - 1; i >= 0; --i) {
-        const int hit = headStep(rows, i, &want, &same, &inner);
-        if (hit >= 0)
-            return hit;
-        if (hit == -2)
-            return inner;
+    while (!stack->isEmpty() && stack->last().indent >= indent)
+        stack->removeLast();
+}
+
+int closeHead(QList<OpenBlock> *stack, int indent)
+{
+    int closed = -1;
+    bool control = false;
+    while (!stack->isEmpty() && stack->last().indent >= indent) {
+        closed = stack->last().row;
+        control = stack->last().control;
+        const int closedIndent = stack->last().indent;
+        stack->removeLast();
+        if (closedIndent <= indent)
+            break;
     }
-    return inner;
+    if (closed >= 0 && !control)
+        return closed;
+    return pickHead(*stack);
+}
+
+QList<int> blockHeads(const QList<DiffRow> &rows)
+{
+    QList<int> heads(rows.size(), -1);
+    QList<OpenBlock> stack;
+    for (int at = 0; at < rows.size(); ++at) {
+        if (skipLine(rows, at)) {
+            heads[at] = pickHead(stack);
+            continue;
+        }
+        const int indent = lineIndent(rows, at);
+        if (closerLine(rows, at)) {
+            heads[at] = closeHead(&stack, indent);
+            continue;
+        }
+        popIndent(&stack, indent);
+        if (opensBlock(rows, at))
+            stack.append(OpenBlock{at, indent, controlHead(rows, at)});
+        heads[at] = pickHead(stack);
+    }
+    return heads;
 }
 
 int blockTail(const QList<DiffRow> &rows, int head)
@@ -90,16 +106,21 @@ void pinRange(QSet<int> *shown, const QList<DiffRow> &rows, int from, int to)
     }
 }
 
+QSet<int> changedHeads(const QList<DiffRow> &rows, const QList<int> &heads)
+{
+    QSet<int> used;
+    for (int at = 0; at < rows.size(); ++at) {
+        if (rows.at(at).kind != RowKind::Context && heads.at(at) >= 0)
+            used.insert(heads.at(at));
+    }
+    return used;
+}
+
 } // namespace
 
 void pinBlocks(QSet<int> *shown, const QList<DiffRow> &rows)
 {
-    for (int at = 0; at < rows.size(); ++at) {
-        if (rows.at(at).kind == RowKind::Context)
-            continue;
-        const int head = blockHead(rows, at);
-        if (head < 0)
-            continue;
+    const QList<int> heads = blockHeads(rows);
+    for (int head : changedHeads(rows, heads))
         pinRange(shown, rows, commentHead(rows, head), blockTail(rows, head));
-    }
 }
