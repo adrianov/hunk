@@ -242,7 +242,6 @@ private:
     void foldHit(const Band &band, int x, int *first, int *last) const;
     bool openFold(const Band *band, int x);
     void setHover(int file, int row);
-    void updateHover(int file, int row);
     void onPress(QMouseEvent *mouse);
     void pressAt(QMouseEvent *mouse, int x, int y);
     void onMove(QMouseEvent *mouse);

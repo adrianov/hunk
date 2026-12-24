@@ -85,12 +85,9 @@ void DiffCanvas::setHover(int file, int row)
 {
     if (file == m_hoverFile && row == m_hoverRow)
         return;
-    const int oldFile = m_hoverFile;
-    const int oldRow = m_hoverRow;
     m_hoverFile = file;
     m_hoverRow = row;
-    updateHover(oldFile, oldRow);
-    updateHover(file, row);
+    viewport()->update();
 }
 
 void DiffCanvas::hoverRow(const Band *band)

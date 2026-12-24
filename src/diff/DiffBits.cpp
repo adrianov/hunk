@@ -108,14 +108,3 @@ void DiffCanvas::paintContents(const QRegion &dirty)
     painter.drawImage(0, 0, m_bits);
     paintSticky(painter, verticalScrollBar()->value(), QRegion(viewport()->rect()));
 }
-
-void DiffCanvas::updateHover(int file, int row)
-{
-    if (file < 0 || row < 0)
-        return;
-    const int scrollY = verticalScrollBar()->value();
-    for (const Band &band : m_bands) {
-        if (band.kind == Band::Row && band.file == file && band.row == row)
-            viewport()->update(0, band.y - scrollY, viewport()->width(), band.h);
-    }
-}
