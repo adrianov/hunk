@@ -398,8 +398,10 @@ Feature: Diff view
     And I open the pane menu on that change
     Then "Revert Selection" is there
     When I choose "Revert Selection"
-    Then that selected text on the right matches the left side
+    Then the diff stays on screen
+    And that selected text on the right matches the left side
     And the rest of the file stays as it was
+    And an opened fold stays open
     When I open the pane menu on a changed line with nothing selected
     And I choose "Revert Selection"
     Then that changed block on the right matches the left side

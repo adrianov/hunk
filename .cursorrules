@@ -18,7 +18,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainBlame.cpp` — Show Git Blame / Hide Git Blame from the file list or the pane menu; loads porcelain blame for both sides in the background
 - `src/git/GitBlame.cpp` / `GitBlame.hpp` / `GitBlameLoad.cpp` — parse `git blame --porcelain` into per-line author, email, date, commit summary, and newest commit; load each side at that comparison's revision, including a new file git cannot blame
 - `src/git/GitTone.cpp` — blame color for each commit, different from every commit beside it
-- `src/window/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison
+- `src/window/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison; Revert Selection writes the chosen text and refreshes that file in place
 - `src/window/MainDir.cpp` — open or close all files under a folder; lists and reads those files in the background (coalesced on watch like repository search hits). Cache stays until a new listing arrives; unchanged mtimes skip a re-read
 - `src/window/MainTree.cpp` — folder tree, and a repository search when the changeset has no match
 - `src/window/MainHits.cpp` — repository files listed when a name filter or content search misses the changeset
@@ -39,7 +39,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainDetail.hpp` — theme and note label
 - `src/app/Theme.cpp` — system, dark, and light palettes
 - `src/window/MainTheme.cpp` — theme menu and live system theme
-- `src/diff/DiffCanvas.cpp` / `DiffCanvas.hpp` — diff view state; new and unchanged opened files use one pane
+- `src/diff/DiffCanvas.cpp` / `DiffCanvas.hpp` — diff view state; new and unchanged opened files use one pane; one file can be replaced without rebuilding the rest
 - `src/preview/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `PicRead.cpp` / `PicLoad.cpp` / `PicBand.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff. A png, jpg, gif, or webp file is a picture in the diff, old beside new when it changed, one pane when unchanged, with its size and modified time in the file heading
 - `src/preview/MdMark.cpp` — changed blocks in that preview tinted red and green
 - `src/diff/DiffScroll.cpp` — scroll, sticky file tracking, and the file list follows the pointer
@@ -82,7 +82,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/git/GitStamp.cpp` — head, worktree status, refs state, one list of untracked paths and their times, resolved base, and ignored directories; a renamed checkout updates the branch field
 - `src/git/GitFresh.cpp` — a new file that is not committed yet, listed with uncommitted changes
 - `src/git/GitDiscard.cpp` — discard-source revision for the current mode, and put selected paths back to it or delete paths it lacks
-- `src/git/GitText.cpp` / `GitRevert.cpp` — read each side of a file, and write a reverted selection into the worktree or the index, keeping each line's ending
+- `src/git/GitText.cpp` / `GitRevert.cpp` / `GitReload.cpp` — read each side of a file, write a reverted selection into the worktree or the index, keeping each line's ending, and rebuild that file's diff afterward
 - `src/git/GitDrift.cpp` — whether local main or master is ahead or behind origin
 - `src/git/GitRef.cpp` — mtime of refs and packed-refs
 - `src/git/GitRange.cpp` — merge-request range
