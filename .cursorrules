@@ -22,6 +22,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainRevert.cpp` — after that write, paint the file in place or drop it when it matches the left side, then reload the stamp and diff text in the background so a quiet reload does not run
 - `src/window/MainDir.cpp` — open or close all files under a folder; lists and reads those files in the background (coalesced on watch like repository search hits). Cache stays until a new listing arrives; unchanged mtimes skip a re-read
 - `src/window/MainTree.cpp` — folder tree, and a repository search when the changeset has no match
+- `src/window/MainTreePin.cpp` — tree pin: each row's diff path, and the current file's spot and selection restored across list rebuilds
 - `src/window/MainHits.cpp` — repository files listed when a name filter or content search misses the changeset
 - `src/window/MainHide.cpp` — hide a reviewed file until it changes, show it again, or close a file that is not in the changeset
 - `src/window/MainNext.cpp` — after that check, select the next file in the list, and Mark as Reviewed on the file-list menu
