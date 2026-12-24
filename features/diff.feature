@@ -122,7 +122,7 @@ Feature: Diff view
     Given a diff of "src/app.rb"
     When I open the context menu on that file in the file list
     And I choose "Show Git Blame"
-    Then the new side gutter shows each line's date and author
+    Then both gutters show each line's date and author
     And a line from today says "Today"
     And a line from yesterday says "Yesterday"
     And lines from the same commit share one soft color
@@ -137,7 +137,9 @@ Feature: Diff view
     When I choose "Show Git Blame" on that file again
     And that file leaves the diff
     Then that blame gutter is gone
-    And the new-side margin is normal again
+    And both margins are normal again
+    When I choose "Show Git Blame" on a new file
+    Then that gutter still shows each line's date and author
     When blame cannot be loaded for a file I showed
     Then that blame gutter is gone
 

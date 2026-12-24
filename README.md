@@ -141,7 +141,7 @@ Files are grouped by folder, in the same order as the diff, and the list follows
 
 **Filter files** matches names. **Search in files**, under that, matches text, highlights the hits, and leaves those lines unfolded. When the request itself has nothing to show, both searches list files from the rest of the repository, and choosing one opens it.
 
-Right-click a file or folder for **"Copy Relative Path"**. On a folder, **"Show All Files in the Directory"** lists every file there, and **"Hide Unchanged Files"** returns to the request. On a file, **"Show Git Blame"** adds a gutter with the date and author of each line, in a color shared by that commit. Hover a line for the email and the commit message. **"Hide Git Blame"** turns the gutter off.
+Right-click a file or folder for **"Copy Relative Path"**. On a folder, **"Show All Files in the Directory"** lists every file there, and **"Hide Unchanged Files"** returns to the request. On a file, **"Show Git Blame"** adds a gutter on both sides with the date and author of each line, in a color shared by that commit. Hover a line for the email and the commit message. **"Hide Git Blame"** turns the gutter off.
 
 A check on a file marks it reviewed and hides it until that file changes. Lines from that review stay a lighter red and green; lines changed since then are stronger. The bar under the list brings those files back. On a file that is not part of the request, the check is Close and only removes it from the list.
 
