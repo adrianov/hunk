@@ -34,13 +34,6 @@ int neighborFile(const QList<int> &files, int file)
     return at > 0 ? files.at(at - 1) : -1;
 }
 
-} // namespace
-
-int MainWindow::nextListed(int file) const
-{
-    return neighborFile(treeFiles(m_tree), file);
-}
-
 QStringList listedPaths(QTreeWidget *tree, const DiffDoc &doc)
 {
     QStringList paths;
@@ -66,6 +59,13 @@ QString keptFrom(const QStringList &paths, const QSet<QString> &gone, int start,
             return paths.at(index);
     }
     return {};
+}
+
+} // namespace
+
+int MainWindow::nextListed(int file) const
+{
+    return neighborFile(treeFiles(m_tree), file);
 }
 
 QString MainWindow::stayListed(const QSet<QString> &gone) const
