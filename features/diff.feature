@@ -263,6 +263,20 @@ Feature: Diff view
     Then the diff stays as it was
     And the scroll position stays
 
+  Scenario: Hover a translation key
+    Given a diff with an `I18n.t` call on screen
+    When I hover the key string of that call
+    Then a tooltip shows the message the repository's locale files give that key
+    And the default locale from config/application.rb is the one that answers
+    And when the key is defined in more than one locale file, the last one that defines it wins
+    And a key no locale file defines stays quiet
+
+  Scenario: Open a translation key's locale line
+    Given a diff with an `I18n.t` call on screen
+    When I Command-click the key string of that call
+    Then the locale file that defines that key opens at the line that defines it
+    And a key no locale file defines does not open anything
+
   Scenario: A reload keeps the file being read and the list in place
     Given the merge request is on screen and a file is selected in the list
     When a save in another program adds a file that sorts before the selected one

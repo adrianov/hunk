@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 cmake_minimum_required(VERSION 3.21)
-project(hunk VERSION 0.5.0 LANGUAGES CXX)
+project(hunk VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -70,6 +70,10 @@ add_library(hunk_core STATIC
   src/lang/LangWalk.cpp
   src/lang/LangRev.cpp
   src/lang/EnvTune.cpp
+  src/lang/I18nYaml.cpp
+  src/lang/I18nScalar.cpp
+  src/lang/I18nKey.cpp
+  src/lang/I18nLocale.cpp
   src/cpp/CppWord.cpp
   src/cpp/CppFunc.cpp
   src/cpp/CppVar.cpp
@@ -240,6 +244,7 @@ add_executable(hunk
   src/diff/DiffLayout.cpp
   src/diff/DiffSide.cpp
   src/diff/DiffBlame.cpp
+  src/diff/DiffI18n.cpp
   src/diff/DiffSyntax.cpp
   src/diff/DiffColors.cpp
   src/git/GitRepo.cpp
@@ -355,6 +360,7 @@ add_executable(hunk_test
   tests/ruby_define.cpp
   tests/env_nav.cpp
   tests/cpp_nav.cpp
+  tests/i18n_test.cpp
   tests/rust_nav.cpp
   src/review/ReviewStore.cpp
   src/review/ReviewSync.cpp
@@ -396,3 +402,4 @@ add_test(NAME syntax COMMAND hunk_syntax)
 add_test(NAME fork COMMAND hunk_fork)
 add_test(NAME blame COMMAND hunk_blame)
 add_test(NAME day COMMAND hunk_day)
+

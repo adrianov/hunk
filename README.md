@@ -112,7 +112,7 @@ In a C++ file, a function call opens that function. A type opens its class, stru
 
 In a Rust file, a function call opens that function. A type opens its struct, enum, trait, or alias, and an enum variant opens that value. A const or static opens its definition, and the definition opens a use. When that use opens a block, the popup shows the whole block. A local, a parameter, or a field opens the line that declares it. A call on a value opens a method only when that type is in the project. A `mod` name opens that module file.
 
-Command-click a markdown link, a path written in a comment or a string, or `require_relative 'helper'` to open that repository file. In a view, a partial name such as `shared/item` opens that template. In a spec, a cassette name such as `payments/success` opens that VCR file. Hover a key in an env file to see the `ENV.fetch` or `ENV[]` line that reads it.
+Command-click a markdown link, a path written in a comment or a string, or `require_relative 'helper'` to open that repository file. In a view, a partial name such as `shared/item` opens that template. In a spec, a cassette name such as `payments/success` opens that VCR file. Hover a key in an env file to see the `ENV.fetch` or `ENV[]` line that reads it. Hover the key inside an `I18n.t` call to see the message the repository's locale files give that key: the default locale from `config/application.rb` wins, then the rest, and the last file that defines the key wins within one locale. Command-click that key to open the locale file at the line that defines it.
 
 A name that exists only in the previous version is labeled (previous) and opens on the old side. When several files define the same name, the one in the closer folder opens.
 
