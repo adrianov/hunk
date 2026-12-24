@@ -298,6 +298,13 @@ Feature: Diff view
     Then those unchanged lines stay visible
     And unchanged lines outside that block are hidden
 
+  Scenario: The block around a change stays open
+    Given a change inside a function or another block
+    And a comment sits above that block
+    Then the whole block is shown
+    And the comment is shown
+    And unchanged lines outside that block are hidden
+
   Scenario: A hunk collapses when the rest of the file is missing
     Given a diff that only includes the lines git printed
     And an unchanged stretch beside a change is long
@@ -305,6 +312,7 @@ Feature: Diff view
 
   Scenario: A long changed block collapses
     Given a diff whose unchanged lines in the block are more than 200
+    And the change is not inside a function or another block
     Then those unchanged lines are hidden
     And a few lines stay visible beside the change
     When I click that bar

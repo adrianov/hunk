@@ -35,7 +35,7 @@ Open a repository with **"Open"**, from **"Open Recent"**, by dropping its folde
 
 Each changed file has two panes. Drag the border between them, or double-click it to split the space evenly. Long lines wrap. Changed words are marked inside the line. A line that only changes its indent keeps each side's own spaces, outside the red and green. The comparison follows a review diff: `-w -W --no-prefix --diff-algorithm=histogram`.
 
-A short changed block stays open. A long one folds down to a few lines beside the edit. Click the bar to open it, or the arrows to reveal 20 lines at a time. The file header stays put while you scroll, and it shows when the file was last saved.
+The function or block around a change stays open, and so does a comment above that block. A short changed hunk stays open too. Other long unchanged stretches fold down to a few lines beside the edit. Click the bar to open it, or the arrows to reveal 20 lines at a time. The file header stays put while you scroll, and it shows when the file was last saved.
 
 Syntax color follows the language, including Ruby inside an ERB or Slim template, keys and values in an env file, and markdown. A `.json.jbuilder` file colors as Ruby. A `.yml` cassette colors as YAML. A `.cursorrules` file colors as markdown. A `CMakeLists.txt` file colors as CMake. A `.feature` file colors as Gherkin. A markdown file can switch from the diff to a rendered document. A png, jpg, gif, or webp file shows the picture in the diff, old and new side by side when it changed, with its size and modified time in the file heading. Changed blocks are tinted red on the old side and green on the new, and a change inside a code block tints those lines. A new file, or an unchanged file you open beside the request, uses one pane.
 

@@ -73,7 +73,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/WordDiff.cpp` / `WordScan.cpp` / `WordAlign.cpp` — word highlights, and the alignment used when reverting part of a line
 - `src/diff/DiffRevert.cpp` / `DiffRevert.hpp` — revert selected text, or the changed block under the pointer, to the left side
 - `src/diff/DiffZip.cpp` — paired delete and add lines
-- `src/diff/DiffFold.cpp` / `DiffFold.hpp` — which unchanged lines collapse
+- `src/diff/DiffFold.cpp` / `DiffFold.hpp` / `DiffBlock.cpp` / `DiffBlock.hpp` / `DiffHead.cpp` / `DiffHead.hpp` — which unchanged lines collapse; the function or block around a change stays open, with a comment above it
 - `src/diff/DiffFoldView.cpp` — fold bar paint and clicks; a search match opens that fold
 - `src/diff/DiffLayout.cpp` — per-file line wrap cache and band relayout; one file can be replaced or dropped without rebuilding the rest, and opened folds stay on the same lines
 - `src/git/GitRepo.cpp` / `GitRepo.hpp` / `GitRename.cpp` — background git load for merge request, uncommitted, staged, and last commit; a staged rename stays one file; an untracked file is listed with uncommitted changes
