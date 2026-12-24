@@ -61,7 +61,7 @@ Hunk indexes the repository on disk. Hover a name to see where it is defined, an
 
 In a Jbuilder, ERB, or Slim file, hover opens the Ruby name. In a view, a partial name opens that template.
 
-Ruby navigation includes Rails and RSpec: a model, an association, a schema column, a helper, a `let`, `described_class`, and a shared example open the place they name.
+Ruby navigation includes Rails and RSpec: a model, an association, a schema column, a helper, a `let`, `described_class`, a shared example, and a constant assigned on a module a class includes open the place they name.
 
 ### File jumps
 

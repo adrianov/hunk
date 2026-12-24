@@ -694,6 +694,7 @@ Feature: Diff view
     Given a diff of a Ruby file
     When I hover a constant, a symbol of that name, or a nested constant
     Then a popup shows its assignment
+    And Class::CONST opens that assignment when CONST is assigned on a module the class includes
     And an array value shows every element, through the closing bracket
     And a heredoc value shows every line, through its closing tag
     And a line that opens several heredocs shows through the last closing tag
