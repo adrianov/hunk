@@ -230,6 +230,7 @@ add_executable(hunk
   src/diff/DiffLine.cpp
   src/diff/DiffHeader.cpp
   src/diff/DiffPaint.cpp
+  src/diff/DiffBits.cpp
   src/diff/DiffFoldView.cpp
   src/diff/DiffLayout.cpp
   src/diff/DiffSide.cpp

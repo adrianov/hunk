@@ -45,7 +45,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffLoosePaint.cpp` — paint each pane as that file, including its own fold bars
 - `src/preview/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `PicRead.cpp` / `PicLoad.cpp` / `PicBand.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff. A png, jpg, gif, or webp file is a picture in the diff, old beside new when it changed, one pane when unchanged, with its size and modified time in the file heading
 - `src/preview/MdMark.cpp` — changed blocks in that preview tinted red and green
-- `src/diff/DiffScroll.cpp` — scroll, sticky file tracking, and the file list follows the pointer
+- `src/diff/DiffScroll.cpp` — scroll, sticky file tracking, and the file list follows the pointer. A long file keeps the last painted pane and only draws the rows that scroll into view
 - `src/diff/DiffInput.cpp` / `DiffTitle.cpp` — gutter clicks, and the reviewed check on the file title
 - `src/diff/DiffSplit.cpp` — drag the border between panes
 - `src/diff/DiffSelect.cpp` — drag to select text
@@ -58,6 +58,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffLine.cpp` — double-click selects a word and drag grows by words; a second double-click selects that whole line
 - `src/diff/DiffHeader.cpp` — file header and labels
 - `src/diff/DiffPaint.cpp` — row paint
+- `src/diff/DiffBits.cpp` — cached pane so a long file only draws the rows that scroll into view
 - `src/diff/DiffSide.cpp` — one pane, word highlights, search highlights, selected text
 - `src/diff/DiffBlame.cpp` — git blame on both sides: gutter width, colors, date/author paint, the author email on hover, and the pane menu action
 - `src/diff/DiffSyntax.cpp` / `DiffSyntax.hpp` — paint syntax colors
