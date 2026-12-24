@@ -38,8 +38,18 @@ class QPushButton;
 class QShowEvent;
 class QToolBar;
 class QTreeWidget;
+
 class QTreeWidgetItem;
 class ReviewStore;
+
+// Rows carry their diff path in this role so the list survives rebuilds, which shift row indexes.
+constexpr int kTreePathRole = Qt::UserRole + 4;
+
+// Where the file panel was pinned during the last rebuild: the current file's path and its viewport row top.
+struct TreePin {
+    QString path;
+    int top = 0;
+};
 struct GitResult;
 
 // Merge-request window: file list, side-by-side diff, and review comments.
@@ -154,6 +164,10 @@ private:
     void tintRepoLabel();
     void rebuildTree();
     void fillTree(bool project);
+    void fillGroups();
+    void restoreTree(const QStringList &keep, const TreePin &pin, bool project);
+    TreePin treePin(bool project) const;
+    QStringList selectedTreePaths(bool project) const;
     bool projectSearch();
     void addHits();
     void dropHits();
@@ -296,6 +310,7 @@ private:
     bool m_watchAgain = false;
     bool m_noteLock = false;
     bool m_navLock = false;
+    int m_treePinFile = -1;
     int m_checkFile = -1;
     bool m_smoke = false;
     bool m_pickMode = false;

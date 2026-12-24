@@ -70,6 +70,36 @@ int DiffCanvas::scrollTop() const
     return verticalScrollBar()->value();
 }
 
+// The file the panel follows, and where its band starts, so a quiet reload can keep it in place.
+QString DiffCanvas::visiblePath(int *bandTop) const
+{
+    *bandTop = -1;
+    if (m_lastFile < 0 || m_lastFile >= m_doc.files.size())
+        return {};
+    for (const Band &band : m_bands) {
+        if (band.file == m_lastFile && (band.kind == Band::Header || band.kind == Band::Labels)) {
+            *bandTop = band.y;
+            break;
+        }
+    }
+    return m_doc.files.at(m_lastFile).path();
+}
+
+void DiffCanvas::scrollToAnchor(const QString &path, int offset)
+{
+    if (path.isEmpty())
+        return;
+    const int file = fileNamed(m_doc, path);
+    if (file < 0)
+        return;
+    for (const Band &band : m_bands) {
+        if (band.file == file && (band.kind == Band::Header || band.kind == Band::Labels)) {
+            verticalScrollBar()->setValue(band.y + offset);
+            return;
+        }
+    }
+}
+
 void DiffCanvas::setScrollTop(int y)
 {
     verticalScrollBar()->setValue(y);

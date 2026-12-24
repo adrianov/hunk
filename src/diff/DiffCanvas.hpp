@@ -42,7 +42,8 @@ public:
     void setRevertOn(bool on);
     void setWritten(const QStringList &paths);
     QStringList writtenPaths() const;
-    void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
+    void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip,
+                const QString &anchor = QString(), int anchorOffset = 0);
     void setFile(int file, const FileDiff &next);
     void dropFile(int file);
     void setSkipped(const QSet<int> &files);
@@ -56,6 +57,7 @@ public:
     void showRow(int file, int row, bool oldSide);
     int scrollTop() const;
     void setScrollTop(int y);
+    QString visiblePath(int *bandTop) const;
     int headerHeight() const { return m_headerH; }
     void barFile(int file);
     void markReviewed(int file) { if (file >= 0) emit reviewRequested(file); }
@@ -333,6 +335,7 @@ private:
     bool inGutter(const FileDiff &file, int x, bool *oldSide) const;
     int pointFile() const;
     void emitVisibleFile();
+    void scrollToAnchor(const QString &path, int offset);
     int fileAt(int y) const;
     bool barHeads(int file) const { return file == m_barFile; }
     bool headerStuck(int scrollY) const;
@@ -381,6 +384,8 @@ private:
     QString m_waitLeft;
     QString m_waitRight;
     QSet<int> m_waitSkip;
+    QString m_waitAnchor;
+    int m_waitOffset = 0;
     int m_selFile = -1;
     int m_selRow = -1;
     bool m_selOld = false;

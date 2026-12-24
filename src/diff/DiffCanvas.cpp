@@ -84,13 +84,16 @@ void DiffCanvas::setMessage(const QString &text)
     viewport()->update();
 }
 
-void DiffCanvas::setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip)
+void DiffCanvas::setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip,
+                        const QString &anchor, int anchorOffset)
 {
     if (m_laying) {
         m_waitDoc = doc;
         m_waitLeft = leftLabel;
         m_waitRight = rightLabel;
         m_waitSkip = skip;
+        m_waitAnchor = anchor;
+        m_waitOffset = anchorOffset;
         m_docWait = true;
         return;
     }
@@ -99,6 +102,7 @@ void DiffCanvas::setDoc(const DiffDoc &doc, const QString &leftLabel, const QStr
     holdPaint(true);
     applyDoc(doc, leftLabel, rightLabel, skip);
     layBands();
+    scrollToAnchor(anchor, anchorOffset);
     holdPaint(false);
     m_laying = false;
     if (takeWait())

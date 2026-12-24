@@ -76,6 +76,7 @@ void addFileItem(QTreeWidgetItem *folderItem, const FileDiff &file, int fileInde
 {
     auto *item = new QTreeWidgetItem(folderItem, {file.shortName()});
     item->setData(0, Qt::UserRole, fileIndex);
+    item->setData(0, kTreePathRole, file.path());
     tagCounts(item, file);
     if (file.added)
         item->setForeground(0, kAddFg);
@@ -122,18 +123,26 @@ void MainWindow::markSeenFile(int file)
 void MainWindow::fillTree(bool project)
 {
     m_diff->setSearch(m_search->text().trimmed());
+    const TreePin pin = treePin(project);
+    const QStringList keep = selectedTreePaths(project);
+    m_treePinFile = -1;
     m_navLock = true;
     m_tree->setProperty("checkHot", 0);
     m_tree->clear();
     if (project)
         addHits();
-    else {
-        for (const Group &group :
-             collectGroups(m_doc, m_filter->text().trimmed(), m_search->text().trimmed(), m_hidden, &m_bodies))
-            addFolder(m_tree, group, m_doc, m_seen);
-    }
+    else
+        fillGroups();
     m_tree->expandAll();
+    restoreTree(keep, pin, project);
     m_navLock = false;
+}
+
+void MainWindow::fillGroups()
+{
+    for (const Group &group :
+         collectGroups(m_doc, m_filter->text().trimmed(), m_search->text().trimmed(), m_hidden, &m_bodies))
+        addFolder(m_tree, group, m_doc, m_seen);
 }
 
 void MainWindow::rebuildTree()
@@ -148,10 +157,13 @@ void MainWindow::selectTreeFile(int file)
     markSeenFile(file);
     m_navLock = true;
     const auto keep = m_tree->selectedItems().size() > 1 ? QItemSelectionModel::Current : QItemSelectionModel::ClearAndSelect;
+    const bool pinned = file == m_treePinFile;
+    m_treePinFile = -1;
     for (QTreeWidgetItem *item : m_tree->findItems(QStringLiteral("*"), Qt::MatchWildcard | Qt::MatchRecursive)) {
         if (item->data(0, Qt::UserRole).toInt() == file) {
             m_tree->setCurrentItem(item, 0, keep);
-            m_tree->scrollToItem(item);
+            if (!pinned)
+                m_tree->scrollToItem(item);
             break;
         }
     }

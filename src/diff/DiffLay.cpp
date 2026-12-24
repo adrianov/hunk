@@ -43,7 +43,7 @@ bool DiffCanvas::takeWait()
     if (!m_docWait)
         return false;
     m_docWait = false;
-    setDoc(m_waitDoc, m_waitLeft, m_waitRight, m_waitSkip);
+    setDoc(m_waitDoc, m_waitLeft, m_waitRight, m_waitSkip, m_waitAnchor, m_waitOffset);
     return true;
 }
 

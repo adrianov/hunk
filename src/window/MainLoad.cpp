@@ -114,8 +114,19 @@ void MainWindow::showDiff(const GitResult &result, int scroll)
         m_diff->setMessage(QStringLiteral("No changes."));
         return;
     }
-    m_diff->setDoc(m_doc, result.leftLabel, result.rightLabel, hiddenIndexes(m_doc, m_hidden));
-    m_diff->setScrollTop(scroll);
+    QString anchor;
+    int anchorOffset = 0;
+    if (m_quiet) {
+        int top = -1;
+        anchor = m_diff->visiblePath(&top);
+        if (top < 0)
+            anchor.clear();
+        else
+            anchorOffset = scroll - top;
+    }
+    m_diff->setDoc(m_doc, result.leftLabel, result.rightLabel, hiddenIndexes(m_doc, m_hidden), anchor, anchorOffset);
+    if (anchor.isEmpty())
+        m_diff->setScrollTop(scroll);
     refreshBlame();
 }
 
