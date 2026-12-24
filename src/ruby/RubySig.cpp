@@ -40,6 +40,11 @@ int skipQuote(const QString &line, int at)
     return line.size();
 }
 
+bool hashComment(const QString &line, int at)
+{
+    return line.at(at) == QLatin1Char('#') && (at + 1 >= line.size() || line.at(at + 1) != QLatin1Char('{'));
+}
+
 bool nestOpen(QChar ch)
 {
     return ch == QLatin1Char('(') || ch == QLatin1Char('[') || ch == QLatin1Char('{');
@@ -59,7 +64,7 @@ int parenDelta(const QString &line)
             at = skipQuote(line, at) - 1;
             continue;
         }
-        if (ch == QLatin1Char('#'))
+        if (hashComment(line, at))
             break;
         if (nestOpen(ch))
             ++depth;

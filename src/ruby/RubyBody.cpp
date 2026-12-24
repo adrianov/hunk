@@ -33,6 +33,11 @@ bool isEnd(const QString &line)
     return line.mid(at).startsWith(QLatin1String("end")) && wordEdge(line, at, 3);
 }
 
+bool hashComment(const QString &line, int at)
+{
+    return line.at(at) == QLatin1Char('#') && (at + 1 >= line.size() || line.at(at + 1) != QLatin1Char('{'));
+}
+
 bool quoteChar(QChar ch)
 {
     return ch == QLatin1Char('"') || ch == QLatin1Char('\'');
@@ -68,7 +73,7 @@ bool closedLine(const QString &line)
             at = skipQuote(line, at);
             continue;
         }
-        if (ch == QLatin1Char('#'))
+        if (hashComment(line, at))
             return false;
         if (line.mid(at).startsWith(QLatin1String("end")) && wordEdge(line, at, 3))
             return true;

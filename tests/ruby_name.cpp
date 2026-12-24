@@ -100,6 +100,18 @@ void testConstDef()
           && def.comment.contains(QLatin1String("Card")));
 }
 
+void testConstInterp()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString root = dir.path();
+    CHECK(putFile(root, "code.rb", "MASK = 'A'\nFORMAT = /\\A(#{MASK}).*\\z/\nNEXT = 1\n"));
+    warmLang(root);
+    const LangDef def = lookupName(root, "use.rb", "FORMAT");
+    CHECK(def.line == 2 && def.signature.contains(QLatin1String("FORMAT")) && !def.signature.contains(QLatin1String("NEXT"))
+          && def.body.isEmpty());
+}
+
 void testIncludeConst()
 {
     QTemporaryDir dir;
@@ -329,6 +341,7 @@ int rubyNameTests()
     testRubyType();
     testAssign();
     testConstDef();
+    testConstInterp();
     testIncludeConst();
     testConstArray();
     testModel();
