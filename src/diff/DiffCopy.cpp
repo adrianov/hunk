@@ -95,6 +95,17 @@ QAction *DiffCanvas::addTextSearch(QMenu *menu, QString *query)
     return find;
 }
 
+QString DiffCanvas::menuPath(const QPoint &global) const
+{
+    const QPoint local = viewport()->mapFromGlobal(global);
+    const int scroll = verticalScrollBar()->value();
+    const int y = stickyZone(local.y(), scroll) ? scroll : local.y() + scroll;
+    const int file = viewport()->rect().contains(local) ? fileAt(y) : -1;
+    if (file < 0 || file >= m_doc.files.size())
+        return {};
+    return m_doc.files.at(file).path();
+}
+
 void DiffCanvas::runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global)
 {
     QString query;
@@ -102,7 +113,14 @@ void DiffCanvas::runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QP
     int file = -1;
     QList<RevertPick> picks;
     QAction *revert = prepareRevert(menu, global, &file, &picks);
-    takePane(menu->exec(global), copy, diff, find, query, revert, file, picks);
+    const QString path = menuPath(global);
+    QAction *blame = addBlameAction(menu, path);
+    QAction *picked = menu->exec(global);
+    if (blame && picked == blame) {
+        emit blameRequested(path);
+        return;
+    }
+    takePane(picked, copy, diff, find, query, revert, file, picks);
 }
 
 void DiffCanvas::copyDiff()

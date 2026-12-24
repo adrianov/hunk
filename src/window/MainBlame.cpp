@@ -54,8 +54,12 @@ void MainWindow::takeBlame(QAction *action)
 {
     if (!action || !m_diff)
         return;
-    const QString path = action->data().toString();
-    if (path.isEmpty())
+    toggleBlame(action->data().toString());
+}
+
+void MainWindow::toggleBlame(const QString &path)
+{
+    if (path.isEmpty() || !m_diff)
         return;
     if (m_blameWant.contains(path)) {
         m_blameWant.remove(path);
@@ -83,6 +87,7 @@ void MainWindow::armBlame(const QString &path)
 {
     if (m_root.isEmpty() || path.isEmpty() || !m_blameWant.contains(path))
         return;
+    m_diff->awaitBlame(path);
     const int index = fileNamed(m_doc, path);
     if (index < 0)
         return;

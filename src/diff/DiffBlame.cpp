@@ -6,7 +6,9 @@
 #include "DiffColors.hpp"
 #include "GitBlame.hpp"
 
+#include <QAction>
 #include <QFontMetrics>
+#include <QMenu>
 #include <QPainter>
 #include <QTextDocument>
 
@@ -106,10 +108,16 @@ void DiffCanvas::applyBlameWidth(const QString &path, bool spanChanged)
     publishLayout();
 }
 
+void DiffCanvas::awaitBlame(const QString &path)
+{
+    m_blameWait.insert(path);
+}
+
 void DiffCanvas::setBlame(const QString &path, const BlameSides &blame)
 {
     if (path.isEmpty())
         return;
+    m_blameWait.remove(path);
     const bool had = m_blame.contains(path);
     BlameSides ready = blame;
     fillBlameLabels(&ready.left);
@@ -123,6 +131,7 @@ void DiffCanvas::setBlame(const QString &path, const BlameSides &blame)
 
 void DiffCanvas::clearBlame(const QString &path)
 {
+    m_blameWait.remove(path);
     if (!m_blame.remove(path))
         return;
     applyBlameWidth(path, m_blame.isEmpty());
@@ -130,6 +139,7 @@ void DiffCanvas::clearBlame(const QString &path)
 
 void DiffCanvas::clearAllBlame()
 {
+    m_blameWait.clear();
     if (m_blame.isEmpty())
         return;
     m_blame.clear();
@@ -175,4 +185,13 @@ void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, i
     const int left = cellX + m_gutterW;
     painter.fillRect(left, top, width, height, blameTint(line->hash, line->tone));
     paintBlameLabel(painter, m_mono, QRect(left + 6, top, width - 10, height), line->label);
+}
+
+QAction *DiffCanvas::addBlameAction(QMenu *menu, const QString &path)
+{
+    if (path.isEmpty())
+        return nullptr;
+    menu->addSeparator();
+    const bool on = m_blame.contains(path) || m_blameWait.contains(path);
+    return menu->addAction(on ? QStringLiteral("Hide Git Blame") : QStringLiteral("Show Git Blame"));
 }

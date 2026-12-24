@@ -42,6 +42,7 @@ public:
     void setNoteKeys(const QSet<QString> &keys);
     void setSearch(const QString &text);
     void setBlame(const QString &path, const BlameSides &blame);
+    void awaitBlame(const QString &path);
     void clearBlame(const QString &path);
     void clearAllBlame();
     void showFile(int file);
@@ -64,6 +65,7 @@ signals:
     void openDefinition(const QString &path, int line, bool prior);
     void revertRequested(int file, const QList<RevertPick> &picks);
     void searchRequested(const QString &text);
+    void blameRequested(const QString &path);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -280,6 +282,8 @@ private:
     QList<RevertPick> revertAsk(const QPoint &global, int *file) const;
     QAction *prepareRevert(QMenu *menu, const QPoint &global, int *file, QList<RevertPick> *picks);
     QAction *addTextSearch(QMenu *menu, QString *query);
+    QString menuPath(const QPoint &global) const;
+    QAction *addBlameAction(QMenu *menu, const QString &path);
     void takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *find, const QString &query,
                   QAction *revert, int file, const QList<RevertPick> &picks);
     void runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global);
@@ -316,6 +320,7 @@ private:
     int m_gutterW = 56;
     int m_blameW = 0;
     QHash<QString, BlameSides> m_blame;
+    QSet<QString> m_blameWait;
     int m_docH = 0;
     int m_viewW = -1;
     double m_split = 0.5;
