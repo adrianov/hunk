@@ -147,7 +147,7 @@ A check on a file marks it reviewed and hides it until that file changes. The fi
 
 ## While Hunk is open
 
-Switch back to the window and the diff reloads. A save in another program, a base that moves, and a renamed branch show up on their own. An unchanged diff keeps its place, including where you had scrolled. Ignored files are left alone.
+Switch back to the window and the diff reloads. A save in another program, a base that moves, and a renamed branch show up on their own. An unchanged diff keeps its place, including where you had scrolled. When the diff changes, the file you are reading stays where it was, and the file list stays stuck to it: rows added before it or after it leave the scroll alone. Ignored files are left alone.
 
 **"View → Theme"** follows the system, or switches to **"Dark"** or **"Light"**. The code uses the theme's monospace size; the rest of the window uses the theme's text size. The Dock, the app switcher, and the Linux taskbar show the Hunk icon. **"About Hunk"** (the application menu on macOS, **"Help"** on Linux) shows that icon, the version, and the copyright.
 

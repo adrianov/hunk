@@ -263,6 +263,16 @@ Feature: Diff view
     Then the diff stays as it was
     And the scroll position stays
 
+  Scenario: A reload keeps the file being read and the list in place
+    Given the merge request is on screen and a file is selected in the list
+    When a save in another program adds a file that sorts before the selected one
+    Then that file joins the list in its order
+    And the selected file stays at the same place on screen, the list scrolling past the new file
+    And the current file and its selection stay on the selected one
+    And the diff stays on the file being read
+    When a file that sorts after the selected one is added
+    Then the list does not move
+
   Scenario: A reviewed file stays marked after it changes
     Given I have reviewed a file in the list
     When that file changes
