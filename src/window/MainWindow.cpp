@@ -50,7 +50,7 @@ void MainWindow::wireStore()
     connect(&m_watch, &QTimer::timeout, this, &MainWindow::reloadQuiet);
     armGrepTimer();
     armDirTimer();
-    connect(&m_disk, &QFileSystemWatcher::directoryChanged, this, &MainWindow::noteDisk);
+    wireDisk();
     connect(qApp, &QGuiApplication::applicationStateChanged, this, &MainWindow::watchApp);
     connect(m_git, &GitRepo::ready, this, &MainWindow::onReady);
     connect(m_store, &ReviewStore::structureChanged, this, &MainWindow::notesChanged);

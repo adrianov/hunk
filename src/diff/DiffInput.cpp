@@ -129,6 +129,7 @@ void DiffCanvas::trackHover(QMouseEvent *mouse, int x, int y)
 
 void DiffCanvas::onMove(QMouseEvent *mouse)
 {
+    m_busyClock.start();
     const int x = int(mouse->position().x());
     const int y = int(mouse->position().y()) + verticalScrollBar()->value();
     if (dragSplit(x, mouse))

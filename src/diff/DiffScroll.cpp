@@ -9,6 +9,7 @@
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QStyle>
+#include <QWheelEvent>
 
 namespace {
 
@@ -68,6 +69,22 @@ void DiffCanvas::showRow(int file, int row, bool oldSide)
 int DiffCanvas::scrollTop() const
 {
     return verticalScrollBar()->value();
+}
+
+// Input recency window for reload deferral: a wheel flick keeps arriving for a beat.
+constexpr int kBusyWindow = 1200;
+
+bool DiffCanvas::interacting() const
+{
+    return m_busyClock.isValid() && m_busyClock.elapsed() < kBusyWindow;
+}
+
+// Wheel and mouse input mark the pane as user-driven: a quiet reload that lands while
+// the user is reading waits for a pause instead of re-rendering under the pointer.
+void DiffCanvas::wheelEvent(QWheelEvent *event)
+{
+    m_busyClock.start();
+    QAbstractScrollArea::wheelEvent(event);
 }
 
 // The file the panel follows, and where its band starts, so a quiet reload can keep it in place.

@@ -197,12 +197,9 @@ void MainWindow::onReady(const GitResult &result)
     m_appliedHead = result.headRef;
     m_appliedStamp = result.stamp;
     if (sameDiff(result)) {
-        m_drift = result.drift;
-        m_conflict = result.conflict;
-        updateStatus();
-    } else {
-        m_appliedDiff = result.diffText;
-        showLoadedDiff(result);
+        refreshSameDiff(result);
+    } else if (!holdQuietDiff(result)) {
+        applyFreshDiff(result);
     }
     applyWatch(result);
     finishWatch();

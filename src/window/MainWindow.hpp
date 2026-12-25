@@ -14,6 +14,7 @@
 #include <QStringList>
 #include <QSet>
 #include <QTimer>
+#include <memory>
 
 class DiffCanvas;
 class MdView;
@@ -51,6 +52,10 @@ struct TreePin {
     int top = 0;
 };
 struct GitResult;
+struct GitResultDeleter
+{
+    void operator()(GitResult *result) const;
+};
 
 // Merge-request window: file list, side-by-side diff, and review comments.
 class MainWindow : public QMainWindow {
@@ -121,6 +126,9 @@ private:
     bool growDisk(const QString &dir, const QString &skip);
     bool watchTree();
     bool watchRefs();
+    void wireDisk();
+    void growWatched(const QString &path);
+    void rearmGitFile(const QString &path);
     void applyWatch(const GitResult &result);
     void reloadIfRangeChanged();
     void chooseRepo();
@@ -135,6 +143,10 @@ private:
     bool sameDiff(const GitResult &result) const;
     bool stopForError(const GitResult &result);
     void rememberRoot(const QString &root);
+    bool holdQuietDiff(const GitResult &result);
+    void refreshSameDiff(const GitResult &result);
+    void applyFreshDiff(const GitResult &result);
+    void applyDeferred();
     void applyBases(const GitResult &result);
     void showLoadError(const GitResult &result);
     void showLoadedDiff(const GitResult &result);
@@ -296,6 +308,7 @@ private:
     QTimer m_watch;
     QTimer m_grep;
     QTimer m_dir;
+    std::unique_ptr<GitResult, GitResultDeleter> m_deferred;
     QFileSystemWatcher m_disk;
     QString m_gitDir;
     QString m_watchRoot;

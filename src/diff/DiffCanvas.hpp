@@ -58,6 +58,8 @@ public:
     void showRow(int file, int row, bool oldSide);
     int scrollTop() const;
     void setScrollTop(int y);
+    // True while the user has driven the pane (wheel, mouse, keys) within the last moment.
+    bool interacting() const;
     QString visiblePath(int *bandTop) const;
     int headerHeight() const { return m_headerH; }
     void barFile(int file);
@@ -80,6 +82,7 @@ signals:
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
     bool viewportEvent(QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -381,6 +384,7 @@ private:
     int m_splitDx = 0;
     QTimer m_wrapTimer;
     QElapsedTimer m_uiClock;
+    QElapsedTimer m_busyClock;
     bool m_laying = false;
     bool m_layAgain = false;
     bool m_docWait = false;

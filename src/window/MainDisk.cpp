@@ -67,7 +67,25 @@ void dropWatched(QFileSystemWatcher *disk)
         disk->removePaths(watched);
 }
 
+// Ref-bearing .git entries whose change moves a branch: HEAD and the packed table.
+QStringList refWatchFiles(const QString &gitDir)
+{
+    QStringList files;
+    for (const QString &name : {QStringLiteral("HEAD"), QStringLiteral("packed-refs")}) {
+        const QString path = gitDir + QLatin1Char('/') + name;
+        if (QFileInfo(path).exists())
+            files << path;
+    }
+    return files;
+}
+
 } // namespace
+
+void MainWindow::wireDisk()
+{
+    connect(&m_disk, &QFileSystemWatcher::directoryChanged, this, &MainWindow::noteDisk);
+    connect(&m_disk, &QFileSystemWatcher::fileChanged, this, &MainWindow::noteDisk);
+}
 
 void MainWindow::clearDisk()
 {
@@ -109,13 +127,27 @@ void MainWindow::armDisk(const QStringList &ignored)
 
 void MainWindow::noteDisk(const QString &path)
 {
-    if (QFileInfo(path).isDir() && isWatchedGitPath(m_gitDir, path)) {
-        if (!growDisk(path, watchSkip(m_gitDir, path)))
-            markGap();
-    }
+    if (QFileInfo(path).isDir())
+        growWatched(path);
+    else
+        rearmGitFile(path);
     if (!m_fullDirs.isEmpty())
         armDirs();
     scheduleWatch();
+}
+
+void MainWindow::growWatched(const QString &path)
+{
+    if (isWatchedGitPath(m_gitDir, path) && !growDisk(path, watchSkip(m_gitDir, path)))
+        markGap();
+}
+
+void MainWindow::rearmGitFile(const QString &path)
+{
+    // Git rewrites watched files like packed-refs through a rename, which drops the
+    // watch on some platforms; re-arm so the next ref move is still reported.
+    if (!m_gitDir.isEmpty() && path.startsWith(m_gitDir + QLatin1Char('/')))
+        m_disk.addPath(path);
 }
 
 bool MainWindow::watchTree()
@@ -125,14 +157,15 @@ bool MainWindow::watchTree()
     return rootOk && grown;
 }
 
+// Only the ref-bearing entries are watched. The .git directory itself moves on every
+// git run (index lock churn), and reacting to that re-triggers the loads that caused it.
 bool MainWindow::watchRefs()
 {
     if (m_gitDir.isEmpty())
         return true;
-    bool covered = m_disk.addPath(m_gitDir);
+    const bool covered = m_disk.addPaths(refWatchFiles(m_gitDir)).isEmpty();
     const QString refs = refsPathOf(m_gitDir);
     if (!QDir(refs).exists())
         return covered;
-    covered = m_disk.addPath(refs) && covered;
-    return growDisk(refs, watchSkip(m_gitDir, refs)) && covered;
+    return m_disk.addPath(refs) && growDisk(refs, watchSkip(m_gitDir, refs)) && covered;
 }

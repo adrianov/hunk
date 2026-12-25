@@ -156,6 +156,7 @@ void DiffCanvas::endText(QMouseEvent *mouse)
 
 void DiffCanvas::keyPressEvent(QKeyEvent *event)
 {
+    m_busyClock.start();
     if (event->key() == Qt::Key_Escape) {
         stopDef();
         if (m_anchor.file >= 0) {
