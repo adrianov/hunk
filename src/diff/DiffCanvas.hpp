@@ -227,7 +227,9 @@ private:
     bool awaitSeek();
     bool deferJump(const LangSpot &spot);
     void armHover();
+    void wireScrollbar();
     void onScroll();
+    void noteInteract();
     QString hoverI18nKey(int file, int row, bool old, int pos) const;
     I18nDef i18nJump(const TextMark &hit) const;
     bool openI18n(const TextMark &hit);

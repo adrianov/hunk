@@ -79,6 +79,12 @@ bool DiffCanvas::interacting() const
     return m_busyClock.isValid() && m_busyClock.elapsed() < kBusyWindow;
 }
 
+// Scrollbar drags and arrow steps mark the pane as user-driven too.
+void DiffCanvas::noteInteract()
+{
+    m_busyClock.start();
+}
+
 // Wheel and mouse input mark the pane as user-driven: a quiet reload that lands while
 // the user is reading waits for a pause instead of re-rendering under the pointer.
 void DiffCanvas::wheelEvent(QWheelEvent *event)

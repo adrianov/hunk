@@ -46,9 +46,19 @@ DiffCanvas::DiffCanvas(QWidget *parent)
     m_wrapTimer.setInterval(100);
     connect(&m_wrapTimer, &QTimer::timeout, this, &DiffCanvas::rebuild);
     armHover();
-    connect(verticalScrollBar(), &QScrollBar::valueChanged, this, &DiffCanvas::onScroll);
+    wireScrollbar();
     qApp->installEventFilter(this);
     qRegisterMetaType<RevertPick>();
+}
+
+// Scrollbar movement follows the pane, and dragging or stepping the bar never reaches
+// wheelEvent, so the bar itself marks the pane as user-driven.
+void DiffCanvas::wireScrollbar()
+{
+    connect(verticalScrollBar(), &QScrollBar::valueChanged, this, &DiffCanvas::onScroll);
+    connect(verticalScrollBar(), &QScrollBar::sliderPressed, this, &DiffCanvas::noteInteract);
+    connect(verticalScrollBar(), &QScrollBar::sliderMoved, this, &DiffCanvas::noteInteract);
+    connect(verticalScrollBar(), &QScrollBar::actionTriggered, this, &DiffCanvas::noteInteract);
 }
 
 void DiffCanvas::ensureFont()
