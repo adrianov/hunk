@@ -287,6 +287,11 @@ Feature: Diff view
     When a file that sorts after the selected one is added
     Then the list does not move
 
+  Scenario: A reload that lands mid-scroll waits for the reader to stop
+    Given a save in another program changes the diff while I am scrolling the pane
+    Then the pane keeps the diff it had, and no reload interrupts the scrolling
+    And once the input has paused, the new diff lands with the file being read still in place
+
   Scenario: A reviewed file stays marked after it changes
     Given I have reviewed a file in the list
     When that file changes
@@ -533,6 +538,30 @@ Feature: Diff view
     When a line adds "amount = ask_rate.zero?"
     Then "zero?" is colored as a method
     And "amount" and "ask_rate" are colored as variables
+
+  Scenario: A TOML file colors keys, tables, and values
+    Given a diff of "Cargo.toml"
+    When a line adds "edition = "2022""
+    Then "edition" is colored as a keyword
+    And ""2022"" is colored as a string
+    And "true" in "lockfile = true" is colored as a keyword
+    And a "# note" line is colored as a comment
+    When a line adds "[dependencies]"
+    Then "[dependencies]" is colored as a type
+    And "Cargo.lock" colors the same way
+
+  Scenario: A JSON key colors as a keyword
+    Given a diff of "server.json"
+    When a line adds ""port": 8080"
+    Then ""port"" is colored as a keyword
+    And "8080" is colored as a number
+
+  Scenario: A man page colors its requests
+    Given a diff of "man/ls.1"
+    When a line adds ".SH NAME"
+    Then ".SH" is colored as a keyword
+    And "NAME" is colored plainly
+    And a ".\" note" line is colored as a comment
 
   Scenario: A regex with quotes inside stays one string
     Given a diff of "spec/xml_spec.rb"

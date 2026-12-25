@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 cmake_minimum_required(VERSION 3.21)
-project(hunk VERSION 0.6.0 LANGUAGES CXX)
+project(hunk VERSION 0.7.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -58,6 +58,11 @@ add_library(hunk_core STATIC
   src/syntax/SyntaxMd.cpp
   src/syntax/SyntaxEnv.cpp
   src/syntax/SyntaxCmake.cpp
+  src/syntax/SyntaxToml.cpp
+  src/syntax/SyntaxJson.cpp
+  src/syntax/SyntaxMan.cpp
+  src/syntax/SyntaxEnvFile.cpp
+  src/syntax/SyntaxIdent.cpp
   src/syntax/SyntaxEmph.cpp
   src/syntax/SyntaxErb.cpp
   src/syntax/SyntaxSlim.cpp
@@ -205,6 +210,7 @@ add_executable(hunk
   src/window/MainWatch.cpp
   src/window/MainDisk.cpp
   src/window/MainDiskWalk.cpp
+  src/window/MainDefer.cpp
   src/app/Theme.cpp
   src/window/MainTheme.cpp
   src/diff/DiffCanvas.cpp
@@ -370,7 +376,7 @@ add_executable(hunk_test
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_test.cpp tests/env_test.cpp
-  tests/erb_test.cpp)
+  tests/erb_test.cpp tests/toml_test.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)

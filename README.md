@@ -37,7 +37,7 @@ Each changed file has two panes. Drag the border between them, or double-click i
 
 The function around a change stays open, and so does a short block, with a comment above that block. A long block that is not a function folds, and so do other long unchanged stretches, down to a few lines beside the edit. Click the bar to open it, or the arrows to reveal 20 lines at a time. The file header stays put while you scroll, and it shows when the file was last saved.
 
-Syntax color follows the language, including Ruby inside an ERB or Slim template, keys and values in an env file, and markdown. A `.json.jbuilder` file colors as Ruby. A `.yml` cassette colors as YAML. A `.cursorrules` file colors as markdown. A `CMakeLists.txt` file colors as CMake. A `.feature` file colors as Gherkin. A markdown file can switch from the diff to a rendered document. A png, jpg, gif, or webp file shows the picture in the diff, old and new side by side when it changed, with its size and modified time in the file heading. Changed blocks are tinted red on the old side and green on the new, and a change inside a code block tints those lines. A new file, or an unchanged file you open beside the request, uses one pane.
+Syntax color follows the language, including Ruby inside an ERB or Slim template, keys and values in an env file, keys in a JSON file, and markdown. A `.json.jbuilder` file colors as Ruby. A `.yml` cassette colors as YAML. A `.cursorrules` file colors as markdown. A `CMakeLists.txt` file colors as CMake. A `.feature` file colors as Gherkin. A markdown file can switch from the diff to a rendered document. A png, jpg, gif, or webp file shows the picture in the diff, old and new side by side when it changed, with its size and modified time in the file heading. Changed blocks are tinted red on the old side and green on the new, and a change inside a code block tints those lines. A new file, or an unchanged file you open beside the request, uses one pane.
 
 Select text the way you would in an editor. Double-click a word and drag to grow the selection by words; double-click that word again and the whole line is selected. Dragging past the pane scrolls the file and the selection continues. Copy with **"Copy"**, or choose **"Copy Diff"** to put those rows on the clipboard as a unified diff. **"Find Selected Text in Files"** puts the selection into search. **"Revert Selection"** writes the selected text on the right back to the left side, or reverts the changed block under the pointer when nothing is selected. The diff stays on screen while that text is replaced. A file that then matches the left side leaves the list. **"Show Git Blame"** on that menu adds the blame gutter for the file under the pointer.
 
@@ -89,6 +89,8 @@ Every language in the navigation table is colored. These languages are colored a
 | CSS | `.css`, `.scss` |
 | HTML | `.html`, `.htm`, `.xml`, `.svg`, `.vue` |
 | JSON | `.json` |
+| TOML | `Cargo.toml`, `Cargo.lock`, `.toml` |
+| Man pages | `ls.1`, other files named `*.1` through `*.8` |
 | YAML | `.yml`, `.yaml` |
 | SQL | `.sql` |
 | PHP | `.php` |
@@ -147,7 +149,7 @@ A check on a file marks it reviewed and hides it until that file changes. The fi
 
 ## While Hunk is open
 
-Switch back to the window and the diff reloads. A save in another program, a base that moves, and a renamed branch show up on their own. An unchanged diff keeps its place, including where you had scrolled. When the diff changes, the file you are reading stays where it was, and the file list stays stuck to it: rows added before it or after it leave the scroll alone. Ignored files are left alone.
+Switch back to the window and the diff reloads. A save in another program, a base that moves, and a renamed branch show up on their own. A reload that lands while you are still reading waits until you stop scrolling, so the pane never re-renders under the pointer. An unchanged diff keeps its place, including where you had scrolled. When the diff changes, the file you are reading stays where it was, and the file list stays stuck to it: rows added before it or after it leave the scroll alone. Ignored files are left alone.
 
 **"View → Theme"** follows the system, or switches to **"Dark"** or **"Light"**. The code uses the theme's monospace size; the rest of the window uses the theme's text size. The Dock, the app switcher, and the Linux taskbar show the Hunk icon. **"About Hunk"** (the application menu on macOS, **"Help"** on Linux) shows that icon, the version, and the copyright.
 
