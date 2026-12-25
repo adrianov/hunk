@@ -22,9 +22,13 @@ QString defText(const LangDef &def)
     QString text;
     if (!def.comment.isEmpty())
         text = def.comment + QLatin1Char('\n');
-    text += def.signature;
-    if (!def.body.isEmpty())
-        text += QLatin1Char('\n') + def.body;
+    if (!def.body.isEmpty() && def.body.trimmed().startsWith(def.signature.trimmed()))
+        text += def.body; // The body opens with the signature line itself.
+    else {
+        text += def.signature;
+        if (!def.body.isEmpty())
+            text += QLatin1Char('\n') + def.body;
+    }
     return dedent(text);
 }
 
