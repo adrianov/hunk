@@ -290,6 +290,7 @@ Feature: Diff view
   Scenario: A reload that lands mid-scroll waits for the reader to stop
     Given a save in another program changes the diff while I am scrolling the pane
     Then the pane keeps the diff it had, and no reload interrupts the scrolling
+    And scrolling by dragging the scrollbar or stepping its arrows holds the reload the same way
     And once the input has paused, the new diff lands with the file being read still in place
 
   Scenario: A reviewed file stays marked after it changes
