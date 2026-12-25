@@ -12,13 +12,27 @@ int eatTpl(const QString &text, int index, const Rule &rule, Scan *scan, QList<S
     return eatSlim(text, index, rule, out);
 }
 
+// The per-language eaters: their flags decide which ones answer.
+int eatLang(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
+{
+    if (const int next = eatMan(text, index, rule, out); next != index)
+        return next;
+    if (const int next = eatToml(text, index, rule, out); next != index)
+        return next;
+    if (const int next = eatJson(text, index, rule, out); next != index)
+        return next;
+    if (const int next = eatTpl(text, index, rule, scan, out); next != index)
+        return next;
+    return index;
+}
+
 int nextMark(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
     if (const int next = eatMarkdown(text, index, rule, scan, out); next != index)
         return next;
     if (const int next = eatEnv(text, index, rule, out); next != index)
         return next;
-    if (const int next = eatTpl(text, index, rule, scan, out); next != index)
+    if (const int next = eatLang(text, index, rule, scan, out); next != index)
         return next;
     if (const int next = eatBrace(text, index, rule, out); next != index)
         return next;

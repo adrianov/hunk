@@ -69,6 +69,7 @@ const char *kSql[] = {
     "into", "join", "left", "limit", "null", "offset", "on", "or", "order", "outer", "right", "select",
     "set", "table", "true", "union", "update", "values", "where", nullptr};
 const char *kJson[] = {"true", "false", "null", nullptr};
+const char *kToml[] = {"true", "false", nullptr};
 const char *kYaml[] = {"true", "false", "yes", "no", "null", nullptr};
 const char *kCss[] = {"important", nullptr};
 const char *kCmake[] = {
@@ -114,6 +115,7 @@ const Ext kExts[] = {
     {"html", Lang::Html}, {"htm", Lang::Html}, {"xml", Lang::Html}, {"svg", Lang::Html}, {"vue", Lang::Html},
     {"erb", Lang::Erb}, {"app", Lang::Erb}, {"slim", Lang::Slim},
     {"json", Lang::Json}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
+    {"toml", Lang::Toml},
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"cursorrules", Lang::Markdown},
     {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env},
@@ -148,8 +150,6 @@ Rule scriptRule(Lang lang)
         return {"--", "--[[", "]]", kLua, 0};
     case Lang::Elixir:
         return {"#", nullptr, nullptr, kElixir, Marks | Caps};
-    case Lang::Json:
-        return {nullptr, nullptr, nullptr, kJson, 0};
     case Lang::Yaml:
         return {"#", nullptr, nullptr, kYaml, 0};
     case Lang::Env:
@@ -158,6 +158,21 @@ Rule scriptRule(Lang lang)
         return {"#", nullptr, nullptr, kCmake, Fold | Cmake};
     case Lang::Gherkin:
         return {"#", nullptr, nullptr, kGherkin, Triple | Marks | Gherkin};
+    default:
+        return {};
+    }
+}
+
+// Data and document formats: JSON keys, TOML, and roff requests.
+Rule dataRule(Lang lang)
+{
+    switch (lang) {
+    case Lang::Json:
+        return {nullptr, nullptr, nullptr, kJson, Json};
+    case Lang::Toml:
+        return {"#", nullptr, nullptr, kToml, Toml};
+    case Lang::Man:
+        return {".\"", nullptr, nullptr, nullptr, Man};
     default:
         return {};
     }
@@ -200,72 +215,6 @@ bool active(const Rule &rule)
     return rule.line || rule.open || rule.words || rule.flags != 0;
 }
 
-int skipSpace(const QString &text, int index)
-{
-    while (index < text.size() && text.at(index).isSpace())
-        ++index;
-    return index;
-}
-
-bool envKeyChar(QChar ch)
-{
-    return ch.isLetterOrNumber() || ch == QLatin1Char('_') || ch == QLatin1Char('.');
-}
-
-int envKeyStart(const QString &text, int index)
-{
-    if (QStringView(text).sliced(index).startsWith(QLatin1String("export ")))
-        return skipSpace(text, index + 7);
-    return index;
-}
-
-int envKeyEnd(const QString &text, int index)
-{
-    while (index < text.size() && envKeyChar(text.at(index)))
-        ++index;
-    return index;
-}
-
-// A dotenv assignment: optional "export ", then KEY=.
-bool envAssign(const QString &text)
-{
-    const int lead = skipSpace(text, 0);
-    if (lead >= text.size() || text.at(lead) == QLatin1Char('#'))
-        return false;
-    const int start = envKeyStart(text, lead);
-    const int end = envKeyEnd(text, start);
-    if (end == start)
-        return false;
-    const int eq = skipSpace(text, end);
-    return eq < text.size() && text.at(eq) == QLatin1Char('=');
-}
-
-// Unknown paths that are only KEY=value (and # comments) color as .env.
-bool envContent(const FileDiff &file, bool left)
-{
-    int keys = 0;
-    for (const DiffRow &row : file.rows) {
-        const QString &text = left ? row.leftText : row.rightText;
-        const int lead = skipSpace(text, 0);
-        if (lead >= text.size())
-            continue;
-        if (lead == 0 && text.startsWith(QLatin1String("#!")))
-            return false;
-        if (text.at(lead) == QLatin1Char('#'))
-            continue;
-        if (!envAssign(text))
-            return false;
-        ++keys;
-    }
-    return keys > 0;
-}
-
-bool envFile(const QString &base)
-{
-    const QString name = base.startsWith(QLatin1Char('.')) ? base.mid(1) : base;
-    return name == QLatin1String("env") || name.startsWith(QLatin1String("env."));
-}
-
 } // namespace
 
 Lang langFor(const QString &path)
@@ -278,6 +227,11 @@ Lang langFor(const QString &path)
     }
     if (base == QLatin1String("cmakelists.txt"))
         return Lang::Cmake;
+    if (base == QLatin1String("cargo.lock"))
+        return Lang::Toml;
+    // Man page sections: rrubocop.1, intro.3, setup.8.
+    if (ext.size() == 1 && ext.at(0).isDigit())
+        return Lang::Man;
     return envFile(base) ? Lang::Env : Lang::None;
 }
 
@@ -286,6 +240,9 @@ Rule ruleFor(Lang lang)
     const Rule script = scriptRule(lang);
     if (active(script))
         return script;
+    const Rule data = dataRule(lang);
+    if (active(data))
+        return data;
     return systemRule(lang);
 }
 

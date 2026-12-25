@@ -7,7 +7,7 @@
 
 enum class Lang {
     None, Ruby, Py, Js, Cpp, Rust, Go, Java, Kotlin, Swift, Shell, Css, Html, Json, Yaml, Sql, Php, Lua, Elixir,
-    Markdown, Env, Erb, Slim, Cmake, Gherkin
+    Markdown, Env, Erb, Slim, Cmake, Gherkin, Toml, Man
 };
 
 enum RuleFlag : unsigned {
@@ -25,7 +25,10 @@ enum RuleFlag : unsigned {
     Erb = 2048,
     Slim = 4096,
     Cmake = 8192,
-    Gherkin = 16384
+    Gherkin = 16384,
+    Toml = 32768,
+    Json = 65536,
+    Man = 131072
 };
 
 struct Rule {
@@ -48,6 +51,10 @@ Rule ruleFor(Lang lang);
 Lang langFor(const QString &path);
 QString sidePath(const FileDiff &file, bool left);
 void colorSide(FileDiff *file, bool left, const Rule &rule);
+
+// Unknown paths that are only KEY=value (and # comments) color as .env.
+bool envContent(const FileDiff &file, bool left);
+bool envFile(const QString &base);
 
 void addSpan(QList<SynSpan> *out, int start, int end, SynKind kind);
 bool wordChar(QChar ch, const Rule &rule);
@@ -75,4 +82,7 @@ int resumeFence(const QString &text, Scan *scan, QList<SynSpan> *out);
 int eatErb(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int resumeErb(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatSlim(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+int eatToml(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+int eatJson(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+int eatMan(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 void colorRuby(const QString &text, int start, int end, QList<SynSpan> *out);

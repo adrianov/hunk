@@ -291,6 +291,19 @@ int mdTests();
 int emphTests();
 int envTests();
 int erbTests();
+int tomlTests();
+
+// Every suite in its documented order; each returns its own failure count.
+void runSuites()
+{
+    g_fails += mdTests();
+    g_fails += emphTests();
+    testApos();
+    g_fails += envTests();
+    testRename();
+    g_fails += erbTests();
+    g_fails += tomlTests();
+}
 
 int main(int argc, char **argv)
 {
@@ -304,12 +317,7 @@ int main(int argc, char **argv)
     testRubyRegex();
     testBlock();
     testPlain();
-    g_fails += mdTests();
-    g_fails += emphTests();
-    testApos();
-    g_fails += envTests();
-    testRename();
-    g_fails += erbTests();
+    runSuites();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
 }
