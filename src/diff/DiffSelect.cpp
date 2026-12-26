@@ -173,6 +173,8 @@ bool DiffCanvas::eventFilter(QObject *watched, QEvent *event)
     const QKeyEvent *key = keyOf(event);
     if (!key)
         return QAbstractScrollArea::eventFilter(watched, event);
+    if (m_picFull >= 0)
+        return QAbstractScrollArea::eventFilter(watched, event);
     if (event->type() == QEvent::KeyPress && paneKey(key))
         return true;
     if (modKey(key))

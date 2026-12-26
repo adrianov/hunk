@@ -63,6 +63,8 @@ void DiffCanvas::takePic(const QString &key, const PicSides &pics)
     relayoutFile(fileIndex);
     setScrollTop(y);
     publishLayout();
+    if (m_picFull == fileIndex)
+        openPicZoom(fileIndex);
 }
 
 void DiffCanvas::setRevs(const QString &left, const QString &right)
@@ -71,6 +73,7 @@ void DiffCanvas::setRevs(const QString &left, const QString &right)
     m_rightRev = right;
     m_picBy.clear();
     m_picWait.clear();
+    hidePicZoom();
 }
 
 QString DiffCanvas::headerNote(int fileIndex)

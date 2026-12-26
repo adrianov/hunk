@@ -47,6 +47,7 @@ DiffCanvas::DiffCanvas(QWidget *parent)
     connect(&m_wrapTimer, &QTimer::timeout, this, &DiffCanvas::rebuild);
     armHover();
     wireScrollbar();
+    armPicZoom();
     qApp->installEventFilter(this);
     qRegisterMetaType<RevertPick>();
 }
@@ -79,6 +80,7 @@ void DiffCanvas::setMessage(const QString &text)
 {
     m_wrapTimer.stop();
     m_message = text;
+    hidePicZoom();
     m_doc = {};
     m_skip.clear();
     m_open.clear();

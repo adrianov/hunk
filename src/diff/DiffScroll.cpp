@@ -43,6 +43,7 @@ void DiffCanvas::keepBars()
 
 void DiffCanvas::showFile(int file)
 {
+    hidePicZoom();
     for (const Band &band : m_bands) {
         if (band.file == file && (band.kind == Band::Header || band.kind == Band::Labels)) {
             verticalScrollBar()->setValue(band.y);
@@ -143,6 +144,7 @@ void DiffCanvas::updateScroll()
 void DiffCanvas::resizeEvent(QResizeEvent *event)
 {
     QAbstractScrollArea::resizeEvent(event);
+    placePicZoom();
     updateScroll();
     viewport()->update();
     if (qMax(1, viewport()->width()) != m_viewW && !m_doc.files.isEmpty())

@@ -62,6 +62,7 @@ void DiffCanvas::applyDoc(const DiffDoc &doc, const QString &leftLabel, const QS
     m_selFile = m_selRow = m_hoverFile = m_hoverRow = m_checkFile = m_lastFile = -1;
     clearMark();
     stopDef();
+    hidePicZoom();
 }
 
 void DiffCanvas::layBands()

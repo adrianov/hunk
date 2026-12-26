@@ -58,6 +58,27 @@ QRect halfRect(const QRect &rect, int split, bool left)
     return QRect(x, rect.top(), wide, rect.height());
 }
 
+QSize nativeSize(const QPixmap &pix)
+{
+    return pix.isNull() ? QSize() : pix.deviceIndependentSize().toSize();
+}
+
+void addNative(QSize *size, const QPixmap &pix)
+{
+    const QSize nat = nativeSize(pix);
+    size->setWidth(qMax(size->width(), nat.width()));
+    size->setHeight(size->height() + nat.height());
+}
+
+int drawNative(QPainter &painter, const QPoint &origin, const QPixmap &pix)
+{
+    const QSize nat = nativeSize(pix);
+    if (nat.isEmpty())
+        return 0;
+    painter.drawPixmap(QRect(origin, nat), pix);
+    return nat.height();
+}
+
 } // namespace
 
 int picBandHeight(const PicSides &pics, int split, int viewW)
@@ -93,4 +114,23 @@ QString picInfo(const PicSides &pics)
     if (right.isEmpty() || left == right)
         return left;
     return left + QStringLiteral(" → ") + right;
+}
+
+QSize picFullSize(const PicSides &pics)
+{
+    QSize size(0, 0);
+    if (pics.pair || pics.oldOnly)
+        addNative(&size, pics.left);
+    if (!pics.oldOnly)
+        addNative(&size, pics.right);
+    return size;
+}
+
+void paintPicFull(QPainter *painter, const QPoint &origin, const PicSides &pics)
+{
+    int y = origin.y();
+    if (pics.pair || pics.oldOnly)
+        y += drawNative(*painter, QPoint(origin.x(), y), pics.left);
+    if (!pics.oldOnly)
+        drawNative(*painter, QPoint(origin.x(), y), pics.right);
 }

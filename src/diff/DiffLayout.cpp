@@ -156,6 +156,7 @@ void DiffCanvas::setFile(int file, const FileDiff &next)
 {
     if (file < 0 || file >= m_doc.files.size())
         return;
+    hidePicZoom();
     keepFileOpen(file, next);
     m_doc.files[file] = next;
     measureGutters();
@@ -169,6 +170,7 @@ void DiffCanvas::dropFile(int file)
 {
     if (file < 0 || file >= m_doc.files.size())
         return;
+    hidePicZoom();
     m_doc.files.removeAt(file);
     m_open.removeAt(file);
     m_wrapW.removeAt(file);

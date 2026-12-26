@@ -190,12 +190,15 @@ void DiffCanvas::runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QP
     const QString path = menuPath(global);
     QAction *blame = addBlameAction(menu, path);
     QAction *align = addAlignAction(menu, path);
+    QAction *pic = addPicAction(menu, global);
     QAction *picked = menu->exec(global);
     if (blame && picked == blame) {
         emit blameRequested(path);
         return;
     }
     if (takeAlign(picked, align, path))
+        return;
+    if (takePicMenu(picked, pic, global))
         return;
     takePane(picked, copy, diff, find, query, revert, file, picks);
 }

@@ -21,6 +21,7 @@
 #include <QTimer>
 #include <QVector>
 
+class PicZoom;
 class QAction;
 class QContextMenuEvent;
 class QKeyEvent;
@@ -141,6 +142,15 @@ private:
     bool paintLoaded(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     int picIndex(const QString &key) const;
     void takePic(const QString &key, const PicSides &pics);
+    void armPicZoom();
+    void placePicZoom();
+    void hidePicZoom();
+    int picAt(int x, int y) const;
+    int picMenuAt(const QPoint &global) const;
+    bool openPicZoom(int file);
+    bool pressPic(const Band *band);
+    QAction *addPicAction(QMenu *menu, const QPoint &global);
+    bool takePicMenu(const QAction *picked, QAction *pic, const QPoint &global);
     void addPairBands(int fileIndex, bool single, int *y);
     void addRowBands(int fileIndex, int *y);
     void addLooseBands(int fileIndex, int *y);
@@ -361,6 +371,8 @@ private:
     QString m_rightRev;
     QHash<QString, PicSides> m_picBy;
     QSet<QString> m_picWait;
+    PicZoom *m_picZoom = nullptr;
+    int m_picFull = -1;
     bool m_revertOn = false;
     QSet<QString> m_written;
     QString m_leftLabel;

@@ -57,7 +57,7 @@ void DiffCanvas::pressAt(QMouseEvent *mouse, int x, int y)
         return;
     }
     const Band *band = paneBand(x, y);
-    if (!band || openFold(band, x) || grabSplit(band, x) || band->kind != Band::Row)
+    if (pressPic(band) || !band || openFold(band, x) || grabSplit(band, x) || band->kind != Band::Row)
         return;
     pressRow(*band, x, y, mouse);
 }

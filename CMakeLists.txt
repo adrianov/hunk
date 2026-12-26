@@ -226,6 +226,8 @@ add_executable(hunk
   src/preview/PicRead.cpp
   src/preview/PicLoad.cpp
   src/preview/PicBand.cpp
+  src/preview/PicZoom.cpp
+  src/preview/PicFull.cpp
   src/preview/MdHtml.cpp
   src/preview/MdMark.cpp
   src/diff/DiffScroll.cpp
@@ -383,6 +385,9 @@ add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_te
   tests/erb_test.cpp tests/toml_test.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
+add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/diff/DiffColors.cpp)
+target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui)
+
 add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
@@ -401,6 +406,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_test PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_syntax PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(hunk_pic PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_fork PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_blame PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_day PRIVATE -Wall -Wextra -Wpedantic)
@@ -409,6 +415,7 @@ endif()
 enable_testing()
 add_test(NAME parse COMMAND hunk_test)
 add_test(NAME syntax COMMAND hunk_syntax)
+add_test(NAME pic COMMAND hunk_pic)
 add_test(NAME fork COMMAND hunk_fork)
 add_test(NAME blame COMMAND hunk_blame)
 add_test(NAME day COMMAND hunk_day)
