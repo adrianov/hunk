@@ -19,24 +19,54 @@ QString sidePath(const FileDiff &file, bool old)
     return shownPath(old ? file.oldPath : file.newPath, file.path());
 }
 
-int sideCount(const FileDiff &file, bool old)
+int sideNum(const DiffRow &row, bool old)
+{
+    return old ? row.leftNum : row.rightNum;
+}
+
+bool sideJumps(int last, int num)
+{
+    return num > 0 && last > 0 && num != last + 1;
+}
+
+void noteSide(int *last, int num)
+{
+    if (num > 0)
+        *last = num;
+}
+
+int hunkCount(const QList<DiffRow> &rows, int first, int last, bool old)
 {
     int count = 0;
-    for (const DiffRow &row : file.rows) {
-        if ((old ? row.leftNum : row.rightNum) > 0)
+    for (int at = first; at <= last; ++at) {
+        if (sideNum(rows.at(at), old) > 0)
             ++count;
     }
     return count;
 }
 
-int sideStart(const FileDiff &file, bool old)
+int hunkStart(const QList<DiffRow> &rows, int first, int last, bool old)
 {
-    for (const DiffRow &row : file.rows) {
-        const int num = old ? row.leftNum : row.rightNum;
+    for (int at = first; at <= last; ++at) {
+        const int num = sideNum(rows.at(at), old);
+        if (num > 0)
+            return num;
+    }
+    for (int at = first - 1; at >= 0; --at) {
+        const int num = sideNum(rows.at(at), old);
         if (num > 0)
             return num;
     }
     return 0;
+}
+
+QString hunkLine(const QList<DiffRow> &rows, int first, int last)
+{
+    return QStringLiteral("@@ -%1,%2 +%3,%4 @@")
+        .arg(hunkStart(rows, first, last, true))
+        .arg(hunkCount(rows, first, last, true))
+        .arg(hunkStart(rows, first, last, false))
+        .arg(hunkCount(rows, first, last, false));
 }
 
 void appendRow(QStringList *lines, const DiffRow &row)
@@ -49,19 +79,41 @@ void appendRow(QStringList *lines, const DiffRow &row)
         lines->append(QLatin1Char(' ') + (row.rightText.isEmpty() ? row.leftText : row.rightText));
 }
 
+void appendHunk(QStringList *lines, const QList<DiffRow> &rows, int first, int last)
+{
+    lines->append(hunkLine(rows, first, last));
+    for (int at = first; at <= last; ++at)
+        appendRow(lines, rows.at(at));
+}
+
+bool hunkBreak(int at, int first, int lastLeft, int lastRight, const DiffRow &row)
+{
+    return at > first && (sideJumps(lastLeft, row.leftNum) || sideJumps(lastRight, row.rightNum));
+}
+
+void appendHunks(QStringList *lines, const QList<DiffRow> &rows)
+{
+    int first = 0;
+    int lastLeft = 0;
+    int lastRight = 0;
+    for (int at = 0; at < rows.size(); ++at) {
+        if (hunkBreak(at, first, lastLeft, lastRight, rows.at(at))) {
+            appendHunk(lines, rows, first, at - 1);
+            first = at;
+            lastLeft = 0;
+            lastRight = 0;
+        }
+        noteSide(&lastLeft, rows.at(at).leftNum);
+        noteSide(&lastRight, rows.at(at).rightNum);
+    }
+    if (!rows.isEmpty())
+        appendHunk(lines, rows, first, rows.size() - 1);
+}
+
 QString gitLine(const FileDiff &file)
 {
     return QStringLiteral("diff --git ") + shownPath(file.oldPath, file.path()) + QLatin1Char(' ')
         + shownPath(file.newPath, file.path());
-}
-
-QString hunkLine(const FileDiff &file)
-{
-    return QStringLiteral("@@ -%1,%2 +%3,%4 @@")
-        .arg(sideStart(file, true))
-        .arg(sideCount(file, true))
-        .arg(sideStart(file, false))
-        .arg(sideCount(file, false));
 }
 
 QString fileDiff(const FileDiff &file)
@@ -69,9 +121,8 @@ QString fileDiff(const FileDiff &file)
     if (file.binary)
         return gitLine(file) + QStringLiteral("\nBinary files differ\n");
     QStringList lines{gitLine(file), QStringLiteral("--- ") + sidePath(file, true),
-                      QStringLiteral("+++ ") + sidePath(file, false), hunkLine(file)};
-    for (const DiffRow &row : file.rows)
-        appendRow(&lines, row);
+                      QStringLiteral("+++ ") + sidePath(file, false)};
+    appendHunks(&lines, file.rows);
     return lines.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
 

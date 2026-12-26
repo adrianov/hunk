@@ -135,11 +135,20 @@ void testUnifiedDiff(const FileDiff &file)
     CHECK(text.contains(QLatin1String("-    return 1;")) && text.contains(QLatin1String("+    return 2;")));
 }
 
+void testSplitHunks(const FileDiff &file)
+{
+    const QString text = unifiedDiff(file);
+    CHECK(text.count(QStringLiteral("@@ -")) == 2);
+    CHECK(text.contains(QLatin1String("@@ -1,2 +1,2 @@")));
+    CHECK(text.contains(QLatin1String("@@ -10,1 +10,1 @@")));
+}
+
 void testFilesDiff(const DiffDoc &doc)
 {
     const QString both = filesDiff(doc, {0, 2});
     CHECK(both.contains(QLatin1String("src/a.cpp")) && both.contains(doc.files.at(2).path()));
     CHECK(unifiedDiff(FileDiff()).isEmpty());
+    testSplitHunks(doc.files.at(2));
 }
 
 } // namespace
