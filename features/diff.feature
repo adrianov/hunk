@@ -500,6 +500,13 @@ Feature: Diff view
     Then corresponding lines of that file sit on the same row again
     And the next time hunk opens, that file is still shown as written if that was last used
 
+  Scenario: Line numbers fit the file
+    Given a file with fewer than 100 lines
+    Then the line numbers sit in a two-digit column
+    And the code starts just after that column
+    Given a file with 100 or more lines
+    Then that file's line numbers use a wider column
+
   Scenario: A long line wraps inside the pane
     Given a changed line longer than the pane
     Then the rest of the line continues on the next lines in that pane

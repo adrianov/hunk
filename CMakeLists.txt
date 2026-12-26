@@ -216,6 +216,7 @@ add_executable(hunk
   src/app/Theme.cpp
   src/window/MainTheme.cpp
   src/diff/DiffCanvas.cpp
+  src/diff/DiffGutter.cpp
   src/diff/DiffAlign.cpp
   src/diff/DiffLoosePaint.cpp
   src/preview/MdView.cpp

@@ -44,6 +44,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/app/Theme.cpp` — system, dark, and light palettes
 - `src/window/MainTheme.cpp` — theme menu and live system theme
 - `src/diff/DiffCanvas.cpp` / `DiffCanvas.hpp` — diff view state; new and unchanged opened files use one pane
+- `src/diff/DiffGutter.cpp` — line-number gutter width from that file's line count
 - `src/diff/DiffAlign.cpp` — Show File as Written lays out the file under the pane menu as that file, without the blank rows that line a change up; Align Changes puts those rows back for that file
 - `src/diff/DiffLoosePaint.cpp` — paint each pane as that file, including its own fold bars
 - `src/preview/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `PicRead.cpp` / `PicLoad.cpp` / `PicBand.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff. A png, jpg, gif, or webp file is a picture in the diff, old beside new when it changed, one pane when unchanged, with its size and modified time in the file heading
