@@ -175,6 +175,12 @@ bool seedRepo(const QString &root)
                    "#include <QMenu>\n"
                    "void openMenu(QMenu *menu)\n"
                    "{\n"
+                   "}\n")
+        && putFile(root, "src/lower.cpp",
+                   "#include \"rule.hpp\"\n"
+                   "int take()\n"
+                   "{\n"
+                   "    return rule;\n"
                    "}\n");
 }
 
@@ -255,6 +261,13 @@ void testPairInclude(const QString &root)
         hitAt(root, "include/view.hpp", linesFor(root, QStringLiteral("include/view.hpp")), "QMenu *menu", "QMenu");
     CHECK(def.path == QLatin1String("src/view.cpp"));
     CHECK(def.signature.contains(QLatin1String("#include <QMenu>")));
+}
+
+void testLowerInclude(const QString &root)
+{
+    const LangDef def =
+        hitAt(root, "src/lower.cpp", linesFor(root, QStringLiteral("src/lower.cpp")), "return rule", "rule");
+    CHECK(!def.found());
 }
 
 void testLocal(const QString &root)
@@ -433,6 +446,7 @@ void runTypes(const QString &root)
     testHeaderInclude(root);
     testOwnType(root);
     testPairInclude(root);
+    testLowerInclude(root);
     testTone(root);
 }
 

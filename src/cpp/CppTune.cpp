@@ -116,17 +116,6 @@ void noteCpp(const QStringList &lines, const QString &path, QHash<QString, QList
     cppWalk(lines, path, out, nullptr);
 }
 
-bool missCall(const LangSpot &spot)
-{
-    if (spot.name.isEmpty() || spot.name.at(0).isUpper() || spot.line < 1)
-        return false;
-    const QStringList lines = linesFor(spot.root, spot.path);
-    if (spot.line > lines.size())
-        return false;
-    const QString code = cppCode(lines.at(spot.line - 1));
-    return cppCall(code, spot.column, spot.name) || cppDotted(code, spot.column, spot.name);
-}
-
 LangDef pickHits(const QList<LangDef> &hits, const LangSpot &spot)
 {
     if (hits.isEmpty())
@@ -142,7 +131,7 @@ LangDef pickHits(const QList<LangDef> &hits, const LangSpot &spot)
 LangDef cppChoose(const QList<LangDef> &hits, const LangSpot &spot)
 {
     const LangDef picked = pickHits(hits, spot);
-    if (picked.found() || missCall(spot))
+    if (picked.found() || spot.name.isEmpty() || !spot.name.at(0).isUpper())
         return picked;
     return cppInclude(spot);
 }
