@@ -38,9 +38,15 @@ PicRaw readPics(const FileDiff &file, const QString &root, const QString &leftRe
 PicSides showPics(const PicRaw &raw, qreal ratio);
 // Height of the picture band for the current pane widths. 0 when nothing loaded.
 int picBandHeight(const PicSides &pics, int split, int viewW);
+// True when a side is wider than its pane, so full size would show more of it.
+bool picCanZoom(const PicSides &pics, int split, int viewW);
 // Native size of the pictures. A pair stacks the old image above the new one.
 QSize picFullSize(const PicSides &pics);
 // Width and height for the file heading. Both sides when they differ.
 QString picInfo(const PicSides &pics);
 void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSides &pics);
 void paintPicFull(QPainter *painter, const QPoint &origin, const PicSides &pics);
+// Left or right half of a split band. A split of 0 leaves the whole rect on the right.
+QRect halfRect(const QRect &rect, int split, bool left);
+// Center line between the two panes of a split band.
+void paintCut(QPainter *painter, const QRect &rect, int split);

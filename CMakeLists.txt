@@ -10,6 +10,24 @@ set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS Core Concurrent Widgets Svg WebEngineWidgets)
 
+set(HUNK_MAGIC_HINTS)
+if(APPLE)
+  find_program(HUNK_BREW brew)
+  if(HUNK_BREW)
+    execute_process(COMMAND ${HUNK_BREW} --prefix libmagic
+                    OUTPUT_VARIABLE HUNK_MAGIC_PREFIX
+                    OUTPUT_STRIP_TRAILING_WHITESPACE
+                    ERROR_QUIET)
+    list(APPEND HUNK_MAGIC_HINTS ${HUNK_MAGIC_PREFIX})
+  endif()
+endif()
+find_path(HUNK_MAGIC_INCLUDE magic.h HINTS ${HUNK_MAGIC_HINTS} PATH_SUFFIXES include)
+find_library(HUNK_MAGIC_LIB magic HINTS ${HUNK_MAGIC_HINTS} PATH_SUFFIXES lib)
+find_file(HUNK_MAGIC_MGC magic.mgc HINTS ${HUNK_MAGIC_HINTS} PATH_SUFFIXES share/misc share/file)
+if(NOT HUNK_MAGIC_INCLUDE OR NOT HUNK_MAGIC_LIB)
+  message(FATAL_ERROR "libmagic is required. On macOS: brew install libmagic. On Debian or Ubuntu: sudo apt install libmagic-dev")
+endif()
+
 include(FetchContent)
 set(QLEMENTINE_SANDBOX OFF CACHE BOOL "" FORCE)
 set(QLEMENTINE_SHOWCASE OFF CACHE BOOL "" FORCE)
@@ -228,6 +246,8 @@ add_executable(hunk
   src/preview/PicBand.cpp
   src/preview/PicZoom.cpp
   src/preview/PicFull.cpp
+  src/preview/BinRead.cpp
+  src/preview/BinBand.cpp
   src/preview/MdHtml.cpp
   src/preview/MdMark.cpp
   src/diff/DiffScroll.cpp
@@ -289,11 +309,16 @@ target_include_directories(hunk PRIVATE
   ${cmark_gfm_SOURCE_DIR}/src
   ${cmark_gfm_BINARY_DIR}/src
   ${cmark_gfm_SOURCE_DIR}/extensions
+  ${HUNK_MAGIC_INCLUDE}
 )
 target_compile_definitions(hunk PRIVATE CMARK_GFM_STATIC_DEFINE CMARK_GFM_EXTENSIONS_STATIC_DEFINE)
+if(HUNK_MAGIC_MGC)
+  target_compile_definitions(hunk PRIVATE "HUNK_MAGIC_PATH=\"${HUNK_MAGIC_MGC}\"")
+endif()
 target_link_libraries(hunk PRIVATE
   hunk_core Qt6::Widgets Qt6::Concurrent Qt6::WebEngineWidgets qlementine
   libcmark-gfm-extensions_static libcmark-gfm_static
+  ${HUNK_MAGIC_LIB}
 )
 target_compile_definitions(hunk PRIVATE HUNK_VERSION="${PROJECT_VERSION}")
 
@@ -388,6 +413,14 @@ target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui)
 
+add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicLoad.cpp src/git/GitText.cpp
+  src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
+target_include_directories(hunk_bin PRIVATE ${HUNK_MAGIC_INCLUDE})
+if(HUNK_MAGIC_MGC)
+  target_compile_definitions(hunk_bin PRIVATE "HUNK_MAGIC_PATH=\"${HUNK_MAGIC_MGC}\"")
+endif()
+target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui ${HUNK_MAGIC_LIB})
+
 add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
@@ -407,6 +440,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk_test PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_syntax PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_pic PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(hunk_bin PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_fork PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_blame PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_day PRIVATE -Wall -Wextra -Wpedantic)
@@ -416,6 +450,7 @@ enable_testing()
 add_test(NAME parse COMMAND hunk_test)
 add_test(NAME syntax COMMAND hunk_syntax)
 add_test(NAME pic COMMAND hunk_pic)
+add_test(NAME bin COMMAND hunk_bin)
 add_test(NAME fork COMMAND hunk_fork)
 add_test(NAME blame COMMAND hunk_blame)
 add_test(NAME day COMMAND hunk_day)

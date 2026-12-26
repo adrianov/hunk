@@ -3,6 +3,7 @@
 
 #include "DiffCanvas.hpp"
 
+#include "BinRead.hpp"
 #include "DiffColors.hpp"
 #include "PicRead.hpp"
 
@@ -65,6 +66,8 @@ void DiffCanvas::takePic(const QString &key, const PicSides &pics)
     publishLayout();
     if (m_picFull == fileIndex)
         openPicZoom(fileIndex);
+    else
+        hoverLoaded();
 }
 
 void DiffCanvas::setRevs(const QString &left, const QString &right)
@@ -73,10 +76,12 @@ void DiffCanvas::setRevs(const QString &left, const QString &right)
     m_rightRev = right;
     m_picBy.clear();
     m_picWait.clear();
+    m_binBy.clear();
+    m_binWait.clear();
     hidePicZoom();
 }
 
-QString DiffCanvas::headerNote(int fileIndex)
+QString DiffCanvas::picNote(int fileIndex)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
     const QString when = file.modifiedText();
@@ -91,6 +96,13 @@ QString DiffCanvas::headerNote(int fileIndex)
     return size + QStringLiteral("  ") + when;
 }
 
+QString DiffCanvas::headerNote(int fileIndex)
+{
+    if (binaryNote(m_doc.files.at(fileIndex)))
+        return binNote(fileIndex);
+    return picNote(fileIndex);
+}
+
 int DiffCanvas::picSplit(const FileDiff &file, int viewW) const
 {
     return file.singlePane() ? 0 : pairSplit(qMax(1, viewW));
@@ -99,6 +111,8 @@ int DiffCanvas::picSplit(const FileDiff &file, int viewW) const
 int DiffCanvas::noteHigh(int fileIndex)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
+    if (binaryNote(file))
+        return binHigh(fileIndex);
     if (!imageFile(file))
         return m_rowH;
     armPic(fileIndex);
@@ -113,7 +127,7 @@ namespace {
 
 QString noteCaption(const FileDiff &file)
 {
-    if (imageFile(file))
+    if (imageFile(file) || binaryNote(file))
         return QStringLiteral("Loading…");
     if (file.binary)
         return QStringLiteral("Binary file");
@@ -135,7 +149,7 @@ bool DiffCanvas::paintLoaded(QPainter &painter, const Band &band, const FileDiff
 
 void DiffCanvas::paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
 {
-    if (paintLoaded(painter, band, file, viewW))
+    if (paintLoaded(painter, band, file, viewW) || paintBin(painter, band, file, viewW))
         return;
     painter.setPen(kMuted);
     painter.setFont(font());

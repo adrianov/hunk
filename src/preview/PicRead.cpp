@@ -9,12 +9,17 @@
 
 namespace {
 
+QSize nativeSize(const QPixmap &pix)
+{
+    return pix.isNull() ? QSize() : pix.deviceIndependentSize().toSize();
+}
+
 int fitHeight(const QPixmap &pix, int width)
 {
-    const QSize nat = pix.deviceIndependentSize().toSize();
+    const QSize nat = nativeSize(pix);
     if (nat.width() < 1)
         return 1;
-    const int drawn = qMin(qMax(1, width), nat.width());
+    const int drawn = qMin(width, nat.width());
     return qMax(1, nat.height() * drawn / nat.width());
 }
 
@@ -35,7 +40,7 @@ QString picSize(const QSize &px)
 void drawPix(QPainter &painter, const QRect &pane, const QPixmap &pix)
 {
     const int high = fitHeight(pix, pane.width());
-    const int wide = qMin(pane.width(), pix.deviceIndependentSize().toSize().width());
+    const int wide = qMin(pane.width(), nativeSize(pix).width());
     painter.drawPixmap(QRect(pane.left(), pane.top(), wide, high), pix);
 }
 
@@ -49,18 +54,6 @@ void drawSide(QPainter &painter, const QRect &pane, const QPixmap &pix)
         return;
     }
     drawPix(painter, pane, pix);
-}
-
-QRect halfRect(const QRect &rect, int split, bool left)
-{
-    const int x = left ? rect.left() : rect.left() + split;
-    const int wide = left ? split : qMax(0, rect.width() - split);
-    return QRect(x, rect.top(), wide, rect.height());
-}
-
-QSize nativeSize(const QPixmap &pix)
-{
-    return pix.isNull() ? QSize() : pix.deviceIndependentSize().toSize();
 }
 
 void addNative(QSize *size, const QPixmap &pix)
@@ -79,7 +72,27 @@ int drawNative(QPainter &painter, const QPoint &origin, const QPixmap &pix)
     return nat.height();
 }
 
+bool widerThan(const QPixmap &pix, int paneW)
+{
+    return paneW > 0 && nativeSize(pix).width() > paneW;
+}
+
 } // namespace
+
+QRect halfRect(const QRect &rect, int split, bool left)
+{
+    const int x = left ? rect.left() : rect.left() + split;
+    const int wide = left ? split : qMax(0, rect.width() - split);
+    return QRect(x, rect.top(), wide, rect.height());
+}
+
+void paintCut(QPainter *painter, const QRect &rect, int split)
+{
+    if (split <= 0 || split >= rect.width())
+        return;
+    painter->setPen(kLine);
+    painter->drawLine(rect.left() + split, rect.top(), rect.left() + split, rect.bottom());
+}
 
 int picBandHeight(const PicSides &pics, int split, int viewW)
 {
@@ -92,6 +105,16 @@ int picBandHeight(const PicSides &pics, int split, int viewW)
     return high;
 }
 
+bool picCanZoom(const PicSides &pics, int split, int viewW)
+{
+    const int leftW = split > 0 ? split : viewW;
+    if (pics.oldOnly)
+        return widerThan(pics.left, leftW);
+    if (pics.pair)
+        return widerThan(pics.left, leftW) || widerThan(pics.right, qMax(0, viewW - split));
+    return widerThan(pics.right, viewW);
+}
+
 void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSides &pics)
 {
     painter->fillRect(rect, kBg);
@@ -99,10 +122,7 @@ void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSide
         drawSide(*painter, halfRect(rect, split, true), pics.left);
     if (!pics.oldOnly)
         drawSide(*painter, halfRect(rect, split, false), pics.right);
-    if (split > 0 && split < rect.width()) {
-        painter->setPen(kLine);
-        painter->drawLine(rect.left() + split, rect.top(), rect.left() + split, rect.bottom());
-    }
+    paintCut(painter, rect, split);
 }
 
 QString picInfo(const PicSides &pics)

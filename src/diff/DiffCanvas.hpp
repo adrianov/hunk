@@ -5,6 +5,7 @@
 
 #include "DiffDoc.hpp"
 #include "DiffFold.hpp"
+#include "BinRead.hpp"
 #include "PicRead.hpp"
 #include "DiffPopup.hpp"
 #include "DiffRevert.hpp"
@@ -137,6 +138,7 @@ private:
     int noteHigh(int fileIndex);
     int picSplit(const FileDiff &file, int viewW) const;
     QString picKey(int fileIndex) const;
+    QString picNote(int fileIndex);
     QString headerNote(int fileIndex);
     void armPic(int fileIndex);
     bool paintLoaded(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
@@ -149,8 +151,17 @@ private:
     int picMenuAt(const QPoint &global) const;
     bool openPicZoom(int file);
     bool pressPic(const Band *band);
+    bool picZoomable(int file) const;
+    bool hoverPic(const Band *band, int x);
+    void hoverNote(const Band *band, int x);
+    void hoverLoaded();
     QAction *addPicAction(QMenu *menu, const QPoint &global);
     bool takePicMenu(const QAction *picked, QAction *pic, const QPoint &global);
+    void armBin(int fileIndex);
+    void takeBin(const QString &key, const BinSides &bins);
+    QString binNote(int fileIndex);
+    int binHigh(int fileIndex);
+    bool paintBin(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void addPairBands(int fileIndex, bool single, int *y);
     void addRowBands(int fileIndex, int *y);
     void addLooseBands(int fileIndex, int *y);
@@ -371,6 +382,8 @@ private:
     QString m_rightRev;
     QHash<QString, PicSides> m_picBy;
     QSet<QString> m_picWait;
+    QHash<QString, BinSides> m_binBy;
+    QSet<QString> m_binWait;
     PicZoom *m_picZoom = nullptr;
     int m_picFull = -1;
     bool m_revertOn = false;
