@@ -4,6 +4,7 @@
 #include "MainWindow.hpp"
 
 #include <QClipboard>
+#include <QDir>
 #include <QGuiApplication>
 #include <QMenu>
 #include <QSet>
@@ -74,13 +75,43 @@ void nameAction(QAction *action, const char *name)
         action->setObjectName(QLatin1String(name));
 }
 
+QString fullListed(const QString &root, const QString &listed)
+{
+    QStringList full;
+    const QDir dir(root);
+    for (const QString &path : listed.split(QLatin1Char('\n')))
+        full.append(QDir::cleanPath(dir.filePath(path)));
+    return full.join(QLatin1Char('\n'));
+}
+
+bool copyListed(const QAction *picked, const QString &path, const QString &root)
+{
+    const QString name = picked->objectName();
+    if (name == QLatin1String("copyPath"))
+        QGuiApplication::clipboard()->setText(path);
+    else if (name == QLatin1String("copyFull"))
+        QGuiApplication::clipboard()->setText(fullListed(root, path));
+    else
+        return false;
+    return true;
+}
+
+void addCopyActions(QMenu *menu)
+{
+    nameAction(menu->addAction(QStringLiteral("Copy Relative Path")), "copyPath");
+    nameAction(menu->addAction(QStringLiteral("Copy Full Path")), "copyFull");
+}
+
 } // namespace
+
+void addCopyDiff(QMenu *menu, const QTreeWidget *tree, const DiffDoc &doc, const QPoint &pos);
+bool copyPickedDiff(const QAction *picked, const QTreeWidget *tree, const DiffDoc &doc, const QPoint &pos);
 
 void MainWindow::takePathAction(QAction *picked, const QString &path, const QString &folder)
 {
-    if (picked->objectName() == QLatin1String("copyPath"))
-        QGuiApplication::clipboard()->setText(path);
-    else if (picked->objectName() == QLatin1String("dirToggle"))
+    if (copyListed(picked, path, m_root))
+        return;
+    if (picked->objectName() == QLatin1String("dirToggle"))
         toggleDirFiles(folder);
     else if (picked->objectName() == QLatin1String("discard"))
         takeDiscard(picked);
@@ -95,7 +126,7 @@ void MainWindow::finishPathMenu(QMenu *menu, const QPoint &pos, const QString &p
         return;
     if (picked->objectName() == QLatin1String("review"))
         hideReviewedFiles(picked->data().toStringList());
-    else
+    else if (!copyPickedDiff(picked, m_tree, m_doc, pos))
         takePathAction(picked, path, folder);
 }
 
@@ -107,7 +138,8 @@ void MainWindow::filePathMenu(const QPoint &pos)
         return;
     QMenu menu(m_tree);
     QString folder;
-    nameAction(menu.addAction(QStringLiteral("Copy Relative Path")), "copyPath");
+    addCopyActions(&menu);
+    addCopyDiff(&menu, m_tree, m_doc, pos);
     nameAction(reviewMenuAction(&menu, pos), "review");
     nameAction(dirToggle(&menu, hit, m_fullDirs, &folder), "dirToggle");
     nameAction(blameMenuAction(&menu, pos, path), "blame");

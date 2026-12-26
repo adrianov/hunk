@@ -125,6 +125,21 @@ void testBinary(const FileDiff &file)
 {
     CHECK(file.binary);
     CHECK(file.rows.isEmpty());
+    CHECK(unifiedDiff(file).contains(QLatin1String("Binary files differ")));
+}
+
+void testUnifiedDiff(const FileDiff &file)
+{
+    const QString text = unifiedDiff(file);
+    CHECK(text.contains(QLatin1String("diff --git src/a.cpp src/a.cpp")));
+    CHECK(text.contains(QLatin1String("-    return 1;")) && text.contains(QLatin1String("+    return 2;")));
+}
+
+void testFilesDiff(const DiffDoc &doc)
+{
+    const QString both = filesDiff(doc, {0, 2});
+    CHECK(both.contains(QLatin1String("src/a.cpp")) && both.contains(doc.files.at(2).path()));
+    CHECK(unifiedDiff(FileDiff()).isEmpty());
 }
 
 } // namespace
@@ -138,6 +153,8 @@ int fileTests()
     testRenamedRest(doc.files.at(2));
     testQuoted(doc);
     testBinary(doc.files.at(4));
+    testUnifiedDiff(doc.files.at(0));
+    testFilesDiff(doc);
     testRenameTitle();
     testJoinRename();
     testUnchangedFile();

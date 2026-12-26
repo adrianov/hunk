@@ -126,6 +126,9 @@ bool loadPlain(const QString &root, const QString &path, FileDiff *file);
 int fileNamed(const DiffDoc &doc, const QString &path);
 // Row for `line`. `prior` prefers the old side, where a removed definition still sits.
 int rowForLine(const FileDiff &file, int line, bool *oldSide, bool prior = false);
+// Unified diff for one file, or for several files in list order. Empty when nothing changed.
+QString unifiedDiff(const FileDiff &file);
+QString filesDiff(const DiffDoc &doc, const QList<int> &files);
 
 struct LineHit {
     int file = -1;
