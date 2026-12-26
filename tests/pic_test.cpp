@@ -73,6 +73,31 @@ void testFullSize()
     CHECK(picFullSize(old) == QSize(40, 20));
 }
 
+void testZoomOne()
+{
+    CHECK(picCanZoom(onePic(200, 100), 0, 100));
+    CHECK(!picCanZoom(onePic(200, 100), 0, 200));
+    CHECK(!picCanZoom(onePic(80, 40), 0, 100));
+}
+
+void testZoomPair()
+{
+    CHECK(picCanZoom(pairPic(), 50, 100));
+    PicSides fit = pairPic();
+    fit.left = pixOf(40, 20);
+    fit.right = pixOf(40, 20);
+    CHECK(!picCanZoom(fit, 50, 100));
+}
+
+void testZoomOld()
+{
+    PicSides old;
+    old.oldOnly = true;
+    old.left = pixOf(80, 40);
+    CHECK(picCanZoom(old, 50, 100));
+    CHECK(!picCanZoom(old, 80, 100));
+}
+
 void testInfo()
 {
     CHECK(picInfo(onePic(200, 100)) == QStringLiteral("200×100"));
@@ -87,6 +112,9 @@ int main(int argc, char **argv)
     testFitNew();
     testFitPair();
     testFullSize();
+    testZoomOne();
+    testZoomPair();
+    testZoomOld();
     testInfo();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;

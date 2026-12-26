@@ -7,6 +7,7 @@
 #include "PicZoom.hpp"
 
 #include <QAction>
+#include <QCursor>
 #include <QMenu>
 #include <QScrollBar>
 
@@ -59,9 +60,42 @@ bool DiffCanvas::openPicZoom(int file)
     return true;
 }
 
+bool DiffCanvas::picZoomable(int file) const
+{
+    if (file < 0 || file >= m_doc.files.size() || !imageFile(m_doc.files.at(file)))
+        return false;
+    const QString key = picKey(file);
+    if (!m_picBy.contains(key))
+        return false;
+    const int wide = qMax(1, m_viewW > 0 ? m_viewW : viewport()->width());
+    return picCanZoom(m_picBy.value(key), picSplit(m_doc.files.at(file), wide), wide);
+}
+
 bool DiffCanvas::pressPic(const Band *band)
 {
-    return band && band->kind == Band::Note && openPicZoom(band->file);
+    return band && band->kind == Band::Note && picZoomable(band->file) && openPicZoom(band->file);
+}
+
+bool DiffCanvas::hoverPic(const Band *band, int x)
+{
+    if (!band || band->kind != Band::Note || !picZoomable(picAt(x, band->y)))
+        return false;
+    viewport()->setCursor(picZoomCursor(true));
+    return true;
+}
+
+void DiffCanvas::hoverNote(const Band *band, int x)
+{
+    hoverPic(band, x);
+    hoverBlame(band, x);
+}
+
+void DiffCanvas::hoverLoaded()
+{
+    if (m_picFull >= 0 || !viewport()->underMouse())
+        return;
+    const QPoint pos = viewport()->mapFromGlobal(QCursor::pos());
+    hoverCursor(paneBand(pos.x(), pos.y() + verticalScrollBar()->value()), pos.x());
 }
 
 int DiffCanvas::picMenuAt(const QPoint &global) const
@@ -75,7 +109,7 @@ int DiffCanvas::picMenuAt(const QPoint &global) const
 
 QAction *DiffCanvas::addPicAction(QMenu *menu, const QPoint &global)
 {
-    if (picMenuAt(global) < 0)
+    if (!picZoomable(picMenuAt(global)))
         return nullptr;
     menu->addSeparator();
     return menu->addAction(QStringLiteral("Show Full Size"));
@@ -85,5 +119,6 @@ bool DiffCanvas::takePicMenu(const QAction *picked, QAction *pic, const QPoint &
 {
     if (!pic || picked != pic)
         return false;
-    return openPicZoom(picMenuAt(global));
+    const int file = picMenuAt(global);
+    return picZoomable(file) && openPicZoom(file);
 }

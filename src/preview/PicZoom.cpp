@@ -7,6 +7,7 @@
 
 #include <QAction>
 #include <QContextMenuEvent>
+#include <QGuiApplication>
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMouseEvent>
@@ -14,6 +15,40 @@
 #include <QPaintEvent>
 #include <QResizeEvent>
 #include <QScrollBar>
+
+namespace {
+
+void drawGlass(QPainter &painter)
+{
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(QColor(20, 20, 20), 2.4));
+    painter.setBrush(QColor(255, 255, 255, 210));
+    painter.drawEllipse(QPointF(13, 13), 8, 8);
+    painter.drawLine(QPointF(19, 19), QPointF(27, 27));
+}
+
+QPixmap glassPix(bool plus)
+{
+    const qreal dpr = qGuiApp ? qGuiApp->devicePixelRatio() : 1;
+    QPixmap pix(qRound(32 * dpr), qRound(32 * dpr));
+    pix.setDevicePixelRatio(dpr);
+    pix.fill(Qt::transparent);
+    QPainter painter(&pix);
+    drawGlass(painter);
+    painter.drawLine(QPointF(9, 13), QPointF(17, 13));
+    if (plus)
+        painter.drawLine(QPointF(13, 9), QPointF(13, 17));
+    return pix;
+}
+
+} // namespace
+
+QCursor picZoomCursor(bool grow)
+{
+    static const QCursor in(glassPix(true), 13, 13);
+    static const QCursor out(glassPix(false), 13, 13);
+    return grow ? in : out;
+}
 
 PicZoom::PicZoom(QWidget *parent)
     : QAbstractScrollArea(parent)
@@ -23,6 +58,7 @@ PicZoom::PicZoom(QWidget *parent)
     setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     viewport()->setAutoFillBackground(false);
+    viewport()->setCursor(picZoomCursor(false));
     hide();
 }
 

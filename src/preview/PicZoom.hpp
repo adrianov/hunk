@@ -6,9 +6,12 @@
 #include "PicRead.hpp"
 
 #include <QAbstractScrollArea>
+#include <QCursor>
 #include <QPoint>
 
 #include <functional>
+
+QCursor picZoomCursor(bool grow);
 
 // Native-size picture over the diff. Escape, a click, or Fit Picture closes it.
 class PicZoom : public QAbstractScrollArea {

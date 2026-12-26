@@ -110,7 +110,7 @@ void DiffCanvas::hoverCursor(const Band *band, int x)
     else if (file >= 0)
         shape = Qt::IBeamCursor;
     viewport()->setCursor(shape);
-    hoverBlame(band, x);
+    hoverNote(band, x);
 }
 
 void DiffCanvas::trackHover(QMouseEvent *mouse, int x, int y)
