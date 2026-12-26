@@ -44,21 +44,37 @@ bool varWord(const QString &code, int start, int end, QString *name, int *at)
     return true;
 }
 
+QString bareDecl(QString code)
+{
+    int angle = 0;
+    for (int i = 0; i < code.size(); ++i) {
+        const QChar ch = code.at(i);
+        if (ch == QLatin1Char('<'))
+            ++angle;
+        else if (ch == QLatin1Char('>') && angle > 0)
+            --angle;
+        else if (angle > 0)
+            code[i] = QLatin1Char(' ');
+    }
+    return code;
+}
+
 } // namespace
 
 bool cppVarDecl(const QString &code, QString *name, int *at)
 {
     if (!varLead(code.trimmed()))
         return false;
-    for (int i = 0; i < code.size();) {
-        if (!cppWord(code.at(i))) {
+    const QString bare = bareDecl(code);
+    for (int i = 0; i < bare.size();) {
+        if (!cppWord(bare.at(i))) {
             ++i;
             continue;
         }
         const int start = i;
-        while (i < code.size() && cppWord(code.at(i)))
+        while (i < bare.size() && cppWord(bare.at(i)))
             ++i;
-        if (varWord(code, start, i, name, at))
+        if (varWord(bare, start, i, name, at))
             return true;
     }
     return false;

@@ -181,7 +181,14 @@ bool seedRepo(const QString &root)
                    "int take()\n"
                    "{\n"
                    "    return rule;\n"
-                   "}\n");
+                   "}\n")
+        && putFile(root, "include/box.hpp",
+                   "#pragma once\n"
+                   "#include <QString>\n"
+                   "struct Box {\n"
+                   "    Map<QString, int> items;\n"
+                   "    QString title;\n"
+                   "};\n");
 }
 
 void testCall(const QString &root)
@@ -268,6 +275,15 @@ void testLowerInclude(const QString &root)
     const LangDef def =
         hitAt(root, "src/lower.cpp", linesFor(root, QStringLiteral("src/lower.cpp")), "return rule", "rule");
     CHECK(!def.found());
+}
+
+void testTemplateInclude(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("include/box.hpp"));
+    const LangDef def = hitAt(root, "include/box.hpp", lines, "QString title", "QString");
+    CHECK(def.path == QLatin1String("include/box.hpp"));
+    CHECK(def.line == lineOf(lines, QLatin1String("#include <QString>")));
+    CHECK(def.signature.contains(QLatin1String("#include <QString>")));
 }
 
 void testLocal(const QString &root)
@@ -408,6 +424,13 @@ void testRepoInclude(const QString &root)
     CHECK(color.signature.contains(QLatin1String("#include <QColor>")));
 }
 
+void testRepoQString(const QString &root)
+{
+    const LangDef text =
+        hitAt(root, "src/cpp/CppNav.hpp", linesFor(root, QStringLiteral("src/cpp/CppNav.hpp")), "QString owner", "QString");
+    CHECK(text.signature.contains(QLatin1String("#include <QString>")));
+}
+
 void testRepoCite(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/diff/DiffGutter.cpp"));
@@ -432,6 +455,7 @@ void testRepo()
     testRepoMiss(root);
     testRepoCite(root);
     testRepoInclude(root);
+    testRepoQString(root);
 }
 
 } // namespace
@@ -447,6 +471,7 @@ void runTypes(const QString &root)
     testOwnType(root);
     testPairInclude(root);
     testLowerInclude(root);
+    testTemplateInclude(root);
     testTone(root);
 }
 
