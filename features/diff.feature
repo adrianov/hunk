@@ -214,6 +214,7 @@ Feature: Diff view
   Scenario: A new file uses one pane
     Given a diff of a file that was added
     Then that file is shown in one pane
+    And a new binary file is shown in one pane
 
   Scenario: An unchanged file uses one pane
     Given a file opened beside the changeset with no line changes
@@ -998,7 +999,18 @@ Feature: Diff view
     Then the picture is in the diff, and the diff scrolls through it like a text file
     And the heading shows the picture's width and height, beside when the file was modified
     And a changed picture shows the old and new images side by side
+    And a new picture uses one pane
     And an unchanged picture opened beside the diff uses one pane
+    When I click the picture
+    Then the picture is shown at its full size, and I can scroll to the rest of it
+    When I press Escape
+    Then the picture fits the pane again
+    When I open the pane menu on the picture
+    And I choose "Show Full Size"
+    Then the picture is shown at its full size
+    When I open the pane menu
+    And I choose "Fit Picture"
+    Then the picture fits the pane again
     And the same holds for png, jpg, and gif
 
   Scenario: A rendered file that leaves the diff returns to the source
