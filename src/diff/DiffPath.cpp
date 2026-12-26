@@ -97,6 +97,15 @@ bool takePaths(FileDiff &file, const QString &line)
     return false;
 }
 
+void takeBinary(FileDiff &file, const QString &line)
+{
+    file.binary = true;
+    if (line.startsWith(QLatin1String("Binary files /dev/null and ")))
+        file.added = true;
+    else if (line.endsWith(QLatin1String(" and /dev/null differ")))
+        file.removed = true;
+}
+
 } // namespace
 
 QString expandTabs(const QString &text)
@@ -150,7 +159,7 @@ bool takeHeader(ParseCursor &cur, const QString &line)
         return true;
     if (!line.startsWith(QLatin1String("GIT binary patch")) && !line.startsWith(QLatin1String("Binary files ")))
         return false;
-    cur.file.binary = true;
+    takeBinary(cur.file, line);
     cur.skipping = true;
     cur.inHunk = false;
     cur.lines.clear();

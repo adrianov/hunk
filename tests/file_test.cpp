@@ -129,14 +129,28 @@ void testBinary(const FileDiff &file)
     CHECK(unifiedDiff(file).contains(QLatin1String("Binary files differ")));
 }
 
+DiffDoc binaryDiff(const QString &body)
+{
+    return parseDiff(QStringLiteral("diff --git blob.bin blob.bin\n") + body);
+}
+
 void testNewBinary()
 {
-    const DiffDoc doc = parseDiff(QStringLiteral("diff --git blob.bin blob.bin\n"
-                                                 "new file mode 100644\n"
-                                                 "Binary files /dev/null and blob.bin differ\n"));
-    CHECK(doc.files.size() == 1);
-    CHECK(doc.files.at(0).added && doc.files.at(0).binary);
-    CHECK(doc.files.at(0).singlePane());
+    const DiffDoc added = binaryDiff(QStringLiteral("new file mode 100644\n"
+                                                    "Binary files /dev/null and blob.bin differ\n"));
+    CHECK(added.files.size() == 1 && added.files.at(0).added && added.files.at(0).singlePane());
+}
+
+void testBareBinary()
+{
+    const DiffDoc bare = binaryDiff(QStringLiteral("Binary files /dev/null and blob.bin differ\n"));
+    CHECK(bare.files.size() == 1 && bare.files.at(0).added && bare.files.at(0).singlePane());
+}
+
+void testGoneBinary()
+{
+    const DiffDoc gone = binaryDiff(QStringLiteral("Binary files blob.bin and /dev/null differ\n"));
+    CHECK(gone.files.size() == 1 && gone.files.at(0).removed && !gone.files.at(0).singlePane());
 }
 
 void testUnifiedDiff(const FileDiff &file)
@@ -169,6 +183,8 @@ DiffDoc sampleDoc();
 int newBinaryTests()
 {
     testNewBinary();
+    testBareBinary();
+    testGoneBinary();
     return g_fails;
 }
 
