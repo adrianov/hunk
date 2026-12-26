@@ -998,6 +998,7 @@ Feature: Diff view
     Given a diff of "docs/screenshot.webp"
     When I select that file
     Then the picture is in the diff, and the diff scrolls through it like a text file
+    And a picture wider than the pane is fitted smoothly into that pane
     And the heading shows the picture's width and height, beside when the file was modified
     And a changed picture shows the old and new images side by side
     And a new picture uses one pane

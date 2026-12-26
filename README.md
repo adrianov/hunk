@@ -31,7 +31,7 @@ Select a file to see the old version on the left and the new version on the righ
 - **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
 - **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.
 - **Check the history.** Choose “Show Git Blame” to see who last changed each line and when. Hover over the author to read the commit summary.
-- **Preview the result.** Switch Markdown from “Source” to “Rendered” to compare formatted text, tables, and Mermaid diagrams. Changed images appear side by side. A picture wider than the pane can be opened at full size by a click or “Show Full Size”. A picture that already fits keeps the plain pointer. A binary file shows its type and size.
+- **Preview the result.** Switch Markdown from “Source” to “Rendered” to compare formatted text, tables, and Mermaid diagrams. Changed images appear side by side. A picture wider than the pane is fitted smoothly, and can be opened at full size by a click or “Show Full Size”. A picture that already fits keeps the plain pointer. A binary file shows its type and size.
 - **Track your progress.** Click the checkmark beside a file or select several files and choose “Mark as Reviewed”. Reviewed files stay hidden until they change. When they return, Hunk highlights what changed since your review.
 
 ### Undo changes
@@ -122,21 +122,20 @@ Hunk also highlights these languages and file formats:
 
 ## Build from source
 
-You need Git, CMake 3.21 or later, a C++20 compiler, libmagic, and Qt 6.9 or later with Widgets, SVG, Concurrent, and WebEngine Widgets. The first CMake run downloads dependencies.
+You need Git, CMake 3.21 or later, a C++20 compiler, and Qt 6.9 or later with Widgets, SVG, Concurrent, and WebEngine Widgets. The first configure and build download dependencies, including libmagic.
 
 From the Hunk source directory, configure the build for your platform.
 
-**macOS** with Qt and libmagic installed via Homebrew:
+**macOS** with Qt installed via Homebrew:
 
 ```sh
-brew install libmagic
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
 ```
 
 **Linux:** install Qt separately and use the build tools for your distribution:
 
-- Debian or Ubuntu: `sudo apt install build-essential cmake git libmagic-dev`
-- Fedora: `sudo dnf install gcc-c++ cmake git file-devel`
+- Debian or Ubuntu: `sudo apt install build-essential cmake git`
+- Fedora: `sudo dnf install gcc-c++ cmake git`
 
 Replace the example path with your Qt installation directory:
 
