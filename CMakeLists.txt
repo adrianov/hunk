@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 cmake_minimum_required(VERSION 3.21)
-project(hunk VERSION 0.7.0 LANGUAGES CXX)
+project(hunk VERSION 0.7.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,22 +10,38 @@ set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS Core Concurrent Widgets Svg WebEngineWidgets)
 
-set(HUNK_MAGIC_HINTS)
-if(APPLE)
-  find_program(HUNK_BREW brew)
-  if(HUNK_BREW)
-    execute_process(COMMAND ${HUNK_BREW} --prefix libmagic
-                    OUTPUT_VARIABLE HUNK_MAGIC_PREFIX
-                    OUTPUT_STRIP_TRAILING_WHITESPACE
-                    ERROR_QUIET)
-    list(APPEND HUNK_MAGIC_HINTS ${HUNK_MAGIC_PREFIX})
-  endif()
+include(ExternalProject)
+set(HUNK_MAGIC_PREFIX ${CMAKE_BINARY_DIR}/libmagic)
+set(HUNK_MAGIC_INCLUDE ${HUNK_MAGIC_PREFIX}/include)
+set(HUNK_MAGIC_LIB ${HUNK_MAGIC_PREFIX}/lib/libmagic.a)
+set(HUNK_MAGIC_MGC ${HUNK_MAGIC_PREFIX}/share/misc/magic.mgc)
+ExternalProject_Add(hunk_libmagic
+  URL https://www.astron.com/pub/file/file-5.48.tar.gz
+  URL_HASH SHA256=ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  PREFIX ${CMAKE_BINARY_DIR}/libmagic-build
+  INSTALL_DIR ${HUNK_MAGIC_PREFIX}
+  CONFIGURE_COMMAND <SOURCE_DIR>/configure --disable-shared --enable-static --disable-dependency-tracking --prefix=<INSTALL_DIR>
+  BUILD_COMMAND $(MAKE)
+  INSTALL_COMMAND $(MAKE) install
+  BUILD_BYPRODUCTS ${HUNK_MAGIC_LIB} ${HUNK_MAGIC_INCLUDE}/magic.h ${HUNK_MAGIC_MGC}
+)
+file(MAKE_DIRECTORY ${HUNK_MAGIC_INCLUDE})
+add_library(hunk_magic STATIC IMPORTED GLOBAL)
+set_target_properties(hunk_magic PROPERTIES
+  IMPORTED_LOCATION ${HUNK_MAGIC_LIB}
+  INTERFACE_INCLUDE_DIRECTORIES ${HUNK_MAGIC_INCLUDE}
+)
+add_dependencies(hunk_magic hunk_libmagic)
+find_package(ZLIB REQUIRED)
+find_library(HUNK_BZ2 bz2)
+find_library(HUNK_LZMA lzma)
+set(HUNK_MAGIC_LINK hunk_magic ZLIB::ZLIB)
+if(HUNK_BZ2)
+  list(APPEND HUNK_MAGIC_LINK ${HUNK_BZ2})
 endif()
-find_path(HUNK_MAGIC_INCLUDE magic.h HINTS ${HUNK_MAGIC_HINTS} PATH_SUFFIXES include)
-find_library(HUNK_MAGIC_LIB magic HINTS ${HUNK_MAGIC_HINTS} PATH_SUFFIXES lib)
-find_file(HUNK_MAGIC_MGC magic.mgc HINTS ${HUNK_MAGIC_HINTS} PATH_SUFFIXES share/misc share/file)
-if(NOT HUNK_MAGIC_INCLUDE OR NOT HUNK_MAGIC_LIB)
-  message(FATAL_ERROR "libmagic is required. On macOS: brew install libmagic. On Debian or Ubuntu: sudo apt install libmagic-dev")
+if(HUNK_LZMA)
+  list(APPEND HUNK_MAGIC_LINK ${HUNK_LZMA})
 endif()
 
 include(FetchContent)
@@ -312,14 +328,12 @@ target_include_directories(hunk PRIVATE
   ${HUNK_MAGIC_INCLUDE}
 )
 target_compile_definitions(hunk PRIVATE CMARK_GFM_STATIC_DEFINE CMARK_GFM_EXTENSIONS_STATIC_DEFINE)
-if(HUNK_MAGIC_MGC)
-  target_compile_definitions(hunk PRIVATE "HUNK_MAGIC_PATH=\"${HUNK_MAGIC_MGC}\"")
-endif()
 target_link_libraries(hunk PRIVATE
   hunk_core Qt6::Widgets Qt6::Concurrent Qt6::WebEngineWidgets qlementine
   libcmark-gfm-extensions_static libcmark-gfm_static
-  ${HUNK_MAGIC_LIB}
+  ${HUNK_MAGIC_LINK}
 )
+add_dependencies(hunk hunk_libmagic)
 target_compile_definitions(hunk PRIVATE HUNK_VERSION="${PROJECT_VERSION}")
 
 set_source_files_properties(icons/hunk.png PROPERTIES QT_RESOURCE_ALIAS hunk.png)
@@ -351,8 +365,14 @@ if(APPLE)
     MACOSX_BUNDLE_ICON_FILE hunk.icns
   )
   add_custom_command(TARGET hunk POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_BUNDLE_DIR:hunk>/Contents/Resources
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_BUNDLE_DIR:hunk>/Contents/Resources/magic.mgc
     COMMAND ${CMAKE_COMMAND} -E rm -f ${CMAKE_BINARY_DIR}/hunk
     COMMAND ${CMAKE_COMMAND} -E create_symlink hunk.app/Contents/MacOS/hunk ${CMAKE_BINARY_DIR}/hunk
+  )
+else()
+  add_custom_command(TARGET hunk POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk>/magic.mgc
   )
 endif()
 
@@ -361,6 +381,11 @@ install(TARGETS hunk
   BUNDLE DESTINATION .
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+if(APPLE)
+  install(FILES ${HUNK_MAGIC_MGC} DESTINATION hunk.app/Contents/Resources)
+else()
+  install(FILES ${HUNK_MAGIC_MGC} DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 if(UNIX AND NOT APPLE)
   install(FILES icons/hunk.desktop DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
   install(DIRECTORY icons/hicolor DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons)
@@ -416,10 +441,11 @@ target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui)
 add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicLoad.cpp src/git/GitText.cpp
   src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
 target_include_directories(hunk_bin PRIVATE ${HUNK_MAGIC_INCLUDE})
-if(HUNK_MAGIC_MGC)
-  target_compile_definitions(hunk_bin PRIVATE "HUNK_MAGIC_PATH=\"${HUNK_MAGIC_MGC}\"")
-endif()
-target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui ${HUNK_MAGIC_LIB})
+target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui ${HUNK_MAGIC_LINK})
+add_dependencies(hunk_bin hunk_libmagic)
+add_custom_command(TARGET hunk_bin POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk_bin>/magic.mgc
+)
 
 add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)

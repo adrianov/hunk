@@ -8,6 +8,7 @@
 
 #include <magic.h>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -30,9 +31,7 @@ QByteArray diskHead(const QString &root, const QString &path, qint64 *bytes)
 
 QString blobName(const QString &rev, const QString &path)
 {
-    if (rev == QLatin1String(":"))
-        return QStringLiteral(":") + path;
-    return rev + QLatin1Char(':') + path;
+    return (rev == QLatin1String(":") ? QStringLiteral(":") : rev + QLatin1Char(':')) + path;
 }
 
 QByteArray procHead(QProcess &process, int max)
@@ -94,13 +93,11 @@ QByteArray sideHead(const QString &root, const QString &rev, const QString &path
     return rev.isEmpty() ? diskHead(root, path, bytes) : gitHead(root, rev, path, bytes);
 }
 
-bool loadMagic(magic_t cookie)
+QString magicDb()
 {
-#ifdef HUNK_MAGIC_PATH
-    if (magic_load(cookie, HUNK_MAGIC_PATH) == 0)
-        return true;
-#endif
-    return magic_load(cookie, nullptr) == 0;
+    const QDir dir(QCoreApplication::applicationDirPath());
+    const QString bundled = dir.filePath(QStringLiteral("../Resources/magic.mgc"));
+    return QFileInfo::exists(bundled) ? bundled : dir.filePath(QStringLiteral("magic.mgc"));
 }
 
 magic_t magicCookie()
@@ -113,7 +110,7 @@ magic_t magicCookie()
     cookie = magic_open(MAGIC_NONE | MAGIC_ERROR);
     if (!cookie)
         return nullptr;
-    if (!loadMagic(cookie)) {
+    if (magic_load(cookie, magicDb().toUtf8().constData()) != 0) {
         magic_close(cookie);
         cookie = nullptr;
     }
@@ -130,7 +127,7 @@ QString magicKind(const QByteArray &head)
     static QRecursiveMutex lock;
     QMutexLocker<QRecursiveMutex> guard(&lock);
     const char *text = magic_buffer(cookie, head.constData(), size_t(head.size()));
-    return text ? QString::fromUtf8(text) : QString();
+    return QString::fromUtf8(text ? text : "");
 }
 
 BinSide readSide(const QString &root, const QString &rev, const QString &path)
