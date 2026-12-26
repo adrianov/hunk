@@ -57,6 +57,8 @@ PicZoom::PicZoom(QWidget *parent)
     setFocusPolicy(Qt::StrongFocus);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    horizontalScrollBar()->setSingleStep(20);
+    verticalScrollBar()->setSingleStep(20);
     viewport()->setAutoFillBackground(false);
     viewport()->setCursor(picZoomCursor(false));
     hide();
