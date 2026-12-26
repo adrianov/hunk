@@ -110,6 +110,10 @@ private:
     };
 
     void ensureFont();
+    void measureGutters();
+    int gutterPixels(int maxLine) const;
+    int gutterAt(int file) const;
+    int gutterWidth(const QString &path) const;
     void prepareWidth();
     int clampSplit(int viewW, int x) const;
     int pairSplit(int viewW) const;
@@ -179,7 +183,8 @@ private:
     void paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle style, RowHeat heat, const QString &text,
                       int number, const QList<Piece> &pieces, bool note, int top, int height, int file, int row,
                       bool oldSide, const QString &path);
-    void paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path, bool oldSide);
+    void paintBlame(QPainter &painter, int cellX, int top, int height, int number, int file, const QString &path,
+                    bool oldSide);
     void paintTextMark(QPainter &painter, int cellX, int cellW, int top, int height, int file, int row, bool oldSide,
                        const QString &text, const QList<Piece> &pieces, int margin);
     void paintSearch(QPainter &painter, int cellX, int cellW, int top, int height, const QString &text,
@@ -342,7 +347,7 @@ private:
     const Band *bandAt(int y) const;
     const Band *paneBand(int x, int y) const;
     bool bandHere(const Band &band, int file, int row, bool old) const;
-    bool inGutter(const FileDiff &file, int x, bool *oldSide) const;
+    bool inGutter(int file, int x, bool *oldSide) const;
     int pointFile() const;
     void emitVisibleFile();
     void scrollToAnchor(const QString &path, int offset);
@@ -368,10 +373,12 @@ private:
     int m_barFile = -1;
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;
+    QVector<int> m_gutterOf;
     QFont m_mono;
     int m_rowH = 20;
     int m_headerH = 34;
     int m_labelH = 24;
+    int m_digitW = 8;
     int m_gutterW = 56;
     int m_blameW = 0;
     QHash<QString, BlameSides> m_blame;

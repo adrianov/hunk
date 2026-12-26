@@ -71,8 +71,8 @@ void DiffCanvas::ensureFont()
         m_mono.setPixelSize(px);
     const QFontMetrics metrics(m_mono);
     m_rowH = metrics.height() + 4;
-    m_gutterW = metrics.horizontalAdvance(QStringLiteral("00000")) + 22;
     m_blameW = metrics.horizontalAdvance(QStringLiteral("Yesterday Mmmmmmmmmm *")) + 16;
+    measureGutters();
 }
 
 void DiffCanvas::setMessage(const QString &text)

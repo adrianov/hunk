@@ -158,6 +158,7 @@ void DiffCanvas::setFile(int file, const FileDiff &next)
         return;
     keepFileOpen(file, next);
     m_doc.files[file] = next;
+    measureGutters();
     m_wrapW[file] = -1;
     clearMark();
     relayoutFile(file);
@@ -171,6 +172,7 @@ void DiffCanvas::dropFile(int file)
     m_doc.files.removeAt(file);
     m_open.removeAt(file);
     m_wrapW.removeAt(file);
+    m_gutterOf.removeAt(file);
     shiftFile(&m_barFile, file);
     shiftFile(&m_selFile, file);
     if (m_selFile < 0)

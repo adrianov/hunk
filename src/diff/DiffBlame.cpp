@@ -44,15 +44,6 @@ void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, co
                      QFontMetrics(font).elidedText(label, Qt::ElideRight, rect.width()));
 }
 
-int blameIndex(const DiffDoc &doc, const QString &path)
-{
-    for (int index = 0; index < doc.files.size(); ++index) {
-        if (doc.files.at(index).path() == path)
-            return index;
-    }
-    return -1;
-}
-
 } // namespace
 
 int DiffCanvas::blameWidth(const QString &path) const
@@ -62,7 +53,7 @@ int DiffCanvas::blameWidth(const QString &path) const
 
 int DiffCanvas::sideMargin(const QString &path) const
 {
-    return m_gutterW + blameWidth(path);
+    return gutterWidth(path) + blameWidth(path);
 }
 
 const BlameLine *DiffCanvas::blameAt(const QString &path, int number, bool oldSide) const
@@ -93,7 +84,7 @@ void DiffCanvas::applyBlameWidth(const QString &path, bool spanChanged)
         relayoutBlame();
         return;
     }
-    const int index = blameIndex(m_doc, path);
+    const int index = fileNamed(m_doc, path);
     if (index < 0 || index >= m_doc.files.size()) {
         viewport()->update();
         return;
@@ -156,7 +147,8 @@ bool DiffCanvas::blameHit(const FileDiff &file, int x, bool *oldSide) const
     if (oldSide)
         *oldSide = left;
     const int local = x - origin;
-    return local >= m_gutterW && local < m_gutterW + width;
+    const int margin = sideMargin(file.path());
+    return local >= margin - width && local < margin;
 }
 
 void DiffCanvas::hoverBlame(const Band *band, int x)
@@ -175,14 +167,14 @@ void DiffCanvas::hoverBlame(const Band *band, int x)
         setToolTip(tip);
 }
 
-void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, const QString &path,
+void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, int file, const QString &path,
                             bool oldSide)
 {
     const int width = blameWidth(path);
     const BlameLine *line = blameAt(path, number, oldSide);
     if (width <= 0 || !line)
         return;
-    const int left = cellX + m_gutterW;
+    const int left = cellX + gutterAt(file);
     painter.fillRect(left, top, width, height, blameTint(line->hash, line->tone));
     paintBlameLabel(painter, m_mono, QRect(left + 6, top, width - 10, height), line->label);
 }

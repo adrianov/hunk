@@ -168,14 +168,15 @@ void DiffCanvas::paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle
                               bool oldSide, const QString &path)
 {
     const SideColors colors = colorsFor(style, heat);
-    const int margin = sideMargin(path);
+    const int gutter = gutterAt(file);
+    const int margin = gutter + blameWidth(path);
     fillCell(painter, cellX, cellW, top, height, margin, colors);
-    paintBlame(painter, cellX, top, m_rowH, number, path, oldSide);
+    paintBlame(painter, cellX, top, m_rowH, number, file, path, oldSide);
     paintSearch(painter, cellX, cellW, top, height, text, pieces, margin);
     paintTextMark(painter, cellX, cellW, top, height, file, row, oldSide, text, pieces, margin);
     if (note)
         paintNoteDot(painter, cellX, top, m_rowH);
-    paintNumber(painter, m_mono, cellX, top, m_rowH, m_gutterW, number);
+    paintNumber(painter, m_mono, cellX, top, m_rowH, gutter, number);
     paintWrapped(painter, m_mono, cellX, cellW, margin, top, height, m_rowH, text, pieces, colors.fg,
                  colors.mark ? colors.word : QColor());
 }

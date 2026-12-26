@@ -7,13 +7,13 @@
 #include <QPaintEvent>
 #include <QScrollBar>
 
-bool DiffCanvas::inGutter(const FileDiff &file, int x, bool *oldSide) const
+bool DiffCanvas::inGutter(int file, int x, bool *oldSide) const
 {
     bool left = false;
-    const int origin = sideOrigin(file.singlePane(), x, &left);
+    const int origin = sideOrigin(m_doc.files.at(file).singlePane(), x, &left);
     if (oldSide)
         *oldSide = left;
-    return x - origin >= 0 && x - origin < m_gutterW;
+    return x - origin >= 0 && x - origin < gutterAt(file);
 }
 
 bool DiffCanvas::pressIgnored(QMouseEvent *mouse) const
@@ -29,7 +29,7 @@ bool DiffCanvas::headerPress(QMouseEvent *mouse) const
 void DiffCanvas::chooseRow(const Band &band, int x)
 {
     bool oldSide = false;
-    const bool gutter = inGutter(m_doc.files.at(band.file), x, &oldSide);
+    const bool gutter = inGutter(band.file, x, &oldSide);
     m_selFile = band.file;
     m_selRow = band.row;
     m_selOld = oldSide;
@@ -40,7 +40,7 @@ void DiffCanvas::chooseRow(const Band &band, int x)
 
 void DiffCanvas::pressRow(const Band &band, int x, int y, QMouseEvent *mouse)
 {
-    if (inGutter(m_doc.files.at(band.file), x, nullptr)) {
+    if (inGutter(band.file, x, nullptr)) {
         chooseRow(band, x);
         clearMark();
         return;
@@ -100,7 +100,7 @@ void DiffCanvas::hoverRow(const Band *band)
 void DiffCanvas::hoverCursor(const Band *band, int x)
 {
     const int file = band && band->kind == Band::Row ? band->file : -1;
-    const bool gutter = file >= 0 && inGutter(m_doc.files.at(file), x, nullptr);
+    const bool gutter = file >= 0 && inGutter(file, x, nullptr);
     const bool fold = band && band->kind == Band::Fold;
     Qt::CursorShape shape = Qt::ArrowCursor;
     if (onSplit(band, x))
