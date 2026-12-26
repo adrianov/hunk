@@ -75,6 +75,7 @@ Hover over a name to preview its definition. **Command-click** on macOS or **Con
 | A Ruby `require` or `require_relative` path | The referenced file in the repository |
 | A VCR cassette name in a spec | The recorded cassette file |
 | A C, C++, or Rust function, type, or variable | Its definition or declaration |
+| A C++ type the project does not define | The `#include` line that names it |
 | A C++ function, type, or variable definition | A use of that name |
 | A Rust `mod` name | The module file |
 | A local Markdown link or a file path in code | The linked file in the repository |

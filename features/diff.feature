@@ -614,6 +614,9 @@ Feature: Diff view
     Then a popup shows where that function is defined, with the comment above it, its signature, and its body
     When I hover a class, a struct, an enum, or an enumerator
     Then a popup shows that definition
+    When I hover a type that the project does not define
+    Then a popup shows the "#include" line that names that type, in this file, the paired header or source, or a header this file includes
+    And a type the project defines still opens that definition
     When I hover a local, a parameter, or a field
     Then a popup shows the line that declares it
     When I hover a call such as text.indexOf and that method is not in the project
