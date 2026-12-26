@@ -8,7 +8,7 @@ Compare versions side by side, follow a call into an unchanged file, and comment
 
 [Choose a comparison](#choose-a-comparison) · [Review changes](#review-changes) · [Share a review](#share-a-review) · [Navigation](#navigation) · [Languages](#languages) · [Build from source](#build-from-source)
 
-[![Hunk showing Today's Changes, a side-by-side diff, and a definition on hover](docs/screenshot.webp)](docs/screenshot.webp)
+![Hunk showing Today's Changes, a side-by-side diff, and a definition on hover](docs/screenshot.webp)
 
 ## Choose a comparison
 
