@@ -125,6 +125,8 @@ add_library(hunk_core STATIC
   src/cpp/CppRange.cpp
   src/cpp/CppSpot.cpp
   src/cpp/CppUse.cpp
+  src/cpp/CppInc.cpp
+  src/cpp/CppHead.cpp
   src/cpp/CppTune.cpp
   src/rust/RustWord.cpp
   src/rust/RustRaw.cpp

@@ -125,3 +125,10 @@ bool cppExtra(const LangSpot &spot, LangDef *out);
 void cppUses(const QStringList &lines, const QString &path, const QStringList &names,
              QHash<QString, QList<LangDef>> *out);
 LangDef cppUse(const LangSpot &spot);
+QString cppIncPath(const QString &line);
+LangDef cppIncAt(const QStringList &lines, const QString &path, const QString &name, int skip);
+QString cppHeadPath(const QString &root, const QString &from, const QString &inc);
+QString cppPairPath(const QString &root, const QString &path);
+LangDef cppFollowInc(const QString &root, const QString &start, const QString &name);
+LangDef cppInclude(const LangSpot &spot);
+void cppHeadReset(int ticket);

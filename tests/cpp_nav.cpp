@@ -147,6 +147,34 @@ bool seedRepo(const QString &root)
                    "int run()\n"
                    "{\n"
                    "    return check(1);\n"
+                   "}\n")
+        && putFile(root, "include/QPainter.hpp",
+                   "#pragma once\n"
+                   "class QPainter {\n"
+                   "public:\n"
+                   "    void draw();\n"
+                   "};\n")
+        && putFile(root, "include/draw.hpp",
+                   "#pragma once\n"
+                   "#include <QColor>\n")
+        && putFile(root, "src/qt.cpp",
+                   "#include \"draw.hpp\"\n"
+                   "#include \"QPainter.hpp\"\n"
+                   "#include <QPainter>\n"
+                   "#include <QString>\n"
+                   "void show(QPainter &painter, const QString &text, const QColor &color)\n"
+                   "{\n"
+                   "    painter.draw();\n"
+                   "}\n")
+        && putFile(root, "include/view.hpp",
+                   "#pragma once\n"
+                   "class QMenu;\n"
+                   "void openMenu(QMenu *menu);\n")
+        && putFile(root, "src/view.cpp",
+                   "#include \"view.hpp\"\n"
+                   "#include <QMenu>\n"
+                   "void openMenu(QMenu *menu)\n"
+                   "{\n"
                    "}\n");
 }
 
@@ -194,6 +222,39 @@ void testAlias(const QString &root)
 void testForward(const QString &root)
 {
     CHECK(!lookupDef(spotAt(root, "include/ui.hpp", 2, 6, "QWidget")).found());
+}
+
+void testInclude(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/qt.cpp"));
+    const LangDef text = hitAt(root, "src/qt.cpp", lines, "const QString &text", "QString");
+    CHECK(text.path == QLatin1String("src/qt.cpp"));
+    CHECK(text.line == lineOf(lines, QLatin1String("#include <QString>")));
+    CHECK(text.signature.contains(QLatin1String("#include <QString>")));
+}
+
+void testHeaderInclude(const QString &root)
+{
+    const LangDef color =
+        hitAt(root, "src/qt.cpp", linesFor(root, QStringLiteral("src/qt.cpp")), "const QColor &color", "QColor");
+    CHECK(color.path == QLatin1String("include/draw.hpp"));
+    CHECK(color.signature.contains(QLatin1String("#include <QColor>")));
+}
+
+void testOwnType(const QString &root)
+{
+    const LangDef def =
+        hitAt(root, "src/qt.cpp", linesFor(root, QStringLiteral("src/qt.cpp")), "QPainter &painter", "QPainter");
+    CHECK(def.path == QLatin1String("include/QPainter.hpp"));
+    CHECK(def.signature.startsWith(QLatin1String("class QPainter")));
+}
+
+void testPairInclude(const QString &root)
+{
+    const LangDef def =
+        hitAt(root, "include/view.hpp", linesFor(root, QStringLiteral("include/view.hpp")), "QMenu *menu", "QMenu");
+    CHECK(def.path == QLatin1String("src/view.cpp"));
+    CHECK(def.signature.contains(QLatin1String("#include <QMenu>")));
 }
 
 void testLocal(const QString &root)
@@ -323,6 +384,17 @@ void testRepoMiss(const QString &root)
     CHECK(!missed.found());
 }
 
+void testRepoInclude(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/preview/PicZoom.cpp"));
+    const LangDef painter = hitAt(root, "src/preview/PicZoom.cpp", lines, "void drawGlass(QPainter", "QPainter");
+    CHECK(painter.path == QLatin1String("src/preview/PicZoom.cpp"));
+    CHECK(painter.signature.contains(QLatin1String("#include <QPainter>")));
+    const LangDef color = hitAt(root, "src/preview/PicZoom.cpp", lines, "QColor(20, 20, 20)", "QColor");
+    CHECK(color.path == QLatin1String("src/diff/DiffColors.hpp"));
+    CHECK(color.signature.contains(QLatin1String("#include <QColor>")));
+}
+
 void testRepoCite(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/diff/DiffGutter.cpp"));
@@ -346,6 +418,7 @@ void testRepo()
     testRepoLocal(root);
     testRepoMiss(root);
     testRepoCite(root);
+    testRepoInclude(root);
 }
 
 } // namespace
@@ -356,6 +429,10 @@ void runTypes(const QString &root)
     testEnum(root);
     testAlias(root);
     testForward(root);
+    testInclude(root);
+    testHeaderInclude(root);
+    testOwnType(root);
+    testPairInclude(root);
     testTone(root);
 }
 
