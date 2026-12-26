@@ -111,12 +111,25 @@ Feature: Diff view
     When I open the context menu on that file in the file list
     Then I can copy its relative path
     And the clipboard contains "src/app.rb"
+    And I can copy its full path
+    And the clipboard contains the full path to "src/app.rb"
     When I open the context menu on the "src" folder in the file list
     Then I can copy its relative path
     And the clipboard contains "src"
+    And I can copy its full path
+    And the clipboard contains the full path to "src"
     When I select more than one file, with Shift or with Command on macOS and Control on Linux
     And I copy their relative paths
     Then the clipboard contains each path on its own line
+    And I copy their full paths
+    Then the clipboard contains each full path on its own line
+    When I open the context menu on that file in the file list
+    And I choose "Copy Diff"
+    Then the clipboard contains that file as a unified diff
+    When I select more than one file, with Shift or with Command on macOS and Control on Linux
+    And I open the context menu on one of those files
+    And I choose "Copy Diff"
+    Then the clipboard contains each selected file as a unified diff
 
   Scenario: Show git blame on a file
     Given a diff of "src/app.rb"

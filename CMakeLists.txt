@@ -36,6 +36,7 @@ set(CMAKE_AUTOMOC ON)
 
 add_library(hunk_core STATIC
   src/diff/DiffDoc.cpp
+  src/diff/DiffText.cpp
   src/diff/DiffParse.cpp
   src/diff/DiffGap.cpp
   src/diff/DiffPath.cpp
@@ -185,6 +186,7 @@ add_executable(hunk
   src/window/MainFilePane.cpp
   src/window/MainDir.cpp
   src/window/MainPathMenu.cpp
+  src/window/MainCopyDiff.cpp
   src/window/MainBlame.cpp
   src/window/MainDiscard.cpp
   src/window/MainRevert.cpp

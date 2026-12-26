@@ -31,6 +31,8 @@ for each value. The mode list is `Merge Request`, `Uncommitted`, `Staged`,
 | Show All Files in the Directory | Show all files in the directory |
 | Hide Unchanged Files | Hide unchanged files |
 | Copy Relative Path | Copy relative path |
+| Copy Full Path | Copy full path |
+| Copy Diff | Copy diff |
 | Copy Reviews | Copy reviews |
 | Clear Reviews | Clear reviews |
 | Copy Branch Name | Copy branch name |

@@ -14,7 +14,8 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainChrome.cpp` — splitter, review dock, and wiring
 - `src/window/MainAbout.cpp` — About dialog
 - `src/window/MainFilePane.cpp` — file list, name filter, content search, and the totals bar
-- `src/window/MainPathMenu.cpp` — copy relative paths, Mark as Reviewed for one or more selected files, and show or hide every file in a folder
+- `src/window/MainPathMenu.cpp` — copy relative or full paths, Mark as Reviewed for one or more selected files, and show or hide every file in a folder
+- `src/window/MainCopyDiff.cpp` — Copy Diff on the file-list menu, for one file or every selected file
 - `src/window/MainBlame.cpp` — Show Git Blame / Hide Git Blame from the file list or the pane menu; loads porcelain blame for both sides in the background
 - `src/git/GitBlame.cpp` / `GitBlame.hpp` / `GitBlameLoad.cpp` — parse `git blame --porcelain` into per-line author, email, date, commit summary, and newest commit; load each side at that comparison's revision, including a new file git cannot blame
 - `src/git/GitTone.cpp` — blame color for each commit, different from every commit beside it
@@ -74,6 +75,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffLink.cpp` / `DiffPartial.cpp` / `DiffCassette.cpp` — Command-click or Control-click on a markdown link, a Ruby require or require_relative string, a path such as config/initializers/http.rb in any file, a Rails partial name in a view, or a VCR cassette name in a spec, opens that repository file in the diff
 - `src/diff/DiffColors.cpp` / `DiffColors.hpp` — diff colors and the reviewed check
 - `src/diff/DiffDoc.cpp` / `DiffDoc.hpp` — file and row model, each file's worktree modified time, and one pane for new or unchanged opened files
+- `src/diff/DiffText.cpp` — unified diff text for one file or several selected files
 - `src/diff/DiffParse.cpp` / `DiffParse.hpp` — unified diff walk
 - `src/diff/DiffGap.cpp` — unchanged lines the diff skipped
 - `src/diff/DiffPath.cpp` / `DiffDetail.hpp` / `Dedent.cpp` — paths and headers, and the shared indent removed from a definition
