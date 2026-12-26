@@ -125,7 +125,18 @@ void testBinary(const FileDiff &file)
 {
     CHECK(file.binary);
     CHECK(file.rows.isEmpty());
+    CHECK(!file.singlePane());
     CHECK(unifiedDiff(file).contains(QLatin1String("Binary files differ")));
+}
+
+void testNewBinary()
+{
+    const DiffDoc doc = parseDiff(QStringLiteral("diff --git blob.bin blob.bin\n"
+                                                 "new file mode 100644\n"
+                                                 "Binary files /dev/null and blob.bin differ\n"));
+    CHECK(doc.files.size() == 1);
+    CHECK(doc.files.at(0).added && doc.files.at(0).binary);
+    CHECK(doc.files.at(0).singlePane());
 }
 
 void testUnifiedDiff(const FileDiff &file)
@@ -154,6 +165,12 @@ void testFilesDiff(const DiffDoc &doc)
 } // namespace
 
 DiffDoc sampleDoc();
+
+int newBinaryTests()
+{
+    testNewBinary();
+    return g_fails;
+}
 
 int fileTests()
 {

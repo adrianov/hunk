@@ -143,6 +143,7 @@ int foldTests();
 int looseTests();
 int gapTests();
 int fileTests();
+int newBinaryTests();
 int reviewTests();
 int shiftTests();
 int rubyAndPriorTests();
@@ -161,7 +162,7 @@ int navTests()
 
 int diffTests()
 {
-    return fileTests() + foldTests() + looseTests() + gapTests();
+    return fileTests() + newBinaryTests() + foldTests() + looseTests() + gapTests();
 }
 
 int main(int argc, char **argv)

@@ -94,13 +94,17 @@ struct FileDiff {
         return slash >= 0 ? p.left(slash) : QString();
     }
 
-    // One pane when there is nothing to compare: a new file, or an unchanged
-    // file opened beside the changeset.
+    // One pane when there is nothing to compare: a new file, including a new
+    // binary or picture, or an unchanged file opened beside the changeset.
     bool singlePane() const
     {
-        if (removed || binary || rows.isEmpty())
+        if (removed)
             return false;
-        if (added || (adds == 0 && dels == 0))
+        if (added)
+            return true;
+        if (binary || rows.isEmpty())
+            return false;
+        if (adds == 0 && dels == 0)
             return true;
         for (const DiffRow &row : rows) {
             if (row.kind != RowKind::Add)
