@@ -11,6 +11,7 @@
 
 // Pieces of the C++ hover layer. A call opens the function that has a body.
 // A type or enumerator opens its definition. A local, parameter, or field opens its declaration.
+// The definition opens a use.
 
 struct CppSig {
     QString name;
@@ -121,3 +122,6 @@ bool cppCall(const QString &code, int column, const QString &name);
 bool cppDotted(const QString &code, int column, const QString &name);
 QString cppRecv(const QStringList &lines, const LangSpot &spot);
 bool cppExtra(const LangSpot &spot, LangDef *out);
+void cppUses(const QStringList &lines, const QString &path, const QStringList &names,
+             QHash<QString, QList<LangDef>> *out);
+LangDef cppUse(const LangSpot &spot);

@@ -140,6 +140,7 @@ const LangTune *cppLayer()
         .extra = cppExtra,
         .choose = cppChoose,
         .note = noteCpp,
+        .use = cppUses,
     };
     return &tune;
 }

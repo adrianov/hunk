@@ -264,11 +264,25 @@ void testTone(const QString &root)
     CHECK(value.owner == QLatin1String("Tone"));
 }
 
+LangSpot defSpotOf(const QString &root, const char *path, const QStringList &lines, const char *needle, const char *name)
+{
+    const int line = lineOf(lines, QLatin1String(needle));
+    return spotAt(root, path, line, colOf(lines.at(line - 1), QLatin1String(name)), name);
+}
+
 void testQuietDef(const QString &root)
 {
-    const QStringList lines = linesFor(root, QStringLiteral("src/scan.cpp"));
-    const int line = lineOf(lines, QStringLiteral("int eatTriple"));
-    CHECK(!lookupDef(spotAt(root, "src/scan.cpp", line, colOf(lines.at(line - 1), QStringLiteral("eatTriple")), "eatTriple")).found());
+    CHECK(!lookupDef(defSpotOf(root, "src/scan.cpp", scanLines(root), "int eatTriple", "eatTriple")).found());
+}
+
+void testCite(const QString &root)
+{
+    const LangSpot spot = defSpotOf(root, "src/scan.cpp", scanLines(root), "int eatTriple", "eatTriple");
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.found());
+    CHECK(use.path == QLatin1String("src/scan.cpp"));
+    CHECK(use.signature.contains(QLatin1String("eatTriple(text")));
 }
 
 QString repoRoot()
@@ -309,6 +323,18 @@ void testRepoMiss(const QString &root)
     CHECK(!missed.found());
 }
 
+void testRepoCite(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/diff/DiffGutter.cpp"));
+    const LangSpot spot = defSpotOf(root, "src/diff/DiffGutter.cpp", lines, "void DiffCanvas::measureGutters",
+                                    "measureGutters");
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.found());
+    CHECK(use.path != QLatin1String("src/diff/DiffGutter.cpp"));
+    CHECK(use.signature.contains(QLatin1String("measureGutters()")));
+}
+
 void testRepo()
 {
     const QString root = repoRoot();
@@ -319,6 +345,7 @@ void testRepo()
     testRepoType(root);
     testRepoLocal(root);
     testRepoMiss(root);
+    testRepoCite(root);
 }
 
 } // namespace
@@ -349,6 +376,7 @@ void runRest(const QString &root)
     testSplit(root);
     testSplitParam(root);
     testQuietDef(root);
+    testCite(root);
     testRepo();
 }
 

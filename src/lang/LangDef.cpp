@@ -3,6 +3,7 @@
 
 #include "LangDef.hpp"
 
+#include "CppNav.hpp"
 #include "LangTune.hpp"
 #include "RubyDetail.hpp"
 #include "RustNav.hpp"
@@ -72,5 +73,7 @@ LangDef lookupUse(const LangSpot &spot)
 {
     if (langFor(spot.path) == Lang::Rust)
         return rustUse(spot);
+    if (langFor(spot.path) == Lang::Cpp)
+        return cppUse(spot);
     return rubyLookupUse(spot);
 }
