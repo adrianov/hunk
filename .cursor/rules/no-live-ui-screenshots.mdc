@@ -1,0 +1,45 @@
+---
+description: Do not launch or screenshot the running Hunk window unless asked or no headless path exists.
+alwaysApply: true
+---
+
+# No live UI screenshots unless needed
+
+Do not open the real Hunk window, drive it, or screenshot it to debug or
+verify UI behavior unless the user asked for that, or no faster headless
+path can answer the question.
+
+Live window driving is slow and often blocks on focus, occlusion, and timing.
+Prefer the code's own model, the unit tests, and `--smoke`.
+
+## Prefer
+
+- Unit tests and small probes against the same parse, layout, fold, hover,
+  blame, or paint model the window uses (`ctest --test-dir build`)
+- `hunk --smoke`; treat its exit code and log as the result
+- Reading the widget, canvas, gutter, or view code and tracing the event path
+
+## Do not
+
+- Launch the GUI, hover, click, scroll, or capture screenshots just to see
+  whether a control, gutter, popup, spacing, or paint looks right
+- Drive the running window with computer-use or similar app-control tools
+- Read `hunk-smoke.png` or another window grab to judge layout or paint
+- Treat a user screenshot attached to a bug report as a reason to open the
+  app; that image is the report, and the code plus tests are the check
+- Repeat live UI passes while a unit test, probe, `--smoke` run, or code
+  read would settle it
+
+## When a live pass is allowed
+
+- The user explicitly asked to open, click, or screenshot the app
+- The question cannot be answered from the code, a test, a probe, or `--smoke`
+
+```text
+# Prefer
+Read the gutter width from that file's line count. Assert it in a test or probe.
+Run ctest, or hunk --smoke.
+
+# Avoid
+Launch Hunk, scroll, screenshot, measure the gutter in the image, screenshot again.
+```
