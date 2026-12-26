@@ -1,0 +1,42 @@
+---
+description: The machine that runs Hunk must not need Homebrew.
+alwaysApply: true
+---
+
+# No Homebrew on the user's machine
+
+A person who runs Hunk must not need Homebrew, `/opt/homebrew`, or
+`/usr/local` packages that Homebrew installed. The app has to start and
+identify files on a Mac that has never had `brew`.
+
+## Do
+
+- Vendor or statically link libraries the app needs at runtime, such as
+  libmagic
+- Ship data the library loads, such as `magic.mgc`, inside the app bundle
+  or next to the binary
+- Load those files from the app at runtime
+- Link only libraries that macOS itself provides, besides Qt when Qt is
+  deployed with the app
+- Keep Homebrew out of user-facing run instructions
+
+## Do not
+
+- Link a Homebrew dylib such as `/opt/homebrew/opt/libmagic/lib/libmagic.1.dylib`
+- Bake a Homebrew path into the binary, such as
+  `/opt/homebrew/opt/libmagic/share/misc/magic.mgc`
+- Tell the user to `brew install` a runtime library
+- Rely on `magic_load(nullptr)` finding a database that only Homebrew
+  installed
+
+A developer may still use Homebrew to install Qt for a local build. That
+does not make Homebrew a requirement for running Hunk.
+
+```cmake
+# Prefer
+# Build libmagic from source, copy magic.mgc into the app, load it at runtime.
+
+# Avoid
+find_program(HUNK_BREW brew)
+target_link_libraries(hunk PRIVATE /opt/homebrew/opt/libmagic/lib/libmagic.dylib)
+```
