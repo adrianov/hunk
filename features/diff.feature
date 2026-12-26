@@ -617,6 +617,7 @@ Feature: Diff view
     When I hover a type that the project does not define
     Then a popup shows the "#include" line that names that type, in this file, the paired header or source, or a header this file includes
     And a type the project defines still opens that definition
+    And an unresolved lowercase name stays closed, even when an "#include" uses that word
     When I hover a local, a parameter, or a field
     Then a popup shows the line that declares it
     When I hover a call such as text.indexOf and that method is not in the project
