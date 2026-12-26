@@ -8,7 +8,7 @@ Compare versions side by side, follow a call into an unchanged file, and comment
 
 [Choose a comparison](#choose-a-comparison) · [Review changes](#review-changes) · [Share a review](#share-a-review) · [Navigation](#navigation) · [Languages](#languages) · [Build from source](#build-from-source)
 
-![Hunk showing the changed files and a side-by-side diff](docs/screenshot.png)
+[![Hunk showing Today's Changes, a side-by-side diff, and a definition on hover](docs/screenshot.webp)](docs/screenshot.webp)
 
 ## Choose a comparison
 
@@ -75,6 +75,7 @@ Hover over a name to preview its definition. **Command-click** on macOS or **Con
 | A Ruby `require` or `require_relative` path | The referenced file in the repository |
 | A VCR cassette name in a spec | The recorded cassette file |
 | A C, C++, or Rust function, type, or variable | Its definition or declaration |
+| A C++ function, type, or variable definition | A use of that name |
 | A Rust `mod` name | The module file |
 | A local Markdown link or a file path in code | The linked file in the repository |
 

@@ -616,6 +616,8 @@ Feature: Diff view
     Then a popup shows the line that declares it
     When I hover a call such as text.indexOf and that method is not in the project
     Then the popup stays closed
+    When I hover that function on its definition
+    Then a popup shows a call to that function
     And Command-click, or Control-click on Linux, opens a C++ definition the same way it opens a method
 
   Scenario: Hover a Rust name
@@ -991,13 +993,13 @@ Feature: Diff view
     Then the diff of that file is on screen again
 
   Scenario: A picture file is shown in the diff
-    Given a diff of "docs/screenshot.png"
+    Given a diff of "docs/screenshot.webp"
     When I select that file
     Then the picture is in the diff, and the diff scrolls through it like a text file
     And the heading shows the picture's width and height, beside when the file was modified
     And a changed picture shows the old and new images side by side
     And an unchanged picture opened beside the diff uses one pane
-    And the same holds for jpg, gif, and webp
+    And the same holds for png, jpg, and gif
 
   Scenario: A rendered file that leaves the diff returns to the source
     Given I am reading "README.md" rendered
