@@ -30,8 +30,6 @@ void collectMenuFiles(QList<int> *files, const QTreeWidgetItem *item, const Diff
         collectMenuFiles(files, item->child(index), doc);
 }
 
-} // namespace
-
 QString menuDiff(const QTreeWidget *tree, const DiffDoc &doc, const QPoint &pos)
 {
     QList<int> files;
@@ -46,6 +44,8 @@ QString menuDiff(const QTreeWidget *tree, const DiffDoc &doc, const QPoint &pos)
     }
     return filesDiff(doc, files);
 }
+
+} // namespace
 
 void addCopyDiff(QMenu *menu, const QTreeWidget *tree, const DiffDoc &doc, const QPoint &pos)
 {
