@@ -6,6 +6,7 @@
 #include <QDebug>
 #include <QGuiApplication>
 #include <QImage>
+#include <QPainter>
 #include <QPixmap>
 
 namespace {
@@ -73,6 +74,24 @@ void testFullSize()
     CHECK(picFullSize(old) == QSize(40, 20));
 }
 
+void testSmoothFit()
+{
+    QImage image(2, 1, QImage::Format_RGB32);
+    image.setPixel(0, 0, qRgb(0, 0, 0));
+    image.setPixel(1, 0, qRgb(255, 255, 255));
+    PicSides pics;
+    pics.right = QPixmap::fromImage(image);
+    pics.right.setDevicePixelRatio(1);
+    pics.rightPx = QSize(2, 1);
+    QImage out(1, 1, QImage::Format_RGB32);
+    out.fill(Qt::red);
+    QPainter painter(&out);
+    paintPicBand(&painter, QRect(0, 0, 1, 1), 0, pics);
+    painter.end();
+    const int gray = qRed(out.pixel(0, 0));
+    CHECK(gray > 0 && gray < 255);
+}
+
 void testZoomOne()
 {
     CHECK(picCanZoom(onePic(200, 100), 0, 100));
@@ -112,6 +131,7 @@ int main(int argc, char **argv)
     testFitNew();
     testFitPair();
     testFullSize();
+    testSmoothFit();
     testZoomOne();
     testZoomPair();
     testZoomOld();

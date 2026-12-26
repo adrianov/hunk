@@ -41,6 +41,7 @@ void drawPix(QPainter &painter, const QRect &pane, const QPixmap &pix)
 {
     const int high = fitHeight(pix, pane.width());
     const int wide = qMin(pane.width(), nativeSize(pix).width());
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
     painter.drawPixmap(QRect(pane.left(), pane.top(), wide, high), pix);
 }
 
