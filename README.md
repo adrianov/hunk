@@ -89,9 +89,22 @@ An unknown file whose lines are only `KEY=value` colors as env. A markdown file 
 
 ## Navigation
 
-Hover a name to see where it is defined, and Command-click on macOS, or Control-click on Linux, to open that file at the line. The same jump works in an ERB, Slim, or Jbuilder template, for a key in an env file, an `I18n.t` key, a markdown link, a path in the file, `require_relative 'helper'`, a Rails partial, and a VCR cassette named in a spec.
+Hover a name to see where it is defined, and Command-click on macOS, or Control-click on Linux, to open that file at the line.
 
-A call on a class shows that class's method. A model such as `User` opens `app/models/user.rb`. In C++ and Rust, a call opens that function and a type opens its definition.
+| You point at | Opens |
+| --- | --- |
+| A method, class, constant, or local | That definition |
+| A call on a class, such as `has_many` | That class's method |
+| A model such as `User` | `app/models/user.rb` |
+| A name in an ERB, Slim, or Jbuilder template | The Ruby definition |
+| A key in an env file | The `ENV.fetch` or `ENV[]` line that reads it |
+| An `I18n.t` key | The locale line that defines it |
+| A markdown link, or a path in the file | That repository file |
+| `require_relative 'helper'` | That file beside the one that names it |
+| A Rails partial | That template |
+| A VCR cassette named in a spec | That cassette file |
+| A C++ or Rust call | That function |
+| A C++ or Rust type | That definition |
 
 A name that exists only in the previous version is labeled (previous) and opens on the old side.
 
