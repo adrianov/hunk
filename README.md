@@ -1,185 +1,157 @@
+<img src="icons/hunk.png" align="right" width="80" alt="">
+
 # Hunk
 
-<p>
-  <img src="icons/hunk.png" width="96" alt="Hunk">
-</p>
+Hunk is a desktop app for reviewing Git changes on macOS and Linux. It gives you a merge request view of your local branch, including edits you haven’t committed.
 
-Hunk is a merge-request diff for the repository on your computer. It runs on macOS and Linux.
+Compare versions side by side, follow a call into an unchanged file, and comment on a line or a range. Copy the review as Markdown for a teammate or a coding agent.
 
-Open a branch and you get the view a GitHub or GitLab merge request gives you: the files that changed, the old and new sides, and a comment on the line you are reading. The request stays local, so it includes edits you have not committed yet. A name in the diff opens the definition it points at, including a file this request never touched.
+[Choose a comparison](#choose-a-comparison) · [Review changes](#review-changes) · [Share a review](#share-a-review) · [Navigation](#navigation) · [Languages](#languages) · [Build from source](#build-from-source)
 
-![Hunk with a file list and a side-by-side diff](docs/screenshot.png)
+![Hunk showing the changed files and a side-by-side diff](docs/screenshot.png)
 
-Copyright © 2026 Peter Adrianov. Licensed under the [MIT License](LICENSE).
+## Choose a comparison
 
-## At a glance
+Drop a Git repository folder onto Hunk or choose **“Open”**. Pick a mode in the toolbar:
 
-- A merge-request view on your machine, in the shape of a GitHub or GitLab request
-- A side-by-side diff with word highlights, folding, and syntax color
-- Hover and Command-click navigation through the project
-- Navigation in Ruby with Rails and RSpec, Jbuilder, ERB, Slim, C++, Rust, and env files
-- Review comments you can copy as `` `path:line` `` markdown
-
-## Open a repository
-
-Open a repository with **"Open"**, from **"Open Recent"**, by dropping its folder on the window, or by passing a path when you start Hunk. With no path, Hunk opens the last repository, or the current directory.
-
-The toolbar chooses how to read the repository:
-
-- **"Merge Request"** is the work on this branch since it was cut, plus anything still uncommitted. The base starts as the branch that work was cut from.
-- **"Uncommitted"** is the worktree against HEAD, including a new file.
-- **"Staged"** is the index.
-- **"Last Commit"** is HEAD against its parent.
-- **"Today's Changes"** is what changed since local midnight, including uncommitted work on this branch.
-
-Hunk remembers the mode. On main or master, opening the repository prefers a dirty worktree, then today's commits, then the last commit. You can type another base or branch. The status bar says when this request would conflict with its target, and how far local main or master is from its origin.
-
-## The diff
-
-Each changed file has two panes. Drag the border between them, or double-click it to split the space evenly. Long lines wrap. Changed words are marked inside the line. Blank rows keep corresponding lines on the same row. Right-click a pane and choose **"Show File as Written"** to read that file in order; **"Align Changes"** puts the blank rows back.
-
-Unchanged stretches fold. Click the bar to open a fold. The file header stays put while you scroll.
-
-Syntax color follows the language. A markdown file can switch from the diff to a rendered document. A picture file shows the image in the diff. A new file, or an unchanged file you open beside the request, uses one pane.
-
-Select text the way you would in an editor. Copy with **"Copy"**, or choose **"Copy Diff"** for a unified diff. **"Find Selected Text in Files"** puts the selection into search. **"Revert Selection"** writes the selected text on the right back to the left side. **"Show Git Blame"** adds the date and author of each line. **"Discard Changes"** puts a whole file back to the old side; Hunk asks first.
-
-## Languages
-
-Hunk indexes the repository on disk. These files support hover and jump:
-
-| Language | Files |
+| Mode | What you see |
 | --- | --- |
-| Ruby, with Rails and RSpec | `.rb`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Rakefile`, `Brewfile`, `Vagrantfile`, `config.ru` |
-| Jbuilder | `.jbuilder`, `.json.jbuilder` |
-| ERB | `.erb`, `.app` |
-| Slim | `.slim` |
-| C and C++ | `.c`, `.h`, `.hh`, `.cpp`, `.hpp`, `.cc`, `.cxx`, `.m`, `.mm` |
-| Rust | `.rs` |
-| Env | `.env`, `env.example`, `app.env`, and other files named `env` or `env.*` |
+| “Merge Request” | Changes since the branch diverged from its base, plus uncommitted edits if it’s the current branch. |
+| “Uncommitted” | Staged and unstaged changes since `HEAD`, plus untracked files. |
+| “Staged” | Only what you’ve staged for the next commit. |
+| “Last Commit” | The latest commit compared with its first parent. |
+| “Today's Changes” | Commits on the current branch since local midnight, plus uncommitted changes. |
 
-### Syntax color
+In **“Merge Request”** mode, Hunk suggests a base. Use **Base** and **Branch** to compare other branches without checking them out. The status bar flags merge conflicts with the target.
 
-Every language in the table above is colored. These languages are colored as well:
+## Review changes
 
-| Language | Files |
-| --- | --- |
-| Python | `.py`, `.pyi`, `.pyw` |
-| JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |
-| Go | `.go` |
-| Java | `.java` |
-| Kotlin | `.kt`, `.kts` |
-| Swift | `.swift` |
-| Shell | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Makefile` |
-| CSS | `.css`, `.scss` |
-| HTML | `.html`, `.htm`, `.xml`, `.svg`, `.vue` |
-| JSON | `.json` |
-| TOML | `Cargo.toml`, `Cargo.lock`, `.toml` |
-| Man pages | `ls.1`, other files named `*.1` through `*.8` |
-| YAML | `.yml`, `.yaml` |
-| SQL | `.sql` |
-| PHP | `.php` |
-| Lua | `.lua` |
-| Elixir | `.ex`, `.exs` |
-| Markdown | `.md`, `.markdown`, `.cursorrules` |
-| CMake | `CMakeLists.txt`, `.cmake` |
-| Gherkin | `.feature` |
+Select a file to see the old version on the left and the new version on the right. Hunk highlights changed words and folds long stretches of unchanged code. Click a fold to see more context. As you save edits, Hunk refreshes the diff without losing your place.
 
-An unknown file whose lines are only `KEY=value` colors as env. A markdown file can switch from the diff to a rendered document.
+- **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
+- **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.
+- **Check the history.** Choose “Show Git Blame” to see who last changed each line and when. Hover over the author to read the commit summary.
+- **Preview the result.** Switch Markdown from “Source” to “Rendered” to compare formatted text, tables, and Mermaid diagrams. Changed images appear side by side.
+- **Track your progress.** Click the checkmark beside a file or select several files and choose “Mark as Reviewed”. Reviewed files stay hidden until they change. When they return, Hunk highlights what changed since your review.
+
+### Undo changes
+
+Right-click selected text and choose **“Revert Selection”** to restore just that part from the left side. With nothing selected, the command restores the changed block under the pointer.
+
+For whole files, right-click them in the file list and choose **“Discard Changes”**. After confirmation, Hunk restores both the working tree and the staging area to match the left side. Files that didn’t exist on the left are deleted.
+
+## Share a review
+
+Click a line number on either side to leave a comment. For a range, select the lines first, then click a line number in the selection. You can also use **“Comment”** (⌘↩ on macOS, Ctrl+Enter on Linux). Double-click a comment to return to the code.
+
+**“Copy Reviews”** (⇧⌘C on macOS, Ctrl+Shift+C on Linux) puts your comments on the clipboard as Markdown. Each one includes a `path:line` reference and the code you’re commenting on:
+
+```markdown
+## `app/models/user.rb:42`
+> email.downcase
+
+Can we handle a missing email address here and add a test for it?
+```
+
+Ranges use `path:first-last`. The `(old)` label marks line numbers from the left side. To share the patch instead of the comments, select text or files and choose **“Copy Diff”**.
+
+Hunk saves comments locally, outside the repository. They follow unchanged lines when they move. By default, Hunk removes comments when the lines change or disappear. Turn off automatic cleanup in the review panel to keep them.
 
 ## Navigation
 
-Hover a name to see where it is defined, and Command-click on macOS, or Control-click on Linux, to open that file at the line.
+Hover over a name to preview its definition. **Command-click** on macOS or **Control-click** on Linux to open the target in Hunk, even if the file hasn’t changed.
 
-| You point at | Opens |
+| In the diff | Opens |
 | --- | --- |
-| A method, class, constant, or local | That definition |
-| A call on a class, such as `has_many` | That class's method |
-| A model such as `User` | `app/models/user.rb` |
-| A name in an ERB, Slim, or Jbuilder template | The Ruby definition |
-| A key in an env file | The `ENV.fetch` or `ENV[]` line that reads it |
-| An `I18n.t` key | The locale line that defines it |
-| A markdown link, or a path in the file | That repository file |
-| `require_relative 'helper'` | That file beside the one that names it |
-| A Rails partial | That template |
-| A VCR cassette named in a spec | That cassette file |
-| A C++ or Rust call | That function |
-| A C++ or Rust type | That definition |
+| A Ruby method call, class, constant, or local variable | Its definition or assignment |
+| A Ruby method definition | A call to that method |
+| A Rails model such as `User` | Its definition in `app/models/user.rb` |
+| A Rails association or database column | The association declaration or the column in the schema |
+| An RSpec helper or shared example | The block that defines it |
+| A Ruby name in an ERB, Slim, or Jbuilder template | The Ruby definition |
+| A Rails partial name | The partial’s template |
+| A key in `.env` or another environment file | The Ruby line that reads it with `ENV.fetch` or `ENV[]` |
+| An `I18n.t` key | The translation in the locale file (hover to preview the message) |
+| A Ruby `require` or `require_relative` path | The referenced file in the repository |
+| A VCR cassette name in a spec | The recorded cassette file |
+| A C, C++, or Rust function, type, or variable | Its definition or declaration |
+| A Rust `mod` name | The module file |
+| A local Markdown link or a file path in code | The linked file in the repository |
 
-A name that exists only in the previous version is labeled (previous) and opens on the old side.
+If a definition exists only in the previous version, Hunk labels it `(previous)` and opens it on the left.
 
-## Review comments
+## Languages
 
-Click a line number to comment. **"Comment"** (⌘↩, or Ctrl+Enter on Linux) does the same for the selected line. Select several lines and click a line number to comment the whole interval. Double-click a comment to jump back to that line.
+These files support syntax highlighting, hover previews, and jumps to related code:
 
-**"Copy Reviews"** (⇧⌘C, or Ctrl+Shift+C on Linux) writes markdown an agent can read:
+| Language | Files |
+| --- | --- |
+| Ruby, Rails, and RSpec | `.rb`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Rakefile`, `Brewfile`, `Vagrantfile`, `config.ru` |
+| ERB | `.erb`, `.app` |
+| Jbuilder | `.jbuilder`, `.json.jbuilder` |
+| Slim | `.slim` |
+| Environment files | `.env`, `.env.*`, `env`, `env.*`, `*.env` |
+| C and C++ | `.c`, `.h`, `.hh`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.m`, `.mm` |
+| Rust | `.rs` |
 
-```markdown
-# Review: feature vs origin/main
+Hunk also highlights these languages and file formats:
 
-File references are `path:line` on the new side.
+| Language or format | Files |
+| --- | --- |
+| CMake | `CMakeLists.txt`, `.cmake` |
+| CSS and SCSS | `.css`, `.scss` |
+| Elixir | `.ex`, `.exs` |
+| Gherkin | `.feature` |
+| Go | `.go` |
+| HTML, XML, SVG, and Vue | `.html`, `.htm`, `.xml`, `.svg`, `.vue` |
+| Java | `.java` |
+| JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |
+| JSON | `.json` |
+| Kotlin | `.kt`, `.kts` |
+| Lua | `.lua` |
+| Man pages | `.1` through `.8` |
+| Markdown | `.md`, `.markdown`, `.cursorrules` |
+| PHP | `.php` |
+| Python | `.py`, `.pyi`, `.pyw` |
+| Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Makefile` |
+| SQL | `.sql` |
+| Swift | `.swift` |
+| TOML | `.toml`, `Cargo.toml`, `Cargo.lock` |
+| YAML | `.yml`, `.yaml` |
 
-## `src/app.cpp:42`
-> return value;
+## Build from source
 
-The nil check is missing when the user is blank.
-```
+You need Git, CMake 3.21 or later, a C++20 compiler, and Qt 6.9 or later with Widgets, SVG, Concurrent, and WebEngine Widgets. The first CMake run downloads dependencies.
 
-A span is `` `path:first-last` ``. A comment on the old side is marked `(old)`. **"Clear Reviews"** removes every comment. Auto cleanup, on by default, drops a review when that line's text changes.
+From the Hunk source directory, configure the build for your platform.
 
-## The file list
-
-Files are grouped by folder, in the same order as the diff. Each file shows how many lines were added and removed.
-
-**Filter files** matches names. **Search in files** matches text. When the request itself has nothing to show, both searches list files from the rest of the repository.
-
-Right-click a file or folder for **"Copy Relative Path"**, **"Copy Full Path"**, or **"Copy Diff"**. On a folder, **"Show All Files in the Directory"** lists every file there. A check on a file marks it reviewed and hides it until that file changes. **"Mark as Reviewed"** does the same from the file-list menu.
-
-## While Hunk is open
-
-Switch back to the window and the diff reloads. A save in another program, a base that moves, and a renamed branch show up on their own.
-
-**"View → Theme"** follows the system, or switches to **"Dark"** or **"Light"**.
-
-## Build
-
-Hunk needs CMake, a C++20 compiler, Qt 6.9 or newer (Widgets, Svg, Concurrent, and WebEngine), and git. Configuring the build downloads the interface theme and the markdown library.
-
-macOS, with Qt from Homebrew:
+**macOS** with Qt installed via Homebrew:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
-cmake --build build
+```
+
+**Linux:** install Qt separately and use the build tools for your distribution:
+
+- Debian or Ubuntu: `sudo apt install build-essential cmake git`
+- Fedora: `sudo dnf install gcc-c++ cmake git`
+
+Replace the example path with your Qt installation directory:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.9/gcc_64
+```
+
+On either platform, build, run the tests, and open a repository:
+
+```sh
+cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-```
-
-Debian or Ubuntu:
-
-```sh
-sudo apt install build-essential cmake git
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.9/gcc_64
-cmake --build build
-```
-
-Fedora:
-
-```sh
-sudo dnf install gcc-c++ cmake git
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6.9/gcc_64
-cmake --build build
-```
-
-Run it:
-
-```sh
-./build/hunk
 ./build/hunk /path/to/repo
 ```
 
-A path opens that repository as a merge request.
+Run `./build/hunk` without a path to reopen the last repository. On first launch, Hunk uses the current directory.
 
 ## License
 
-Copyright © 2026 Peter Adrianov
-
-[MIT License](LICENSE).
+[MIT License](LICENSE) · Copyright © 2026 Peter Adrianov
