@@ -6,7 +6,24 @@ Feature: Review comments
   Scenario: Comment on a line number
     Given a diff of "src/app.rb"
     When I click the line number on line 1
-    Then I can write a review comment for that line
+    Then the review panel is open
+    And I can write a review comment for that line
+
+  Scenario: A closed review panel opens for a new comment
+    Given the review panel is closed
+    And a diff of "src/app.rb"
+    When I click the line number on line 1
+    Then the review panel opens
+    And I can write a review comment for that line
+
+  Scenario: Add a review from the pane menu
+    Given the review panel is closed
+    And a diff of "src/app.rb"
+    When I open the pane menu on a line
+    Then "Add Review" is there
+    When I choose "Add Review"
+    Then the review panel opens
+    And I can write a review comment for that line
 
   Scenario: One comment per line
     Given a review comments on a diff line

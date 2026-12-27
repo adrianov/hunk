@@ -30,7 +30,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainSeen.cpp` / `MainSeen.hpp` / `MainHeat.cpp` — files and lines changed since review, and files hidden until they change
 - `src/window/MainFileRow.cpp` — file-list added and removed counts, the reviewed check, and the file tip
 - `src/window/MainNotes.cpp` / `MainNoteList.cpp` / `MainNoteKeep.cpp` — review list, double-click jumps to the line, per-line delete, and which comment stays selected
-- `src/window/MainReview.cpp` — comment and copy
+- `src/window/MainReview.cpp` — comment and copy; a closed review panel opens when a comment is added
 - `src/window/MainLoad.cpp` — git result applied to the window
 - `src/window/MainJump.cpp` — open a definition or a project search hit in the diff, including a file with no changes, and close that opened file
 - `src/window/MainPath.cpp` — project path on the toolbar
@@ -45,7 +45,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainTheme.cpp` — theme menu and live system theme
 - `src/diff/DiffCanvas.cpp` / `DiffCanvas.hpp` — diff view state; new and unchanged opened files use one pane
 - `src/diff/DiffGutter.cpp` — line-number gutter width from that file's line count
-- `src/diff/DiffAlign.cpp` — Show File as Written lays out the file under the pane menu as that file, without the blank rows that line a change up; Align Changes puts those rows back for that file
+- `src/diff/DiffAlign.cpp` — Show File as Written lays out the file under the pane menu as that file, without the blank rows that line a change up; Align Changes puts those rows back for that file; Add Review on that menu comments the line under the pointer
 - `src/diff/DiffLoosePaint.cpp` — paint each pane as that file, including its own fold bars
 - `src/preview/MdView.cpp` / `MdView.hpp` / `MdChrome.cpp` / `MdRead.cpp` / `MdHtml.cpp` / `PicRead.cpp` / `PicLoad.cpp` / `PicBand.cpp` / `PicZoom.cpp` / `PicZoom.hpp` / `PicFull.cpp` / `BinRead.cpp` / `BinRead.hpp` / `BinBand.cpp` / `third_party/markdown/` — GitHub markdown preview with Mermaid diagrams, and the switch back to the diff. A png, jpg, gif, or webp file is a picture in the diff, old beside new when it changed, one pane when new or unchanged, with its size and modified time in the file heading. A picture wider than the pane is fitted with smooth scaling. Click the picture or choose Show Full Size to see it at native size; Escape, a click, or Fit Picture returns. The pointer is a plus glass to expand and a minus glass to collapse, and stays a plain pointer when the picture already fits. Any other binary file shows its libmagic type and size, old beside new when it changed. The build compiles libmagic and ships magic.mgc with the app
 - `src/preview/MdMark.cpp` — changed blocks in that preview tinted red and green

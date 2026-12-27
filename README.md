@@ -42,7 +42,7 @@ For whole files, right-click them in the file list and choose **“Discard Chang
 
 ## Share a review
 
-Click a line number on either side to leave a comment. For a range, select the lines first, then click a line number in the selection. You can also use **“Comment”** (⌘↩ on macOS, Ctrl+Enter on Linux). Double-click a comment to return to the code.
+Click a line number on either side to leave a comment. If the review panel is closed, it opens so you can write. For a range, select the lines first, then click a line number in the selection. You can also right-click the text and choose **“Add Review”**, or use **“Comment”** (⌘↩ on macOS, Ctrl+Enter on Linux). Double-click a comment to return to the code.
 
 **“Copy Reviews”** (⇧⌘C on macOS, Ctrl+Shift+C on Linux) puts your comments on the clipboard as Markdown. Each one includes a `path:line` reference and the code you’re commenting on:
 
