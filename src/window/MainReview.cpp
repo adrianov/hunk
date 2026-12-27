@@ -9,6 +9,7 @@
 
 #include <QClipboard>
 #include <QComboBox>
+#include <QDockWidget>
 #include <QGuiApplication>
 #include <QLineEdit>
 #include <QListWidget>
@@ -138,6 +139,10 @@ void MainWindow::commentAt(int file, int row, bool oldSide)
     if (!commentLine(file, row, &oldSide, &line, &snippet))
         return;
     widenComment(m_doc.files.at(file), m_diff, file, row, oldSide, &line, &end, &snippet);
+    if (m_dock && !m_dock->isVisible()) {
+        m_dock->show();
+        m_dock->raise();
+    }
     m_notes->setCurrentRow(m_store->ensure(m_doc.files.at(file).path(), oldSide, line, snippet, end));
     m_editor->setFocus();
     m_diff->showRow(file, row, oldSide);

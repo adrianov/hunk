@@ -180,8 +180,42 @@ bool DiffCanvas::takeAlign(const QAction *picked, QAction *align, const QString 
     return true;
 }
 
+bool DiffCanvas::reviewAsk(const QPoint &global, int *file, int *row, bool *oldSide) const
+{
+    const Band *band = menuBand(global);
+    if (!band || band->kind != Band::Row || band->file < 0 || band->file >= m_doc.files.size())
+        return false;
+    bool left = false;
+    sideOrigin(m_doc.files.at(band->file).singlePane(), viewport()->mapFromGlobal(global).x(), &left);
+    *file = band->file;
+    *row = band->row;
+    *oldSide = left;
+    return true;
+}
+
+QAction *DiffCanvas::addReviewAction(QMenu *menu, const QPoint &global)
+{
+    const Band *band = menuBand(global);
+    QAction *action = menu->addAction(QStringLiteral("Add Review"));
+    action->setEnabled(band && band->kind == Band::Row);
+    return action;
+}
+
+bool DiffCanvas::takeReview(const QAction *picked, QAction *review, const QPoint &global)
+{
+    if (picked != review)
+        return false;
+    int file = -1;
+    int row = -1;
+    bool oldSide = false;
+    if (reviewAsk(global, &file, &row, &oldSide))
+        emit commentRequested(file, row, oldSide);
+    return true;
+}
+
 void DiffCanvas::runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QPoint &global)
 {
+    QAction *review = addReviewAction(menu, global);
     QString query;
     QAction *find = addTextSearch(menu, &query);
     int file = -1;
@@ -192,6 +226,8 @@ void DiffCanvas::runPaneMenu(QMenu *menu, QAction *copy, QAction *diff, const QP
     QAction *align = addAlignAction(menu, path);
     QAction *pic = addPicAction(menu, global);
     QAction *picked = menu->exec(global);
+    if (takeReview(picked, review, global))
+        return;
     if (blame && picked == blame) {
         emit blameRequested(path);
         return;

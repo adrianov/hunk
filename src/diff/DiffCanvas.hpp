@@ -355,10 +355,13 @@ private:
     QList<RevertPick> revertAsk(const QPoint &global, int *file) const;
     QAction *prepareRevert(QMenu *menu, const QPoint &global, int *file, QList<RevertPick> *picks);
     QAction *addTextSearch(QMenu *menu, QString *query);
+    bool reviewAsk(const QPoint &global, int *file, int *row, bool *oldSide) const;
+    QAction *addReviewAction(QMenu *menu, const QPoint &global);
     QString menuPath(const QPoint &global) const;
     QAction *addBlameAction(QMenu *menu, const QString &path);
     QAction *addAlignAction(QMenu *menu, const QString &path);
     bool takeAlign(const QAction *picked, QAction *align, const QString &path);
+    bool takeReview(const QAction *picked, QAction *review, const QPoint &global);
     void toggleWritten(const QString &path);
     bool fileWritten(int fileIndex) const;
     void takePane(const QAction *picked, QAction *copy, QAction *diff, QAction *find, const QString &query,
