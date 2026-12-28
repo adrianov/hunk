@@ -715,6 +715,7 @@ Feature: Diff view
     When I Command-click a call to a method on macOS, or Control-click it on Linux
     Then the diff shows the file where that method is defined, at that line
     And that file stays listed even when it has no added or removed lines
+    And the same click on the left pane opens that file from the previous revision
     When I Command-click a symbol in before_action or another callback
     Then the diff shows that method's def, not the callback line
     And the same holds for after_save, around_action, skip_before_action, validate, and helper_method
@@ -817,6 +818,7 @@ Feature: Diff view
     And the popup shows the comment above it, the class or module line, and the whole body, using the free screen space and scrolling only when it still does not fit
     And a nested class also shows the module around it
     And a bare short name opens the nested class that ends with it
+    And when a top-level class has that same name, the popup shows that class
     When I hover User and another file also reopens class User
     Then the popup shows app/models/user.rb
     And class_name: 'User' opens that class, including when the option is on its own line
