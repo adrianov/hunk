@@ -168,7 +168,9 @@ private:
     void launchDir(const QString &folder, bool focus);
     void applyDir(int token, const QString &folder, const QList<FileDiff> &files, bool focus);
     void applyDirFiles(const QList<FileDiff> &files, bool focus);
+    int takeOpened(const QString &path, const FileDiff &plain);
     int plainIndex(const QString &path);
+    int priorIndex(const QString &path);
     void showPlain();
     void showAt(int file, int line, bool prior);
     void prepareRepoLabel();

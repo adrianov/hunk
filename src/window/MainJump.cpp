@@ -4,6 +4,7 @@
 #include "MainWindow.hpp"
 
 #include "DiffCanvas.hpp"
+#include "GitText.hpp"
 #include "MainSeen.hpp"
 #include "MdView.hpp"
 #include "ReviewStore.hpp"
@@ -61,6 +62,27 @@ void MainWindow::keepOpened()
     fillDirFiles();
 }
 
+bool loadPrior(const QString &root, const QString &rev, const QString &path, FileDiff *file)
+{
+    if (!file || root.isEmpty() || path.isEmpty())
+        return false;
+    const SideText side = loadSide(root, rev, path);
+    if (side.missing)
+        return false;
+    *file = unchangedFile(path, side.lines);
+    file->opened = true;
+    seedModified(file, root);
+    return true;
+}
+
+int MainWindow::takeOpened(const QString &path, const FileDiff &plain)
+{
+    if (!m_opened.contains(path))
+        m_opened.append(path);
+    m_doc.files.append(plain);
+    return m_doc.files.size() - 1;
+}
+
 int MainWindow::plainIndex(const QString &path)
 {
     if (path.isEmpty() || m_root.isEmpty())
@@ -69,12 +91,19 @@ int MainWindow::plainIndex(const QString &path)
     if (found >= 0)
         return found;
     FileDiff plain;
-    if (!loadPlain(m_root, path, &plain))
+    return loadPlain(m_root, path, &plain) ? takeOpened(path, plain) : -1;
+}
+
+// Previous-revision text, so a left-pane jump still opens a definition the worktree may have lost.
+int MainWindow::priorIndex(const QString &path)
+{
+    if (path.isEmpty() || m_root.isEmpty())
         return -1;
-    if (!m_opened.contains(path))
-        m_opened.append(path);
-    m_doc.files.append(plain);
-    return m_doc.files.size() - 1;
+    const int found = fileNamed(m_doc, path);
+    if (found >= 0)
+        return found;
+    FileDiff plain;
+    return loadPrior(m_root, m_leftRev, path, &plain) ? takeOpened(path, plain) : -1;
 }
 
 void MainWindow::finishClose(int listed)
@@ -141,9 +170,9 @@ void MainWindow::openDefinition(const QString &path, int line, bool prior)
         return;
     const int before = m_doc.files.size();
     int file = openedFile(m_doc, path, prior);
-    // A previous-revision hit must stay on that text; the worktree file may no longer hold it.
-    if (file < 0 && !prior)
-        file = plainIndex(path);
+    // A previous-revision hit opens that revision, including a file the changeset does not list.
+    if (file < 0)
+        file = prior ? priorIndex(path) : plainIndex(path);
     if (file < 0)
         return;
     if (file >= before)
