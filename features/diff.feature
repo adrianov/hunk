@@ -699,6 +699,10 @@ Feature: Diff view
     When I hover a call that exists only in the previous version on the old side
     Then a popup shows that method, labeled "(previous)"
     And Command-click, or Control-click on Linux, opens that definition on the old side
+    When I hover a method definition on the left pane
+    And that method is called from a different line in the previous version
+    Then a popup shows that earlier call
+    And Command-click, or Control-click on Linux, opens that call on the left pane
 
   Scenario: Jump to a Ruby definition
     Given a diff of a Ruby file
@@ -735,6 +739,7 @@ Feature: Diff view
     And "helpers do" does not open a module
     When I Command-click a method name on its def on macOS, or Control-click it on Linux
     Then the diff shows a call to that method
+    And on the left pane that call is the one from before the edit
     And that call is in the application when one exists, not a spec
     And a short class name on a receiver counts
     And a bare call in the same module counts

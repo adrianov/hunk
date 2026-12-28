@@ -80,7 +80,7 @@ Hover over a name to preview its definition. **Command-click** on macOS or **Con
 | A Rust `mod` name | The module file |
 | A local Markdown link or a file path in code | The linked file in the repository |
 
-If a definition exists only in the previous version, Hunk labels it `(previous)` and opens it on the left.
+A name on the left pane opens the previous version of that definition or call, on the left. If a definition exists only in the previous version, Hunk labels it `(previous)` and opens it on the left.
 
 ## Languages
 
