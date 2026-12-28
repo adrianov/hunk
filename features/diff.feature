@@ -716,6 +716,7 @@ Feature: Diff view
     Then the diff shows the file where that method is defined, at that line
     And that file stays listed even when it has no added or removed lines
     And the same click on the left pane opens that file from the previous revision
+    And a reload keeps that previous-revision file on screen
     When I Command-click a symbol in before_action or another callback
     Then the diff shows that method's def, not the callback line
     And the same holds for after_save, around_action, skip_before_action, validate, and helper_method
