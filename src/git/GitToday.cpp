@@ -43,14 +43,23 @@ QString upstreamName(const QString &root)
     return name;
 }
 
+QString fullRev(const QString &root, const QString &rev)
+{
+    return runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"), QStringLiteral("--quiet"), rev})
+        .out.trimmed();
+}
+
+bool sameRev(const QString &root, const QString &left, const QString &right)
+{
+    const QString got = fullRev(root, left);
+    return !got.isEmpty() && got == fullRev(root, right);
+}
+
 bool namesHead(const QString &root, const QString &name)
 {
     if (name.isEmpty() || name == QLatin1String("HEAD"))
         return false;
-    const QString got = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"), QStringLiteral("--quiet"),
-                                      name}).out.trimmed();
-    const QString head = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("HEAD")}).out.trimmed();
-    return !got.isEmpty() && got == head;
+    return sameRev(root, name, QStringLiteral("HEAD"));
 }
 
 QString tipName(const QString &root, const QString &branch)
@@ -70,26 +79,34 @@ int todayCount(const QString &root)
     return count.code == 0 ? count.out.trimmed().toInt() : 0;
 }
 
-// `origin/main~4` when four first-parent commits landed on that tip today.
-QString todayBase(const QString &root, const QString &branch, const QString &left, QString *tip)
+// The branch this work sits on, when that branch still names the commit from before today.
+QString stackedBase(const QString &root, const QString &branch, const QString &left)
 {
-    const int count = todayCount(root);
-    if (count < 1)
-        return {};
-    *tip = tipName(root, branch);
-    const QString label = *tip + QLatin1Char('~') + QString::number(count);
-    const QString got = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--short"), QStringLiteral("--verify"),
-                                      QStringLiteral("--quiet"), label}).out.trimmed();
-    return got == left ? label : QString();
+    const QString cut = forkLabel(root, branch);
+    return !cut.isEmpty() && sameRev(root, cut, left) ? cut : QString();
 }
 
-void setTodaySide(GitResult &result, const QString &left, const QString &headShort)
+// `origin/main~4` when four first-parent commits landed on that tip today, or the tip itself.
+QString todayBase(const QString &root, const QString &branch, const QString &left, int count, QString *tip)
+{
+    *tip = tipName(root, branch);
+    const QString label = count < 1 ? *tip : *tip + QLatin1Char('~') + QString::number(count);
+    return sameRev(root, label, left) ? label : QString();
+}
+
+void setTodaySide(GitResult &result, const QString &left)
 {
     result.leftRev = left;
     QString tip;
-    const QString base = todayBase(result.root, result.branch, left, &tip);
+    const int count = todayCount(result.root);
+    QString base = todayBase(result.root, result.branch, left, count, &tip);
+    if (count < 1) {
+        const QString cut = stackedBase(result.root, result.branch, left);
+        if (!cut.isEmpty())
+            base = cut;
+    }
     result.leftLabel = base.isEmpty() ? left : base;
-    result.rightLabel = base.isEmpty() ? headShort : tip;
+    result.rightLabel = tip;
 }
 
 void useEmpty(GitResult &result)
@@ -97,6 +114,7 @@ void useEmpty(GitResult &result)
     result.leftRev = runGit(result.root, {QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
                                            QStringLiteral("/dev/null")}).out.trimmed();
     result.leftLabel = QStringLiteral("Empty");
+    result.rightLabel = tipName(result.root, result.branch);
 }
 
 } // namespace
@@ -120,11 +138,9 @@ void fillToday(GitResult &result, const QString &headShort, QStringList *args)
     if (left.isEmpty())
         useEmpty(result);
     else
-        setTodaySide(result, left, headShort);
+        setTodaySide(result, left);
     result.worktree = true;
     result.rightRev.clear();
-    if (result.rightLabel.isEmpty())
-        result.rightLabel = headShort;
     result.title = result.branch + QStringLiteral(" today ") + headShort;
     *args << result.leftRev;
 }

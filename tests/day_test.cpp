@@ -126,7 +126,8 @@ void checkOldDiff(const QString &root)
     CHECK(sameCommit(root, result.leftRev, "HEAD"));
     CHECK(result.worktree);
     CHECK(result.rightRev.isEmpty());
-    CHECK(result.rightLabel == headShort(root));
+    CHECK(result.leftLabel == QLatin1String("main"));
+    CHECK(result.rightLabel == QLatin1String("main"));
 }
 
 void checkOldWip(const QString &root)
@@ -233,6 +234,7 @@ void checkFreshDiff(const QString &root)
     QStringList args;
     const GitResult result = fillHead(root, &args);
     CHECK(result.leftLabel == QLatin1String("Empty"));
+    CHECK(result.rightLabel == QLatin1String("main"));
     CHECK(diffHas(root, args, "born"));
 }
 
@@ -273,6 +275,46 @@ void checkFreshRepo(const QString &root)
     CHECK(commitText(root, "born\n", "start", nullptr));
     expectMode("main", DiffMode::MergeRequest, true, root, DiffMode::Today);
     checkFreshDiff(root);
+}
+
+bool stackChild(const QString &root)
+{
+    return run(root, {QStringLiteral("checkout"), QStringLiteral("-b"), QStringLiteral("parent")})
+        && commitText(root, "base\nparent\n", "parent", "2019-06-02T12:00:00")
+        && run(root, {QStringLiteral("checkout"), QStringLiteral("-b"), QStringLiteral("child")});
+}
+
+void checkStackedDiff(const QString &root)
+{
+    GitResult result;
+    result.root = root;
+    result.branch = QStringLiteral("child");
+    QStringList args{QStringLiteral("diff"), QStringLiteral("--no-prefix")};
+    fillToday(result, headShort(root), &args);
+    CHECK(sameCommit(root, result.leftRev, "HEAD"));
+    CHECK(result.leftLabel == QLatin1String("parent"));
+    CHECK(result.rightLabel == QLatin1String("child"));
+}
+
+void checkOwnTip(const QString &root)
+{
+    CHECK(commitText(root, "base\nparent\nchild\n", "child", "2019-06-03T12:00:00"));
+    GitResult result;
+    result.root = root;
+    result.branch = QStringLiteral("child");
+    QStringList args{QStringLiteral("diff"), QStringLiteral("--no-prefix")};
+    fillToday(result, headShort(root), &args);
+    CHECK(result.leftLabel == QLatin1String("child"));
+    CHECK(result.rightLabel == QLatin1String("child"));
+}
+
+void checkStackedRepo(const QString &root)
+{
+    CHECK(initRepo(root));
+    CHECK(commitText(root, "base\n", "start", "2019-06-01T12:00:00"));
+    CHECK(stackChild(root));
+    checkStackedDiff(root);
+    checkOwnTip(root);
 }
 
 QString childPath(const QString &path, const char *name)
@@ -404,12 +446,18 @@ void checkRevertRepos(const QString &path)
     checkLoadReverted(childPath(path, "reload"));
 }
 
+void checkSideRepos(const QString &path)
+{
+    checkMergeRepo(childPath(path, "merged"));
+    checkFreshRepo(childPath(path, "fresh"));
+    checkStackedRepo(childPath(path, "stacked"));
+}
+
 void runRepos(const QString &path)
 {
     checkOldRepo(childPath(path, "work"));
     checkTodayRepo(childPath(path, "work"));
-    checkMergeRepo(childPath(path, "merged"));
-    checkFreshRepo(childPath(path, "fresh"));
+    checkSideRepos(path);
     checkRevertRepos(path);
     CHECK(discardSource(DiffMode::Today, false, QStringLiteral("abc")).isEmpty()
           && discardSource(DiffMode::Today, true, QStringLiteral("abc")) == QLatin1String("abc"));
