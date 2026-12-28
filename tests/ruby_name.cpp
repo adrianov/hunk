@@ -142,6 +142,21 @@ void testModel()
     CHECK(userModel(root));
 }
 
+void testBareClass()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString root = dir.path();
+    CHECK(putFile(root, "app/services/notifier.rb", "class Notifier\n  def self.call\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/chat/alerts/notifier.rb",
+                  "class Chat::Alerts::Notifier < Chat::Alerts::Base\nend\n"));
+    CHECK(putFile(root, "app/services/orders/report.rb", "Notifier.call\n"));
+    warmLang(root);
+    const LangDef def = lookupName(root, "app/services/orders/report.rb", "Notifier");
+    CHECK(def.path == QLatin1String("app/services/notifier.rb") && def.line == 1
+          && def.signature.startsWith(QLatin1String("class Notifier")));
+}
+
 bool nestedClass(const QString &root)
 {
     const LangDef def = lookupName(root, "karafka.rb", "Telemetry::KarafkaMonitor");
@@ -345,6 +360,7 @@ int rubyNameTests()
     testIncludeConst();
     testConstArray();
     testModel();
+    testBareClass();
     testNestedClass();
     testCompactNest();
     testLocal();

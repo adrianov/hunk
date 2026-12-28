@@ -101,9 +101,14 @@ bool fileFits(const QString &path, const QString &file)
     return path == file || path.endsWith(QLatin1Char('/') + file);
 }
 
+bool underModels(const QString &path)
+{
+    return path.startsWith(QLatin1String("app/models/")) || path.contains(QLatin1String("/app/models/"));
+}
+
 int modelScore(const LangDef &def, const QString &file)
 {
-    if (!typeLine(def.signature) || !fileFits(def.path, file))
+    if (!typeLine(def.signature) || !underModels(def.path) || !fileFits(def.path, file))
         return 0;
     const QString canonical = QStringLiteral("app/models/") + file;
     int score = 2;
