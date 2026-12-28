@@ -62,6 +62,44 @@ bool defineHit(const QString &root, const char *name, const char *receiver, cons
         && def.body.contains(QLatin1String("end"));
 }
 
+void putPred(const QString &root)
+{
+    CHECK(putFile(root, "app/models/flag.rb",
+                  "class Flag\n  field :active, type: :boolean, default: false\n"
+                  "  field :title, type: :string\n  has_many :orders\nend\n")
+          && putFile(root, "app/models/hook.rb",
+                     "class Hook\n  define_method(:ready?) { true }\n"
+                     "  NAMES = %w[live].freeze\n  NAMES.each do |item|\n"
+                     "    define_method(:\"#{item}?\") { true }\n  end\nend\n")
+          && putFile(root, "app/models/both.rb",
+                     "class Both\n  field :on, type: :boolean\n  def on?\n    true\n  end\nend\n")
+          && putFile(root, "app/use.rb", "Flag.new.active?\nHook.new.ready?\nHook.new.live?\nBoth.new.on?\n"));
+}
+
+bool predHit(const QString &root, const char *name, const char *receiver, const char *path, const char *bit)
+{
+    const LangDef def = look(root, name, receiver);
+    return def.path == QLatin1String(path) && def.signature.contains(QLatin1String(bit));
+}
+
+void testPred()
+{
+    QTemporaryDir pred;
+    CHECK(pred.isValid());
+    const QString root = pred.path();
+    putPred(root);
+    warmLang(root);
+    const char *hits[][4] = {{"active?", "Flag", "app/models/flag.rb", "field :active"},
+                             {"active?", "", "app/models/flag.rb", "field :active"},
+                             {"ready?", "Hook", "app/models/hook.rb", "define_method(:ready?)"},
+                             {"live?", "Hook", "app/models/hook.rb", "define_method"},
+                             {"on?", "Both", "app/models/both.rb", "def on?"}};
+    for (const auto &hit : hits)
+        CHECK(predHit(root, hit[0], hit[1], hit[2], hit[3]));
+    for (const char *name : {"title?", "orders?"})
+        CHECK(!look(root, name, "Flag").found());
+}
+
 } // namespace
 
 int rubyDefineTests()
@@ -79,5 +117,6 @@ int rubyDefineTests()
     for (const auto &hit : hits)
         CHECK(defineHit(dir.path(), hit[0], hit[1], hit[2]));
     CHECK(!look(dir.path(), "add_gift_card", "io").found());
+    testPred();
     return g_fails;
 }

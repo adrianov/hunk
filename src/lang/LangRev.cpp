@@ -48,11 +48,18 @@ int gitBytes(const QString &root, const QStringList &args, const QByteArray &inp
     return process.exitCode();
 }
 
+void addGrep(QStringList *args, const QString &name)
+{
+    *args << QStringLiteral("-e") << name;
+    if (name.size() > 1 && name.endsWith(QLatin1Char('?')))
+        *args << QStringLiteral("-e") << name.chopped(1);
+}
+
 QStringList grepArgs(const QString &rev, const QStringList &names)
 {
     QStringList args = QStringLiteral("grep -I -F -w -l -z").split(QLatin1Char(' '));
     for (const QString &name : names)
-        args << QStringLiteral("-e") << name;
+        addGrep(&args, name);
     args << rev << QStringLiteral("--") << QStringLiteral(".");
     return args;
 }

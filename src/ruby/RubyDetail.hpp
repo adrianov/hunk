@@ -84,7 +84,9 @@ bool rubyBlockOpen(const QString &signature);
 bool rubyAssignOpen(const QString &signature);
 bool rubySpecPath(const QString &path);
 bool rubyDsl(const QString &line, QString *name);
-// define_method :name, a quoted name, or a name built in an each over a word list.
+// Boolean field :name or attribute :name also defines name?.
+void rubyNoteBoolPred(const QString &name, const QString &text, QHash<QString, QList<LangDef>> *out);
+// define_method :name, :name?, a quoted name, or a name built in an each over a word list.
 bool rubyNoteDefine(const QStringList &lines, int line, const QString &path, const QString &owner,
                     QHash<QString, QList<LangDef>> *out);
 QString rubyInflect(const QString &word, const QString &how);

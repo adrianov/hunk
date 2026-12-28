@@ -69,6 +69,9 @@ bool wordIn(const QString &text, const QString &name)
 {
     if (hasWord(text, name))
         return true;
+    // A boolean field :name is stored as name?; the file may only contain name.
+    if (name.size() > 1 && name.endsWith(QLatin1Char('?')) && hasWord(text, name.chopped(1)))
+        return true;
     const int cut = name.lastIndexOf(QStringLiteral("::"));
     return cut >= 0 && hasWord(text, name.mid(cut + 2));
 }

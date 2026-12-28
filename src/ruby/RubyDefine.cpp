@@ -48,26 +48,53 @@ QStringList bareNames(const QStringList &lines, int line, const QString &word)
     return word == var ? words : QStringList();
 }
 
-QStringList namedFrom(const QRegularExpressionMatch &match, const QStringList &lines, int line)
+bool defineHead(const QString &line, int *at)
 {
-    if (!match.captured(1).isEmpty())
-        return {match.captured(1)};
-    if (!match.captured(2).isEmpty())
-        return quotedNames(lines, line, match.captured(2), match.captured(3));
-    return bareNames(lines, line, match.captured(4));
+    QString word;
+    int next = 0;
+    if (!rubyWord(line, rubySkip(line, 0), &word, &next) || word != QLatin1String("define_method"))
+        return false;
+    *at = rubySkip(line, next);
+    if (*at < line.size() && line.at(*at) == QLatin1Char('('))
+        *at = rubySkip(line, *at + 1);
+    return *at < line.size();
+}
+
+bool quotedAt(const QString &line, int at, QString *quote, QString *quoted)
+{
+    if (at >= line.size() || (line.at(at) != QLatin1Char('"') && line.at(at) != QLatin1Char('\'')))
+        return false;
+    const int end = line.indexOf(line.at(at), at + 1);
+    if (end <= at)
+        return false;
+    *quote = line.mid(at, 1);
+    *quoted = line.mid(at + 1, end - at - 1);
+    return true;
 }
 
 QStringList defineNames(const QStringList &lines, int line)
 {
-    static const QRegularExpression head(
-        QStringLiteral("^\\s*define_method\\s*\\(?\\s*(?::(\\w+)|(['\"])(.*?)\\2|(\\w+))"));
-    const QRegularExpressionMatch match = head.match(lines.at(line - 1));
-    return match.hasMatch() ? namedFrom(match, lines, line) : QStringList();
+    const QString text = lines.at(line - 1);
+    int at = 0;
+    if (!defineHead(text, &at))
+        return {};
+    const bool symbol = text.at(at) == QLatin1Char(':');
+    if (symbol)
+        at = rubySkip(text, at + 1);
+    QString quote;
+    QString quoted;
+    if (quotedAt(text, at, &quote, &quoted))
+        return quotedNames(lines, line, quote, quoted);
+    QString word;
+    int next = 0;
+    if (!rubyWord(text, at, &word, &next))
+        return {};
+    return symbol ? QStringList{word} : bareNames(lines, line, word);
 }
 
 } // namespace
 
-// define_method :name, a quoted name, or a name built in an each over a word list.
+// define_method :name, :name?, a quoted name, or a name built in an each over a word list.
 bool rubyNoteDefine(const QStringList &lines, int line, const QString &path, const QString &owner,
                     QHash<QString, QList<LangDef>> *out)
 {

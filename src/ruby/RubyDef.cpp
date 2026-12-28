@@ -13,6 +13,24 @@ bool classReceiver(const QString &name)
     return !name.isEmpty() && name.at(0).isUpper();
 }
 
+bool methodHit(const LangDef &hit)
+{
+    QString name;
+    const QString line = hit.signature.section(QLatin1Char('\n'), 0, 0);
+    return rubyDefName(line, &name) || line.contains(QLatin1String("define_method"));
+}
+
+// A real def or define_method wins over a boolean field that only generates name?.
+QList<LangDef> methodHits(const QList<LangDef> &hits)
+{
+    QList<LangDef> defs;
+    for (const LangDef &hit : hits) {
+        if (methodHit(hit))
+            defs.append(hit);
+    }
+    return defs.isEmpty() ? hits : defs;
+}
+
 } // namespace
 
 bool rubyOwns(const QString &owner, const QString &name)
@@ -144,19 +162,20 @@ LangDef rubyModel(const QList<LangDef> &defs, const QString &name)
 
 LangDef rubyChoose(const QList<LangDef> &hits, const LangSpot &spot)
 {
+    const QList<LangDef> use = methodHits(hits);
     if (classReceiver(spot.name)) {
-        const LangDef model = rubyModel(hits, spot.name);
+        const LangDef model = rubyModel(use, spot.name);
         if (model.found())
             return model;
     }
     if (spot.receiver.contains(QLatin1Char('.')))
-        return rubyChain(hits, spot);
+        return rubyChain(use, spot);
     if (classReceiver(spot.receiver)) {
-        const QList<LangDef> owned = ownedHits(hits, spot.receiver);
-        return owned.isEmpty() ? mixedCall(hits, spot) : selfCall(owned, spot.path);
+        const QList<LangDef> owned = ownedHits(use, spot.receiver);
+        return owned.isEmpty() ? mixedCall(use, spot) : selfCall(owned, spot.path);
     }
     if (spot.receiver.isEmpty())
-        return rubyViewPick(hits, spot.path);
-    return rubyLooseDef(hits, spot);
+        return rubyViewPick(use, spot.path);
+    return rubyLooseDef(use, spot);
 }
 

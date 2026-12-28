@@ -138,6 +138,7 @@ bool noteValue(const QStringList &lines, int line, const QString &path, const QS
     if (owner.isEmpty() || inMethod(stack) || !rubyDsl(text, &name))
         return false;
     noteMetric(lines, line, path, name, owner, out);
+    rubyNoteBoolPred(name, text, out);
     return true;
 }
 

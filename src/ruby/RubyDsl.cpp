@@ -66,6 +66,18 @@ bool rubyDsl(const QString &line, QString *name)
     return dslArg(line, next, name);
 }
 
+void rubyNoteBoolPred(const QString &name, const QString &text, QHash<QString, QList<LangDef>> *out)
+{
+    QString word;
+    int next = 0;
+    if (!rubyWord(text, rubySkip(text, 0), &word, &next))
+        return;
+    if (word != QLatin1String("field") && word != QLatin1String("attribute"))
+        return;
+    if (text.contains(QLatin1String(":boolean")) || text.contains(QLatin1String("Boolean")))
+        (*out)[name + QLatin1Char('?')].append((*out)[name].last());
+}
+
 bool rubyCallbackUse(const QString &line, const QString &name)
 {
     if (name.isEmpty())
