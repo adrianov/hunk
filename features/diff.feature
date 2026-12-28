@@ -799,7 +799,7 @@ Feature: Diff view
     When I hover a call to a method declared with define_method, including a name built from a word list
     Then a popup shows that define_method
     And a predicate declared as define_method :ready? opens that line
-    And a boolean field such as "active?" opens that field declaration
+    And a boolean field such as "active?" opens that field declaration, including when the type is on the next line
     And a call on a local whose name matches that class opens the same method, including one from an included module
 
   Scenario: Hover an ambiguous Ruby name
