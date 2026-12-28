@@ -83,6 +83,8 @@ Feature: Diff view
     And Base and Branch stay disabled
     And when every commit is from today, every file of those commits is added
     And when nothing was committed today, the uncommitted changes on this branch are still shown
+    And Base and Branch still show branch names, not commit numbers
+    And a branch stacked on another branch, with no commits of its own yet, shows that other branch as Base
 
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master
