@@ -3,6 +3,7 @@
 
 #include "DiffDoc.hpp"
 #include "LangDef.hpp"
+#include "LangTune.hpp"
 
 #include <QDebug>
 #include <QDir>
@@ -139,6 +140,8 @@ void testPriorUse()
     const QString root = dir.path();
     CHECK(dir.isValid() && seedMovedUse(root));
     armPrior(root);
+    langEnsure(root, QStringLiteral("notify"));
+    langEnsureOld(root, QStringLiteral("notify"));
     checkOldCall(root);
     checkOldUse(root);
     checkNewUse(root);

@@ -92,7 +92,7 @@ LangDef mineAt(const LangSpot &spot)
     const LangTune *tune = langTune(langFor(spot.path));
     if (!tune || !tune->use || !langSought(spot.root, spot.name))
         return {};
-    const QList<LangDef> hits = langHits(spot.root, spot.name, tune->lang, langOldSpot(spot));
+    const QList<LangDef> hits = langHitsFor(spot, tune->lang);
     if (const LangDef mine = defHere(hits, spot); canCite(mine))
         return mine;
     return spot.onDef ? pathMine(hits, spot.path) : LangDef();
@@ -104,7 +104,7 @@ LangDef initUse(const LangSpot &spot, const LangDef &mine)
         return {};
     LangSpot owner = spot;
     owner.name = mine.owner;
-    return bestUse(spot.root, langUses(spot.root, mine.owner, langOldSpot(owner)), mine, {}, true);
+    return bestUse(spot.root, langUsesFor(owner), mine, {}, true);
 }
 
 } // namespace
@@ -154,7 +154,7 @@ LangDef rubyLookupUse(const LangSpot &spot)
         return {};
     if (spot.name == QLatin1String("initialize"))
         return initUse(spot, mine);
-    const QList<LangDef> uses = langUses(spot.root, spot.name, langOldSpot(spot));
+    const QList<LangDef> uses = langUsesFor(spot);
     const LangDef use = bestUse(spot.root, uses, mine, spot.name, false);
     return use.found() ? use : rubyMixUse(spot.root, uses, mine, spot.name);
 }

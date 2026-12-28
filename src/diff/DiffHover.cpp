@@ -53,7 +53,8 @@ void DiffCanvas::onScroll()
 
 bool DiffCanvas::seekBusy(const QString &name) const
 {
-    return name.isEmpty() || m_root.isEmpty() || langSought(m_root, name) || m_seeking.contains(name);
+    return name.isEmpty() || m_root.isEmpty() || m_seeking.contains(name)
+        || langReadyFor(m_root, name, m_defSpot.old || m_jumpSpot.old);
 }
 
 void DiffCanvas::afterSeek(const QString &name)
@@ -70,9 +71,12 @@ void DiffCanvas::seek(const QString &name)
         return;
     m_seeking.insert(name);
     const QString root = m_root;
+    const bool fromOld = m_defSpot.old || m_jumpSpot.old;
     QPointer<DiffCanvas> alive(this);
-    QThreadPool::globalInstance()->start([alive, root, name] {
+    QThreadPool::globalInstance()->start([alive, root, name, fromOld] {
         langEnsure(root, name);
+        if (fromOld)
+            langEnsureOld(root, name);
         if (alive)
             QMetaObject::invokeMethod(alive.data(), [alive, name] { if (alive) alive->afterSeek(name); }, Qt::QueuedConnection);
     });
@@ -81,7 +85,7 @@ void DiffCanvas::seek(const QString &name)
 bool DiffCanvas::awaitSeek()
 {
     const QString name = seekName(m_defSpot);
-    if (name.isEmpty() || langSought(m_root, name))
+    if (name.isEmpty() || langReadyFor(m_root, name, m_defSpot.old))
         return false;
     m_defWait = true;
     seek(name);

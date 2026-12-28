@@ -48,7 +48,7 @@ bool goneUse(const QString &root, const QString &name)
 
 LangDef pickDef(const LangTune *tune, const LangSpot &spot)
 {
-    const QList<LangDef> hits = langHits(spot.root, spot.name, tune->lang, langOldSpot(spot));
+    const QList<LangDef> hits = langHitsFor(spot, tune->lang);
     if (hereDef(hits, spot))
         return {};
     return tune->choose ? tune->choose(hits, spot) : langPick(hits, spot.path);
@@ -58,9 +58,12 @@ LangDef pickDef(const LangTune *tune, const LangSpot &spot)
 
 bool langOldSpot(const LangSpot &spot)
 {
-    return spot.old
-        && (!langHits(spot.root, spot.name, langFor(spot.path), true).isEmpty()
-            || !langUses(spot.root, spot.name, true).isEmpty());
+    if (!spot.old || !langOldSought(spot.root, spot.name))
+        return false;
+    const LangTune *tune = langTune(langFor(spot.path));
+    const Lang lang = tune ? tune->lang : Lang::None;
+    return !langOldHits(spot.root, spot.name, lang).isEmpty()
+        || !langOldUses(spot.root, spot.name).isEmpty();
 }
 
 bool langReady(const QString &root, const QString &path)

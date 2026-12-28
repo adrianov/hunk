@@ -35,17 +35,31 @@ void langReset(int ticket);
 // Folder names the worktree walk and the previous-revision walk both skip, at any depth.
 const char *const *langSkipDirs();
 
-QList<LangDef> langHits(const QString &root, const QString &name, Lang lang, bool prior = false);
-QList<LangDef> langUses(const QString &root, const QString &name, bool prior = false);
+QList<LangDef> langHits(const QString &root, const QString &name, Lang lang);
+QList<LangDef> langUses(const QString &root, const QString &name);
 // True when `spot` is on the left pane and the previous revision still has that name.
 bool langOldSpot(const LangSpot &spot);
 void langEnsure(const QString &root, const QString &name);
+// Walks the previous revision for `name` when a left-pane hover first needs it.
+void langEnsureOld(const QString &root, const QString &name);
 bool langSought(const QString &root, const QString &name);
+bool langOldSought(const QString &root, const QString &name);
+// True when the worktree index is ready, and the previous-revision index too if `fromOld`.
+bool langReadyFor(const QString &root, const QString &name, bool fromOld);
+QString langRev();
+int langTicket();
+void langDropOld();
+void langStoreOld(const QStringList &names, const QHash<QString, QList<LangDef>> &found,
+                  const QHash<QString, QList<LangDef>> &uses, int ticket, const QString &rev);
+QList<LangDef> langOldHits(const QString &root, const QString &name, Lang lang);
+QList<LangDef> langOldUses(const QString &root, const QString &name);
+QList<LangDef> langHitsFor(const LangSpot &spot, Lang lang);
+QList<LangDef> langUsesFor(const LangSpot &spot);
 bool langCached(const QString &root);
 LangDef langPick(const QList<LangDef> &defs, const QString &path);
 void langWalk(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out,
              QHash<QString, QList<LangDef>> *uses);
-// Names read from `rev` (a commit, HEAD, or other tree-ish), including those the worktree still has.
+// Names missing from the worktree, or a left-pane hover, read from `rev` (a commit, HEAD, or other tree-ish).
 void langWalkRev(const QString &root, const QString &rev, const QStringList &names, QHash<QString, QList<LangDef>> *out,
                  QHash<QString, QList<LangDef>> *uses);
 // File text at `rev` for each path that contains one of `names`.

@@ -26,7 +26,7 @@ bool DiffCanvas::canFollow(int x, int y) const
 bool DiffCanvas::defFollows() const
 {
     const QString name = langSeek(m_defSpot.root, m_defSpot.path, m_defSpot.line, m_defSpot.name);
-    if (name.isEmpty() || m_root.isEmpty() || !langSought(m_root, name))
+    if (name.isEmpty() || m_root.isEmpty() || !langReadyFor(m_root, name, m_defSpot.old))
         return false;
     return lookupDef(m_defSpot).found() || !moreUse(m_defSpot).isEmpty() || lookupUse(m_defSpot).found();
 }
@@ -61,7 +61,7 @@ void DiffCanvas::holdJump(const LangSpot &spot)
 bool DiffCanvas::deferJump(const LangSpot &spot)
 {
     const QString sought = langSeek(spot.root, spot.path, spot.line, spot.name);
-    if (sought.isEmpty() || langSought(m_root, sought))
+    if (sought.isEmpty() || langReadyFor(m_root, sought, spot.old))
         return false;
     holdJump(spot);
     seek(sought);

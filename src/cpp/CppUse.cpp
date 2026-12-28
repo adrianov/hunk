@@ -135,11 +135,10 @@ LangDef cppUse(const LangSpot &spot)
 {
     if (!langSought(spot.root, spot.name))
         return {};
-    const bool fromOld = langOldSpot(spot);
-    const LangDef mine = defHere(langHits(spot.root, spot.name, Lang::Cpp, fromOld), spot);
+    const LangDef mine = defHere(langHitsFor(spot, Lang::Cpp), spot);
     if (!mine.found())
         return {};
-    QList<LangDef> kept = keptUses(langUses(spot.root, spot.name, fromOld), mine);
+    QList<LangDef> kept = keptUses(langUsesFor(spot), mine);
     if (mine.signature.contains(QLatin1Char('('))) {
         const QList<LangDef> calls = callUses(kept, spot.name);
         if (!calls.isEmpty())
