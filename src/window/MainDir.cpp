@@ -75,6 +75,7 @@ void MainWindow::dropOpened()
     dropDirCache();
     m_dirFiles.clear();
     m_opened.clear();
+    m_priorOpened.clear();
     m_fullDirs.clear();
 }
 

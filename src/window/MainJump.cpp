@@ -44,24 +44,6 @@ int openedFile(const DiffDoc &doc, const QString &path, bool prior)
 
 } // namespace
 
-void MainWindow::keepOpened()
-{
-    QStringList still;
-    for (const QString &path : m_opened) {
-        if (fileNamed(m_doc, path) >= 0) {
-            still.append(path);
-            continue;
-        }
-        FileDiff plain;
-        if (!loadPlain(m_root, path, &plain))
-            continue;
-        m_doc.files.append(plain);
-        still.append(path);
-    }
-    m_opened = still;
-    fillDirFiles();
-}
-
 bool loadPrior(const QString &root, const QString &rev, const QString &path, FileDiff *file)
 {
     if (!file || root.isEmpty() || path.isEmpty())
@@ -75,10 +57,36 @@ bool loadPrior(const QString &root, const QString &rev, const QString &path, Fil
     return true;
 }
 
-int MainWindow::takeOpened(const QString &path, const FileDiff &plain)
+void MainWindow::keepOpened()
+{
+    QStringList still;
+    for (const QString &path : m_opened) {
+        if (fileNamed(m_doc, path) >= 0) {
+            still.append(path);
+            continue;
+        }
+        FileDiff plain;
+        const bool prior = m_priorOpened.contains(path);
+        const bool loaded = prior ? loadPrior(m_root, m_leftRev, path, &plain) : loadPlain(m_root, path, &plain);
+        if (!loaded) {
+            m_priorOpened.remove(path);
+            continue;
+        }
+        m_doc.files.append(plain);
+        still.append(path);
+    }
+    m_opened = still;
+    fillDirFiles();
+}
+
+int MainWindow::takeOpened(const QString &path, const FileDiff &plain, bool prior)
 {
     if (!m_opened.contains(path))
         m_opened.append(path);
+    if (prior)
+        m_priorOpened.insert(path);
+    else
+        m_priorOpened.remove(path);
     m_doc.files.append(plain);
     return m_doc.files.size() - 1;
 }
@@ -91,7 +99,7 @@ int MainWindow::plainIndex(const QString &path)
     if (found >= 0)
         return found;
     FileDiff plain;
-    return loadPlain(m_root, path, &plain) ? takeOpened(path, plain) : -1;
+    return loadPlain(m_root, path, &plain) ? takeOpened(path, plain, false) : -1;
 }
 
 // Previous-revision text, so a left-pane jump still opens a definition the worktree may have lost.
@@ -103,7 +111,7 @@ int MainWindow::priorIndex(const QString &path)
     if (found >= 0)
         return found;
     FileDiff plain;
-    return loadPrior(m_root, m_leftRev, path, &plain) ? takeOpened(path, plain) : -1;
+    return loadPrior(m_root, m_leftRev, path, &plain) ? takeOpened(path, plain, true) : -1;
 }
 
 void MainWindow::finishClose(int listed)
@@ -121,6 +129,7 @@ void MainWindow::closeOpened(int file)
     const QString folder = m_doc.files.at(file).folder();
     const int next = nextListed(file);
     m_opened.removeAll(m_doc.files.at(file).path());
+    m_priorOpened.remove(m_doc.files.at(file).path());
     m_doc.files.removeAt(file);
     forgetDir(folder);
     finishClose(next - (next > file));

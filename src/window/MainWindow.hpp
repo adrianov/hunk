@@ -168,7 +168,7 @@ private:
     void launchDir(const QString &folder, bool focus);
     void applyDir(int token, const QString &folder, const QList<FileDiff> &files, bool focus);
     void applyDirFiles(const QList<FileDiff> &files, bool focus);
-    int takeOpened(const QString &path, const FileDiff &plain);
+    int takeOpened(const QString &path, const FileDiff &plain, bool prior);
     int plainIndex(const QString &path);
     int priorIndex(const QString &path);
     void showPlain();
@@ -292,6 +292,7 @@ private:
     QString m_leftLabel;
     QString m_rightLabel;
     QStringList m_opened;
+    QSet<QString> m_priorOpened;
     QSet<QString> m_fullDirs;
     QHash<QString, QList<FileDiff>> m_dirFiles;
     int m_dirGen = 0;
