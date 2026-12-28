@@ -66,7 +66,7 @@ Hover over a name to preview its definition. **Command-click** on macOS or **Con
 | A Ruby method call, class, constant, or local variable | Its definition or assignment |
 | A Ruby method definition | A call to that method |
 | A Rails model such as `User` | Its definition in `app/models/user.rb` |
-| A Rails association or database column | The association declaration or the column in the schema |
+| A Rails association, boolean field, or database column | The declaration or the column in the schema; a boolean predicate such as `active?` opens that field |
 | An RSpec helper or shared example | The block that defines it |
 | A Ruby name in an ERB, Slim, or Jbuilder template | The Ruby definition |
 | A Rails partial name | The partial’s template |
