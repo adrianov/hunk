@@ -26,7 +26,7 @@ QString seekName(const LangSpot &spot)
 bool sameHover(const LangSpot &left, const LangSpot &right)
 {
     return left.name == right.name && left.path == right.path && left.line == right.line
-        && left.receiver == right.receiver && left.onDef == right.onDef;
+        && left.receiver == right.receiver && left.onDef == right.onDef && left.old == right.old;
 }
 
 } // namespace
@@ -179,7 +179,7 @@ void DiffCanvas::hoverDef(int x, int y)
         dropDef();
         return;
     }
-    keepDef(defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef));
+    keepDef(defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef, hit.old));
 }
 
 DefPopup *DiffCanvas::ensurePopup()

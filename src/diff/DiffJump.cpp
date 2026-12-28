@@ -82,7 +82,7 @@ void DiffCanvas::chooseDef(int x, int y)
     if (name.isEmpty() || line <= 0 || m_root.isEmpty())
         return;
     const LangSpot spot =
-        defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef);
+        defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef, hit.old);
     if (deferJump(spot))
         return;
     openSpot(spot);
@@ -92,7 +92,7 @@ bool DiffCanvas::openSpot(const LangSpot &spot)
 {
     LangDef def = lookupDef(spot);
     if (def.found()) {
-        emit openDefinition(def.path, def.line, def.prior);
+        emit openDefinition(def.path, def.line, def.prior || def.old);
         return false;
     }
     if (!moreUse(spot).isEmpty()) {
@@ -102,7 +102,7 @@ bool DiffCanvas::openSpot(const LangSpot &spot)
     }
     def = lookupUse(spot);
     if (def.found())
-        emit openDefinition(def.path, def.line, def.prior);
+        emit openDefinition(def.path, def.line, def.prior || def.old);
     return false;
 }
 

@@ -37,7 +37,7 @@ LangDef pickEnv(const QList<LangDef> &uses, const QString &path, const QString &
 bool envExtra(const LangSpot &spot, LangDef *out)
 {
     langEnsure(spot.root, spot.name);
-    *out = pickEnv(langUses(spot.root, spot.name), spot.path, spot.name);
+    *out = pickEnv(langUses(spot.root, spot.name, langOldSpot(spot)), spot.path, spot.name);
     return out->found();
 }
 

@@ -24,7 +24,44 @@ LangDef showDef(const LangTune *tune, const LangSpot &spot, const LangDef &def)
     return tune->open ? tune->open(spot.root, def) : def;
 }
 
+// Marks a left-pane hit so the jump stays on that side. Labels "(previous)" only when the worktree lost the name.
+LangDef sideHit(LangDef def, const LangSpot &spot, bool gone)
+{
+    if (!def.found() || !langOldSpot(spot))
+        return def;
+    def.old = true;
+    def.prior = def.prior || gone;
+    return def;
+}
+
+bool goneName(const QString &root, const QString &name, Lang lang)
+{
+    const QList<LangDef> hits = langHits(root, name, lang);
+    return hits.isEmpty() || hits.constFirst().prior;
+}
+
+bool goneUse(const QString &root, const QString &name)
+{
+    const QList<LangDef> uses = langUses(root, name);
+    return uses.isEmpty() || uses.constFirst().prior;
+}
+
+LangDef pickDef(const LangTune *tune, const LangSpot &spot)
+{
+    const QList<LangDef> hits = langHits(spot.root, spot.name, tune->lang, langOldSpot(spot));
+    if (hereDef(hits, spot))
+        return {};
+    return tune->choose ? tune->choose(hits, spot) : langPick(hits, spot.path);
+}
+
 } // namespace
+
+bool langOldSpot(const LangSpot &spot)
+{
+    return spot.old
+        && (!langHits(spot.root, spot.name, langFor(spot.path), true).isEmpty()
+            || !langUses(spot.root, spot.name, true).isEmpty());
+}
 
 bool langReady(const QString &root, const QString &path)
 {
@@ -35,7 +72,7 @@ bool langReady(const QString &root, const QString &path)
 }
 
 LangSpot defSpot(const QString &root, const QString &path, int line, int column, const QString &name,
-                 const QString &receiver, bool onDef)
+                 const QString &receiver, bool onDef, bool old)
 {
     LangSpot spot;
     spot.root = root;
@@ -45,6 +82,7 @@ LangSpot defSpot(const QString &root, const QString &path, int line, int column,
     spot.name = name;
     spot.receiver = receiver;
     spot.onDef = onDef;
+    spot.old = old;
     return spot;
 }
 
@@ -58,22 +96,21 @@ LangDef lookupDef(const LangSpot &spot)
         return {};
     LangDef extra;
     if (tune->extra && tune->extra(spot, &extra))
-        return showDef(tune, spot, extra);
-    const QList<LangDef> hits = langHits(spot.root, spot.name, tune->lang);
-    if (hereDef(hits, spot))
-        return {};
-    if (tune->choose)
-        return showDef(tune, spot, tune->choose(hits, spot));
-    return showDef(tune, spot, langPick(hits, spot.path));
+        return sideHit(showDef(tune, spot, extra), spot,
+                       goneName(spot.root, spot.name, tune->lang) && goneUse(spot.root, spot.name));
+    return sideHit(showDef(tune, spot, pickDef(tune, spot)), spot, goneName(spot.root, spot.name, tune->lang));
 }
 
 LangDef rubyLookupUse(const LangSpot &spot);
 
 LangDef lookupUse(const LangSpot &spot)
 {
+    LangDef use;
     if (langFor(spot.path) == Lang::Rust)
-        return rustUse(spot);
-    if (langFor(spot.path) == Lang::Cpp)
-        return cppUse(spot);
-    return rubyLookupUse(spot);
+        use = rustUse(spot);
+    else if (langFor(spot.path) == Lang::Cpp)
+        use = cppUse(spot);
+    else
+        use = rubyLookupUse(spot);
+    return sideHit(use, spot, goneUse(spot.root, spot.name));
 }

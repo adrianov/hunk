@@ -106,6 +106,46 @@ void testPriorRow()
     CHECK(rowForLine(file, 3, &oldSide) == 1 && !oldSide);
 }
 
+bool seedMovedUse(const QString &root)
+{
+    return gitUser(root)
+        && writeZip(root, "class Zip\n  def call\n    notify\n  end\n  def notify\n  end\nend\n")
+        && git(root, {QStringLiteral("add"), QStringLiteral("zip.rb")})
+        && git(root, {QStringLiteral("commit"), QStringLiteral("-m"), QStringLiteral("add")})
+        && writeZip(root, "class Zip\n  def call\n  end\n  def send_now\n    notify\n  end\n  def notify\n  end\nend\n");
+}
+
+void checkOldCall(const QString &root)
+{
+    const LangDef def = lookupDef(defSpot(root, QStringLiteral("zip.rb"), 3, 4, QStringLiteral("notify"), {}, false, true));
+    CHECK(def.line == 5 && def.old && !def.prior);
+}
+
+void checkOldUse(const QString &root)
+{
+    const LangDef use = lookupUse(defSpot(root, QStringLiteral("zip.rb"), 5, 6, QStringLiteral("notify"), {}, true, true));
+    CHECK(use.line == 3 && use.old && !use.prior);
+}
+
+void checkNewUse(const QString &root)
+{
+    const LangDef use = lookupUse(defSpot(root, QStringLiteral("zip.rb"), 7, 6, QStringLiteral("notify"), {}, true));
+    CHECK(use.line == 5 && !use.old);
+}
+
+void testPriorUse()
+{
+    QTemporaryDir dir;
+    const QString root = dir.path();
+    CHECK(dir.isValid() && seedMovedUse(root));
+    armPrior(root);
+    checkOldCall(root);
+    checkOldUse(root);
+    checkNewUse(root);
+    langBase({});
+    forgetLang();
+}
+
 } // namespace
 
 int rubyTests();
@@ -115,6 +155,7 @@ int rubyPriorTests()
 {
     testPriorGone();
     testPriorRow();
+    testPriorUse();
     return g_fails;
 }
 

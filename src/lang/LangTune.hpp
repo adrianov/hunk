@@ -35,15 +35,17 @@ void langReset(int ticket);
 // Folder names the worktree walk and the previous-revision walk both skip, at any depth.
 const char *const *langSkipDirs();
 
-QList<LangDef> langHits(const QString &root, const QString &name, Lang lang);
-QList<LangDef> langUses(const QString &root, const QString &name);
+QList<LangDef> langHits(const QString &root, const QString &name, Lang lang, bool prior = false);
+QList<LangDef> langUses(const QString &root, const QString &name, bool prior = false);
+// True when `spot` is on the left pane and the previous revision still has that name.
+bool langOldSpot(const LangSpot &spot);
 void langEnsure(const QString &root, const QString &name);
 bool langSought(const QString &root, const QString &name);
 bool langCached(const QString &root);
 LangDef langPick(const QList<LangDef> &defs, const QString &path);
 void langWalk(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out,
              QHash<QString, QList<LangDef>> *uses);
-// Names missing from the worktree, read from `rev` (a commit, HEAD, or other tree-ish).
+// Names read from `rev` (a commit, HEAD, or other tree-ish), including those the worktree still has.
 void langWalkRev(const QString &root, const QString &rev, const QStringList &names, QHash<QString, QList<LangDef>> *out,
                  QHash<QString, QList<LangDef>> *uses);
 // File text at `rev` for each path that contains one of `names`.

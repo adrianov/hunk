@@ -19,8 +19,26 @@ QWaitCondition g_done;
 QString g_cached;
 QString g_base;
 int g_ticket = 0;
-QHash<QString, QList<LangDef>> g_names;
-QHash<QString, QList<LangDef>> g_uses;
+struct NameMaps {
+    QHash<QString, QList<LangDef>> names;
+    QHash<QString, QList<LangDef>> uses;
+
+    void clear()
+    {
+        names.clear();
+        uses.clear();
+    }
+
+    void store(const QString &name, const QHash<QString, QList<LangDef>> &found,
+               const QHash<QString, QList<LangDef>> &used)
+    {
+        names.insert(name, found.value(name));
+        uses.insert(name, used.value(name));
+    }
+};
+
+NameMaps g_now;
+NameMaps g_was;
 QSet<QString> g_sought;
 QSet<QString> g_pending;
 bool g_walking = false;
@@ -29,8 +47,8 @@ enum class Seek { Done, Walk, Wait };
 
 void dropNames()
 {
-    g_names.clear();
-    g_uses.clear();
+    g_now.clear();
+    g_was.clear();
     g_sought.clear();
     g_pending.clear();
     g_walking = false;
@@ -66,16 +84,15 @@ QStringList takePending(const QString &root, int ticket)
     return names;
 }
 
-bool storePending(const QString &root, int ticket, const QStringList &names, const QHash<QString, QList<LangDef>> &found,
-                  const QHash<QString, QList<LangDef>> &uses)
+bool storePending(const QString &root, int ticket, const QStringList &names, const NameMaps &now, const NameMaps &was)
 {
     if (g_ticket != ticket || g_cached != root) {
         g_done.wakeAll();
         return false;
     }
     for (const QString &name : names) {
-        g_names.insert(name, found.value(name));
-        g_uses.insert(name, uses.value(name));
+        g_now.store(name, now.names, now.uses);
+        g_was.store(name, was.names, was.uses);
         g_sought.insert(name);
     }
     g_done.wakeAll();
@@ -144,25 +161,25 @@ bool langCached(const QString &root)
     return g_cached == root;
 }
 
-QList<LangDef> langHits(const QString &root, const QString &name, Lang lang)
+QList<LangDef> langHits(const QString &root, const QString &name, Lang lang, bool prior)
 {
     const QMutexLocker lock(&g_mutex);
     if (g_cached != root)
         return {};
     QList<LangDef> hits;
-    for (const LangDef &def : g_names.value(name)) {
+    for (const LangDef &def : (prior ? g_was : g_now).names.value(name)) {
         if (langFor(def.path) == lang)
             hits.append(def);
     }
     return hits;
 }
 
-QList<LangDef> langUses(const QString &root, const QString &name)
+QList<LangDef> langUses(const QString &root, const QString &name, bool prior)
 {
     const QMutexLocker lock(&g_mutex);
     if (g_cached != root)
         return {};
-    return g_uses.value(name);
+    return (prior ? g_was : g_now).uses.value(name);
 }
 
 bool langSought(const QString &root, const QString &name)
@@ -188,34 +205,26 @@ void keepPrior(const QString &name, QHash<QString, QList<LangDef>> *old, QHash<Q
 {
     if (!into->value(name).isEmpty())
         return;
-    QList<LangDef> defs = old->take(name);
+    QList<LangDef> defs = old->value(name);
     if (defs.isEmpty())
         return;
     stampPrior(&defs);
     into->insert(name, defs);
 }
 
-void addPrior(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *found,
-              QHash<QString, QList<LangDef>> *uses)
+void addPrior(const QString &root, const QStringList &names, NameMaps *now, NameMaps *was)
 {
     QString rev;
     {
         const QMutexLocker lock(&g_mutex);
         rev = g_base;
     }
-    QStringList missing;
-    for (const QString &name : names) {
-        if (found->value(name).isEmpty())
-            missing.append(name);
-    }
-    if (rev.isEmpty() || missing.isEmpty())
+    if (rev.isEmpty())
         return;
-    QHash<QString, QList<LangDef>> oldFound;
-    QHash<QString, QList<LangDef>> oldUses;
-    langWalkRev(root, rev, missing, &oldFound, &oldUses);
-    for (const QString &name : missing) {
-        keepPrior(name, &oldFound, found);
-        keepPrior(name, &oldUses, uses);
+    langWalkRev(root, rev, names, &was->names, &was->uses);
+    for (const QString &name : names) {
+        keepPrior(name, &was->names, &now->names);
+        keepPrior(name, &was->uses, &now->uses);
     }
 }
 
@@ -229,12 +238,12 @@ void drain(const QString &root, int ticket)
         }
         if (names.isEmpty())
             return;
-        QHash<QString, QList<LangDef>> found;
-        QHash<QString, QList<LangDef>> uses;
-        langWalk(root, names, &found, &uses);
-        addPrior(root, names, &found, &uses);
+        NameMaps now;
+        NameMaps was;
+        langWalk(root, names, &now.names, &now.uses);
+        addPrior(root, names, &now, &was);
         const QMutexLocker lock(&g_mutex);
-        if (!storePending(root, ticket, names, found, uses))
+        if (!storePending(root, ticket, names, now, was))
             return;
     }
 }

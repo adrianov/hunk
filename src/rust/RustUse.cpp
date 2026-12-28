@@ -156,8 +156,9 @@ LangDef rustUse(const LangSpot &spot)
 {
     if (!langSought(spot.root, spot.name))
         return {};
-    const LangDef mine = defHere(langHits(spot.root, spot.name, Lang::Rust), spot);
+    const bool fromOld = langOldSpot(spot);
+    const LangDef mine = defHere(langHits(spot.root, spot.name, Lang::Rust, fromOld), spot);
     if (!mine.found())
         return {};
-    return langPick(otherUses(langUses(spot.root, spot.name), mine), spot.path);
+    return langPick(otherUses(langUses(spot.root, spot.name, fromOld), mine), spot.path);
 }

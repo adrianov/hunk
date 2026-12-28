@@ -21,12 +21,15 @@ struct LangDef {
     QString owner;
     // Set when the worktree has no definition and this one comes from the previous revision.
     bool prior = false;
+    // Set when a left-pane hover resolved this hit in the previous revision.
+    bool old = false;
 
     bool found() const { return line > 0 && !path.isEmpty(); }
 };
 
 // One name under the cursor. `line` is the source line, `column` the character on that line.
 // `onDef` is set when the visible diff line declares that name (def, class, module, or attr_reader).
+// `old` is set when the name is on the left pane.
 struct LangSpot {
     QString root;
     QString path;
@@ -35,6 +38,7 @@ struct LangSpot {
     QString name;
     QString receiver;
     bool onDef = false;
+    bool old = false;
 };
 
 // Definition of the name at `spot`, or an empty result when that language has none.
@@ -44,7 +48,7 @@ LangDef lookupUse(const LangSpot &spot);
 // Another name to index before `lookupUse`, such as the class for `initialize`.
 QString moreUse(const LangSpot &spot);
 LangSpot defSpot(const QString &root, const QString &path, int line, int column, const QString &name,
-                 const QString &receiver = {}, bool onDef = false);
+                 const QString &receiver = {}, bool onDef = false, bool old = false);
 // Remembers the project root. A new root clears every language cache. `done` runs on `watch`.
 void warmLang(const QString &root, QPointer<QObject> watch = {}, std::function<void()> done = {});
 // Drops every found name, so a definition added or moved since is found on the next hover.
