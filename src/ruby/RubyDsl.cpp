@@ -74,8 +74,12 @@ void rubyNoteBoolPred(const QString &name, const QString &text, QHash<QString, Q
         return;
     if (word != QLatin1String("field") && word != QLatin1String("attribute"))
         return;
-    if (text.contains(QLatin1String(":boolean")) || text.contains(QLatin1String("Boolean")))
-        (*out)[name + QLatin1Char('?')].append((*out)[name].last());
+    const QList<LangDef> &defs = (*out)[name];
+    if (defs.isEmpty())
+        return;
+    const LangDef def = defs.last();
+    if (def.signature.contains(QLatin1String(":boolean")) || def.signature.contains(QLatin1String("Boolean")))
+        (*out)[name + QLatin1Char('?')].append(def);
 }
 
 bool rubyCallbackUse(const QString &line, const QString &name)

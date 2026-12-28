@@ -51,8 +51,9 @@ int gitBytes(const QString &root, const QStringList &args, const QByteArray &inp
 void addGrep(QStringList *args, const QString &name)
 {
     *args << QStringLiteral("-e") << name;
-    if (name.size() > 1 && name.endsWith(QLatin1Char('?')))
-        *args << QStringLiteral("-e") << name.chopped(1);
+    const QString stem = langPredStem(name);
+    if (!stem.isEmpty())
+        *args << QStringLiteral("-e") << stem;
 }
 
 QStringList grepArgs(const QString &rev, const QStringList &names)

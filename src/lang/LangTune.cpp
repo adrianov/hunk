@@ -26,6 +26,11 @@ const char *const *langSkipDirs()
     return names;
 }
 
+QString langPredStem(const QString &name)
+{
+    return name.size() > 1 && name.endsWith(QLatin1Char('?')) ? name.chopped(1) : QString();
+}
+
 const LangTune *langTune(Lang lang)
 {
     if (lang == Lang::Erb || lang == Lang::Slim)

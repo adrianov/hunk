@@ -34,6 +34,8 @@ QString langSeek(const QString &root, const QString &path, int line, const QStri
 void langReset(int ticket);
 // Folder names the worktree walk and the previous-revision walk both skip, at any depth.
 const char *const *langSkipDirs();
+// Stem of a predicate name such as active?; empty when `name` is not that form.
+QString langPredStem(const QString &name);
 
 QList<LangDef> langHits(const QString &root, const QString &name, Lang lang);
 QList<LangDef> langUses(const QString &root, const QString &name);

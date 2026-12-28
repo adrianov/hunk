@@ -66,6 +66,7 @@ void putPred(const QString &root)
 {
     CHECK(putFile(root, "app/models/flag.rb",
                   "class Flag\n  field :active, type: :boolean, default: false\n"
+                  "  field :lit,\n    type: :boolean\n"
                   "  field :title, type: :string\n  has_many :orders\nend\n")
           && putFile(root, "app/models/hook.rb",
                      "class Hook\n  define_method(:ready?) { true }\n"
@@ -91,6 +92,7 @@ void testPred()
     warmLang(root);
     const char *hits[][4] = {{"active?", "Flag", "app/models/flag.rb", "field :active"},
                              {"active?", "", "app/models/flag.rb", "field :active"},
+                             {"lit?", "Flag", "app/models/flag.rb", "field :lit"},
                              {"ready?", "Hook", "app/models/hook.rb", "define_method(:ready?)"},
                              {"live?", "Hook", "app/models/hook.rb", "define_method"},
                              {"on?", "Both", "app/models/both.rb", "def on?"}};
