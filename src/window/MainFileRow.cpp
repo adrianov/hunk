@@ -26,55 +26,33 @@ QString MainWindow::fileTip(const QTreeWidgetItem *item) const
 
 namespace {
 
-QColor nameInk(const QStyleOptionViewItem &opt, const QModelIndex &index)
+// Numbers grow to the left, leaving the review target and the file extension in place.
+int drawCount(QPainter *painter, const QRect &row, int right, const QString &text, const QColor &color)
 {
-    if (opt.state.testFlag(QStyle::State_Selected))
-        return opt.palette.color(QPalette::HighlightedText);
-    const QVariant ink = index.data(Qt::ForegroundRole);
-    if (ink.canConvert<QBrush>() && ink.value<QBrush>().style() != Qt::NoBrush)
-        return ink.value<QBrush>().color();
-    return opt.palette.color(QPalette::Text);
-}
-
-void drawChunk(QPainter *painter, int *x, const QRect &row, const QString &text, const QColor &color,
-               const QFontMetrics &metrics)
-{
-    const int width = metrics.horizontalAdvance(text);
+    const int width = qMax(36, painter->fontMetrics().horizontalAdvance(text));
     painter->setPen(color);
-    painter->drawText(QRect(*x, row.top(), width, row.height()), Qt::AlignVCenter | Qt::AlignLeft, text);
-    *x += width;
+    painter->drawText(QRect(right - width, row.top(), width, row.height()), Qt::AlignVCenter | Qt::AlignRight, text);
+    return right - width - 8;
 }
 
-void drawStats(QPainter *painter, int *x, const QRect &row, const QModelIndex &index, const QFontMetrics &metrics)
+int drawStats(QPainter *painter, const QRect &row, const QModelIndex &index)
 {
     const QVariant adds = index.data(Qt::UserRole + 1);
     if (!adds.isValid())
-        return;
-    drawChunk(painter, x, row, QStringLiteral("    +%1").arg(adds.toInt()), kAddFg, metrics);
-    drawChunk(painter, x, row, QStringLiteral("  −%1").arg(index.data(Qt::UserRole + 2).toInt()), kDelFg, metrics);
+        return row.right();
+    const QString minus = QStringLiteral("−%1").arg(index.data(Qt::UserRole + 2).toInt());
+    const int right = drawCount(painter, row, row.right(), minus, kDelFg);
+    return drawCount(painter, row, right, QStringLiteral("+%1").arg(adds.toInt()), kAddFg);
 }
 
-int statWidth(const QFontMetrics &metrics, const QModelIndex &index)
+void paintFileText(QPainter *painter, const QStyleOptionViewItem &opt, QRect row, const QModelIndex &index)
 {
-    const QVariant adds = index.data(Qt::UserRole + 1);
-    if (!adds.isValid())
-        return 0;
-    return metrics.horizontalAdvance(
-        QStringLiteral("    +%1  −%2").arg(adds.toInt()).arg(index.data(Qt::UserRole + 2).toInt()));
-}
-
-void paintFileText(QPainter *painter, const QStyleOptionViewItem &opt, const QRect &textRect, const QModelIndex &index,
-                   const QString &name, int reserve)
-{
-    painter->save();
-    painter->setClipRect(textRect.adjusted(0, 0, -reserve, 0));
+    painter->setClipRect(row, Qt::IntersectClip);
     painter->setFont(opt.font);
-    const QString shown = opt.fontMetrics.elidedText(
-        name, Qt::ElideRight, qMax(0, textRect.width() - statWidth(opt.fontMetrics, index) - reserve));
-    int x = textRect.left();
-    drawChunk(painter, &x, textRect, shown, nameInk(opt, index), opt.fontMetrics);
-    drawStats(painter, &x, textRect, index, opt.fontMetrics);
-    painter->restore();
+    row.setRight(drawStats(painter, row, index));
+    painter->setPen(opt.palette.color(QPalette::Text));
+    const QString name = opt.fontMetrics.elidedText(opt.text, Qt::ElideMiddle, qMax(0, row.width()));
+    painter->drawText(row, Qt::AlignVCenter | Qt::AlignLeft, name);
 }
 
 bool checkHot(const QStyleOptionViewItem &opt, const QModelIndex &index)
@@ -82,39 +60,47 @@ bool checkHot(const QStyleOptionViewItem &opt, const QModelIndex &index)
     return opt.widget && opt.widget->property("checkHot").value<quintptr>() == quintptr(index.internalPointer());
 }
 
-void paintCheck(QPainter *painter, const QStyleOptionViewItem &opt, const QRect &rect, bool hot)
+void paintRowFace(QPainter *painter, const QStyleOptionViewItem &opt)
 {
-    paintReviewCheck(painter, rect, hot, opt.state.testFlag(QStyle::State_Selected),
-                     opt.palette.color(QPalette::HighlightedText));
-}
-
-void paintRowFace(QPainter *painter, QStyleOptionViewItem *opt, const QModelIndex &index)
-{
-    const QBrush brush = index.data(Qt::BackgroundRole).value<QBrush>();
-    if (brush.style() == Qt::NoBrush || opt->state.testFlag(QStyle::State_Selected)) {
-        opt->text.clear();
-        opt->widget->style()->drawControl(QStyle::CE_ItemViewItem, opt, painter, opt->widget);
+    const bool selected = opt.state.testFlag(QStyle::State_Selected);
+    if (opt.backgroundBrush.style() != Qt::NoBrush && !selected) {
+        painter->fillRect(opt.rect, opt.backgroundBrush);
         return;
     }
-    painter->fillRect(opt->rect, brush);
+    if (!selected && !opt.state.testFlag(QStyle::State_MouseOver))
+        return;
+    QColor tint = kAccent;
+    tint.setAlpha(selected ? 38 : 18);
+    painter->fillRect(opt.rect, opt.palette.base());
+    painter->fillRect(opt.rect, tint);
+    if (selected)
+        painter->fillRect(opt.rect.left(), opt.rect.top(), 3, opt.rect.height(), kAccent);
 }
 
 class SeenRow : public QStyledItemDelegate {
 public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &) const override
+    {
+        return QSize(0, qMax(28, option.fontMetrics.height() + 12));
+    }
+
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
     {
         QStyleOptionViewItem opt(option);
         initStyleOption(&opt, index);
-        const QRect textRect = opt.widget->style()->subElementRect(QStyle::SE_ItemViewItemText, &opt, opt.widget);
-        const QString name = opt.text;
         const bool file = index.data(Qt::UserRole).toInt() >= 0;
         const QRect check = fileCheckRect(opt.rect);
-        paintRowFace(painter, &opt, index);
-        paintFileText(painter, opt, textRect, index, name, file ? check.width() + 8 : 0);
+        QRect text = opt.rect.adjusted(8, 0, -10, 0);
         if (file)
-            paintCheck(painter, opt, check, checkHot(opt, index));
+            text.setRight(check.left() - 8);
+        paintRowFace(painter, opt);
+        painter->save();
+        paintFileText(painter, opt, text, index);
+        painter->restore();
+        if (file)
+            paintReviewCheck(painter, check, checkHot(opt, index), opt.state.testFlag(QStyle::State_Selected), kFile);
     }
 };
 
