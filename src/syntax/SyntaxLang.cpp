@@ -117,7 +117,7 @@ const Ext kExts[] = {
     {"json", Lang::Json}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
     {"toml", Lang::Toml},
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
-    {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"cursorrules", Lang::Markdown},
+    {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"mdc", Lang::Markdown}, {"cursorrules", Lang::Markdown},
     {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env},
 };
 
