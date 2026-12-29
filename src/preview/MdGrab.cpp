@@ -38,7 +38,7 @@ MdGrab::MdGrab(QObject *parent)
     prepareMarkdown(m_view);
     m_view->setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     m_view->setAttribute(Qt::WA_QuitOnClose, false);
-    m_view->move(-4000, -4000);
+    m_view->setAttribute(Qt::WA_DontShowOnScreen);
     m_view->resize(320, kShortView);
     m_view->show();
     connect(m_view, &QWebEngineView::loadFinished, this, [this](bool) { measure(); });
