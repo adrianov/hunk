@@ -11,7 +11,8 @@
 class DefCode : public QWidget {
 public:
     explicit DefCode(QWidget *parent = nullptr);
-    QSize showText(const QString &text, const QString &path, const QFont &font, int barW, int maxH);
+    QSize showText(const QString &text, const QString &path, const QFont &font, int barW, int maxH, int minW = 0,
+                   int maxW = 624);
 
 protected:
     void paintEvent(QPaintEvent *event) override;

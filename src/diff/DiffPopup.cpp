@@ -3,7 +3,7 @@
 
 #include "DiffPopup.hpp"
 
-#include "DefCode.hpp"
+#include "DefPane.hpp"
 #include "DiffColors.hpp"
 #include "DiffDetail.hpp"
 
@@ -17,15 +17,13 @@
 
 namespace {
 
-QString defText(const LangDef &def)
+QString defCode(const LangDef &def)
 {
     QString text;
-    if (!def.comment.isEmpty())
-        text = def.comment + QLatin1Char('\n');
     if (!def.body.isEmpty() && def.body.trimmed().startsWith(def.signature.trimmed()))
-        text += def.body; // The body opens with the signature line itself.
+        text = def.body; // The body opens with the signature line itself.
     else {
-        text += def.signature;
+        text = def.signature;
         if (!def.body.isEmpty())
             text += QLatin1Char('\n') + def.body;
     }
@@ -71,10 +69,10 @@ int codeMaxH(const QPoint &global, const QRect &area)
     return qMax(160, qMax(below, above));
 }
 
-QScrollArea *codeScroll(DefCode *code, QWidget *parent)
+QScrollArea *codeScroll(QWidget *pane, QWidget *parent)
 {
     auto *scroll = new QScrollArea(parent);
-    scroll->setWidget(code);
+    scroll->setWidget(pane);
     scroll->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(false);
@@ -105,8 +103,8 @@ DefPopup::DefPopup(QWidget *parent)
     layout->setSpacing(6);
     m_path = new QLabel(this);
     m_path->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-    m_code = new DefCode;
-    m_scroll = codeScroll(m_code, this);
+    m_pane = new DefPane;
+    m_scroll = codeScroll(m_pane, this);
     layout->addWidget(m_path);
     layout->addWidget(m_scroll);
 }
@@ -117,15 +115,19 @@ void DefPopup::present(const LangDef &def, const QFont &font, const QPoint &glob
     const bool here = def.path == from;
     m_path->setText(placeText(def, from));
     m_path->setStyleSheet(QStringLiteral("color: %1; background: transparent;").arg((here ? kText : kMuted).name()));
-    fitCode(font, defText(def), def.path, global);
+    fitPane(font, def, global);
     place(global);
     show();
 }
 
-void DefPopup::fitCode(const QFont &font, const QString &code, const QString &path, const QPoint &global)
+void DefPopup::fitPane(const QFont &font, const LangDef &def, const QPoint &global)
 {
-    m_scroll->setFixedSize(m_code->showText(code, path, font, m_scroll->verticalScrollBar()->sizeHint().width(),
-                                            codeMaxH(global, screenArea(global))));
+    const int cap = codeMaxH(global, screenArea(global));
+    const int barW = m_scroll->verticalScrollBar()->sizeHint().width();
+    m_pane->showDef(noteText(def.comment), defCode(def), def.path, font, cap, barW);
+    const int paneH = m_pane->height();
+    m_scroll->setFixedSize(m_pane->width() + (paneH > cap ? barW : 0), qMin(paneH, cap));
+    m_scroll->verticalScrollBar()->setValue(0);
     adjustSize();
 }
 

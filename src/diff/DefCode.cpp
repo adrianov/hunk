@@ -36,6 +36,11 @@ int textWidth(const QFont &font, const QString &code)
     return qMin(width, 624);
 }
 
+int wrapWide(const QFont &font, const QString &text, int minW, int maxW)
+{
+    return qMin(qMax(textWidth(font, text), minW), qMax(80, maxW));
+}
+
 int pieceRows(const QList<Piece> &pieces)
 {
     int rows = 0;
@@ -79,11 +84,12 @@ int DefCode::showLines(const FileDiff &file, const QFont &font, int textW)
     return rows;
 }
 
-QSize DefCode::showText(const QString &text, const QString &path, const QFont &font, int barW, int maxH)
+QSize DefCode::showText(const QString &text, const QString &path, const QFont &font, int barW, int maxH, int minW,
+                       int maxW)
 {
     const FileDiff file = colorDef(text, path);
     const int lineH = QFontMetrics(font).height() + 4;
-    const int textW = textWidth(font, text);
+    const int textW = wrapWide(font, text, minW, maxW);
     const int cap = qMax(lineH, maxH);
     const int narrowed = wrapWidth(textW, showLines(file, font, textW), lineH, barW, cap);
     if (narrowed != textW)
