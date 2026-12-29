@@ -101,6 +101,7 @@ add_library(hunk_core STATIC
   src/syntax/SyntaxJson.cpp
   src/syntax/SyntaxMan.cpp
   src/syntax/SyntaxEnvFile.cpp
+  src/syntax/SyntaxShell.cpp
   src/syntax/SyntaxIdent.cpp
   src/syntax/SyntaxEmph.cpp
   src/syntax/SyntaxErb.cpp
@@ -237,6 +238,7 @@ add_executable(hunk
   src/window/MainDiscard.cpp
   src/window/MainRevert.cpp
   src/window/MainTree.cpp
+  src/window/MainFeed.cpp
   src/window/MainTreePin.cpp
   src/window/MainHits.cpp
   src/window/MainHide.cpp

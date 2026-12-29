@@ -99,7 +99,7 @@ void MainWindow::applyHidden()
     if (!m_smoke && !m_root.isEmpty())
         writeHidden(m_root, m_hidden);
     rebuildTree();
-    m_diff->setSkipped(hiddenIndexes(m_doc, m_hidden));
+    m_diff->setSkipped(feedSkip());
     updateStatus();
 }
 

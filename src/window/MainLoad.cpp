@@ -123,7 +123,7 @@ void MainWindow::showDiff(const GitResult &result, int scroll)
         else
             anchorOffset = scroll - top;
     }
-    m_diff->setDoc(m_doc, hiddenIndexes(m_doc, m_hidden), anchor, anchorOffset);
+    m_diff->setDoc(m_doc, feedSkip(), anchor, anchorOffset);
     if (anchor.isEmpty())
         m_diff->setScrollTop(scroll);
     refreshBlame();

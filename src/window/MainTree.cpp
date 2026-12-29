@@ -132,6 +132,7 @@ void MainWindow::markSeenFile(int file)
 
 void MainWindow::fillTree(bool project)
 {
+    m_diff->setSkipped(feedSkip());
     m_diff->setSearch(m_search->text().trimmed());
     const TreePin pin = treePin(project);
     const QStringList keep = selectedTreePaths(project);

@@ -139,7 +139,7 @@ void MainWindow::closeOpened(int file)
 void MainWindow::showPlain()
 {
     rebuildTree();
-    m_diff->setDoc(m_doc, hiddenIndexes(m_doc, m_hidden));
+    m_diff->setDoc(m_doc, feedSkip());
     armLife();
 }
 

@@ -182,6 +182,7 @@ private:
     void rebuildTree();
     void fillTree(bool project);
     void fillGroups();
+    QSet<int> feedSkip();
     void wireTreePin();
     void restoreTree(const QStringList &keep, const TreePin &pin, bool project);
     TreePin treePin(bool project) const;

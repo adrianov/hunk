@@ -71,7 +71,7 @@ void MainWindow::dropReverted(int file)
     if (m_doc.files.isEmpty())
         m_diff->setMessage(emptyDiff());
     else
-        m_diff->setSkipped(hiddenIndexes(m_doc, m_hidden));
+        m_diff->setSkipped(feedSkip());
     pushNoteKeys();
     keepApplied();
     updateStatus();
