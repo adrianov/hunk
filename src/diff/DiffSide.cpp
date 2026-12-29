@@ -154,7 +154,8 @@ void DiffCanvas::paintTextMark(QPainter &painter, int cellX, int cellW, int top,
     if (!markSpan(file, row, oldSide, text.size(), &start, &end))
         return;
     QColor color = kAccent;
-    color.setAlpha(140);
+    // The selection sits behind syntax colors, including muted comments.
+    color.setAlpha(kBg.lightness() < 128 ? 56 : 40);
     painter.save();
     const int codeW = cellW - margin;
     painter.setClipRect(cellX + margin, top, codeW > 0 ? codeW : 1, height);

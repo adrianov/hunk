@@ -18,15 +18,10 @@ void showMatches(QComboBox *box, const QString &prefix)
 {
     QCompleter *found = box->completer();
     QAbstractItemView *popup = found->popup();
-    popup->setMinimumWidth(box->width());
     popup->setPalette(box->palette());
     popup->viewport()->setPalette(box->palette());
     found->setCompletionPrefix(prefix);
-    if (!found->setCurrentRow(0)) {
-        popup->hide();
-        return;
-    }
-    found->complete();
+    found->complete({0, 0, box->maximumWidth(), box->height()});
 }
 
 class RefPress : public QObject {
@@ -183,6 +178,10 @@ void watchRefFilter(QComboBox *box)
     auto *press = new RefPress(box);
     edit->installEventFilter(press);
     box->installEventFilter(press);
-    QObject::connect(edit, &QLineEdit::textEdited, box, [box](const QString &text) { showMatches(box, text); });
+    // Let Qt finish its field-width completion before fitting the list to the longest ref.
+    QObject::connect(edit, &QLineEdit::textEdited, box, [box](const QString &text) {
+        if (box->hasFocus() && box->currentText() == text)
+            showMatches(box, text);
+    }, Qt::QueuedConnection);
     showRefText(box);
 }

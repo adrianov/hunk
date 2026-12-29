@@ -58,6 +58,7 @@ Feature: Diff view
     And uncommitted changes on the current branch are included
     When I narrow the window with a long branch name selected
     Then Base and Branch shrink to keep the repository path and "Refresh" in view
+    And the branch list can open wider than the field, even when I type to filter it
     When a new branch appears after hunk opened
     And I refresh, or switch back to hunk
     Then that branch is in the Base and Branch lists
@@ -465,6 +466,7 @@ Feature: Diff view
     Given a diff is on screen
     When I double-click a word in the left or the right pane
     Then that word is selected
+    And selected code and comments stay readable in both dark and light themes
     When I drag while still holding
     Then the selection grows by whole words
     When I double-click that word again without pausing
