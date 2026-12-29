@@ -44,7 +44,7 @@ QSet<int> DiffCanvas::pinnedRows(int fileIndex) const
         if (searchedRow(row, m_search))
             hits.insert(index);
     }
-    return unfoldHits(file.rows, open, hits);
+    return unfoldHits(file, open, hits);
 }
 
 void DiffCanvas::showHidden(int file, int first, int last)
@@ -86,7 +86,8 @@ void DiffCanvas::addCodeBand(int fileIndex, int rowIndex, bool single, int *y)
 
 void DiffCanvas::addPairBands(int fileIndex, bool single, int *y)
 {
-    const QList<FoldSpan> folds = foldSpans(m_doc.files.at(fileIndex).rows, pinnedRows(fileIndex));
+    const FileDiff &file = m_doc.files.at(fileIndex);
+    const QList<FoldSpan> folds = foldSpans(file, pinnedRows(fileIndex));
     int foldAt = 0;
     for (int rowIndex = 0; rowIndex < m_doc.files.at(fileIndex).rows.size();) {
         if (foldAt < folds.size() && folds.at(foldAt).first == rowIndex) {

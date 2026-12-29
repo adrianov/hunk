@@ -85,6 +85,7 @@ add_library(hunk_core STATIC
   src/diff/DiffLoose.cpp
   src/diff/DiffFold.cpp
   src/diff/DiffBlock.cpp
+  src/diff/DiffSection.cpp
   src/diff/DiffHead.cpp
   src/syntax/SyntaxLang.cpp
   src/syntax/SyntaxScan.cpp

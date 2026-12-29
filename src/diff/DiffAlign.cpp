@@ -129,7 +129,7 @@ void DiffCanvas::addLoosePad(int fileIndex, bool old, int from, int end)
 void DiffCanvas::addLooseSide(int fileIndex, bool old, int *y)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
-    for (const SideStep &step : sideSteps(file.rows, pinnedRows(fileIndex), old)) {
+    for (const SideStep &step : sideSteps(file, pinnedRows(fileIndex), old)) {
         if (step.fold) {
             Band band{Band::Fold, fileIndex, step.row, *y, m_rowH};
             band.end = step.last;

@@ -64,7 +64,7 @@ QString DiffCanvas::caretLine() const
 int DiffCanvas::nearRow(int row, int dir) const
 {
     const FileDiff &file = m_doc.files.at(m_caret.file);
-    const QList<FoldSpan> hidden = foldSpans(file.rows, pinnedRows(m_caret.file));
+    const QList<FoldSpan> hidden = foldSpans(file, pinnedRows(m_caret.file));
     for (int next = row + dir; next >= 0 && next < file.rows.size(); next += dir) {
         if (!onSide(file.rows.at(next), m_caret.old) || rowFolded(hidden, next))
             continue;

@@ -14,9 +14,14 @@ bool onSide(const DiffRow &row, bool old)
 
 } // namespace
 
-QList<SideStep> sideSteps(const QList<DiffRow> &rows, const QSet<int> &open, bool old)
+QList<SideStep> sideSteps(const FileDiff &file, const QSet<int> &open, bool old)
 {
-    const QList<FoldSpan> folds = foldSpans(rows, open);
+    return sideSteps(file.rows, open, old, foldMarkdown(file));
+}
+
+QList<SideStep> sideSteps(const QList<DiffRow> &rows, const QSet<int> &open, bool old, bool markdown)
+{
+    const QList<FoldSpan> folds = foldSpans(rows, open, markdown);
     QList<SideStep> steps;
     int foldAt = 0;
     for (int row = 0; row < rows.size();) {

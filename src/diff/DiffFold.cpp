@@ -4,6 +4,8 @@
 #include "DiffFold.hpp"
 
 #include "DiffBlock.hpp"
+#include "DiffSection.hpp"
+#include "SyntaxRule.hpp"
 
 namespace {
 
@@ -69,10 +71,12 @@ bool hasGap(const QList<DiffRow> &rows)
     return false;
 }
 
-QSet<int> shownRows(const QList<DiffRow> &rows)
+QSet<int> shownRows(const QList<DiffRow> &rows, bool markdown)
 {
     QSet<int> shown;
     pinBlocks(&shown, rows);
+    if (markdown)
+        pinMarkdown(&shown, rows);
     if (!hasGap(rows))
         return shown;
     int index = 0;
@@ -92,9 +96,19 @@ QSet<int> shownRows(const QList<DiffRow> &rows)
 
 } // namespace
 
-QList<FoldSpan> foldSpans(const QList<DiffRow> &rows, const QSet<int> &open)
+bool foldMarkdown(const FileDiff &file)
 {
-    const QSet<int> shown = shownRows(rows);
+    return langFor(file.path()) == Lang::Markdown || langFor(file.oldPath) == Lang::Markdown;
+}
+
+QList<FoldSpan> foldSpans(const FileDiff &file, const QSet<int> &open)
+{
+    return foldSpans(file.rows, open, foldMarkdown(file));
+}
+
+QList<FoldSpan> foldSpans(const QList<DiffRow> &rows, const QSet<int> &open, bool markdown)
+{
+    const QSet<int> shown = shownRows(rows, markdown);
     QList<FoldSpan> spans;
     int index = 0;
     while (index < rows.size()) {
@@ -110,13 +124,18 @@ QList<FoldSpan> foldSpans(const QList<DiffRow> &rows, const QSet<int> &open)
     return spans;
 }
 
-QSet<int> unfoldHits(const QList<DiffRow> &rows, const QSet<int> &open, const QSet<int> &hits)
+QSet<int> unfoldHits(const FileDiff &file, const QSet<int> &open, const QSet<int> &hits)
+{
+    return unfoldHits(file.rows, open, hits, foldMarkdown(file));
+}
+
+QSet<int> unfoldHits(const QList<DiffRow> &rows, const QSet<int> &open, const QSet<int> &hits, bool markdown)
 {
     QSet<int> pinned = open;
     pinned.unite(hits);
     if (hits.isEmpty())
         return pinned;
-    for (const FoldSpan &span : foldSpans(rows, open)) {
+    for (const FoldSpan &span : foldSpans(rows, open, markdown)) {
         int row = span.first;
         while (row <= span.last && !hits.contains(row))
             ++row;

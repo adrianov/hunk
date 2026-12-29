@@ -283,6 +283,35 @@ void testFoldWideFile()
     checkWideFold(wideRows(left, right), right, change);
 }
 
+QList<DiffRow> plainRows(const QStringList &lines, const QString &change)
+{
+    QList<DiffRow> rows;
+    for (int i = 0; i < 20; ++i)
+        rows.push_back(textRow(RowKind::Context, QStringLiteral("pad %1").arg(i), false));
+    for (const QString &line : lines)
+        rows.push_back(textRow(line == change ? RowKind::Mod : RowKind::Context, line, false));
+    for (int i = 0; i < 20; ++i)
+        rows.push_back(textRow(RowKind::Context, QStringLiteral("tail %1").arg(i), false));
+    return rows;
+}
+
+QList<DiffRow> markdownFoldRows()
+{
+    return plainRows(QStringLiteral("# Title\nintro\n## Do\n- keep\nmore\nstill\nagain\nonce\nand\nlast\n"
+                                    "## Do not\n\n- first\n- second\n- changed\n- end\n## Shape\nafter")
+                         .split(QLatin1Char('\n')),
+                     QStringLiteral("- changed"));
+}
+
+void testFoldMarkdown()
+{
+    const QList<DiffRow> rows = markdownFoldRows();
+    const QList<FoldSpan> spans = foldSpans(rows, {}, true);
+    checkOpen(spans, 30, 35);
+    CHECK(hiddenRow(spans, 22));
+    CHECK(hiddenRow(foldSpans(rows, {}), 30));
+}
+
 void testFoldGapTable()
 {
     const QStringList left = schemaLines(false);
@@ -309,5 +338,6 @@ int foldTests()
     testFoldPlainChange();
     testFoldWideFile();
     testFoldGapTable();
+    testFoldMarkdown();
     return g_fails;
 }

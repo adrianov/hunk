@@ -15,4 +15,5 @@ struct SideStep {
 };
 
 // Lines and folds on one side, in file order. Empty alignment rows are left out.
-QList<SideStep> sideSteps(const QList<DiffRow> &rows, const QSet<int> &open, bool old);
+QList<SideStep> sideSteps(const QList<DiffRow> &rows, const QSet<int> &open, bool old, bool markdown = false);
+QList<SideStep> sideSteps(const FileDiff &file, const QSet<int> &open, bool old);
