@@ -401,6 +401,12 @@ Feature: Diff view
     When the change is inside a call in that function
     Then the function is still shown from its def through its end
 
+  Scenario: A changed Markdown section stays open
+    Given a change inside a Markdown heading section
+    Then that whole section is shown, from its heading through the line before the next section
+    And a long changed Markdown section stays open the same way
+    And an unchanged Markdown section folds
+
   Scenario: A hunk collapses when the rest of the file is missing
     Given a diff that only includes the lines git printed
     And an unchanged stretch beside a change is long
@@ -459,6 +465,7 @@ Feature: Diff view
     And a date from yesterday says "Yesterday"
     And that history stays on the right of the file title
     And the author names stay whole while the header has room for them and the file name
+    And a name that fits that space is shown in full
     And a long author name is shortened when the file name needs that room
     And hovering that history shows "Created by" and "Modified by"
     And those times and names come from the first and last git revision of that file

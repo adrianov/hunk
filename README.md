@@ -26,7 +26,7 @@ In **“Merge Request”** mode, Hunk suggests a base. Use **Base** and **Branch
 
 ## Review changes
 
-Scan the added and removed line counts on the right of the file list. Select a file to compare the base on the left with the branch on the right. Hunk highlights changed words and folds long stretches of unchanged code. Click a fold to see more context. As you save edits, Hunk refreshes the diff without losing your place.
+Scan the added and removed line counts on the right of the file list. Select a file to compare the base on the left with the branch on the right. Hunk highlights changed words and folds long stretches of unchanged code. A changed function or Markdown section stays open. Click a fold to see more context. As you save edits, Hunk refreshes the diff without losing your place.
 
 - **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
 - **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.

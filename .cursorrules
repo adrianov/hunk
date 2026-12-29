@@ -86,7 +86,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/WordDiff.cpp` / `WordScan.cpp` / `WordAlign.cpp` — word highlights, and the alignment used when reverting part of a line
 - `src/diff/DiffRevert.cpp` / `DiffRevert.hpp` — revert selected text, or the changed block under the pointer, to the left side
 - `src/diff/DiffZip.cpp` — paired delete and add lines
-- `src/diff/DiffFold.cpp` / `DiffFold.hpp` / `DiffBlock.cpp` / `DiffBlock.hpp` / `DiffHead.cpp` / `DiffHead.hpp` — which unchanged lines collapse; the function around a change stays open, and a short block stays open, with a comment above it; a long block that is not a function folds
+- `src/diff/DiffFold.cpp` / `DiffFold.hpp` / `DiffBlock.cpp` / `DiffBlock.hpp` / `DiffSection.cpp` / `DiffSection.hpp` / `DiffHead.cpp` / `DiffHead.hpp` — which unchanged lines collapse; the function around a change stays open, and a short block stays open, with a comment above it; a changed Markdown heading section stays open the same way; a long block that is not a function folds
 - `src/diff/DiffLoose.cpp` / `DiffLoose.hpp` — lines and folds on one side, in file order, for Show File as Written
 - `src/diff/DiffFoldView.cpp` — fold bar clicks; a search match opens that fold
 - `src/diff/DiffLayout.cpp` — per-file line wrap cache and band relayout; one file can be replaced or dropped without rebuilding the rest, and opened folds stay on the same lines
