@@ -17,7 +17,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainPathMenu.cpp` — copy relative or full paths, Mark as Reviewed for one or more selected files, and show or hide every file in a folder
 - `src/window/MainCopyDiff.cpp` — Copy Diff on the file-list menu, for one file or every selected file
 - `src/window/MainBlame.cpp` — Show Git Blame / Hide Git Blame from the file list or the pane menu; loads porcelain blame for both sides in the background
-- `src/git/GitBlame.cpp` / `GitBlame.hpp` / `GitBlameLoad.cpp` — parse `git blame --porcelain -w` into per-line author, email, date, commit summary, and newest commit; load each side at that comparison's revision, ignoring whitespace-only edits, including a new file git cannot blame
+- `src/git/GitBlame.cpp` / `GitBlame.hpp` / `GitBlameLoad.cpp` — parse `git blame --porcelain -w -M -C` into per-line author, email, date, commit summary, and newest commit; load each side at that comparison's revision, ignoring whitespace-only edits and moved lines, including a new file git cannot blame
 - `src/git/GitTone.cpp` — blame color for each commit, different from every commit beside it
 - `src/window/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison; Revert Selection writes the chosen text
 - `src/window/MainRevert.cpp` — after that write, paint the file in place or drop it when it matches the left side, then reload the stamp and diff text in the background so a quiet reload does not run
