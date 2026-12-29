@@ -7,17 +7,21 @@
 #include "GitBlame.hpp"
 #include "GitDetail.hpp"
 
+#include <QAction>
 #include <QApplication>
+#include <QContextMenuEvent>
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QLabel>
+#include <QMenu>
 #include <QScrollBar>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextBrowser>
+#include <QTimer>
 
 namespace {
 
@@ -238,6 +242,44 @@ void checkBlameClip()
     CHECK(blameClip(line, true) == line.hash + QStringLiteral("\n\nadd clip\n\nwhy this file"));
     line.hash = QString(40, QLatin1Char('0'));
     CHECK(blameClip(line, true).isEmpty());
+}
+
+QStringList openCopyMenu(QWidget *target)
+{
+    QStringList titles;
+    QTimer::singleShot(0, [&titles] {
+        for (QWidget *widget : QApplication::topLevelWidgets()) {
+            auto *menu = qobject_cast<QMenu *>(widget);
+            if (!menu || !menu->isVisible())
+                continue;
+            for (QAction *action : menu->actions())
+                titles << action->text();
+            menu->close();
+        }
+    });
+    const QPoint pos(8, 8);
+    QContextMenuEvent event(QContextMenuEvent::Mouse, pos, target->mapToGlobal(pos));
+    QApplication::sendEvent(target, &event);
+    QApplication::processEvents();
+    return titles;
+}
+
+void checkCopyTitles(QWidget *target)
+{
+    const QStringList titles = openCopyMenu(target);
+    CHECK(titles.contains(QStringLiteral("Copy Revision")));
+    CHECK(titles.contains(QStringLiteral("Copy Revision and Description")));
+}
+
+void checkCopyMenu()
+{
+    BlamePopup popup(nullptr);
+    BlameLine line = datedLine(0);
+    line.summary = QStringLiteral("add clip");
+    popup.present(line, {20, 20});
+    QApplication::processEvents();
+    checkCopyTitles(&popup);
+    checkCopyTitles(popup.findChild<QTextBrowser *>()->viewport());
 }
 
 void checkEmptyPopup()
@@ -498,6 +540,7 @@ int main(int argc, char **argv)
     checkCrowded();
     checkPopup();
     checkBlameClip();
+    checkCopyMenu();
     checkEmptyPopup();
     checkHeaderFit();
     if (g_fails)
