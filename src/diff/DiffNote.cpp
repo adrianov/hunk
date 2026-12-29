@@ -30,6 +30,7 @@ struct LifeGrid {
     int whoW = 0;
     int dayW = 0;
     int clockW = 0;
+    int gapW = 0;
     int whenW = 0;
 };
 
@@ -55,7 +56,8 @@ void fillLifeWidth(LifeGrid &grid, const QFontMetrics &metrics)
     grid.clockW = qMax(metrics.horizontalAdvance(grid.createdClock), metrics.horizontalAdvance(grid.editedClock));
     grid.whenW = grid.dayW + grid.clockW;
     if (grid.dayW > 0 && grid.clockW > 0)
-        grid.whenW += metrics.horizontalAdvance(QLatin1Char(' '));
+        grid.gapW = metrics.horizontalAdvance(QLatin1Char(' '));
+    grid.whenW += grid.gapW;
 }
 
 LifeGrid lifeGrid(const QFontMetrics &metrics, const FileDiff &file)
@@ -82,13 +84,12 @@ void drawLifeRow(QPainter &painter, int x, int baseline, const QFontMetrics &met
     const QString clock = created ? grid.createdClock : grid.editedClock;
     if (!lifeSide(who, day))
         return;
-    painter.drawText(x, baseline, metrics.elidedText(who, Qt::ElideRight, grid.whoW));
+    painter.drawText(x, baseline, metrics.horizontalAdvance(who) <= grid.whoW
+                                      ? who
+                                      : metrics.elidedText(who, Qt::ElideRight, grid.whoW));
     const int right = x + width;
     painter.drawText(right - metrics.horizontalAdvance(clock), baseline, clock);
-    painter.drawText(right - grid.clockW
-                         - (grid.clockW > 0 ? metrics.horizontalAdvance(QLatin1Char(' ')) : 0)
-                         - metrics.horizontalAdvance(day),
-                     baseline, day);
+    painter.drawText(right - grid.clockW - grid.gapW - metrics.horizontalAdvance(day), baseline, day);
 }
 
 int lifeRows(const LifeGrid &grid)
