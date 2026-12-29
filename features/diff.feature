@@ -153,6 +153,7 @@ Feature: Diff view
     Then a popup shows the full date, author, email, and commit description
     And the popup includes the commit body when the commit has one
     And a long message scrolls inside the popup
+    And a shorter message shrinks the popup to that text
     And the popup stays open while the pointer is on it
     When a later commit only changes spaces on a line
     Then that line's blame still shows the earlier commit
@@ -421,7 +422,9 @@ Feature: Diff view
   Scenario: The file header shows git created and modified history
     Given a diff is on screen
     Then each file title shows when that file was created and who created it
+    And a known creator is labeled "Created by"
     And each file title shows when that file was last modified and who last modified it
+    And a known last editor is labeled "Modified by"
     And those times and names come from the first and last git revision of that file
     And a renamed file keeps the created time and author of the original path
     And a file with uncommitted edits shows that edit as the last modification, by the current git user
@@ -903,6 +906,7 @@ Feature: Diff view
     And Command-click opens that line
     And a name listed on a later line of that reader opens the same way
     And a bare name without that reader stays a normal call
+    And the same hover on the left pane opens that assignment from the previous version
     When I hover that name on the attr_reader or attr_accessor line, including a later symbol on the same line or on a following line
     Then a popup shows a call to it
     And that popup does not show the reader line, even when the diff line and the worktree line disagree
