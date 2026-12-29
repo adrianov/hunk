@@ -13,18 +13,22 @@
 
 namespace {
 
-QColor blameTint(const QString &hash, int tone)
+void paintBlameBand(QPainter &painter, const QRect &band, int tone)
 {
+    // Alternate cool and warm hues, with amber reserved for worktree edits.
+    static constexpr int hues[] = {215, 154, 284, 20, 187, 348, 246, 90, 318, 43};
+    static_assert(std::size(hues) == kBlameTones);
     const bool dark = kBg.lightness() < 128;
-    if (hash.startsWith(u"0000000"))
-        return dark ? QColor(230, 190, 100) : QColor(172, 112, 22);
-    return QColor::fromHsv(tone * (360 / kBlameTones), dark ? 104 : 150, dark ? 215 : 165);
+    QColor color = QColor::fromHsl(hues[tone], dark ? 165 : 155, dark ? 160 : 100);
+    painter.fillRect(band.left(), band.top(), 2, band.height(), color);
+    color.setAlpha(dark ? 86 : 68);
+    painter.fillRect(band, color);
 }
 
 void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const BlameLine &line)
 {
     painter.setFont(font);
-    painter.setPen(kMuted);
+    painter.setPen(kText);
     // Keep the date and the newest-commit marker when a long name is shortened.
     const QFontMetrics metrics(font);
     QString label = metrics.elidedText(line.label, Qt::ElideRight, rect.width());
@@ -102,8 +106,7 @@ void DiffCanvas::setBlame(const QString &path, const BlameSides &blame)
     m_blameWait.remove(path);
     const bool had = m_blame.contains(path);
     BlameSides ready = blame;
-    fillBlameLabels(&ready.left);
-    fillBlameLabels(&ready.right);
+    fillBlameLabels(ready);
     m_blame.insert(path, ready);
     if (had)
         viewport()->update();
@@ -174,12 +177,8 @@ void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, i
     if (!line)
         return;
     const int left = cellX + gutterAt(file);
-    // Keep commit boundaries visible without competing with the changed lines.
-    QColor tint = blameTint(line->hash, line->tone);
-    painter.fillRect(left, top, 2, height, tint);
-    tint.setAlpha(24);
-    painter.fillRect(left + 2, top, m_blameW - 2, height, tint);
-    paintBlameLabel(painter, font(), QRect(left + 8, top, m_blameW - 12, height), *line);
+    paintBlameBand(painter, {left, top, m_blameW, height}, line->tone);
+    paintBlameLabel(painter, font(), QRect(left + 8, top, m_blameW - 12, m_rowH), *line);
 }
 
 QAction *DiffCanvas::addBlameAction(QMenu *menu, const QString &path)

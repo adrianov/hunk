@@ -13,6 +13,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QScrollBar>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextBrowser>
@@ -91,25 +92,57 @@ void checkOlder(const BlameFile &file)
     CHECK(!file.lines.at(3).label.contains(QLatin1Char('*')));
 }
 
-BlameFile interleaved()
+BlameSides interleaved()
 {
-    BlameFile file;
-    file.lines.resize(5);
-    file.lines[1].hash = QStringLiteral("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
-    file.lines[2].hash = QStringLiteral("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
-    file.lines[3].hash = QStringLiteral("cccccccccccccccccccccccccccccccccccccccc");
-    file.lines[4].hash = file.lines.at(1).hash;
-    fillBlameLabels(&file);
-    return file;
+    BlameSides sides;
+    auto &left = sides.left.lines;
+    auto &right = sides.right.lines;
+    left.resize(kBlameTones + 1);
+    for (int i = 1; i <= kBlameTones; ++i)
+        left[i].hash = QString::number(i);
+    // The last commit would reuse the first color, but they touch on the right.
+    right = {{}, left[3], left[1], left.last(), left[3], {}};
+    right.last().hash = QString(40, QLatin1Char('0'));
+    return sides;
+}
+
+void checkCrowded()
+{
+    BlameSides sides = interleaved();
+    const auto &left = sides.left.lines;
+    auto &right = sides.right.lines;
+    // One commit touches every regular color, so none is safe to reuse.
+    for (int i = 1; i < kBlameTones; ++i)
+        right << left.last() << left[i];
+    fillBlameLabels(sides);
+    for (int i = 1; i < kBlameTones; ++i)
+        CHECK(left.last().tone != left[i].tone);
+    CHECK(left.last().tone != right[5].tone);
+}
+
+void checkPalette(const BlameSides &sides)
+{
+    QSet<int> colors;
+    for (int i = 1; i < kBlameTones; ++i)
+        colors.insert(sides.left.lines.at(i).tone);
+    CHECK(colors.size() == kBlameTones - 1);
+    CHECK(!colors.contains(sides.right.lines.last().tone));
 }
 
 void checkTones(const BlameFile &file)
 {
-    const BlameFile mixed = interleaved();
     CHECK(file.lines.at(1).tone == file.lines.at(2).tone);
     CHECK(file.lines.at(1).tone != file.lines.at(3).tone);
-    CHECK(mixed.lines.at(1).tone == mixed.lines.at(4).tone);
-    CHECK(mixed.lines.at(3).tone != mixed.lines.at(4).tone);
+    BlameSides sides = interleaved();
+    fillBlameLabels(sides);
+    checkPalette(sides);
+    const auto &left = sides.left.lines;
+    const auto &right = sides.right.lines;
+    CHECK(right[1].tone == left[3].tone);
+    CHECK(right[1].tone == right[4].tone);
+    CHECK(right[2].tone == left[1].tone);
+    CHECK(right[3].tone != right[2].tone);
+    CHECK(right[3].tone != right[4].tone);
 }
 
 BlameLine datedLine(int offset)
@@ -229,15 +262,23 @@ void checkYesterday()
 
 void checkUncommittedMail()
 {
-    const BlameFile file = parseBlame(QStringLiteral(
+    BlameSides sides;
+    sides.right = parseBlame(QStringLiteral(
         "0000000000000000000000000000000000000000 1 1 1\n"
         "author Not Committed Yet\n"
         "author-mail <not.committed.yet>\n"
         "author-time 1634745600\n"
         "summary local\n"
-        "\tlocal\n"));
-    CHECK(file.lines.at(1).author == QLatin1String("Not Committed Yet"));
-    CHECK(file.lines.at(1).mail.isEmpty());
+        "\tlocal\n"
+        "0000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2 2 1\n"
+        "author-time 1634745500\n"
+        "\tcommitted\n"));
+    fillBlameLabels(sides);
+    const auto &lines = sides.right.lines;
+    CHECK(lines[1].author == QLatin1String("Not Committed Yet"));
+    CHECK(lines[1].mail.isEmpty());
+    CHECK(lines[2].newest);
+    CHECK(lines[1].tone != lines[2].tone);
 }
 
 void checkExternalFile()
@@ -382,13 +423,15 @@ void checkLongBlame()
 
 void parseSample()
 {
-    BlameFile file = parseBlame(sampleBlame());
-    fillBlameLabels(&file);
+    BlameSides sides{parseBlame(sampleBlame()), {}};
+    fillBlameLabels(sides);
+    const BlameFile &file = sides.left;
     checkAuthors(file);
     checkMail(file);
     checkNewest(file);
     checkOlder(file);
     checkTones(file);
+    checkCrowded();
     checkSummary(file);
     checkUncommittedMail();
     checkExternalFile();

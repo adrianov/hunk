@@ -6,7 +6,7 @@
 #include <QString>
 #include <QVector>
 
-// How many distinct blame colors. Neighboring commits pick tones far apart on this wheel.
+// The last base color is reserved for uncommitted lines.
 constexpr int kBlameTones = 10;
 
 // One line from git blame --porcelain, keyed by the final file line number.
@@ -40,8 +40,8 @@ BlameFile loadBlame(const QString &root, const QString &rev, const QString &path
 BlameSides loadBlameSides(const QString &root, const QString &leftRev, const QString &rightRev, const QString &oldPath,
                           const QString &newPath);
 BlameFile parseBlame(const QString &porcelain);
+// Git uses an all-zero object ID for uncommitted lines, regardless of ID length.
+bool isWorkHash(QStringView hash);
 QString blameLabel(const BlameLine &line, bool newest);
-// Give each commit a color different from every commit beside it.
-void fillBlameTones(BlameFile *file);
-// Fill each line's display label, newest flag, and that color.
-void fillBlameLabels(BlameFile *file);
+// Both panes share commit colors, but each marks its own newest commit.
+void fillBlameLabels(BlameSides &sides);

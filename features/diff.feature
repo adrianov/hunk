@@ -151,8 +151,10 @@ Feature: Diff view
     Then both gutters show each line's date and author
     And a line from today says "Today"
     And a line from yesterday says "Yesterday"
-    And lines from the same commit share a subtle tint and a thin colored stripe
-    And a commit beside a different commit uses another color
+    And the same commit has the same colored background and stripe in both gutters
+    And the color fills the blame column even when the code wraps
+    And neighboring commits have different colors
+    And uncommitted lines use amber
     And the newest commit's lines end with "*" even when the author name is shortened
     And other files keep the normal margin
     When I hover a blame line

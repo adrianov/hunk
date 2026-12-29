@@ -8,34 +8,35 @@
 
 namespace {
 
-int spareTone(const QString &hash, const QSet<int> &used)
+constexpr int kWorkTone = kBlameTones - 1;
+
+int spareTone(int next, const QSet<int> &used)
 {
-    if (hash.startsWith(QLatin1String("0000000")))
-        return 2;
-    const int base = used.isEmpty() ? int(qHash(hash) % kBlameTones) : *used.constBegin();
-    for (int step = 0; step < kBlameTones; ++step) {
-        const int tone = (base + kBlameTones / 2 + step) % kBlameTones;
-        if (tone != 2 && !used.contains(tone))
+    for (int step = 0; step < kWorkTone; ++step) {
+        const int tone = (next + step) % kWorkTone;
+        if (!used.contains(tone))
             return tone;
     }
-    return 0;
+    return next;
 }
 
-void rememberBeside(QHash<QString, QSet<QString>> *beside, QStringList *order, QString *prev, const QString &hash)
+void collectNeighbors(const BlameFile &file, QHash<QString, QSet<QString>> &beside, QStringList &order)
 {
-    if (hash.isEmpty())
-        return;
-    if (!beside->contains(hash)) {
-        beside->insert(hash, {});
-        order->append(hash);
+    QString prev;
+    for (const BlameLine &line : file.lines) {
+        const QString &hash = line.hash;
+        if (hash.isEmpty() || hash == prev)
+            continue;
+        if (!beside.contains(hash)) {
+            beside.insert(hash, {});
+            order.append(hash);
+        }
+        if (!prev.isEmpty()) {
+            beside[hash].insert(prev);
+            beside[prev].insert(hash);
+        }
+        prev = hash;
     }
-    if (prev->isEmpty() || *prev == hash) {
-        *prev = hash;
-        return;
-    }
-    (*beside)[hash].insert(*prev);
-    (*beside)[*prev].insert(hash);
-    *prev = hash;
 }
 
 QSet<int> takenTones(const QSet<QString> &near, const QHash<QString, int> &tone)
@@ -49,18 +50,36 @@ QSet<int> takenTones(const QSet<QString> &near, const QHash<QString, int> &tone)
     return used;
 }
 
+void labelFile(BlameFile &file, const QHash<QString, int> &tones)
+{
+    for (BlameLine &line : file.lines) {
+        line.newest = !line.hash.isEmpty() && line.hash == file.newest;
+        line.label = blameLabel(line, line.newest);
+        line.tone = tones.value(line.hash);
+    }
+}
+
 } // namespace
 
-void fillBlameTones(BlameFile *file)
+void fillBlameLabels(BlameSides &sides)
 {
     QHash<QString, QSet<QString>> beside;
     QStringList order;
-    QString prev;
-    for (int index = 1; index < file->lines.size(); ++index)
-        rememberBeside(&beside, &order, &prev, file->lines.at(index).hash);
-    QHash<QString, int> tone;
-    for (const QString &hash : order)
-        tone.insert(hash, spareTone(hash, takenTones(beside.value(hash), tone)));
-    for (int index = 1; index < file->lines.size(); ++index)
-        file->lines[index].tone = tone.value(file->lines.at(index).hash);
+    collectNeighbors(sides.left, beside, order);
+    collectNeighbors(sides.right, beside, order);
+
+    // Walk the whole palette before reusing colors, skipping neighbors on either side.
+    QHash<QString, int> tones;
+    int next = 0;
+    for (const QString &hash : order) {
+        if (hash.startsWith(u"0000000")) {
+            tones.insert(hash, kWorkTone);
+            continue;
+        }
+        const int tone = spareTone(next, takenTones(beside.value(hash), tones));
+        tones.insert(hash, tone);
+        next = (tone + 1) % kWorkTone;
+    }
+    labelFile(sides.left, tones);
+    labelFile(sides.right, tones);
 }

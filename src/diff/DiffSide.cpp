@@ -172,7 +172,7 @@ void DiffCanvas::paintOneSide(QPainter &painter, int cellX, int cellW, SideStyle
     const int gutter = gutterAt(file);
     const int margin = gutter + blameWidth(path);
     fillCell(painter, cellX, cellW, top, height, margin, colors);
-    paintBlame(painter, cellX, top, m_rowH, number, file, path, oldSide);
+    paintBlame(painter, cellX, top, height, number, file, path, oldSide);
     paintSearch(painter, cellX, cellW, top, height, text, pieces, margin);
     paintTextMark(painter, cellX, cellW, top, height, file, row, oldSide, text, pieces, margin);
     if (note)

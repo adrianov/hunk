@@ -138,20 +138,3 @@ QString blameLabel(const BlameLine &line, bool newest)
         label += QStringLiteral(" *");
     return label;
 }
-
-void fillBlameLabels(BlameFile *file)
-{
-    if (!file)
-        return;
-    for (int index = 1; index < file->lines.size(); ++index) {
-        BlameLine &line = file->lines[index];
-        if (line.hash.isEmpty()) {
-            line.label.clear();
-            line.newest = false;
-            continue;
-        }
-        line.newest = line.hash == file->newest;
-        line.label = blameLabel(line, line.newest);
-    }
-    fillBlameTones(file);
-}
