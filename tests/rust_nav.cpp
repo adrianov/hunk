@@ -94,10 +94,10 @@ bool seedRepo(const QString &root)
 {
     return putFile(root, "src/lib.rs",
                    "mod player;\n"
-                   "// Cap for the demuxer cache.\n"
-                   "pub const DEMUX_MAX_BYTES: &str = \"512MiB\";\n"
+                   "// Cap for the cache.\n"
+                   "pub const MAX_BYTES: &str = \"512MiB\";\n"
                    "pub fn boot() {\n"
-                   "    let _ = DEMUX_MAX_BYTES;\n"
+                   "    let _ = MAX_BYTES;\n"
                    "}\n"
                    "const RAW_NOTE: &str = r#\"keep\"#;\n"
                    "pub fn after_raw() {\n"
@@ -117,7 +117,7 @@ bool seedRepo(const QString &root)
                    "pub fn apply(\n"
                    "    unit: &Player,\n"
                    ") {\n"
-                   "    unit.set_option(\"demuxer-max-bytes\", crate::DEMUX_MAX_BYTES);\n"
+                   "    unit.set_option(\"max-bytes\", crate::MAX_BYTES);\n"
                    "    let n = unit.volume;\n"
                    "    let _ = n;\n"
                    "    n.set_option(\"x\", \"y\");\n"
@@ -182,11 +182,11 @@ bool seedRepo(const QString &root)
 void testConst(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/lib.rs"));
-    const LangDef def = hitAt(root, "src/lib.rs", lines, "let _ = DEMUX_MAX_BYTES", "DEMUX_MAX_BYTES");
+    const LangDef def = hitAt(root, "src/lib.rs", lines, "let _ = MAX_BYTES", "MAX_BYTES");
     CHECK(def.path == QLatin1String("src/lib.rs"));
-    CHECK(def.line == lineOf(lines, QLatin1String("pub const DEMUX_MAX_BYTES")));
+    CHECK(def.line == lineOf(lines, QLatin1String("pub const MAX_BYTES")));
     CHECK(def.signature.contains(QLatin1String("512MiB")));
-    CHECK(def.comment.contains(QLatin1String("Cap for the demuxer cache")));
+    CHECK(def.comment.contains(QLatin1String("Cap for the cache")));
 }
 
 void testRawConst(const QString &root)
@@ -199,17 +199,17 @@ void testRawConst(const QString &root)
 void testConstUse(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/player.rs"));
-    const LangDef def = hitAt(root, "src/player.rs", lines, "crate::DEMUX_MAX_BYTES", "DEMUX_MAX_BYTES", "crate");
+    const LangDef def = hitAt(root, "src/player.rs", lines, "crate::MAX_BYTES", "MAX_BYTES", "crate");
     CHECK(def.path == QLatin1String("src/lib.rs"));
-    CHECK(def.signature.contains(QLatin1String("DEMUX_MAX_BYTES")));
+    CHECK(def.signature.contains(QLatin1String("MAX_BYTES")));
 }
 
 LangSpot constDef(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/lib.rs"));
-    const int line = lineOf(lines, QStringLiteral("pub const DEMUX_MAX_BYTES"));
-    return spotAt(root, "src/lib.rs", line, colOf(lines.at(line - 1), QStringLiteral("DEMUX_MAX_BYTES")),
-                  "DEMUX_MAX_BYTES");
+    const int line = lineOf(lines, QStringLiteral("pub const MAX_BYTES"));
+    return spotAt(root, "src/lib.rs", line, colOf(lines.at(line - 1), QStringLiteral("MAX_BYTES")),
+                  "MAX_BYTES");
 }
 
 void testQuietConst(const QString &root)
@@ -223,7 +223,7 @@ void testConstCite(const QString &root)
     const LangDef use = lookupUse(spot);
     CHECK(use.found());
     CHECK(use.line != spot.line);
-    CHECK(use.signature.contains(QLatin1String("DEMUX_MAX_BYTES")));
+    CHECK(use.signature.contains(QLatin1String("MAX_BYTES")));
 }
 
 void testFn(const QString &root)
