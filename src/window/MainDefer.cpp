@@ -10,6 +10,11 @@
 #include <memory>
 #include <utility>
 
+bool MainWindow::listBusy() const
+{
+    return m_listBusy.isValid() && m_listBusy.elapsed() < 1200;
+}
+
 void GitResultDeleter::operator()(GitResult *result) const
 {
     delete result;
@@ -19,7 +24,7 @@ void GitResultDeleter::operator()(GitResult *result) const
 // under the pointer; hold it and apply when the input stops for a moment.
 bool MainWindow::holdQuietDiff(const GitResult &result)
 {
-    if (!m_quiet || !m_diff->interacting())
+    if (!m_quiet || (!m_diff->interacting() && !listBusy()))
         return false;
     m_deferred.reset(new GitResult(result));
     QTimer::singleShot(300, this, &MainWindow::applyDeferred);
@@ -35,7 +40,7 @@ void MainWindow::applyDeferred()
         m_deferred.reset();
         return;
     }
-    if (m_diff->interacting()) {
+    if (m_diff->interacting() || listBusy()) {
         QTimer::singleShot(300, this, &MainWindow::applyDeferred);
         return;
     }

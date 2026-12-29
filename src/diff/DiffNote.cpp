@@ -22,27 +22,47 @@ QFont noteFont(const QFont &font)
 
 struct LifeGrid {
     QString createdWho;
-    QString createdWhen;
+    QString createdDay;
+    QString createdClock;
     QString editedWho;
-    QString editedWhen;
+    QString editedDay;
+    QString editedClock;
     int whoW = 0;
+    int dayW = 0;
+    int clockW = 0;
     int whenW = 0;
 };
 
-bool lifeSide(const QString &who, const QString &when)
+bool lifeSide(const QString &who, const QString &day)
 {
-    return !who.isEmpty() || !when.isEmpty();
+    return !who.isEmpty() || !day.isEmpty();
+}
+
+void fillLifeText(LifeGrid &grid, const FileDiff &file)
+{
+    grid.createdWho = file.createdBy;
+    grid.createdDay = lifeDay(file.createdAt);
+    grid.createdClock = lifeClock(file.createdAt);
+    grid.editedWho = file.editedBy;
+    grid.editedDay = lifeDay(file.editedAt);
+    grid.editedClock = lifeClock(file.editedAt);
+}
+
+void fillLifeWidth(LifeGrid &grid, const QFontMetrics &metrics)
+{
+    grid.whoW = qMax(metrics.horizontalAdvance(grid.createdWho), metrics.horizontalAdvance(grid.editedWho));
+    grid.dayW = qMax(metrics.horizontalAdvance(grid.createdDay), metrics.horizontalAdvance(grid.editedDay));
+    grid.clockW = qMax(metrics.horizontalAdvance(grid.createdClock), metrics.horizontalAdvance(grid.editedClock));
+    grid.whenW = grid.dayW + grid.clockW;
+    if (grid.dayW > 0 && grid.clockW > 0)
+        grid.whenW += metrics.horizontalAdvance(QLatin1Char(' '));
 }
 
 LifeGrid lifeGrid(const QFontMetrics &metrics, const FileDiff &file)
 {
     LifeGrid grid;
-    grid.createdWho = file.createdBy;
-    grid.createdWhen = lifeWhen(file.createdAt);
-    grid.editedWho = file.editedBy;
-    grid.editedWhen = lifeWhen(file.editedAt);
-    grid.whoW = qMax(metrics.horizontalAdvance(grid.createdWho), metrics.horizontalAdvance(grid.editedWho));
-    grid.whenW = qMax(metrics.horizontalAdvance(grid.createdWhen), metrics.horizontalAdvance(grid.editedWhen));
+    fillLifeText(grid, file);
+    fillLifeWidth(grid, metrics);
     return grid;
 }
 
@@ -58,19 +78,20 @@ void drawLifeRow(QPainter &painter, int x, int baseline, const QFontMetrics &met
                  bool created)
 {
     const QString who = created ? grid.createdWho : grid.editedWho;
-    const QString when = created ? grid.createdWhen : grid.editedWhen;
-    if (!lifeSide(who, when))
+    const QString day = created ? grid.createdDay : grid.editedDay;
+    const QString clock = created ? grid.createdClock : grid.editedClock;
+    if (!lifeSide(who, day))
         return;
-    const QString shown = metrics.horizontalAdvance(who) <= grid.whoW
-        ? who
-        : metrics.elidedText(who, Qt::ElideRight, grid.whoW);
-    painter.drawText(x, baseline, shown);
-    painter.drawText(x + width - metrics.horizontalAdvance(when), baseline, when);
+    painter.drawText(x, baseline, metrics.elidedText(who, Qt::ElideRight, grid.whoW));
+    const int right = x + width;
+    painter.drawText(right - metrics.horizontalAdvance(clock), baseline, clock);
+    const int gap = grid.clockW > 0 ? metrics.horizontalAdvance(QLatin1Char(' ')) : 0;
+    painter.drawText(right - grid.clockW - gap - metrics.horizontalAdvance(day), baseline, day);
 }
 
 int lifeRows(const LifeGrid &grid)
 {
-    return lifeSide(grid.createdWho, grid.createdWhen) && lifeSide(grid.editedWho, grid.editedWhen) ? 2 : 1;
+    return lifeSide(grid.createdWho, grid.createdDay) && lifeSide(grid.editedWho, grid.editedDay) ? 2 : 1;
 }
 
 int lifeRoom(const QRect &rect, const QFont &font, const FileDiff &file, int statsW, int lifeFull)

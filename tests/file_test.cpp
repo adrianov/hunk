@@ -98,11 +98,13 @@ void testLifeTip()
 void testLifeWhen()
 {
     CHECK(lifeWhen(0).isEmpty());
+    CHECK(lifeDay(0).isEmpty());
     CHECK(lifeWhen(QDateTime::currentMSecsSinceEpoch()).startsWith(QLatin1String("Today ")));
 }
 
 void testLifeDays()
 {
+    CHECK(lifeDay(QDateTime::currentDateTime().addDays(-1).toMSecsSinceEpoch()) == QLatin1String("Yesterday"));
     CHECK(lifeWhen(QDateTime::currentDateTime().addDays(-1).toMSecsSinceEpoch())
               .startsWith(QLatin1String("Yesterday ")));
 }

@@ -340,6 +340,7 @@ Feature: Diff view
     Given a save in another program changes the diff while I am scrolling the pane
     Then the pane keeps the diff it had, and no reload interrupts the scrolling
     And scrolling by dragging the scrollbar or stepping its arrows holds the reload the same way
+    And arrowing the file list holds the reload the same way
     And once the input has paused, the new diff lands with the file being read still in place
 
   Scenario: A reviewed file stays marked after it changes
@@ -450,9 +451,10 @@ Feature: Diff view
     And each file title shows who last modified it and when
     And the last editor is under the creator
     And the creator and last editor names line up on the left
-    And the created and modified times line up on the right
-    And a created or modified time from today says "Today"
-    And a time from yesterday says "Yesterday"
+    And the created and modified dates line up
+    And the created and modified clocks line up on the right
+    And a created or modified date from today says "Today"
+    And a date from yesterday says "Yesterday"
     And that history stays on the right of the file title
     And the author names stay whole while the header has room for them and the file name
     And a long author name is shortened when the file name needs that room

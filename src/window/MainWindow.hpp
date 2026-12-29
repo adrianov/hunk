@@ -8,6 +8,7 @@
 #include "GitBlame.hpp"
 #include "MainDetail.hpp"
 
+#include <QElapsedTimer>
 #include <QFileSystemWatcher>
 #include <QHash>
 #include <QMainWindow>
@@ -147,6 +148,7 @@ private:
     void refreshSameDiff(const GitResult &result);
     void applyFreshDiff(const GitResult &result);
     void applyDeferred();
+    bool listBusy() const;
     void applyBases(const GitResult &result);
     void showLoadError(const GitResult &result);
     void showLoadedDiff(const GitResult &result);
@@ -333,6 +335,7 @@ private:
     bool m_watchAgain = false;
     bool m_noteLock = false;
     bool m_navLock = false;
+    QElapsedTimer m_listBusy;
     int m_treePinFile = -1;
     int m_checkFile = -1;
     bool m_smoke = false;

@@ -24,7 +24,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainRevert.cpp` — after that write, paint the file in place or drop it when it matches the left side, then reload the stamp and diff text in the background so a quiet reload does not run
 - `src/window/MainDir.cpp` — open or close all files under a folder; lists and reads those files in the background (coalesced on watch like repository search hits). Cache stays until a new listing arrives; unchanged mtimes skip a re-read
 - `src/window/MainTree.cpp` — folder tree, a repository search when the changeset has no match, and a Shift or Command selection that stays while the diff scrolls
-- `src/window/MainTreePin.cpp` — tree pin: each row's diff path, the current file's spot and selection restored across list rebuilds, and arrow-key moves that open the current file
+- `src/window/MainTreePin.cpp` — tree pin: each row's diff path, the current file's spot and selection restored across list rebuilds, and arrow-key moves that open the current file and hold a quiet reload
 - `src/window/MainHits.cpp` — repository files listed when a name filter or content search misses the changeset
 - `src/window/MainHide.cpp` — hide a reviewed file until it changes, show it again, or close a file that is not in the changeset
 - `src/window/MainNext.cpp` — after that check, select the next file in the list, and Mark as Reviewed on the file-list menu
@@ -40,7 +40,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainRefCopy.cpp` — context menu on Base or Branch copies that branch name
 - `src/window/MainWatch.cpp` — quiet reload on focus and when watched paths change
 - `src/window/MainDisk.cpp` / `MainDiskWalk.cpp` — filesystem watch for the worktree and git refs
-- `src/window/MainDefer.cpp` — deferred quiet reloads held while the user interacts with the pane
+- `src/window/MainDefer.cpp` — deferred quiet reloads held while the user interacts with the pane or arrows the file list
 - `src/window/MainDetail.hpp` — theme and note label
 - `src/app/Theme.cpp` — shared type, icons, and system, dark, and light palettes
 - `src/window/MainTheme.cpp` — theme menu and live system theme
@@ -61,7 +61,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffMove.cpp` — arrow keys move and extend the selection
 - `src/diff/DiffStep.cpp` — caret steps by character, word, and line
 - `src/diff/DiffLine.cpp` — double-click selects a word and drag grows by words; a second double-click selects that whole line
-- `src/diff/DiffHeader.cpp` / `DiffNote.cpp` / `DiffNote.hpp` — file name, Before and After labels, and creation and edit history on the right, with names and times in columns; author names stay whole while the header has room; today and yesterday say Today and Yesterday
+- `src/diff/DiffHeader.cpp` / `DiffNote.cpp` / `DiffNote.hpp` — file name, Before and After labels, and creation and edit history on the right, with names, dates, and clocks in columns; author names stay whole while the header has room; today and yesterday say Today and Yesterday
 - `src/diff/DiffPaint.cpp` — row paint
 - `src/diff/DiffBits.cpp` — cached pane so a long file only draws the rows that scroll into view; a scroll repaints the whole pane so a pending repaint cannot leave stale pixels
 - `src/diff/DiffLay.cpp` — colors and lays out a loaded diff in slices so the window stays usable

@@ -7,19 +7,32 @@
 #include <QHash>
 #include <QLocale>
 
-QString lifeWhen(qint64 when)
+QString lifeDay(qint64 when)
 {
     if (when <= 0)
         return {};
-    const QDateTime stamp = QDateTime::fromMSecsSinceEpoch(when);
-    const QDate day = stamp.date();
+    const QDate day = QDateTime::fromMSecsSinceEpoch(when).date();
     const QDate today = QDate::currentDate();
-    const QString clock = QLocale::system().toString(stamp.time(), QLocale::ShortFormat);
     if (day == today)
-        return QStringLiteral("Today ") + clock;
+        return QStringLiteral("Today");
     if (day == today.addDays(-1))
-        return QStringLiteral("Yesterday ") + clock;
-    return QLocale::system().toString(stamp, QLocale::ShortFormat);
+        return QStringLiteral("Yesterday");
+    return QLocale::system().toString(day, QLocale::ShortFormat);
+}
+
+QString lifeClock(qint64 when)
+{
+    if (when <= 0)
+        return {};
+    return QLocale::system().toString(QDateTime::fromMSecsSinceEpoch(when).time(), QLocale::ShortFormat);
+}
+
+QString lifeWhen(qint64 when)
+{
+    const QString day = lifeDay(when);
+    if (day.isEmpty())
+        return {};
+    return day + QLatin1Char(' ') + lifeClock(when);
 }
 
 namespace {
