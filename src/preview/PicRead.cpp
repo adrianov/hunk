@@ -30,13 +30,6 @@ int drawnHeight(const QPixmap &pix, int width)
     return fitHeight(pix, width);
 }
 
-QString picSize(const QSize &px)
-{
-    if (px.isEmpty())
-        return {};
-    return QString::number(px.width()) + QStringLiteral("×") + QString::number(px.height());
-}
-
 void drawPix(QPainter &painter, const QRect &pane, const QPixmap &pix)
 {
     const int high = fitHeight(pix, pane.width());
@@ -124,17 +117,6 @@ void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSide
     if (!pics.oldOnly)
         drawSide(*painter, halfRect(rect, split, false), pics.right);
     paintCut(painter, rect, split);
-}
-
-QString picInfo(const PicSides &pics)
-{
-    const QString left = picSize(pics.leftPx);
-    const QString right = picSize(pics.rightPx);
-    if (left.isEmpty())
-        return right;
-    if (right.isEmpty() || left == right)
-        return left;
-    return left + QStringLiteral(" → ") + right;
 }
 
 QSize picFullSize(const PicSides &pics)

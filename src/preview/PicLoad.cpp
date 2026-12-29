@@ -79,6 +79,19 @@ QImage loadImage(const QByteArray &bytes)
     return image;
 }
 
+qint64 byteCount(const QByteArray &bytes, const QImage &image)
+{
+    if (!bytes.isEmpty() || !image.isNull())
+        return bytes.size();
+    return -1;
+}
+
+void takeSide(QImage *image, qint64 *bytes, const QByteArray &data)
+{
+    *image = loadImage(data);
+    *bytes = byteCount(data, *image);
+}
+
 } // namespace
 
 bool imageFile(const FileDiff &file)
@@ -92,9 +105,9 @@ PicRaw readPics(const FileDiff &file, const QString &root, const QString &leftRe
     raw.oldOnly = file.removed;
     raw.pair = !file.removed && !file.added && !file.singlePane();
     if (raw.pair || file.removed)
-        raw.left = loadImage(sideBytes(root, leftRev, revPath(file, true)));
+        takeSide(&raw.left, &raw.leftBytes, sideBytes(root, leftRev, revPath(file, true)));
     if (!file.removed)
-        raw.right = loadImage(sideBytes(root, rightRev, revPath(file, false)));
+        takeSide(&raw.right, &raw.rightBytes, sideBytes(root, rightRev, revPath(file, false)));
     return raw;
 }
 
@@ -118,6 +131,8 @@ PicSides showPics(const PicRaw &raw, qreal ratio)
     pics.oldOnly = raw.oldOnly;
     pics.leftPx = raw.left.size();
     pics.rightPx = raw.right.size();
+    pics.leftBytes = raw.leftBytes;
+    pics.rightBytes = raw.rightBytes;
     pics.left = asPix(raw.left, ratio);
     pics.right = asPix(raw.right, ratio);
     return pics;

@@ -6,6 +6,7 @@
 #include <QDebug>
 #include <QGuiApplication>
 #include <QImage>
+#include <QLocale>
 #include <QPainter>
 #include <QPixmap>
 
@@ -117,10 +118,27 @@ void testZoomOld()
     CHECK(!picCanZoom(old, 80, 100));
 }
 
+QString sizedText(const QString &dims, qint64 bytes)
+{
+    return dims + QStringLiteral("  ") + QLocale::system().formattedDataSize(bytes);
+}
+
 void testInfo()
 {
     CHECK(picInfo(onePic(200, 100)) == QStringLiteral("200×100"));
     CHECK(picInfo(pairPic()) == QStringLiteral("200×100 → 200×80"));
+}
+
+void testByteInfo()
+{
+    PicSides sized = onePic(360, 600);
+    sized.rightBytes = 4300;
+    CHECK(picInfo(sized) == sizedText(QStringLiteral("360×600"), 4300));
+    PicSides pair = pairPic();
+    pair.leftBytes = 300;
+    pair.rightBytes = 4300;
+    CHECK(picInfo(pair) == sizedText(QStringLiteral("200×100"), 300) + QStringLiteral(" → ")
+                                + sizedText(QStringLiteral("200×80"), 4300));
 }
 
 } // namespace
@@ -136,6 +154,7 @@ int main(int argc, char **argv)
     testZoomPair();
     testZoomOld();
     testInfo();
+    testByteInfo();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
 }

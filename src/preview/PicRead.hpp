@@ -21,6 +21,8 @@ struct PicSides {
     QPixmap right;
     QSize leftPx;
     QSize rightPx;
+    qint64 leftBytes = -1;
+    qint64 rightBytes = -1;
     bool pair = false;
     bool oldOnly = false;
 };
@@ -29,6 +31,8 @@ struct PicSides {
 struct PicRaw {
     QImage left;
     QImage right;
+    qint64 leftBytes = -1;
+    qint64 rightBytes = -1;
     bool pair = false;
     bool oldOnly = false;
 };
@@ -42,7 +46,7 @@ int picBandHeight(const PicSides &pics, int split, int viewW);
 bool picCanZoom(const PicSides &pics, int split, int viewW);
 // Native size of the pictures. A pair stacks the old image above the new one.
 QSize picFullSize(const PicSides &pics);
-// Width and height for the file heading. Both sides when they differ.
+// Width, height, and locale file size for the heading. Both sides when they differ.
 QString picInfo(const PicSides &pics);
 void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSides &pics);
 void paintPicFull(QPainter *painter, const QPoint &origin, const PicSides &pics);

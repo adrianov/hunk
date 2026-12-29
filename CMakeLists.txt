@@ -270,6 +270,7 @@ add_executable(hunk
   src/preview/MdPaint.cpp
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
+  src/preview/PicInfo.cpp
   src/preview/PicLoad.cpp
   src/preview/PicBand.cpp
   src/preview/PicZoom.cpp
@@ -458,7 +459,7 @@ add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_te
   tests/erb_test.cpp tests/toml_test.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/diff/DiffColors.cpp)
+add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui)
 
 add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicLoad.cpp src/git/GitText.cpp
