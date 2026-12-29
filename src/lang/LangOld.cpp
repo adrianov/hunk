@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QMutex>
 #include <QSet>
+#include <QThreadPool>
 
 namespace {
 
@@ -13,6 +14,12 @@ QMutex g_mutex;
 QHash<QString, QList<LangDef>> g_names;
 QHash<QString, QList<LangDef>> g_uses;
 QSet<QString> g_sought;
+QSet<QString> g_oldBusy;
+
+QString oldKey(const QString &root, const QString &name)
+{
+    return root + QLatin1Char('\n') + name;
+}
 
 } // namespace
 
@@ -83,7 +90,7 @@ QList<LangDef> langUsesFor(const LangSpot &spot)
     return langOldSpot(spot) ? langOldUses(spot.root, spot.name) : langUses(spot.root, spot.name);
 }
 
-void langEnsureOld(const QString &root, const QString &name)
+static void walkOld(const QString &root, const QString &name)
 {
     const int ticket = langTicket();
     const QString rev = langRev();
@@ -93,4 +100,35 @@ void langEnsureOld(const QString &root, const QString &name)
     QHash<QString, QList<LangDef>> uses;
     langWalkRev(root, rev, {name}, &found, &uses);
     langStoreOld({name}, found, uses, ticket, rev);
+}
+
+bool langOldBusy()
+{
+    const QMutexLocker lock(&g_mutex);
+    return !g_oldBusy.isEmpty();
+}
+
+void langEnsureOld(const QString &root, const QString &name)
+{
+    if (!langGui()) {
+        walkOld(root, name);
+        return;
+    }
+    if (langOldSought(root, name))
+        return;
+    const QString key = oldKey(root, name);
+    {
+        const QMutexLocker lock(&g_mutex);
+        if (g_oldBusy.contains(key))
+            return;
+        g_oldBusy.insert(key);
+    }
+    QThreadPool::globalInstance()->start([root, name, key] {
+        walkOld(root, name);
+        {
+            const QMutexLocker lock(&g_mutex);
+            g_oldBusy.remove(key);
+        }
+        langReady();
+    });
 }

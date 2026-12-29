@@ -68,6 +68,7 @@ void DiffCanvas::takePress(QMouseEvent *mouse)
 {
     const int x = int(mouse->position().x());
     const int viewY = int(mouse->position().y());
+    stopBlameTip();
     if (titlePress(x, viewY))
         return;
     if (headerPress(mouse))

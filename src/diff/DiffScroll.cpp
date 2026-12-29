@@ -91,6 +91,7 @@ void DiffCanvas::noteInteract()
 void DiffCanvas::wheelEvent(QWheelEvent *event)
 {
     m_busyClock.start();
+    stopBlameTip();
     QAbstractScrollArea::wheelEvent(event);
 }
 

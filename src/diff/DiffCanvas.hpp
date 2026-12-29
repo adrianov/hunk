@@ -22,6 +22,7 @@
 #include <QTimer>
 #include <QVector>
 
+class BlamePopup;
 class PicZoom;
 class QAction;
 class QContextMenuEvent;
@@ -216,7 +217,17 @@ private:
     int blameWidth(const QString &path) const;
     const BlameLine *blameAt(const QString &path, int number, bool oldSide) const;
     bool blameHit(const FileDiff &file, int x, bool *oldSide) const;
+    const BlameLine *blameLineAt(const Band *band, int x) const;
     void hoverBlame(const Band *band, int x);
+    void armBlameTip();
+    void keepBlameTip(const BlameLine &line);
+    void showBlameTip();
+    void hideBlameTip();
+    void dropBlameTip();
+    void stopBlameTip();
+    void dropTips();
+    bool overBlameTip() const;
+    BlamePopup *ensureBlamePopup();
     void hoverI18n(int x, int y);
     void paintFileHeader(QPainter &painter, const QRect &rect, const FileDiff &file, int fileIndex, const QFont &font,
                          bool hot);
@@ -249,6 +260,8 @@ private:
     void followHand();
     void seek(const QString &name);
     void afterSeek(const QString &name);
+    Q_INVOKABLE void indexReady();
+    void refreshDef();
     bool seekBusy(const QString &name) const;
     bool awaitSeek();
     bool deferJump(const LangSpot &spot);
@@ -263,8 +276,10 @@ private:
                        bool *onDef = nullptr) const;
     QString linkPath(const TextMark &hit) const;
     void hoverDef(int x, int y);
+    bool hoverSpot(int x, int y, LangSpot *spot) const;
     void keepDef(const LangSpot &spot);
     void showDef();
+    void presentDef(const LangDef &def);
     bool jumpMod(Qt::KeyboardModifiers mods) const;
     void chooseDef(int x, int y);
     bool openSpot(const LangSpot &spot);
@@ -453,6 +468,10 @@ private:
     QString m_link;
     LangSpot m_jumpSpot;
     QWidget *m_defPopup = nullptr;
+    QTimer m_blameTimer;
+    QTimer m_blameHide;
+    BlameLine m_blameLine;
+    QWidget *m_blamePopup = nullptr;
     int m_checkFile = -1;
     int m_lastFile = -1;
 };

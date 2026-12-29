@@ -122,6 +122,35 @@ void checkConstUse(const QString &root)
     CHECK(use.signature.contains(QLatin1String("SIZES.include?")) && use.body.isEmpty());
 }
 
+void putCaseUse(const QString &root)
+{
+    CHECK(putFile(root, "app/models/slot.rb", "class Slot\n  def url\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/slot_url.rb",
+                  "def pick(kind)\n"
+                  "  case kind\n"
+                  "  when :a then Slot.new.url\n"
+                  "  when :b then Slot.new.url\n"
+                  "  end\n"
+                  "end\n"));
+    forgetLang();
+    warmLang(root);
+}
+
+void checkCaseUse(const QString &root)
+{
+    putCaseUse(root);
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String("app/models/slot.rb");
+    spot.line = 2;
+    spot.name = QLatin1String("url");
+    CHECK(!lookupDef(spot).found());
+    const LangDef use = lookupUse(spot);
+    CHECK(use.path == QLatin1String("app/services/slot_url.rb") && use.line == 3
+          && use.signature.contains(QLatin1String("case kind"))
+          && use.signature.contains(QLatin1String("when :a then Slot.new.url")) && use.body.isEmpty());
+}
+
 void putCacheClash(const QString &root, const char *client)
 {
     CHECK(putFile(root, "app/services/time_slots/client.rb", client));
@@ -307,6 +336,7 @@ void checkFailureQuiet(const QString &root)
 
 void checkForeignHooks(const QString &root)
 {
+    checkCaseUse(root);
     checkForeignQuiet(root);
     checkForeignOwned(root);
     checkDefDrift(root);

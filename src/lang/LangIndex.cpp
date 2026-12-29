@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QMetaObject>
 #include <QMutex>
+#include <QPointer>
 #include <QSet>
 #include <QWaitCondition>
 
@@ -103,6 +104,18 @@ int nearScore(const QString &from, const QString &to)
 }
 
 } // namespace
+
+bool langBusy()
+{
+    const QMutexLocker lock(&g_mutex);
+    return g_walking || !g_pending.isEmpty() || langOldBusy();
+}
+
+int langBeginSeek(const QString &root, const QString &name, int *ticket)
+{
+    const QMutexLocker lock(&g_mutex);
+    return int(beginSeek(root, name, ticket));
+}
 
 void warmLang(const QString &root, QPointer<QObject> watch, std::function<void()> done)
 {
@@ -230,7 +243,7 @@ void addPrior(const QString &root, const QStringList &names, QHash<QString, QLis
     langStoreOld(missing, oldFound, oldUses, ticket, rev);
 }
 
-void drain(const QString &root, int ticket)
+void langDrain(const QString &root, int ticket)
 {
     while (true) {
         QStringList names;
@@ -238,33 +251,20 @@ void drain(const QString &root, int ticket)
             const QMutexLocker lock(&g_mutex);
             names = takePending(root, ticket);
         }
-        if (names.isEmpty())
+        if (names.isEmpty()) {
+            langReady();
             return;
+        }
         QHash<QString, QList<LangDef>> found;
         QHash<QString, QList<LangDef>> uses;
         langWalk(root, names, &found, &uses);
         addPrior(root, names, &found, &uses);
         const QMutexLocker lock(&g_mutex);
-        if (!storePending(root, ticket, names, found, uses))
+        if (!storePending(root, ticket, names, found, uses)) {
+            langReady();
             return;
+        }
     }
-}
-
-// One walk drains every name queued for this root. A root change drops that batch.
-void langEnsure(const QString &root, const QString &name)
-{
-    if (root.isEmpty() || name.isEmpty())
-        return;
-    int ticket = 0;
-    Seek role = Seek::Done;
-    {
-        const QMutexLocker lock(&g_mutex);
-        role = beginSeek(root, name, &ticket);
-    }
-    if (role == Seek::Walk)
-        drain(root, ticket);
-    else if (role == Seek::Wait)
-        waitSought(root, name, ticket);
 }
 
 LangDef langPick(const QList<LangDef> &defs, const QString &path)

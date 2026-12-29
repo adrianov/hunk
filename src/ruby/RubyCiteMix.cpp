@@ -112,6 +112,7 @@ LangDef rubyLocalUse(const LangSpot &spot)
         use.path = spot.path;
         use.line = at;
         use.signature = lines.at(at - 1);
+        use.body = rubyCaseText(lines, at);
         return use;
     }
     return {};

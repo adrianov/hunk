@@ -10,7 +10,6 @@
 #include <QFontMetrics>
 #include <QMenu>
 #include <QPainter>
-#include <QTextDocument>
 
 namespace {
 
@@ -22,16 +21,6 @@ QColor blameTint(const QString &hash, int tone)
     QColor color;
     color.setHsv((tone % kBlameTones) * (360 / kBlameTones), dark ? 70 : 95, dark ? 85 : 235, dark ? 180 : 220);
     return color;
-}
-
-QString blameTip(const BlameLine &line)
-{
-    QString tip = line.label;
-    if (!line.mail.isEmpty())
-        tip += QLatin1Char('\n') + line.mail;
-    if (!line.summary.isEmpty())
-        tip += QLatin1Char('\n') + line.summary;
-    return tip.isEmpty() ? tip : Qt::convertFromPlainText(tip);
 }
 
 void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const QString &label)
@@ -125,12 +114,14 @@ void DiffCanvas::clearBlame(const QString &path)
     m_blameWait.remove(path);
     if (!m_blame.remove(path))
         return;
+    stopBlameTip();
     applyBlameWidth(path, m_blame.isEmpty());
 }
 
 void DiffCanvas::clearAllBlame()
 {
     m_blameWait.clear();
+    stopBlameTip();
     if (m_blame.isEmpty())
         return;
     m_blame.clear();
@@ -151,20 +142,27 @@ bool DiffCanvas::blameHit(const FileDiff &file, int x, bool *oldSide) const
     return local >= margin - width && local < margin;
 }
 
+const BlameLine *DiffCanvas::blameLineAt(const Band *band, int x) const
+{
+    if (!band || band->kind != Band::Row || band->file < 0 || band->file >= m_doc.files.size())
+        return nullptr;
+    const FileDiff &file = m_doc.files.at(band->file);
+    bool oldSide = false;
+    if (!blameHit(file, x, &oldSide))
+        return nullptr;
+    const DiffRow &row = file.rows.at(band->row);
+    return blameAt(file.path(), oldSide ? row.leftNum : row.rightNum, oldSide);
+}
+
 void DiffCanvas::hoverBlame(const Band *band, int x)
 {
-    QString tip;
-    if (band && band->kind == Band::Row && band->file >= 0 && band->file < m_doc.files.size()) {
-        const FileDiff &file = m_doc.files.at(band->file);
-        bool oldSide = false;
-        const DiffRow &row = file.rows.at(band->row);
-        const int number = blameHit(file, x, &oldSide) ? (oldSide ? row.leftNum : row.rightNum) : 0;
-        const BlameLine *line = blameAt(file.path(), number, oldSide);
-        if (line)
-            tip = blameTip(*line);
+    const BlameLine *line = blameLineAt(band, x);
+    if (!line) {
+        dropBlameTip();
+        return;
     }
-    if (toolTip() != tip)
-        setToolTip(tip);
+    setToolTip(QString());
+    keepBlameTip(*line);
 }
 
 void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, int file, const QString &path,

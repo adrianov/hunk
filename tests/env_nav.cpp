@@ -2,11 +2,15 @@
 // SPDX-License-Identifier: MIT
 
 #include "LangDef.hpp"
+#include "LangTune.hpp"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QObject>
 #include <QTemporaryDir>
 
 namespace {
@@ -55,7 +59,21 @@ bool seedRepo(const QString &root)
                    "  ENV.fetch('PRODUCT_IMAGE_RETENTION_HOURS', 48).to_i\n"
                    "end\n")
         && putFile(root, "app/services/auth.rb", "token = ENV['DIXY_API_TOKEN']\n")
-        && putFile(root, "app/notes.rb", "# mentions PRODUCT_IMAGE_RETENTION_HOURS only\n");
+        && putFile(root, "app/notes.rb", "# mentions PRODUCT_IMAGE_RETENTION_HOURS only\n")
+        && putFile(root, "env.slots", "SLOT_URL=http://slots\nASSIGNED_SLOT_URL=http://assigned\n")
+        && putFile(root, "app/services/slots.rb",
+                   "def slot_url(kind)\n"
+                   "  case kind\n"
+                   "  when 'a' then ENV.fetch('SLOT_URL')\n"
+                   "  when 'b' then ENV.fetch('OTHER_SLOT_URL')\n"
+                   "  end\n"
+                   "end\n"
+                   "def assigned_slot_url(kind)\n"
+                   "  url = case kind\n"
+                   "  when 'a' then ENV.fetch('ASSIGNED_SLOT_URL')\n"
+                   "  else ENV.fetch('OTHER_SLOT_URL')\n"
+                   "  end\n"
+                   "end\n");
 }
 
 void testEnvFetch(const QString &root)
@@ -79,6 +97,58 @@ void testEnvQuiet(const QString &root)
     CHECK(!lookupDef(spotAt(root, "env.example", 3, "UNUSED_ENV_KEY")).found());
 }
 
+void testEnvCase(const QString &root)
+{
+    const LangDef def = lookupDef(spotAt(root, "env.slots", 1, "SLOT_URL"));
+    CHECK(def.path == QLatin1String("app/services/slots.rb"));
+    CHECK(def.line == 3);
+    CHECK(def.signature.contains(QLatin1String("case kind")));
+    CHECK(def.signature.contains(QLatin1String("when 'a' then ENV.fetch('SLOT_URL')")));
+    CHECK(def.signature.contains(QLatin1String("when 'b' then ENV.fetch('OTHER_SLOT_URL')")));
+    CHECK(def.body.isEmpty());
+}
+
+void testEnvAssignedCase(const QString &root)
+{
+    const LangDef def = lookupDef(spotAt(root, "env.slots", 2, "ASSIGNED_SLOT_URL"));
+    CHECK(def.path == QLatin1String("app/services/slots.rb"));
+    CHECK(def.line == 9);
+    CHECK(def.signature.contains(QLatin1String("url = case kind")));
+    CHECK(def.signature.contains(QLatin1String("when 'a' then ENV.fetch('ASSIGNED_SLOT_URL')")));
+    CHECK(def.body.isEmpty());
+}
+
+bool waitSoughtName(const QString &root, const QString &name)
+{
+    QElapsedTimer clock;
+    clock.start();
+    while (!langSought(root, name) && clock.elapsed() < 5000)
+        QCoreApplication::processEvents();
+    return langSought(root, name);
+}
+
+void testAsyncEnsure(const QString &root)
+{
+    QObject watch;
+    langAsync(&watch);
+    forgetLang();
+    warmLang(root);
+    langEnsure(root, QStringLiteral("SLOT_URL"));
+    CHECK(waitSoughtName(root, QStringLiteral("SLOT_URL")));
+    const LangDef def = lookupDef(spotAt(root, "env.slots", 1, "SLOT_URL"));
+    CHECK(def.signature.contains(QLatin1String("case kind")) && def.line == 3);
+    langAsync(nullptr);
+    forgetLang();
+    warmLang(root);
+}
+
+void testEnvCases(const QString &root)
+{
+    testEnvCase(root);
+    testEnvAssignedCase(root);
+    testAsyncEnsure(root);
+}
+
 } // namespace
 
 int envNavTests()
@@ -90,5 +160,6 @@ int envNavTests()
     testEnvFetch(dir.path());
     testEnvIndex(dir.path());
     testEnvQuiet(dir.path());
+    testEnvCases(dir.path());
     return g_fails;
 }

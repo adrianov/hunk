@@ -3,6 +3,8 @@
 
 #include "LangTune.hpp"
 
+#include "RubyDetail.hpp"
+
 #include <QRegularExpression>
 
 namespace {
@@ -33,11 +35,12 @@ LangDef pickEnv(const QList<LangDef> &uses, const QString &path, const QString &
     return hits.constFirst();
 }
 
-// A .env key opens the ENV.fetch or ENV[] line that reads it.
+// A .env key opens the ENV.fetch or ENV[] line that reads it, or the whole case
+// when that read is a when line.
 bool envExtra(const LangSpot &spot, LangDef *out)
 {
     langEnsure(spot.root, spot.name);
-    *out = pickEnv(langUsesFor(spot), spot.path, spot.name);
+    *out = rubyShownUse(pickEnv(langUsesFor(spot), spot.path, spot.name));
     return out->found();
 }
 

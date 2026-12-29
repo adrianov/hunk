@@ -42,8 +42,21 @@ QList<LangDef> langUses(const QString &root, const QString &name);
 // True when `spot` is on the left pane and the previous revision still has that name.
 bool langOldSpot(const LangSpot &spot);
 void langEnsure(const QString &root, const QString &name);
+int langBeginSeek(const QString &root, const QString &name, int *ticket);
+void langDrain(const QString &root, int ticket);
+void waitSought(const QString &root, const QString &name, int ticket);
 // Walks the previous revision for `name` when a left-pane hover first needs it.
 void langEnsureOld(const QString &root, const QString &name);
+// GUI hover queues index walks instead of waiting on git. `watch` is notified when a walk finishes.
+void langAsync(QObject *watch);
+// True while a queued name or a previous-revision walk is still being indexed.
+bool langBusy();
+// True while a previous-revision walk started from the GUI is still running.
+bool langOldBusy();
+// True when the caller is the GUI thread and hover walks stay in the background.
+bool langGui();
+// Tells the hover watch that a background walk finished.
+void langReady();
 bool langSought(const QString &root, const QString &name);
 bool langOldSought(const QString &root, const QString &name);
 // True when the worktree index is ready, and the previous-revision index too if `fromOld`.

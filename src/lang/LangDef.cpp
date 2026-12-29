@@ -114,6 +114,6 @@ LangDef lookupUse(const LangSpot &spot)
     else if (langFor(spot.path) == Lang::Cpp)
         use = cppUse(spot);
     else
-        use = rubyLookupUse(spot);
+        use = rubyShownUse(rubyLookupUse(spot));
     return sideHit(use, spot, goneUse(spot.root, spot.name));
 }

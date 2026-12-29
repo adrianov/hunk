@@ -77,6 +77,10 @@ int rubySigEnd(const QStringList &lines, int line);
 // Last line of a use that opens nesting on `line`, or `line` when that line is complete.
 int rubyUseEnd(const QStringList &lines, int line);
 QString rubyJoin(const QStringList &lines, int first, int last);
+// Whole case around a `case` or `when` line, or empty when that line is neither.
+QString rubyCaseText(const QStringList &lines, int line);
+// Popup text for a use: the whole case when that use sits on a `when` line.
+LangDef rubyShownUse(LangDef use);
 LangDef rubyAt(const QStringList &lines, int line, const QString &path);
 bool rubyClosed(const QString &line);
 bool rubyBlockOpen(const QString &signature);

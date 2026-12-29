@@ -107,6 +107,7 @@ add_library(hunk_core STATIC
   src/lang/LangDef.cpp
   src/lang/LangTune.cpp
   src/lang/LangIndex.cpp
+  src/lang/LangAsync.cpp
   src/lang/LangOld.cpp
   src/lang/LangWalk.cpp
   src/lang/LangRev.cpp
@@ -146,6 +147,7 @@ add_library(hunk_core STATIC
   src/ruby/RubyDef.cpp
   src/ruby/RubyScan.cpp
   src/ruby/RubySig.cpp
+  src/ruby/RubyCase.cpp
   src/ruby/RubyConst.cpp
   src/ruby/RubyParent.cpp
   src/ruby/RubySchema.cpp
@@ -272,10 +274,13 @@ add_executable(hunk
   src/diff/DiffScroll.cpp
   src/diff/DiffInput.cpp
   src/diff/DiffHover.cpp
+  src/diff/DiffReady.cpp
   src/diff/DiffName.cpp
   src/diff/DiffJump.cpp
   src/diff/DiffLink.cpp
   src/diff/DiffPopup.cpp
+  src/diff/BlamePopup.cpp
+  src/diff/DiffBlameTip.cpp
   src/diff/DefCode.cpp
   src/diff/DiffTitle.cpp
   src/diff/DiffSplit.cpp

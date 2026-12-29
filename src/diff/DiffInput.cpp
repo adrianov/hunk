@@ -78,7 +78,7 @@ void DiffCanvas::clearHover()
     if (!m_dragSplit)
         viewport()->unsetCursor();
     viewport()->update();
-    dropDef();
+    dropTips();
 }
 
 void DiffCanvas::setHover(int file, int row)

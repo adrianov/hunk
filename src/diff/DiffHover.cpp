@@ -12,12 +12,6 @@
 
 namespace {
 
-LangDef defOrUse(const LangSpot &spot)
-{
-    const LangDef def = lookupDef(spot);
-    return def.found() ? def : lookupUse(spot);
-}
-
 QString seekName(const LangSpot &spot)
 {
     return langSeek(spot.root, spot.path, spot.line, spot.name);
@@ -40,6 +34,7 @@ void DiffCanvas::armHover()
     m_defHide.setSingleShot(true);
     m_defHide.setInterval(500);
     connect(&m_defHide, &QTimer::timeout, this, &DiffCanvas::hideDef);
+    armBlameTip();
 }
 
 void DiffCanvas::onScroll()
@@ -102,6 +97,7 @@ void DiffCanvas::setRoot(const QString &root)
     stopDef();
     if (root.isEmpty())
         return;
+    langAsync(this);
     QPointer<DiffCanvas> alive(this);
     warmLang(root, this, [alive] {
         if (!alive)
@@ -148,6 +144,7 @@ void DiffCanvas::hideDef()
 
 void DiffCanvas::stopDef()
 {
+    stopBlameTip();
     m_defTimer.stop();
     m_defHide.stop();
     clearDef();
@@ -170,22 +167,6 @@ void DiffCanvas::keepDef(const LangSpot &spot)
     m_defTimer.start();
 }
 
-void DiffCanvas::hoverDef(int x, int y)
-{
-    const TextMark hit = textAt(x, y);
-    m_link = linkPath(hit);
-    int line = 0;
-    QString receiver;
-    bool onDef = false;
-    const QString name =
-        hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver, &onDef) : QString();
-    if (name.isEmpty() || line <= 0 || m_root.isEmpty()) {
-        dropDef();
-        return;
-    }
-    keepDef(defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef, hit.old));
-}
-
 DefPopup *DiffCanvas::ensurePopup()
 {
     if (m_defPopup)
@@ -200,25 +181,4 @@ DefPopup *DiffCanvas::ensurePopup()
     };
     m_defPopup = popup;
     return popup;
-}
-
-void DiffCanvas::showDef()
-{
-    if (overDef())
-        return;
-    if (m_defSpot.name.isEmpty() || m_root.isEmpty()) {
-        m_defWait = false;
-        return;
-    }
-    if (awaitSeek())
-        return;
-    const LangDef def = defOrUse(m_defSpot);
-    m_defWait = false;
-    if (def.found()) {
-        ensurePopup()->present(def, m_mono, QCursor::pos(), m_defSpot.path);
-        followHand();
-        return;
-    }
-    if (m_defPopup)
-        m_defPopup->hide();
 }

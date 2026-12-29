@@ -26,7 +26,7 @@ bool DiffCanvas::canFollow(int x, int y) const
 bool DiffCanvas::defFollows() const
 {
     const QString name = langSeek(m_defSpot.root, m_defSpot.path, m_defSpot.line, m_defSpot.name);
-    if (name.isEmpty() || m_root.isEmpty() || !langReadyFor(m_root, name, m_defSpot.old))
+    if (name.isEmpty() || m_root.isEmpty() || !langReadyFor(m_root, name, m_defSpot.old) || langBusy())
         return false;
     return lookupDef(m_defSpot).found() || !moreUse(m_defSpot).isEmpty() || lookupUse(m_defSpot).found();
 }
@@ -91,19 +91,22 @@ void DiffCanvas::chooseDef(int x, int y)
 bool DiffCanvas::openSpot(const LangSpot &spot)
 {
     LangDef def = lookupDef(spot);
+    if (!def.found()) {
+        if (const QString more = moreUse(spot); !more.isEmpty()) {
+            holdJump(spot);
+            seek(more);
+            return true;
+        }
+        def = lookupUse(spot);
+    }
     if (def.found()) {
         emit openDefinition(def.path, def.line, def.prior || def.old);
         return false;
     }
-    if (!moreUse(spot).isEmpty()) {
-        holdJump(spot);
-        seek(moreUse(spot));
-        return true;
-    }
-    def = lookupUse(spot);
-    if (def.found())
-        emit openDefinition(def.path, def.line, def.prior || def.old);
-    return false;
+    if (!langBusy())
+        return false;
+    holdJump(spot);
+    return true;
 }
 
 // A mark that opens a repository file without going through the name lookup:

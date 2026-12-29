@@ -88,6 +88,15 @@ QString scopeText(const QStringList &lines)
 
 } // namespace
 
+LangDef rubyShownUse(LangDef use)
+{
+    if (use.body.isEmpty())
+        return use;
+    use.signature = use.body;
+    use.body.clear();
+    return use;
+}
+
 void rubyUses(const QStringList &lines, const QString &path, const QStringList &names, QHash<QString, QList<LangDef>> *out)
 {
     const QString scopes = scopeText(lines);
@@ -102,6 +111,7 @@ void rubyUses(const QStringList &lines, const QString &path, const QStringList &
             use.path = path;
             use.line = line;
             use.signature = rubyJoin(lines, line, rubyUseEnd(lines, line));
+            use.body = rubyCaseText(lines, line);
             // Owner field holds :: lines for cite ranking only; the popup shows signature alone.
             use.owner = scopes;
             (*out)[name].append(use);
