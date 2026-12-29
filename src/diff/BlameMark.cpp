@@ -41,11 +41,12 @@ int blockGap(const QTextBlock &block, const QTextBlockFormat &format)
         return 0;
     if (const auto *list = block.textList(); list && list == prev.textList())
         return 2;
-    if (format.nonBreakableLines() && prev.blockFormat().hasProperty(QTextFormat::BlockCodeLanguage))
+    const auto prevFormat = prev.blockFormat();
+    if (format.nonBreakableLines() && prevFormat.hasProperty(QTextFormat::BlockCodeLanguage))
         return 0;
     if (format.headingLevel())
         return 12;
-    return prev.blockFormat().headingLevel() ? 4 : 8;
+    return prevFormat.headingLevel() ? 4 : 8;
 }
 
 // Qt scales Markdown headings up to twice the body size. Use weight and space instead.
@@ -84,8 +85,9 @@ void takeLink(QVector<LinkBit> *links, const QTextFragment &frag)
         return;
     const int start = frag.position();
     const int end = start + frag.length();
-    if (!links->isEmpty() && links->last().href == href && links->last().end == start)
-        links->last().end = end;
+    auto *last = links->isEmpty() ? nullptr : &links->last();
+    if (last && last->href == href && last->end == start)
+        last->end = end;
     else
         links->push_back({start, end, href});
 }
@@ -122,14 +124,13 @@ void fillMessage(QTextDocument *doc, const QString &message)
 
 void fitMessage(QTextBrowser *text, int wide, int high)
 {
-    auto *doc = text->document();
-    auto *bar = text->verticalScrollBar();
-    doc->setTextWidth(wide);
-    const int height = qCeil(doc->size().height());
+    text->setLineWrapColumnOrWidth(wide);
+    const int height = qCeil(text->document()->size().height());
     text->setFixedSize(wide, qMin(height, high));
     if (height > high)
-        doc->setTextWidth(wide - bar->sizeHint().width());
-    bar->setValue(0);
+        text->setLineWrapColumnOrWidth(wide - text->verticalScrollBar()->sizeHint().width());
+    // On first show Qt scrolls to the cursor, even if the scrollbar was reset.
+    text->moveCursor(QTextCursor::Start);
 }
 
 } // namespace
@@ -147,8 +148,10 @@ QTextBrowser *blameBrowser(QWidget *parent)
     text->setOpenExternalLinks(true);
     text->setFocusPolicy(Qt::WheelFocus);
     text->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    text->document()->setIndentWidth(20);
-    text->document()->setDocumentMargin(0);
+    text->setLineWrapMode(QTextEdit::FixedPixelWidth);
+    auto *doc = text->document();
+    doc->setIndentWidth(20);
+    doc->setDocumentMargin(0);
     return text;
 }
 

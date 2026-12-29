@@ -152,27 +152,31 @@ void checkBody(const QTextDocument *doc)
     CHECK(doc->find(QStringLiteral("link")).charFormat().foreground().color() == kFile);
 }
 
-// A second long message keeps the same popup size, so no resize event corrects the wrap width.
-void checkWrap(BlamePopup &popup, BlameLine line)
+void checkWrap(QTextBrowser *text, bool scrolls)
 {
-    line.summary = QStringLiteral("A long line of text ").repeated(400);
-    popup.present(line, {20, 20});
-    auto *text = popup.findChild<QTextBrowser *>();
-    const int room = text->width() - text->verticalScrollBar()->sizeHint().width();
-    CHECK(text->document()->textWidth() <= room);
+    QApplication::processEvents();
+    auto *bar = text->verticalScrollBar();
+    CHECK((bar->maximum() > 0) == scrolls);
+    CHECK(bar->value() == 0);
+    const int room = text->width() - (scrolls ? bar->sizeHint().width() : 0);
+    CHECK(text->document()->textWidth() == room);
 }
 
-void checkScroll(BlamePopup &popup, BlameLine line, QScrollBar *bar)
+void checkScroll(BlamePopup &popup, BlameLine line, QTextBrowser *text)
 {
     line.summary = QStringLiteral("Paragraph\n\n").repeated(100);
     popup.present(line, {20, 20});
-    CHECK(bar->maximum() > 0);
-    checkWrap(popup, line);
+    checkWrap(text, true);
+    // The second long message keeps the same popup size, so no resize event corrects the wrap width.
+    line.summary = QStringLiteral("A long line of text ").repeated(400);
+    popup.present(line, {20, 20});
+    checkWrap(text, true);
     const int high = popup.height();
     useDiffColors(false);
     line.summary = QStringLiteral("Short");
     popup.present(line, {20, 20});
-    CHECK(popup.height() < high && bar->maximum() == 0);
+    checkWrap(text, false);
+    CHECK(popup.height() < high);
 }
 
 void checkPopup()
@@ -180,15 +184,15 @@ void checkPopup()
     useDiffColors(true);
     BlamePopup popup(nullptr);
     BlameLine line = datedLine(0);
+    auto *text = popup.findChild<QTextBrowser *>();
+    checkScroll(popup, line, text);
     line.newest = true;
     line.mail = QStringLiteral("jane@example.com");
     line.summary = QStringLiteral("Subject\n\n# Heading\n\nBody **bold** and [link](https://example.com)\n\n- Item");
     popup.present(line, {20, 20});
     checkHeader(popup);
-    auto *text = popup.findChild<QTextBrowser *>();
     checkType(text->document());
     checkBody(text->document());
-    checkScroll(popup, line, text->verticalScrollBar());
 }
 
 void checkEmptyPopup()
