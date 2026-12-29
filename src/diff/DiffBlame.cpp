@@ -16,21 +16,23 @@ namespace {
 QColor blameTint(const QString &hash, int tone)
 {
     const bool dark = kBg.lightness() < 128;
-    if (hash.isEmpty() || hash.startsWith(QLatin1String("0000000")))
-        return dark ? QColor(70, 70, 40, 160) : QColor(255, 250, 200, 220);
-    QColor color;
-    color.setHsv((tone % kBlameTones) * (360 / kBlameTones), dark ? 70 : 95, dark ? 85 : 235, dark ? 180 : 220);
-    return color;
+    if (hash.startsWith(u"0000000"))
+        return dark ? QColor(230, 190, 100) : QColor(172, 112, 22);
+    return QColor::fromHsv(tone * (360 / kBlameTones), dark ? 104 : 150, dark ? 215 : 165);
 }
 
-void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const QString &label)
+void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const BlameLine &line)
 {
-    if (label.isEmpty())
-        return;
     painter.setFont(font);
     painter.setPen(kMuted);
-    painter.drawText(rect, Qt::AlignLeft | Qt::AlignVCenter,
-                     QFontMetrics(font).elidedText(label, Qt::ElideRight, rect.width()));
+    // Keep the date and the newest-commit marker when a long name is shortened.
+    const QFontMetrics metrics(font);
+    QString label = metrics.elidedText(line.label, Qt::ElideRight, rect.width());
+    if (line.newest && label != line.label) {
+        const QString mark = QStringLiteral(" *");
+        label = metrics.elidedText(line.label, Qt::ElideRight, rect.width() - metrics.horizontalAdvance(mark)) + mark;
+    }
+    painter.drawText(rect, Qt::AlignLeft | Qt::AlignVCenter, label);
 }
 
 } // namespace
@@ -168,13 +170,16 @@ void DiffCanvas::hoverBlame(const Band *band, int x)
 void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, int number, int file, const QString &path,
                             bool oldSide)
 {
-    const int width = blameWidth(path);
     const BlameLine *line = blameAt(path, number, oldSide);
-    if (width <= 0 || !line)
+    if (!line)
         return;
     const int left = cellX + gutterAt(file);
-    painter.fillRect(left, top, width, height, blameTint(line->hash, line->tone));
-    paintBlameLabel(painter, m_mono, QRect(left + 6, top, width - 10, height), line->label);
+    // Keep commit boundaries visible without competing with the changed lines.
+    QColor tint = blameTint(line->hash, line->tone);
+    painter.fillRect(left, top, 2, height, tint);
+    tint.setAlpha(24);
+    painter.fillRect(left + 2, top, m_blameW - 2, height, tint);
+    paintBlameLabel(painter, font(), QRect(left + 8, top, m_blameW - 12, height), *line);
 }
 
 QAction *DiffCanvas::addBlameAction(QMenu *menu, const QString &path)
