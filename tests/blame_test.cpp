@@ -262,6 +262,22 @@ void checkMoveBlame()
     CHECK(cross.isValid() && makeCrossRepo(cross.path()) && blamedLine(cross.path(), 2, "add source"));
 }
 
+bool makeLongRepo(const QString &root)
+{
+    return initRepo(root)
+        && writeAt(QDir(root).filePath(QStringLiteral("a.cpp")), QStringLiteral("int x = 1;\n"))
+        && run(root, {QStringLiteral("add"), QStringLiteral("a.cpp")})
+        && run(root, {QStringLiteral("commit"), QStringLiteral("-m"),
+                      QStringLiteral("subject line\n\nlong body first\nlong body second")});
+}
+
+void checkLongBlame()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid() && makeLongRepo(dir.path())
+          && blamedAs(dir.path(), "subject line\n\nlong body first\nlong body second"));
+}
+
 void parseSample()
 {
     BlameFile file = parseBlame(sampleBlame());
@@ -278,6 +294,7 @@ void parseSample()
     checkYesterday();
     checkSpaceBlame();
     checkMoveBlame();
+    checkLongBlame();
 }
 
 } // namespace
