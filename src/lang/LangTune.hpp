@@ -42,7 +42,9 @@ QList<LangDef> langUses(const QString &root, const QString &name);
 // True when `spot` is on the left pane and the previous revision still has that name.
 bool langOldSpot(const LangSpot &spot);
 void langEnsure(const QString &root, const QString &name);
-int langBeginSeek(const QString &root, const QString &name, int *ticket);
+// Result of queueing a name: already indexed, start a walk, or wait for the walk in flight.
+enum class Seek { Done, Walk, Wait };
+Seek langBeginSeek(const QString &root, const QString &name, int *ticket);
 void langDrain(const QString &root, int ticket);
 void waitSought(const QString &root, const QString &name, int ticket);
 // Walks the previous revision for `name` when a left-pane hover first needs it.

@@ -16,9 +16,6 @@ QMutex g_mutex;
 bool g_async = false;
 QPointer<QObject> g_watch;
 
-constexpr int kWalk = 1;
-constexpr int kWait = 2;
-
 void startDrain(const QString &root, int ticket)
 {
     QThreadPool::globalInstance()->start([root, ticket] { langDrain(root, ticket); });
@@ -57,11 +54,11 @@ void langEnsure(const QString &root, const QString &name)
     if (root.isEmpty() || name.isEmpty())
         return;
     int ticket = 0;
-    const int role = langBeginSeek(root, name, &ticket);
-    if (role == kWalk && langGui())
+    const Seek role = langBeginSeek(root, name, &ticket);
+    if (role == Seek::Walk && langGui())
         startDrain(root, ticket);
-    else if (role == kWalk)
+    else if (role == Seek::Walk)
         langDrain(root, ticket);
-    else if (role == kWait && !langGui())
+    else if (role == Seek::Wait && !langGui())
         waitSought(root, name, ticket);
 }

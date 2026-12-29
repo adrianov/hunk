@@ -26,8 +26,6 @@ QSet<QString> g_sought;
 QSet<QString> g_pending;
 bool g_walking = false;
 
-enum class Seek { Done, Walk, Wait };
-
 void dropNames()
 {
     g_names.clear();
@@ -111,10 +109,10 @@ bool langBusy()
     return g_walking || !g_pending.isEmpty() || langOldBusy();
 }
 
-int langBeginSeek(const QString &root, const QString &name, int *ticket)
+Seek langBeginSeek(const QString &root, const QString &name, int *ticket)
 {
     const QMutexLocker lock(&g_mutex);
-    return int(beginSeek(root, name, ticket));
+    return beginSeek(root, name, ticket);
 }
 
 void warmLang(const QString &root, QPointer<QObject> watch, std::function<void()> done)
