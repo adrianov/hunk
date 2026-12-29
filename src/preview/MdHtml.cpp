@@ -117,7 +117,7 @@ QString pageFor(const QString &body, const QString &marks, bool dark)
     page += asset(dark ? ":/md/github-dark.css" : ":/md/github-light.css");
     page += QStringLiteral("</style><style>");
     page += asset(dark ? ":/md/hl-dark.css" : ":/md/hl-light.css");
-    page += QStringLiteral("</style><style>.markdown-body{box-sizing:border-box;padding:28px 36px;}</style></head>"
+    page += QStringLiteral("</style><style>html,body{overflow:auto;}::-webkit-scrollbar{display:none;}.markdown-body{box-sizing:border-box;padding:28px 36px;}</style></head>"
                            "<body class=\"markdown-body\">");
     page += body;
     page += marks;

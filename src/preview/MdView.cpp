@@ -10,8 +10,7 @@
 #include <QButtonGroup>
 #include <QLabel>
 #include <QPushButton>
-#include <QStackedWidget>
-#include <QWebEngineView>
+#include <QScrollBar>
 #include <QVBoxLayout>
 
 MdView::MdView(DiffCanvas *canvas, QWidget *parent)
@@ -19,23 +18,16 @@ MdView::MdView(DiffCanvas *canvas, QWidget *parent)
     , m_canvas(canvas)
 {
     buildBar();
-    buildPage();
-    m_stack = new QStackedWidget(this);
-    m_stack->addWidget(m_canvas);
-    m_stack->addWidget(m_page);
     auto *lay = new QVBoxLayout(this);
     lay->setContentsMargins(0, 0, 0, 0);
     lay->setSpacing(0);
     lay->addWidget(m_bar);
-    lay->addWidget(m_stack, 1);
+    lay->addWidget(m_canvas, 1);
+    m_canvas->viewport()->installEventFilter(this);
+    connect(m_canvas, &DiffCanvas::layoutChanged, this, [this] { placeDocs(); });
+    connect(m_canvas->verticalScrollBar(), &QScrollBar::valueChanged, this, [this] { placeDocs(); });
     wireSwitch();
     applyTheme();
-}
-
-void MdView::setLabels(const QString &left, const QString &right)
-{
-    m_leftName = left;
-    m_rightName = right;
 }
 
 void MdView::leaveFile(int file)
@@ -60,23 +52,6 @@ void MdView::choose(int id)
         return;
     m_on = on;
     apply();
-    if (m_on && m_left)
-        (m_rightPane->isVisible() ? m_right : m_left)->setFocus();
-}
-
-void MdView::showDocs(const FileDiff &file)
-{
-    m_text = readFile(file, m_root);
-    ensureBrowser(&m_left, m_leftPane);
-    ensureBrowser(&m_right, m_rightPane);
-    fillBrowser(m_left, m_text.left, m_text.dir);
-    fillBrowser(m_right, m_text.right, m_text.dir);
-    m_leftPane->setVisible(m_text.pair || m_text.oldOnly);
-    m_rightPane->setVisible(!m_text.oldOnly);
-    m_leftCaption->setText(m_leftName);
-    m_leftCaption->setToolTip(m_leftName);
-    m_rightCaption->setText(m_rightName);
-    m_rightCaption->setToolTip(m_rightName);
 }
 
 void MdView::apply()
@@ -89,13 +64,12 @@ void MdView::apply()
         showTitle(*file);
         setMarkTip(file->markTip());
     }
-    if (md && m_on) {
-        showDocs(*file);
-        m_stack->setCurrentWidget(m_page);
-    } else {
-        m_stack->setCurrentWidget(m_canvas);
-    }
     m_canvas->barFile(md ? m_file : -1);
+    m_canvas->setRendered(m_on);
+    if (m_on)
+        placeDocs();
+    else
+        dropDocs();
 }
 
 void MdView::showTitle(const FileDiff &file)
@@ -121,6 +95,7 @@ void MdView::reload(const DiffDoc &doc, const QString &root)
 {
     if (m_file >= doc.files.size())
         m_file = -1;
+    dropDocs();
     track(m_file, doc, root);
 }
 
@@ -147,11 +122,7 @@ void MdView::applyTheme()
 {
     m_bar->update();
     tintWidget(m_title, kFile);
-    tintWidget(m_leftCaption, kMuted);
-    tintWidget(m_rightCaption, kMuted);
-    paintGround(m_page);
-    if (m_left)
-        fillBrowser(m_left, m_text.left, m_text.dir);
-    if (m_right)
-        fillBrowser(m_right, m_text.right, m_text.dir);
+    dropDocs();
+    if (m_on)
+        placeDocs();
 }

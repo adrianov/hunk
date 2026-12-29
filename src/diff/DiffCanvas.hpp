@@ -46,8 +46,7 @@ public:
     void setRevertOn(bool on);
     void setWritten(const QStringList &paths);
     QStringList writtenPaths() const;
-    void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip,
-                const QString &anchor = QString(), int anchorOffset = 0);
+    void setDoc(const DiffDoc &doc, const QSet<int> &skip, const QString &anchor = QString(), int anchorOffset = 0);
     void setFile(int file, const FileDiff &next);
     void takeLife(const DiffDoc &doc);
     void dropFile(int file);
@@ -67,6 +66,9 @@ public:
     QString visiblePath(int *bandTop) const;
     int headerHeight() const { return m_headerH; }
     void barFile(int file);
+    void setRendered(bool on);
+    void setRenderedHigh(int file, int high);
+    bool renderedPane(int file, bool left, QRect *pane) const;
     void markReviewed(int file) { if (file >= 0) emit reviewRequested(file); }
     bool hasSelection() const { return m_selFile >= 0 && m_selRow >= 0; }
     int selectedFile() const { return m_selFile; }
@@ -78,6 +80,7 @@ signals:
     void commentRequested(int file, int row, bool oldSide);
     void reviewRequested(int file);
     void fileScrolled(int file);
+    void layoutChanged();
     void openDefinition(const QString &path, int line, bool prior);
     void revertRequested(int file, const QList<RevertPick> &picks);
     void searchRequested(const QString &text);
@@ -94,7 +97,7 @@ protected:
 
 private:
     struct Band {
-        enum Kind { Header, Labels, Row, Note, Fold, Pad };
+        enum Kind { Header, Row, Note, Fold, Pad };
         Kind kind = Row;
         int file = -1;
         int row = -1;
@@ -128,7 +131,7 @@ private:
     void keepUi();
     void colorDoc();
     bool takeWait();
-    void applyDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip);
+    void applyDoc(const DiffDoc &doc, const QSet<int> &skip);
     void layBands();
     void rebuild();
     void relayoutFile(int fileIndex);
@@ -193,7 +196,6 @@ private:
     bool paintNotice();
     void paintBand(QPainter &painter, const Band &band);
     void paintHeaderBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
-    void paintLabels(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintRow(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintLoose(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
@@ -393,6 +395,11 @@ private:
     void emitVisibleFile();
     void scrollToAnchor(const QString &path, int offset);
     int fileAt(int y) const;
+    bool renderedFile(int file) const;
+    int renderedHigh(int file) const;
+    QRect renderedBand(int file) const;
+    void shiftRendered(int file);
+    void shiftDropped(int file);
     bool barHeads(int file) const { return file == m_barFile; }
     bool headerStuck(int scrollY) const;
 
@@ -408,21 +415,20 @@ private:
     int m_picFull = -1;
     bool m_revertOn = false;
     QSet<QString> m_written;
-    QString m_leftLabel;
-    QString m_rightLabel;
     QString m_message;
     QString m_search;
     QList<Band> m_bands;
     QSet<QString> m_notes;
     QSet<int> m_skip;
     int m_barFile = -1;
+    bool m_rendered = false;
+    QHash<int, int> m_mdHigh;
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;
     QVector<int> m_gutterOf;
     QFont m_mono;
     int m_rowH = 20;
     int m_headerH = 48;
-    int m_labelH = 24;
     int m_digitW = 8;
     int m_gutterW = 56;
     QFont m_blameFont;
@@ -447,8 +453,6 @@ private:
     bool m_docWait = false;
     int m_paintHold = 0;
     DiffDoc m_waitDoc;
-    QString m_waitLeft;
-    QString m_waitRight;
     QSet<int> m_waitSkip;
     QString m_waitAnchor;
     int m_waitOffset = 0;

@@ -260,12 +260,14 @@ add_executable(hunk
   src/app/Theme.cpp
   src/window/MainTheme.cpp
   src/diff/DiffCanvas.cpp
+  src/diff/DiffRender.cpp
   src/diff/DiffGutter.cpp
   src/diff/DiffAlign.cpp
   src/diff/DiffLoosePaint.cpp
   src/preview/MdView.cpp
   src/preview/MdChrome.cpp
   src/preview/MdBar.cpp
+  src/preview/MdBand.cpp
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
   src/preview/PicLoad.cpp

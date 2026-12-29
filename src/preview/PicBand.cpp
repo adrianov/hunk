@@ -143,7 +143,7 @@ bool DiffCanvas::paintLoaded(QPainter &painter, const Band &band, const FileDiff
 
 void DiffCanvas::paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
 {
-    if (paintLoaded(painter, band, file, viewW) || paintBin(painter, band, file, viewW))
+    if (renderedFile(band.file) || paintLoaded(painter, band, file, viewW) || paintBin(painter, band, file, viewW))
         return;
     painter.setPen(kMuted);
     painter.setFont(font());

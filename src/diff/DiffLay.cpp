@@ -32,6 +32,7 @@ void DiffCanvas::keepUi()
 
 void DiffCanvas::colorDoc()
 {
+    m_mdHigh.clear();
     for (FileDiff &file : m_doc.files) {
         highlightFile(&file);
         keepUi();
@@ -43,11 +44,11 @@ bool DiffCanvas::takeWait()
     if (!m_docWait)
         return false;
     m_docWait = false;
-    setDoc(m_waitDoc, m_waitLeft, m_waitRight, m_waitSkip, m_waitAnchor, m_waitOffset);
+    setDoc(m_waitDoc, m_waitSkip, m_waitAnchor, m_waitOffset);
     return true;
 }
 
-void DiffCanvas::applyDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip)
+void DiffCanvas::applyDoc(const DiffDoc &doc, const QSet<int> &skip)
 {
     m_wrapTimer.stop();
     m_message.clear();
@@ -57,8 +58,6 @@ void DiffCanvas::applyDoc(const DiffDoc &doc, const QString &leftLabel, const QS
     m_wrapW = QVector<int>(m_doc.files.size(), -1);
     m_viewW = -1;
     colorDoc();
-    m_leftLabel = leftLabel;
-    m_rightLabel = rightLabel;
     m_selFile = m_selRow = m_hoverFile = m_hoverRow = m_checkFile = m_lastFile = -1;
     clearMark();
     stopDef();

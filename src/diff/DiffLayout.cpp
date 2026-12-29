@@ -75,6 +75,7 @@ void DiffCanvas::publishLayout()
     updateScroll();
     viewport()->update();
     emitVisibleFile();
+    emit layoutChanged();
 }
 
 int DiffCanvas::fileBands(int fileIndex, int *end) const
@@ -137,6 +138,23 @@ void shiftFile(int *index, int dropped)
 
 } // namespace
 
+void DiffCanvas::shiftDropped(int file)
+{
+    shiftFile(&m_barFile, file);
+    shiftFile(&m_selFile, file);
+    if (m_selFile < 0)
+        m_selRow = -1;
+    if (m_hoverFile == file) {
+        m_hoverFile = -1;
+        m_hoverRow = -1;
+    } else {
+        shiftFile(&m_hoverFile, file);
+    }
+    shiftFile(&m_checkFile, file);
+    shiftFile(&m_lastFile, file);
+    shiftRendered(file);
+}
+
 void DiffCanvas::keepFileOpen(int file, const FileDiff &next)
 {
     QSet<quint64> lines;
@@ -181,18 +199,7 @@ void DiffCanvas::dropFile(int file)
     m_open.removeAt(file);
     m_wrapW.removeAt(file);
     m_gutterOf.removeAt(file);
-    shiftFile(&m_barFile, file);
-    shiftFile(&m_selFile, file);
-    if (m_selFile < 0)
-        m_selRow = -1;
-    if (m_hoverFile == file) {
-        m_hoverFile = -1;
-        m_hoverRow = -1;
-    } else {
-        shiftFile(&m_hoverFile, file);
-    }
-    shiftFile(&m_checkFile, file);
-    shiftFile(&m_lastFile, file);
+    shiftDropped(file);
     clearMark();
     rebuild();
     publishLayout();

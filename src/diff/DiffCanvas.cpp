@@ -96,13 +96,10 @@ void DiffCanvas::setMessage(const QString &text)
     viewport()->update();
 }
 
-void DiffCanvas::setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip,
-                        const QString &anchor, int anchorOffset)
+void DiffCanvas::setDoc(const DiffDoc &doc, const QSet<int> &skip, const QString &anchor, int anchorOffset)
 {
     if (m_laying) {
         m_waitDoc = doc;
-        m_waitLeft = leftLabel;
-        m_waitRight = rightLabel;
         m_waitSkip = skip;
         m_waitAnchor = anchor;
         m_waitOffset = anchorOffset;
@@ -112,7 +109,7 @@ void DiffCanvas::setDoc(const DiffDoc &doc, const QString &leftLabel, const QStr
     m_laying = true;
     m_uiClock.invalidate();
     holdPaint(true);
-    applyDoc(doc, leftLabel, rightLabel, skip);
+    applyDoc(doc, skip);
     layBands();
     scrollToAnchor(anchor, anchorOffset);
     holdPaint(false);
@@ -188,9 +185,11 @@ void DiffCanvas::addFileBands(int fileIndex, int *y)
         m_bands.push_back(Band{Band::Header, fileIndex, -1, *y, m_headerH});
         *y += m_headerH;
     }
-    m_bands.push_back(Band{Band::Labels, fileIndex, -1, *y, m_labelH});
-    *y += m_labelH;
-    if (file.binary || file.rows.isEmpty()) {
+    if (renderedFile(fileIndex)) {
+        const int high = renderedHigh(fileIndex);
+        m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, high});
+        *y += high;
+    } else if (file.binary || file.rows.isEmpty()) {
         const int high = noteHigh(fileIndex);
         m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, high});
         *y += high;
