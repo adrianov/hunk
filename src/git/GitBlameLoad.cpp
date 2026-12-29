@@ -67,7 +67,7 @@ QByteArray commitList(const BlameFile &file)
     QSet<QString> seen;
     for (int index = 1; index < file.lines.size(); ++index) {
         const QString &hash = file.lines.at(index).hash;
-        if (hash.isEmpty() || hash.startsWith(QLatin1String("0000000")) || seen.contains(hash))
+        if (hash.isEmpty() || isWorkHash(hash) || seen.contains(hash))
             continue;
         seen.insert(hash);
         list += hash.toUtf8() + '\n';

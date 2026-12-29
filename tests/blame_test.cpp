@@ -260,7 +260,7 @@ void checkYesterday()
     CHECK(blameLabel(datedLine(-1), false).startsWith(QLatin1String("Yesterday ")));
 }
 
-void checkUncommittedMail()
+void checkUncommittedLine()
 {
     BlameSides sides;
     sides.right = parseBlame(QStringLiteral(
@@ -431,9 +431,8 @@ void parseSample()
     checkNewest(file);
     checkOlder(file);
     checkTones(file);
-    checkCrowded();
     checkSummary(file);
-    checkUncommittedMail();
+    checkUncommittedLine();
     checkExternalFile();
     checkToday();
     checkYesterday();
@@ -452,6 +451,7 @@ int main(int argc, char **argv)
     font.setPixelSize(12);
     app.setFont(font);
     parseSample();
+    checkCrowded();
     checkPopup();
     checkEmptyPopup();
     checkHeaderFit();

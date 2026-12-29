@@ -153,8 +153,8 @@ Feature: Diff view
     And a line from yesterday says "Yesterday"
     And the same commit has the same colored background and stripe in both gutters
     And the color fills the blame column even when the code wraps
-    And neighboring commits have different colors
-    And uncommitted lines use amber
+    And neighboring commits have different colors even in a file with many commits
+    And only uncommitted lines use amber
     And the newest commit's lines end with "*" even when the author name is shortened
     And other files keep the normal margin
     When I hover a blame line

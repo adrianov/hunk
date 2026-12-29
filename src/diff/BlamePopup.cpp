@@ -78,7 +78,7 @@ int BlamePopup::setRevision(const BlameLine &line)
 {
     const auto time = QDateTime::fromSecsSinceEpoch(line.time);
     setBlameLabel(m_time, time.toString(QStringLiteral("dd.MM.yy HH:mm")), kMuted);
-    setBlameLabel(m_commit, line.hash.startsWith(QLatin1String("0000000")) ? QString() : line.hash.left(8), kText);
+    setBlameLabel(m_commit, isWorkHash(line.hash) ? QString() : line.hash.left(8), kText);
     return qMax(m_time->sizeHint().width(), m_commit->sizeHint().width());
 }
 

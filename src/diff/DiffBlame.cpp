@@ -13,15 +13,18 @@
 
 namespace {
 
-void paintBlameBand(QPainter &painter, const QRect &band, int tone)
+void paintBlameBand(QPainter &painter, QRect band, int tone)
 {
     // Alternate cool and warm hues, with amber reserved for worktree edits.
     static constexpr int hues[] = {215, 154, 284, 20, 187, 348, 246, 90, 318, 43};
     static_assert(std::size(hues) == kBlameTones);
+    // A 13° shift fills the gaps without repeating a hue in the first 100 tones.
+    const int hue = (hues[tone % kBlameTones] + 13 * (tone / kBlameTones)) % 360;
     const bool dark = kBg.lightness() < 128;
-    QColor color = QColor::fromHsl(hues[tone], dark ? 165 : 155, dark ? 160 : 100);
-    painter.fillRect(band.left(), band.top(), 2, band.height(), color);
-    color.setAlpha(dark ? 86 : 68);
+    QColor color = QColor::fromHsl(hue, dark ? 165 : 155, dark ? 160 : 100, dark ? 86 : 68);
+    painter.fillRect(band, color);
+    band.setWidth(2);
+    color.setAlpha(255);
     painter.fillRect(band, color);
 }
 

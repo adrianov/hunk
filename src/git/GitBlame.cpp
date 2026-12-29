@@ -6,6 +6,11 @@
 #include <QDateTime>
 #include <QHash>
 
+bool isWorkHash(QStringView hash)
+{
+    return !hash.isEmpty() && hash.count(u'0') == hash.size();
+}
+
 namespace {
 
 struct BlameMeta {
@@ -27,7 +32,7 @@ void finishNewest(BlameFile *file)
     QString hash;
     for (int index = 1; index < file->lines.size(); ++index) {
         const BlameLine &line = file->lines.at(index);
-        if (line.hash.isEmpty() || line.hash.startsWith(QLatin1String("0000000")))
+        if (line.hash.isEmpty() || isWorkHash(line.hash))
             continue;
         if (line.time < best)
             continue;
@@ -114,8 +119,6 @@ BlameFile parseBlame(const QString &porcelain)
     return file;
 }
 
-namespace {
-
 QString blameWhen(qint64 time)
 {
     const QDate day = QDateTime::fromSecsSinceEpoch(time).date();
@@ -125,16 +128,4 @@ QString blameWhen(qint64 time)
     if (day == today.addDays(-1))
         return QStringLiteral("Yesterday");
     return day.toString(QStringLiteral("dd.MM.yy"));
-}
-
-} // namespace
-
-QString blameLabel(const BlameLine &line, bool newest)
-{
-    if (line.hash.isEmpty())
-        return {};
-    QString label = blameWhen(line.time) + QLatin1Char(' ') + line.author;
-    if (newest)
-        label += QStringLiteral(" *");
-    return label;
 }

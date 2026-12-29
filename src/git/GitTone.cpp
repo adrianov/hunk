@@ -17,7 +17,11 @@ int spareTone(int next, const QSet<int> &used)
         if (!used.contains(tone))
             return tone;
     }
-    return next;
+    // Every base color borders this commit. Use a variant, never the worktree color.
+    int extra = kBlameTones;
+    while (used.contains(extra))
+        ++extra;
+    return extra;
 }
 
 void collectNeighbors(const BlameFile &file, QHash<QString, QSet<QString>> &beside, QStringList &order)
@@ -53,8 +57,10 @@ QSet<int> takenTones(const QSet<QString> &near, const QHash<QString, int> &tone)
 void labelFile(BlameFile &file, const QHash<QString, int> &tones)
 {
     for (BlameLine &line : file.lines) {
-        line.newest = !line.hash.isEmpty() && line.hash == file.newest;
-        line.label = blameLabel(line, line.newest);
+        if (line.hash.isEmpty())
+            continue;
+        line.newest = line.hash == file.newest;
+        line.date = blameWhen(line.time);
         line.tone = tones.value(line.hash);
     }
 }
@@ -72,7 +78,7 @@ void fillBlameLabels(BlameSides &sides)
     QHash<QString, int> tones;
     int next = 0;
     for (const QString &hash : order) {
-        if (hash.startsWith(u"0000000")) {
+        if (isWorkHash(hash)) {
             tones.insert(hash, kWorkTone);
             continue;
         }
