@@ -114,11 +114,12 @@ void addBarButton(QToolBar *bar, QAction *action)
 void MainWindow::fillBar(QToolBar *bar, QAction *openAct, QAction *refreshAct, QAction *commentAct, QAction *copyAct)
 {
     addBarButton(bar, openAct);
+    bar->addSeparator();
     addModeBox(bar);
     addRefBoxes(bar);
-    addBarButton(bar, refreshAct);
     bar->addSeparator();
     bar->addWidget(m_repoLabel);
+    addBarButton(bar, refreshAct);
     addAction(commentAct);
     addAction(copyAct);
 }

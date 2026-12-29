@@ -12,7 +12,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMouseEvent>
-#include <QScreen>
 #include <QStyleOptionComboBox>
 #include <QToolBar>
 
@@ -36,22 +35,7 @@ int comboWidth(const QComboBox *box, int text)
     return box->style()->sizeFromContents(QStyle::CT_ComboBox, &option, textSize, box).width();
 }
 
-int refWidth(const QComboBox *box)
-{
-    const int want = comboWidth(box, widestText(box));
-    const QScreen *screen = box->screen();
-    const int limit = screen ? screen->availableGeometry().width() : want;
-    return qMin(qMax(want, 160), qMax(limit, 160));
-}
-
 } // namespace
-
-int refCap(const QWidget *bar, int want)
-{
-    if (!bar || bar->width() <= 320)
-        return want;
-    return qMax(160, bar->width() / 3);
-}
 
 void showRefText(QComboBox *box)
 {
@@ -72,10 +56,8 @@ void finishRefEdit(QComboBox *box)
 
 void fitRefBox(QComboBox *box)
 {
-    const int want = refWidth(box);
-    const int width = qBound(160, want, refCap(box->parentWidget(), want));
-    box->setMinimumWidth(width);
-    box->setMaximumWidth(width);
+    // Let the toolbar shrink the fields before it moves Refresh into the overflow menu.
+    box->setMaximumWidth(qMax(160, comboWidth(box, widestText(box))));
     box->view()->setTextElideMode(Qt::ElideNone);
     finishRefEdit(box);
 }
@@ -83,12 +65,15 @@ void fitRefBox(QComboBox *box)
 void addRef(QToolBar *bar, QComboBox **box, const QString &label, const QString &tip)
 {
     auto *caption = new QLabel(label, bar);
+    caption->setContentsMargins(8, 0, 2, 0);
     useTextColor(caption);
     bar->addWidget(caption);
     *box = new QComboBox(bar);
     (*box)->setEditable(true);
     (*box)->setMaxVisibleItems(24);
-    (*box)->setMinimumWidth(160);
+    (*box)->setMinimumWidth(96);
+    (*box)->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    (*box)->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     (*box)->setToolTip(tip);
     bar->addWidget(*box);
 }

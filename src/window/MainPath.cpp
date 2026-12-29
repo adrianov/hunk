@@ -38,8 +38,9 @@ void tintToolbar(QWidget *widget)
 
 void MainWindow::prepareRepoLabel()
 {
-    m_repoLabel->setMinimumWidth(0);
-    m_repoLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_repoLabel->setMinimumWidth(80);
+    m_repoLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    m_repoLabel->setTextFormat(Qt::PlainText);
     m_repoLabel->installEventFilter(this);
     tintRepoLabel();
 }
