@@ -75,7 +75,7 @@ Feature: Diff view
     Then the diff is the HEAD commit against its first parent
     And Base and Branch are disabled
     And clicking either field does not leave its text selected
-    And "Before" shows the parent commit and "After" shows the HEAD commit
+    And the left pane shows the parent commit and the right pane shows the HEAD commit
     And in a repository with one commit, every file of that commit is added
     When I choose "Today's Changes"
     Then the diff is today's commits and uncommitted changes against the last commit on this branch from before today
@@ -146,6 +146,7 @@ Feature: Diff view
     When I open the context menu on that file in the file list
     And I choose "Show Git Blame"
     Then both gutters show each line's date and author
+    And the next time hunk opens, that file still shows git blame if that was last used
     When I open the context menu on that file in the file list
     And I choose "Hide Git Blame"
     And I open the pane menu on that file
@@ -1067,6 +1068,8 @@ Feature: Diff view
     And one with an added line is tinted green on the new side
     And inside a code block only the changed lines are tinted, blank ones included
     And neighbouring changed blocks share one full-width band with a colored left edge
+    And that rendered file stays in the main scroll, with the other files
+    And the main scrollbar moves through that document
     When I choose Source
     Then the diff of that file is on screen again
 
