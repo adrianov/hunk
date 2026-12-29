@@ -1155,6 +1155,7 @@ Feature: Diff view
     And a changed picture shows the old and new images side by side
     And a new picture uses one pane
     And a changed binary file shows each side's type and size
+    And a minified JavaScript file shows its type and size
     And an unchanged picture opened beside the diff uses one pane
     And a picture wider than the pane shows a zoom-in pointer
     When I click the picture
