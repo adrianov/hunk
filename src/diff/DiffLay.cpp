@@ -3,8 +3,6 @@
 
 #include "DiffCanvas.hpp"
 
-#include "Syntax.hpp"
-
 #include <QCoreApplication>
 
 void DiffCanvas::holdPaint(bool on)
@@ -33,10 +31,6 @@ void DiffCanvas::keepUi()
 void DiffCanvas::colorDoc()
 {
     dropMarkdown();
-    for (FileDiff &file : m_doc.files) {
-        highlightFile(&file);
-        keepUi();
-    }
 }
 
 bool DiffCanvas::takeWait()

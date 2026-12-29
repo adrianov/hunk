@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QHash>
+#include <QSet>
 
 namespace {
 
@@ -83,9 +84,13 @@ void addProjectFiles(GitResult *result, const QList<FileDiff> &prior)
     if (!result || result->root.isEmpty())
         return;
     const QHash<QString, FileDiff> priors = plainPrior(prior);
+    QSet<QString> have;
+    for (const FileDiff &file : result->doc.files)
+        have.insert(file.path());
     for (const QString &path : projectFiles(result->root)) {
-        if (fileNamed(result->doc, path) >= 0)
+        if (have.contains(path))
             continue;
+        have.insert(path);
         const FileDiff file = takePlain(priors, result->root, path);
         if (!file.path().isEmpty())
             result->doc.files.append(file);

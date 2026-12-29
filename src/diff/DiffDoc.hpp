@@ -79,6 +79,8 @@ struct FileDiff {
     bool opened = false;
     // Shown as the file itself, with no old side to compare.
     bool plain = false;
+    // Syntax colors are filled the first time a row of this file is shown.
+    bool colored = false;
     int adds = 0;
     int dels = 0;
     qint64 modified = 0;

@@ -3,6 +3,8 @@
 
 #include "DiffCanvas.hpp"
 
+#include "Syntax.hpp"
+
 namespace {
 
 void collectPaths(const QSet<QString> &from, const QSet<QString> &other, QSet<QString> *paths)
@@ -17,6 +19,7 @@ void collectPaths(const QSet<QString> &from, const QSet<QString> &other, QSet<QS
 
 void DiffCanvas::ensureRow(int fileIndex, int rowIndex, bool single)
 {
+    highlightFile(&m_doc.files[fileIndex]);
     DiffRow &row = m_doc.files[fileIndex].rows[rowIndex];
     if (m_wrapW.value(fileIndex) == m_viewW && (!row.leftPiece.isEmpty() || !row.rightPiece.isEmpty()))
         return;

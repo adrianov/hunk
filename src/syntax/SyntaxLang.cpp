@@ -273,6 +273,9 @@ void colorPath(FileDiff *file, bool left)
 
 void highlightFile(FileDiff *file)
 {
+    if (!file || file->colored)
+        return;
+    file->colored = true;
     if (file->binary)
         return;
     colorPath(file, true);

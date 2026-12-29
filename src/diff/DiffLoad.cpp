@@ -52,10 +52,17 @@ bool loadWorkFile(const QString &root, const QString &path, FileDiff *file)
     if (!file)
         return false;
     const QString disk = QDir(root).filePath(path);
-    QByteArray bytes;
-    if (!QFileInfo(disk).isFile() || !readDisk(disk, &bytes))
+    if (!QFileInfo(disk).isFile())
         return false;
-    const bool binary = picturePath(path) || bytes.contains('\0');
+    if (picturePath(path)) {
+        *file = binaryFile(path);
+        seedModified(file, root);
+        return true;
+    }
+    QByteArray bytes;
+    if (!readDisk(disk, &bytes))
+        return false;
+    const bool binary = bytes.contains('\0');
     *file = binary ? binaryFile(path) : unchangedFile(path, plainLines(bytes));
     seedModified(file, root);
     return true;
