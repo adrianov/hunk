@@ -3,6 +3,8 @@
 
 #include "SyntaxRule.hpp"
 
+#include "DiffDetail.hpp"
+
 namespace {
 
 int eatTpl(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
@@ -69,5 +71,5 @@ void colorSide(FileDiff *file, bool left, const Rule &rule)
 {
     Scan scan;
     for (DiffRow &row : file->rows)
-        scanLine(left ? row.leftText : row.rightText, rule, &scan, left ? &row.leftSyn : &row.rightSyn);
+        scanLine(shownLine(left ? row.leftText : row.rightText), rule, &scan, left ? &row.leftSyn : &row.rightSyn);
 }

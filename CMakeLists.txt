@@ -320,6 +320,7 @@ add_executable(hunk
   src/diff/DiffBlame.cpp
   src/diff/DiffI18n.cpp
   src/diff/DiffSyntax.cpp
+  src/diff/DiffClip.cpp
   src/diff/DiffColors.cpp
   src/git/GitRepo.cpp
   src/git/GitRename.cpp

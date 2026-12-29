@@ -292,6 +292,14 @@ void testApos()
     CHECK(!rightHas(row, SynKind::String, "'t"));
 }
 
+void testLongLine()
+{
+    const QString line = QStringLiteral("var x = 1;") + QString(8000, QLatin1Char('a'));
+    const DiffRow row = firstRow("app.js", line);
+    CHECK(!row.rightSyn.isEmpty());
+    CHECK(row.rightSyn.last().end <= 4000);
+}
+
 void testRename()
 {
     FileDiff file;
@@ -325,6 +333,7 @@ void runSuites()
     testApos();
     g_fails += envTests();
     testRename();
+    testLongLine();
     g_fails += erbTests();
     g_fails += tomlTests();
 }

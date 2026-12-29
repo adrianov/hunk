@@ -108,6 +108,12 @@ void takeBinary(FileDiff &file, const QString &line)
 
 } // namespace
 
+QString shownLine(const QString &text)
+{
+    constexpr int kShownChars = 4000;
+    return text.size() <= kShownChars ? text : text.left(kShownChars);
+}
+
 QString expandTabs(const QString &text)
 {
     QString out;

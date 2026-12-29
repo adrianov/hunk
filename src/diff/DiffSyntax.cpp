@@ -3,26 +3,14 @@
 
 #include "DiffSyntax.hpp"
 
-#include "DiffColors.hpp"
+#include "DiffDetail.hpp"
 
 #include <QFont>
 #include <QFontMetrics>
-#include <QPainter>
 
 #include <algorithm>
 
 namespace {
-
-void paintPiece(QPainter &painter, int *x, int baseline, int top, int height, const QString &fragment,
-                const QColor &color, bool changed, const QColor &wordBg)
-{
-    const int width = QFontMetrics(painter.font()).horizontalAdvance(fragment);
-    if (changed && wordBg.isValid())
-        painter.fillRect(*x, top, width, height, wordBg);
-    painter.setPen(color);
-    painter.drawText(*x, baseline, fragment);
-    *x += width;
-}
 
 int fitEnd(const QFontMetrics &metrics, const QString &text, int start, int width)
 {
@@ -143,50 +131,6 @@ QList<Piece> pieceList(const QString &text, const QList<WordSpan> &words, const 
 QList<Piece> sidePieces(const QString &text, const QList<WordSpan> &words, const QList<SynSpan> &syn, const QFont &font,
                         int width)
 {
-    return pieceList(text, words, syn, wrapLine(text, font, width));
-}
-
-namespace {
-
-QFont pieceFont(const QFont &base, SynKind kind)
-{
-    QFont font = base;
-    font.setBold(kind == SynKind::Strong);
-    font.setItalic(kind == SynKind::Emph);
-    font.setStrikeOut(kind == SynKind::Strike);
-    return font;
-}
-
-QColor pieceColor(SynKind kind, const QColor &plain)
-{
-    if (kind == SynKind::Plain || kind == SynKind::Strong || kind == SynKind::Emph || kind == SynKind::Strike)
-        return plain;
-    return synColor(kind);
-}
-
-} // namespace
-
-void paintCode(QPainter &painter, int x, int top, int lineH, const QString &text, const QList<Piece> &pieces,
-               const QColor &plain, const QColor &wordBg)
-{
-    const QFont base = painter.font();
-    const QFontMetrics metrics(base);
-    int baseline = top;
-    int drawX = x;
-    bool lined = false;
-    for (const Piece &piece : pieces) {
-        if (piece.newLine) {
-            if (lined)
-                top += lineH;
-            lined = true;
-            drawX = x;
-            baseline = top + (lineH - metrics.height()) / 2 + metrics.ascent();
-        }
-        if (piece.end <= piece.start)
-            continue;
-        painter.setFont(pieceFont(base, piece.kind));
-        paintPiece(painter, &drawX, baseline, top, lineH, text.mid(piece.start, piece.end - piece.start),
-                   pieceColor(piece.kind, plain), piece.changed, wordBg);
-    }
-    painter.setFont(base);
+    const QString shown = shownLine(text);
+    return pieceList(shown, shownWords(words, shown.size()), shownSyn(syn, shown.size()), wrapLine(shown, font, width));
 }

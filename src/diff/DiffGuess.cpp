@@ -3,6 +3,8 @@
 
 #include "DiffCanvas.hpp"
 
+#include "DiffDetail.hpp"
+
 namespace {
 
 int paneText(int pane, int gutter)
@@ -30,8 +32,8 @@ int DiffCanvas::guessHigh(const DiffRow &row, bool single, const QString &path) 
     const int width = m_viewW > 0 ? m_viewW : qMax(1, viewport()->width());
     const int pane = single ? width : pairSplit(width);
     const int chars = qMax(1, paneText(pane, sideMargin(path)) / qMax(1, m_digitW));
-    const int lines = single ? guessLines(row.rightText, chars)
-                             : qMax(guessLines(row.leftText, chars), guessLines(row.rightText, chars));
+    const int right = guessLines(shownLine(row.rightText), chars);
+    const int lines = single ? right : qMax(guessLines(shownLine(row.leftText), chars), right);
     return lines * m_rowH;
 }
 
@@ -39,7 +41,7 @@ int DiffCanvas::guessSide(const DiffRow &row, bool old, const QString &path) con
 {
     const int width = m_viewW > 0 ? m_viewW : qMax(1, viewport()->width());
     const int chars = qMax(1, paneText(pairSplit(width), sideMargin(path)) / qMax(1, m_digitW));
-    return guessLines(old ? row.leftText : row.rightText, chars) * m_rowH;
+    return guessLines(shownLine(old ? row.leftText : row.rightText), chars) * m_rowH;
 }
 
 int DiffCanvas::shownHigh(const Band &band) const

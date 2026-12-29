@@ -25,6 +25,8 @@ struct ParseCursor {
 };
 
 QString expandTabs(const QString &text);
+// A very long line shows only this prefix, so wrap and paint stay responsive.
+QString shownLine(const QString &text);
 // Drop the indent shared by every non-blank line. Tabs count as spaces.
 QString dedent(const QString &text);
 // Comment body ready for Markdown: marks gone, extra blank lines collapsed.
