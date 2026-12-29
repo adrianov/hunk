@@ -115,7 +115,7 @@ Hunk also highlights these languages and file formats:
 | Kotlin | `.kt`, `.kts` |
 | Lua | `.lua` |
 | Man pages | `.1` through `.8` |
-| Markdown | `.md`, `.markdown`, `.cursorrules` |
+| Markdown | `.md`, `.markdown`, `.mdc`, `.cursorrules` |
 | PHP | `.php` |
 | Python | `.py`, `.pyi`, `.pyw` |
 | Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Makefile` |

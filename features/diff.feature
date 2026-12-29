@@ -969,7 +969,7 @@ Feature: Diff view
     And "italics" is italic
     And "gone" is struck through
     And the "**", "*", and "~~" marks are colored as keywords
-    And a ".cursorrules" file is colored the same way
+    And a ".cursorrules" or ".mdc" file is colored the same way
 
   Scenario: Open a file a markdown link names
     Given a diff of "README.md"
@@ -1057,7 +1057,7 @@ Feature: Diff view
     Given a diff of "README.md"
     Then Source and Rendered sit on that file's title as one segmented control, beside its added and removed counts
     And that title shows who created the file and who last modified it, with the same dates and clocks
-    And a ".cursorrules" file offers the same switch
+    And a ".cursorrules" or ".mdc" file offers the same switch
     And that title is the only heading for the file
     And that title stays in the scroll and separates the file from the previous file
     When I choose Rendered
