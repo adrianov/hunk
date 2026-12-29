@@ -423,14 +423,13 @@ Feature: Diff view
 
   Scenario: The file header shows git created and modified history
     Given a diff is on screen
-    Then each file title shows when that file was created and who created it
-    And a known creator is labeled "Created by"
-    And each file title shows when that file was last modified and who last modified it
-    And a known last editor is labeled "Modified by"
-    And "Modified by" is under "Created by"
+    Then each file title shows who created it and when
+    And each file title shows who last modified it and when
+    And the last editor is under the creator
     And the creator and last editor names line up on the left
     And the created and modified times line up on the right
     And that history stays on the right of the file title
+    And hovering that history shows "Created by" and "Modified by"
     And those times and names come from the first and last git revision of that file
     And a renamed file keeps the created time and author of the original path
     And a file with uncommitted edits shows that edit as the last modification, by the current git user

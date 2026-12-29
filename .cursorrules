@@ -61,7 +61,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffMove.cpp` — arrow keys move and extend the selection
 - `src/diff/DiffStep.cpp` — caret steps by character, word, and line
 - `src/diff/DiffLine.cpp` — double-click selects a word and drag grows by words; a second double-click selects that whole line
-- `src/diff/DiffHeader.cpp` / `DiffNote.cpp` / `DiffNote.hpp` — file header and labels, and the created and modified block on the right of that header, with Modified under Created, names lined up on the left, and times lined up on the right
+- `src/diff/DiffHeader.cpp` / `DiffNote.cpp` / `DiffNote.hpp` — file header and labels, and the created and modified block on the right of that header, with the last editor under the creator, names on the left, times on the right, and Created by / Modified by on the hover tip
 - `src/diff/DiffPaint.cpp` — row paint
 - `src/diff/DiffBits.cpp` — cached pane so a long file only draws the rows that scroll into view; a scroll repaints the whole pane so a pending repaint cannot leave stale pixels
 - `src/diff/DiffLay.cpp` — colors and lays out a loaded diff in slices so the window stays usable
