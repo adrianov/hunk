@@ -409,9 +409,14 @@ private:
     void shiftDropped(int file);
     bool headerStuck(int scrollY) const;
     int modeAt(const QRect &header, int x, int y) const;
+    int modesWidth(const QFont &font) const;
+    QRect modeRect(const QRect &header, const QFont &font, bool rendered) const;
+    void paintHeaderModes(QPainter &painter, const QRect &rect, const QFont &font, const FileDiff &file, bool on) const;
+    int paintTrail(QPainter &painter, const QRect &rect, const QFont &font, const FileDiff &file, const QString &note,
+                   int baseline, bool rendered) const;
     QRect titleHeader(int viewY, const QRect &check) const;
     bool pressMode(int file, const QRect &header, int x, int viewY);
-    void showTitleTip(int file, bool onCheck, bool onMode);
+    void showTitleTip(int file, bool onCheck, int mode);
 
     DiffDoc m_doc;
     QString m_root;

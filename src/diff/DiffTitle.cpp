@@ -90,15 +90,21 @@ bool DiffCanvas::hoverTitle(int x, int viewY)
     }
     m_headTip = true;
     m_hoverFile = m_hoverRow = -1;
-    showTitleTip(file, onCheck, modeAt(titleHeader(viewY, check), x, viewY) >= 0);
+    showTitleTip(file, onCheck, modeAt(titleHeader(viewY, check), x, viewY));
     return true;
 }
 
-void DiffCanvas::showTitleTip(int file, bool onCheck, bool onMode)
+void DiffCanvas::showTitleTip(int file, bool onCheck, int mode)
 {
     const bool markdown = markdownFile(m_doc.files.at(file));
-    setToolTip(onCheck ? m_doc.files.at(file).markTip() : markdown && onMode ? QString() : m_doc.files.at(file).lifeTip());
-    viewport()->setCursor(onCheck || (markdown && onMode) ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    const bool onMode = markdown && mode >= 0;
+    QString tip = m_doc.files.at(file).lifeTip();
+    if (onCheck)
+        tip = m_doc.files.at(file).markTip();
+    else if (onMode)
+        tip = mode == 1 ? QStringLiteral("Show the rendered document") : QStringLiteral("Show the diff");
+    setToolTip(tip);
+    viewport()->setCursor(onCheck || onMode ? Qt::PointingHandCursor : Qt::ArrowCursor);
 }
 
 void DiffCanvas::takePress(QMouseEvent *mouse)
