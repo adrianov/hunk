@@ -150,7 +150,7 @@ Feature: Diff view
     And the newest commit's lines end with "*"
     And other files keep the normal margin
     When I hover a blame line
-    Then a popup shows the full date, author, email, and commit description
+    Then a popup shows the commit time, author, email, and commit description
     And the popup includes the commit body when the commit has one
     And that commit message is formatted as Markdown
     And a long message scrolls inside the popup
