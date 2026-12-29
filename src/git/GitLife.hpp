@@ -12,6 +12,6 @@
 FileLife parseLife(const QString &log);
 QSet<QString> lifeDirty(const QString &status, const QStringList &fresh, bool staged);
 // Git history of each file at the shown revisions. `prior` paths are read at `leftRev`.
-// `stamp` caches the walk until the worktree stamp changes. `dirty` is the stamp's changed paths.
+// The walk is cached by root and resolved revisions until a shown file is missing from it.
 void fillLife(DiffDoc *doc, const QString &root, const QString &leftRev, const QString &rightRev,
-              const QSet<QString> &prior = {}, const QString &stamp = {}, const QSet<QString> &dirty = {});
+              const QSet<QString> &prior = {});

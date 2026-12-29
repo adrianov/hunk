@@ -16,8 +16,6 @@ struct LifeCache {
     QString key;
     QHash<QString, FileLife> right;
     QHash<QString, FileLife> left;
-    QSet<QString> dirty;
-    QString who;
 };
 
 LifeCache g_cache;
@@ -62,13 +60,11 @@ FileLife diskLife(qint64 when, const QString &who)
     return {who, when, who, when};
 }
 
-QHash<QString, QString> histPaths(const QList<FileDiff> &files, const QSet<QString> &prior, bool wantLeft)
+QHash<QString, QString> histPaths(const QList<FileDiff> &files, const QSet<QString> &prior)
 {
     QHash<QString, QString> hist;
-    for (const FileDiff &file : files) {
-        if (leftLife(file, prior) == wantLeft)
-            hist.insert(file.path(), logPath(file, wantLeft));
-    }
+    for (const FileDiff &file : files)
+        hist.insert(file.path(), logPath(file, leftLife(file, prior)));
     return hist;
 }
 
@@ -86,21 +82,47 @@ FileLife lifeOf(const FileDiff &file, const QHash<QString, FileLife> &walked, co
     return life;
 }
 
-QString cacheKey(const QString &root, const QString &leftRev, const QString &rightRev, const QString &stamp)
+QString walkHead(const QString &rev)
 {
-    return root + QLatin1Char('\n') + leftRev + QLatin1Char('\n') + rightRev + QLatin1Char('\n') + stamp;
+    return rev.isEmpty() ? QStringLiteral("HEAD") : rev;
+}
+
+QString walkRight(const QString &rightRev)
+{
+    if (rightRev.isEmpty() || rightRev == QLatin1String(":"))
+        return QStringLiteral("HEAD");
+    return rightRev;
+}
+
+QString walkId(const QString &root, const QString &rev)
+{
+    const QString id = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"), QStringLiteral("--quiet"), rev})
+                           .out.trimmed();
+    return id.isEmpty() ? rev : id;
+}
+
+QString cacheKey(const QString &root, const QString &leftRev, const QString &rightRev)
+{
+    return root + QLatin1Char('\n') + walkId(root, walkHead(leftRev)) + QLatin1Char('\n')
+        + walkId(root, walkRight(rightRev));
 }
 
 bool cacheHas(const DiffDoc &doc, const QSet<QString> &prior)
 {
     for (const FileDiff &file : doc.files) {
-        if (file.added)
-            continue;
         const QHash<QString, FileLife> &walked = leftLife(file, prior) ? g_cache.left : g_cache.right;
         if (!walked.contains(file.path()))
             return false;
     }
     return true;
+}
+
+void keepWalked(QHash<QString, FileLife> *life, const QHash<QString, QString> &hist)
+{
+    for (auto it = hist.cbegin(); it != hist.cend(); ++it) {
+        if (!life->contains(it.key()))
+            life->insert(it.key(), {});
+    }
 }
 
 void applyLife(DiffDoc *doc, const QString &root, const QString &rightRev, const QSet<QString> &prior,
@@ -122,53 +144,27 @@ QStringList freshPaths(const QString &root, const QString &rightRev)
     return listed.out.split(QChar(u'\0'), Qt::SkipEmptyParts);
 }
 
-bool needDirty(const QString &rightRev, const QSet<QString> &dirty)
+QSet<QString> loadDirty(const QString &root, const QString &rightRev)
 {
-    return dirty.isEmpty() && (rightRev.isEmpty() || rightRev == QLatin1String(":"));
+    if (rightRev.isEmpty() || rightRev == QLatin1String(":")) {
+        const GitCmd status =
+            runGit(root, {QStringLiteral("status"), QStringLiteral("--porcelain"), QStringLiteral("-uno")});
+        return lifeDirty(status.out, freshPaths(root, rightRev), rightRev == QLatin1String(":"));
+    }
+    return {};
 }
 
-QSet<QString> loadDirty(const QString &root, const QString &rightRev, const QSet<QString> &dirty)
+void fillWalk(const QString &root, const QString &leftRev, const QString &rightRev, const DiffDoc &doc,
+              const QSet<QString> &prior)
 {
-    if (!needDirty(rightRev, dirty))
-        return dirty;
-    const GitCmd status = runGit(root, {QStringLiteral("status"), QStringLiteral("--porcelain"), QStringLiteral("-uno")});
-    return lifeDirty(status.out, freshPaths(root, rightRev), rightRev == QLatin1String(":"));
-}
-
-bool takeCache(DiffDoc *doc, const QString &root, const QString &leftRev, const QString &rightRev,
-               const QSet<QString> &prior, const QString &stamp)
-{
-    if (stamp.isEmpty() || g_cache.key != cacheKey(root, leftRev, rightRev, stamp) || !cacheHas(*doc, prior))
-        return false;
-    applyLife(doc, root, rightRev, prior, g_cache.right, g_cache.left, g_cache.dirty, g_cache.who);
-    return true;
-}
-
-QString walkHead(const QString &rev)
-{
-    return rev.isEmpty() ? QStringLiteral("HEAD") : rev;
-}
-
-QString walkRight(const QString &rightRev)
-{
-    if (rightRev.isEmpty() || rightRev == QLatin1String(":"))
-        return QStringLiteral("HEAD");
-    return rightRev;
-}
-
-void fillWalk(DiffDoc *doc, const QString &root, const QString &leftRev, const QString &rightRev,
-              const QSet<QString> &prior, const QString &stamp, const QSet<QString> &dirty)
-{
-    const QString who = userName(root);
-    const QSet<QString> changed = stamp.isEmpty() ? loadDirty(root, rightRev, dirty) : dirty;
-    const QHash<QString, FileLife> rightWalk = walkLife(root, walkRight(rightRev), histPaths(doc->files, prior, false));
-    const QString left = walkHead(leftRev);
-    const QHash<QString, FileLife> leftWalk = left == walkRight(rightRev)
+    const QHash<QString, QString> hist = histPaths(doc.files, prior);
+    QHash<QString, FileLife> rightWalk = walkLife(root, walkRight(rightRev), hist);
+    QHash<QString, FileLife> leftWalk = walkHead(leftRev) == walkRight(rightRev)
         ? rightWalk
-        : walkLife(root, left, histPaths(doc->files, prior, true));
-    applyLife(doc, root, rightRev, prior, rightWalk, leftWalk, changed, who);
-    if (!stamp.isEmpty())
-        g_cache = LifeCache{cacheKey(root, leftRev, rightRev, stamp), rightWalk, leftWalk, changed, who};
+        : walkLife(root, walkHead(leftRev), hist);
+    keepWalked(&rightWalk, hist);
+    keepWalked(&leftWalk, hist);
+    g_cache = LifeCache{cacheKey(root, leftRev, rightRev), rightWalk, leftWalk};
 }
 
 } // namespace
@@ -180,10 +176,11 @@ QSet<QString> lifeDirty(const QString &status, const QStringList &fresh, bool st
 }
 
 void fillLife(DiffDoc *doc, const QString &root, const QString &leftRev, const QString &rightRev,
-              const QSet<QString> &prior, const QString &stamp, const QSet<QString> &dirty)
+              const QSet<QString> &prior)
 {
     if (!doc || root.isEmpty())
         return;
-    if (!takeCache(doc, root, leftRev, rightRev, prior, stamp))
-        fillWalk(doc, root, leftRev, rightRev, prior, stamp, dirty);
+    if (g_cache.key != cacheKey(root, leftRev, rightRev) || !cacheHas(*doc, prior))
+        fillWalk(root, leftRev, rightRev, *doc, prior);
+    applyLife(doc, root, rightRev, prior, g_cache.right, g_cache.left, loadDirty(root, rightRev), userName(root));
 }

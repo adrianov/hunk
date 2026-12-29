@@ -153,7 +153,7 @@ private:
     void showDiff(const GitResult &result, int scroll);
     void showLoadedTitle();
     void keepOpened();
-    void restoreLife(const DiffDoc &next, const GitResult &result);
+    void restoreLife(const DiffDoc &next);
     void openDefinition(const QString &path, int line, bool prior);
     void openHit(const QString &path);
     void dropOpened();
@@ -309,7 +309,6 @@ private:
     QString m_appliedHead;
     bool m_typedRefs = false;
     QString m_appliedStamp;
-    QSet<QString> m_dirty;
     QString m_appliedDiff;
     QString m_discardRev;
     QString m_leftRev;

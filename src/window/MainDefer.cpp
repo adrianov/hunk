@@ -52,7 +52,9 @@ void MainWindow::refreshSameDiff(const GitResult &result)
     m_deferred.reset();
     m_drift = result.drift;
     m_conflict = result.conflict;
+    seedModified(&m_doc, m_root);
     updateStatus();
+    armLife();
 }
 
 // A freshly loaded diff replaces any held one: what just loaded is what was asked for.

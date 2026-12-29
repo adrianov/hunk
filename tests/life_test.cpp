@@ -84,24 +84,12 @@ bool makeHistory(const QString &root)
                     QStringLiteral("2021-02-03T04:05:06"), QStringLiteral("change a"));
 }
 
-QSet<QString> repoDirty(const QString &root, const QString &right)
-{
-    const QString status = runGit(root, {QStringLiteral("status"), QStringLiteral("--porcelain"), QStringLiteral("-uno")}).out;
-    QStringList fresh;
-    if (right.isEmpty()) {
-        fresh = runGit(root, {QStringLiteral("ls-files"), QStringLiteral("-o"), QStringLiteral("--exclude-standard"),
-                              QStringLiteral("-z")})
-                    .out.split(QChar(u'\0'), Qt::SkipEmptyParts);
-    }
-    return lifeDirty(status, fresh, right == QLatin1String(":"));
-}
-
 FileDiff loadedLife(const QString &root, FileDiff file, const QString &left, const QString &right)
 {
     DiffDoc doc;
     doc.files.append(file);
     seedModified(&doc, root);
-    fillLife(&doc, root, left, right, {}, {}, repoDirty(root, right));
+    fillLife(&doc, root, left, right);
     return doc.files.constFirst();
 }
 

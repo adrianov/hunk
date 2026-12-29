@@ -5,7 +5,6 @@
 
 #include "DiffCanvas.hpp"
 #include "GitLife.hpp"
-#include "GitRepo.hpp"
 #include "MdView.hpp"
 
 #include <QFutureWatcher>
@@ -36,13 +35,12 @@ DiffDoc slimLife(const DiffDoc &doc)
 
 } // namespace
 
-void MainWindow::restoreLife(const DiffDoc &next, const GitResult &result)
+void MainWindow::restoreLife(const DiffDoc &next)
 {
     const DiffDoc prior = slimLife(m_doc);
     m_doc = next;
     keepOpened();
     copyLife(&m_doc, prior);
-    m_dirty = lifeDirty(result.workStatus, result.untracked, result.mode == DiffMode::Staged);
 }
 
 void MainWindow::armLife()
@@ -54,16 +52,14 @@ void MainWindow::armLife()
     const QString leftRev = m_leftRev;
     const QString rightRev = m_rightRev;
     const QSet<QString> prior = m_priorOpened;
-    const QString stamp = m_appliedStamp;
-    const QSet<QString> dirty = m_dirty;
     DiffDoc doc = slimLife(m_doc);
     auto *watcher = new QFutureWatcher<DiffDoc>(this);
     connect(watcher, &QFutureWatcher<DiffDoc>::finished, this, [this, watcher, token]() {
         takeLife(token, watcher->result());
         watcher->deleteLater();
     });
-    watcher->setFuture(QtConcurrent::run([doc, root, leftRev, rightRev, prior, stamp, dirty]() mutable {
-        fillLife(&doc, root, leftRev, rightRev, prior, stamp, dirty);
+    watcher->setFuture(QtConcurrent::run([doc, root, leftRev, rightRev, prior]() mutable {
+        fillLife(&doc, root, leftRev, rightRev, prior);
         return doc;
     }));
 }

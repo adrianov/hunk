@@ -92,7 +92,7 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     m_drift = result.drift;
     m_leftLabel = result.leftLabel;
     m_rightLabel = result.rightLabel;
-    restoreLife(result.doc, result);
+    restoreLife(result.doc);
     takeChangeset();
     refreshLang(result.leftRev);
     m_bodies.clear();
