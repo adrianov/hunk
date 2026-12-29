@@ -429,6 +429,7 @@ private:
     int m_blameDateW = 0;
     int m_blameW = 0;
     QHash<QString, BlameSides> m_blame;
+    QHash<QString, int> m_blameDateOf;
     QSet<QString> m_blameWait;
     int m_docH = 0;
     int m_viewW = -1;

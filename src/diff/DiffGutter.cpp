@@ -16,15 +16,41 @@ int fileMaxLine(const FileDiff &file)
     return maxLine;
 }
 
-int widestBlameDate(const QFontMetrics &metrics, const QHash<QString, BlameSides> &blame)
+int blameDateWidth(const QFontMetrics &metrics, const BlameFile &file, QHash<QString, int> &seen)
 {
     int width = 0;
-    for (const BlameSides &sides : blame) {
-        for (const BlameLine &line : sides.left.lines)
-            width = qMax(width, metrics.horizontalAdvance(line.date));
-        for (const BlameLine &line : sides.right.lines)
-            width = qMax(width, metrics.horizontalAdvance(line.date));
+    for (const BlameLine &line : file.lines) {
+        if (line.date.isEmpty())
+            continue;
+        int dateW = seen.value(line.date, -1);
+        if (dateW < 0) {
+            dateW = metrics.horizontalAdvance(line.date);
+            seen.insert(line.date, dateW);
+        }
+        width = qMax(width, dateW);
     }
+    return width;
+}
+
+int sidesDateWidth(const QFontMetrics &metrics, const BlameSides &sides)
+{
+    QHash<QString, int> seen;
+    return qMax(blameDateWidth(metrics, sides.left, seen), blameDateWidth(metrics, sides.right, seen));
+}
+
+void fillBlameDates(const QFontMetrics &metrics, const QHash<QString, BlameSides> &blame, QHash<QString, int> &dateOf)
+{
+    for (auto it = blame.cbegin(); it != blame.cend(); ++it) {
+        if (!dateOf.contains(it.key()))
+            dateOf.insert(it.key(), sidesDateWidth(metrics, it.value()));
+    }
+}
+
+int widestBlameDate(const QHash<QString, int> &dateOf)
+{
+    int width = 0;
+    for (int dateW : dateOf)
+        width = qMax(width, dateW);
     return width;
 }
 
@@ -60,10 +86,14 @@ void DiffCanvas::measureGutters()
 // Both panes share one date column, sized to the dates on screen.
 void DiffCanvas::measureBlame()
 {
-    m_blameFont = font();
-    m_blameFont.setFeature(QFont::Tag("tnum"), 1);
+    QFont blameFont = font();
+    blameFont.setFeature(QFont::Tag("tnum"), 1);
+    if (blameFont != m_blameFont)
+        m_blameDateOf.clear();
+    m_blameFont = blameFont;
     const QFontMetrics metrics(m_blameFont);
-    m_blameDateW = widestBlameDate(metrics, m_blame) + metrics.horizontalAdvance(QLatin1Char(' '));
+    fillBlameDates(metrics, m_blame, m_blameDateOf);
+    m_blameDateW = widestBlameDate(m_blameDateOf) + metrics.horizontalAdvance(QLatin1Char(' '));
     m_blameW = m_blameDateW + metrics.horizontalAdvance(QStringLiteral("00000000 *")) + 12;
 }
 
