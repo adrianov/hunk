@@ -134,6 +134,8 @@ struct DiffDoc {
 void storeLife(FileDiff *file, const FileLife &life);
 // Copy created and modified fields onto files in `into` that share a path with `from`.
 void copyLife(DiffDoc *into, const DiffDoc &from);
+// Header and tip time: Today or Yesterday with the clock, otherwise the locale date and time.
+QString lifeWhen(qint64 when);
 
 // File indexes in the same order as the file list: root first, then folders.
 QList<int> listedOrder(const DiffDoc &doc);

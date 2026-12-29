@@ -4,6 +4,7 @@
 #include "DiffDetail.hpp"
 #include "DiffParse.hpp"
 
+#include <QDateTime>
 #include <QDebug>
 
 namespace {
@@ -92,6 +93,26 @@ void testLifeTip()
     const QString tip = sampleLife().lifeTip();
     CHECK(tip.contains(QLatin1Char('\n')));
     CHECK(tip.startsWith(QLatin1String("Created by Ann")));
+}
+
+void testLifeWhen()
+{
+    CHECK(lifeWhen(0).isEmpty());
+    CHECK(lifeWhen(QDateTime::currentMSecsSinceEpoch()).startsWith(QLatin1String("Today ")));
+}
+
+void testLifeYesterday()
+{
+    CHECK(lifeWhen(QDateTime::currentDateTime().addDays(-1).toMSecsSinceEpoch())
+              .startsWith(QLatin1String("Yesterday ")));
+}
+
+void testLifeOlder()
+{
+    CHECK(!lifeWhen(QDateTime::currentDateTime().addDays(-3).toMSecsSinceEpoch())
+               .startsWith(QLatin1String("Today")));
+    CHECK(!lifeWhen(QDateTime::currentDateTime().addDays(-3).toMSecsSinceEpoch())
+               .startsWith(QLatin1String("Yesterday")));
 }
 
 DiffDoc splitRename()
@@ -261,5 +282,8 @@ int lifeTextTests()
     testLifeText();
     testLifeBare();
     testLifeTip();
+    testLifeWhen();
+    testLifeYesterday();
+    testLifeOlder();
     return g_fails;
 }

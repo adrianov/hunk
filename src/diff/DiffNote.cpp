@@ -5,9 +5,7 @@
 
 #include "DiffColors.hpp"
 
-#include <QDateTime>
 #include <QFontMetrics>
-#include <QLocale>
 #include <QPainter>
 
 namespace {
@@ -20,13 +18,6 @@ QFont noteFont(const QFont &font)
     QFont timeFont = font;
     timeFont.setBold(false);
     return timeFont;
-}
-
-QString whenText(qint64 when)
-{
-    if (when <= 0)
-        return {};
-    return QLocale::system().toString(QDateTime::fromMSecsSinceEpoch(when), QLocale::ShortFormat);
 }
 
 struct LifeGrid {
@@ -47,9 +38,9 @@ LifeGrid lifeGrid(const QFontMetrics &metrics, const FileDiff &file)
 {
     LifeGrid grid;
     grid.createdWho = file.createdBy;
-    grid.createdWhen = whenText(file.createdAt);
+    grid.createdWhen = lifeWhen(file.createdAt);
     grid.editedWho = file.editedBy;
-    grid.editedWhen = whenText(file.editedAt);
+    grid.editedWhen = lifeWhen(file.editedAt);
     grid.whoW = qMax(metrics.horizontalAdvance(grid.createdWho), metrics.horizontalAdvance(grid.editedWho));
     grid.whenW = qMax(metrics.horizontalAdvance(grid.createdWhen), metrics.horizontalAdvance(grid.editedWhen));
     return grid;

@@ -7,18 +7,26 @@
 #include <QHash>
 #include <QLocale>
 
-namespace {
-
-QString whenText(qint64 when)
+QString lifeWhen(qint64 when)
 {
     if (when <= 0)
         return {};
-    return QLocale::system().toString(QDateTime::fromMSecsSinceEpoch(when), QLocale::ShortFormat);
+    const QDateTime stamp = QDateTime::fromMSecsSinceEpoch(when);
+    const QDate day = stamp.date();
+    const QDate today = QDate::currentDate();
+    const QString clock = QLocale::system().toString(stamp.time(), QLocale::ShortFormat);
+    if (day == today)
+        return QStringLiteral("Today ") + clock;
+    if (day == today.addDays(-1))
+        return QStringLiteral("Yesterday ") + clock;
+    return QLocale::system().toString(stamp, QLocale::ShortFormat);
 }
+
+namespace {
 
 QString lifeBit(const QString &label, const QString &who, qint64 when)
 {
-    const QString time = whenText(when);
+    const QString time = lifeWhen(when);
     if (who.isEmpty() && time.isEmpty())
         return {};
     QString text = who.isEmpty() ? label : label + QStringLiteral(" by");

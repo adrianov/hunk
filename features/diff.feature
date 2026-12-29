@@ -448,6 +448,8 @@ Feature: Diff view
     And the last editor is under the creator
     And the creator and last editor names line up on the left
     And the created and modified times line up on the right
+    And a created or modified time from today says "Today"
+    And a time from yesterday says "Yesterday"
     And that history stays on the right of the file title
     And the author names stay whole while the header has room for them and the file name
     And a long author name is shortened when the file name needs that room
