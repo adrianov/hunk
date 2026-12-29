@@ -93,7 +93,7 @@ void sizeMessage(QLabel *text, QScrollArea *scroll, const QString &message, int 
     const int wide = kTipW - scroll->verticalScrollBar()->sizeHint().width();
     text->setFixedWidth(wide);
     const int textH = text->heightForWidth(wide);
-    text->setFixedHeight(textH);
+    text->resize(wide, textH);
     scroll->setFixedSize(kTipW, message.isEmpty() ? 0 : qMin(textH, high));
     scroll->verticalScrollBar()->setValue(0);
 }
