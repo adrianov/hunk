@@ -151,6 +151,8 @@ Feature: Diff view
     And other files keep the normal margin
     When I hover a blame line
     Then the tip shows the full date, author, email, and commit description
+    When a later commit only changes spaces on a line
+    Then that line's blame still shows the earlier commit
     When I open the pane menu on that file
     Then "Hide Git Blame" is there
     When I choose "Hide Git Blame"

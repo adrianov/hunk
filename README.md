@@ -30,7 +30,7 @@ Select a file to see the old version on the left and the new version on the righ
 
 - **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
 - **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.
-- **Check the history.** Choose “Show Git Blame” to see who last changed each line and when. Hover over the author to read the commit summary.
+- **Check the history.** Choose “Show Git Blame” to see who last changed each line and when. A later edit that only changes spaces stays with the earlier commit. Hover over the author to read the commit summary.
 - **Preview the result.** Switch Markdown from “Source” to “Rendered” to compare formatted text, tables, and Mermaid diagrams. Changed images appear side by side. A picture wider than the pane is fitted smoothly, and can be opened at full size by a click or “Show Full Size”. A picture that already fits keeps the plain pointer. A binary file shows its type and size.
 - **Track your progress.** Click the checkmark beside a file or select several files and choose “Mark as Reviewed”. Reviewed files stay hidden until they change. When they return, Hunk highlights what changed since your review.
 
