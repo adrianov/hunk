@@ -61,7 +61,10 @@ void drawLifeRow(QPainter &painter, int x, int baseline, const QFontMetrics &met
     const QString when = created ? grid.createdWhen : grid.editedWhen;
     if (!lifeSide(who, when))
         return;
-    painter.drawText(x, baseline, metrics.elidedText(who, Qt::ElideRight, grid.whoW));
+    const QString shown = metrics.horizontalAdvance(who) <= grid.whoW
+        ? who
+        : metrics.elidedText(who, Qt::ElideRight, grid.whoW);
+    painter.drawText(x, baseline, shown);
     painter.drawText(x + width - metrics.horizontalAdvance(when), baseline, when);
 }
 
