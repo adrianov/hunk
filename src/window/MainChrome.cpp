@@ -32,7 +32,7 @@ void MainWindow::buildDiffPane()
     split->addWidget(m_md);
     split->setStretchFactor(0, 0);
     split->setStretchFactor(1, 1);
-    split->setSizes({280, 1000});
+    split->setSizes({300, 980});
     setCentralWidget(split);
 }
 
@@ -59,10 +59,10 @@ QHBoxLayout *reviewButtons(QWidget *parent, QPushButton *&copy, QPushButton *&cl
     setButtonIcon(copy, buttonIcon(ButtonIcon::Copy));
     clear = new QPushButton(QStringLiteral("Clear Reviews"), parent);
     auto *buttons = new QHBoxLayout();
-    buttons->addWidget(copy);
-    buttons->addWidget(clear);
     buttons->addWidget(cleanup);
     buttons->addStretch();
+    buttons->addWidget(clear);
+    buttons->addWidget(copy);
     return buttons;
 }
 
@@ -76,9 +76,13 @@ QWidget *MainWindow::reviewPanel()
     m_cleanup = makeCleanup(this, m_smoke);
     auto *panel = new QWidget(this);
     auto *layout = new QVBoxLayout(panel);
-    layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(m_notes, 1);
-    layout->addWidget(m_editor, 1);
+    layout->setContentsMargins(10, 4, 10, 10);
+    auto *comments = new QSplitter(panel);
+    comments->setChildrenCollapsible(false);
+    comments->addWidget(m_notes);
+    comments->addWidget(m_editor);
+    comments->setSizes({420, 840});
+    layout->addWidget(comments, 1);
     layout->addLayout(reviewButtons(this, m_copy, m_clear, m_cleanup));
     return panel;
 }
