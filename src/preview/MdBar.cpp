@@ -49,7 +49,9 @@ public:
     void setFile(const FileDiff &file)
     {
         m_file = file;
-        gap->setFixedWidth(lifeSpan(font(), m_file));
+        QFont head = font();
+        head.setBold(true);
+        gap->setFixedWidth(lifeSpan(head, m_file));
         gap->setToolTip(m_file.lifeTip());
         if (layout())
             layout()->activate();
