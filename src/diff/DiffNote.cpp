@@ -69,7 +69,7 @@ void drawLifeRow(QPainter &painter, int x, int baseline, const QFontMetrics &met
     const QString when = created ? grid.createdWhen : grid.editedWhen;
     if (!lifeSide(who, when))
         return;
-    painter.drawText(x, baseline, who);
+    painter.drawText(x, baseline, metrics.elidedText(who, Qt::ElideRight, grid.whoW));
     painter.drawText(x + width - metrics.horizontalAdvance(when), baseline, when);
 }
 
@@ -122,13 +122,17 @@ void drawNote(QPainter &painter, const QRect &rect, int baseline, const QFont &f
 int drawLife(QPainter &painter, const QRect &rect, const QFont &font, const FileDiff &file, int statsW)
 {
     const QFont timeFont = noteFont(font);
-    const LifeGrid grid = lifeGrid(QFontMetrics(timeFont), file);
+    const QFontMetrics metrics(timeFont);
+    LifeGrid grid = lifeGrid(metrics, file);
+    // Leave room for the file name. The header tooltip keeps the full author names.
+    const int room = rect.width() / 2;
+    grid.whoW = qBound(0, room - grid.whenW - kLifeGap, grid.whoW);
     const int width = gridWidth(grid);
-    if (width <= 0)
+    if (width <= 0 || width > room)
         return 0;
     painter.setFont(timeFont);
     painter.setPen(kMuted);
-    paintLifeRows(painter, rect, QFontMetrics(timeFont), grid, statsW, width);
+    paintLifeRows(painter, rect, metrics, grid, statsW, width);
     painter.setFont(font);
     return width + 16;
 }

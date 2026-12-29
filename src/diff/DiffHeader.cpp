@@ -21,8 +21,8 @@ struct StatText {
 StatText measureStats(const QFontMetrics &metrics, const FileDiff &file)
 {
     StatText stat;
-    stat.plus = QStringLiteral("+") + QString::number(file.adds);
-    stat.minus = QStringLiteral("−") + QString::number(file.dels);
+    stat.plus = QStringLiteral("+%1").arg(file.adds);
+    stat.minus = QStringLiteral("−%1").arg(file.dels);
     stat.plusW = metrics.horizontalAdvance(stat.plus);
     stat.minusW = metrics.horizontalAdvance(stat.minus);
     return stat;
@@ -45,11 +45,15 @@ constexpr int kCheckX = 10;
 constexpr int kCheckSide = 22;
 constexpr int kTitleX = kCheckX + kCheckSide + 8;
 
-void drawTitle(QPainter &painter, const QRect &rect, const QFontMetrics &metrics, const QString &title, int statsW)
+void drawTitle(QPainter &painter, const QFontMetrics &metrics, const QString &title, int width, int baseline)
 {
+    const QString shown = metrics.elidedText(title, Qt::ElideMiddle, qMax(0, width - kTitleX));
+    const int name = shown.lastIndexOf(QLatin1Char('/')) + 1;
+    const QString folder = shown.left(name);
+    painter.setPen(kMuted);
+    painter.drawText(kTitleX, baseline, folder);
     painter.setPen(kFile);
-    painter.drawText(rect.adjusted(kTitleX, 0, -statsW, 0), Qt::AlignVCenter | Qt::AlignLeft,
-                     metrics.elidedText(title, Qt::ElideMiddle, qMax(20, rect.width() - statsW - kTitleX - 4)));
+    painter.drawText(kTitleX + metrics.horizontalAdvance(folder), baseline, shown.mid(name));
 }
 
 void paintHeaderBar(QPainter &painter, const QRect &rect, const QFont &font)
@@ -68,21 +72,21 @@ int paintTrail(QPainter &painter, const QRect &rect, const QFont &font, const Fi
     return lifeW + noteWidth(font, size);
 }
 
-void paintLabelBar(QPainter &painter, int y, int height, int viewW)
+void paintLabelBar(QPainter &painter, const QRect &bar, int split)
 {
-    painter.fillRect(0, y, viewW, height, kGutter);
+    painter.fillRect(bar, kGutter);
     painter.setPen(kLine);
-    painter.drawLine(0, y + height - 1, viewW, y + height - 1);
+    painter.drawLine(bar.bottomLeft(), bar.bottomRight());
+    if (split)
+        painter.drawLine(split, bar.top(), split, bar.bottom());
+    painter.setPen(kMuted);
 }
 
-void paintPairLabels(QPainter &painter, int y, int height, int leftW, int viewW, const QString &left,
-                     const QString &right)
+void drawLabel(QPainter &painter, const QRect &pane, const QString &text)
 {
-    const int rightW = viewW - leftW;
-    painter.drawText(QRect(12, y, leftW - 16, height), Qt::AlignVCenter | Qt::AlignLeft, left);
-    painter.drawText(QRect(leftW + 12, y, rightW - 16, height), Qt::AlignVCenter | Qt::AlignLeft, right);
-    painter.setPen(kLine);
-    painter.drawLine(leftW, y, leftW, y + height);
+    const QRect room = pane.adjusted(12, 0, -4, 0);
+    painter.drawText(room, Qt::AlignLeft | Qt::AlignVCenter,
+                     painter.fontMetrics().elidedText(text, Qt::ElideMiddle, room.width()));
 }
 
 } // namespace
@@ -103,7 +107,7 @@ void DiffCanvas::paintFileHeader(QPainter &painter, const QRect &rect, const Fil
     drawStats(painter, rect, baseline, stat);
     const int trailW = paintTrail(painter, rect, font, file, headerNote(fileIndex), statsW, baseline);
     paintReviewCheck(&painter, titleCheck(rect), hot, false, kText);
-    drawTitle(painter, rect, metrics, file.title(), statsW + trailW);
+    drawTitle(painter, metrics, file.title(), rect.width() - statsW - trailW, baseline);
 }
 
 void DiffCanvas::paintHeaderBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
@@ -115,14 +119,15 @@ void DiffCanvas::paintHeaderBand(QPainter &painter, const Band &band, const File
 
 void DiffCanvas::paintLabels(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
 {
-    paintLabelBar(painter, band.y, band.h, viewW);
-    painter.setPen(kMuted);
+    const QRect bar(0, band.y, viewW, band.h);
+    const int split = file.singlePane() ? 0 : pairSplit(viewW);
+    paintLabelBar(painter, bar, split);
     painter.setFont(font());
-    if (file.singlePane()) {
-        painter.drawText(QRect(12, band.y, viewW - 16, band.h), Qt::AlignVCenter | Qt::AlignLeft,
-                         file.paneLabel(m_rightLabel));
+    if (!split) {
+        drawLabel(painter, bar, file.paneLabel(m_rightLabel));
         return;
     }
-    paintPairLabels(painter, band.y, band.h, pairSplit(viewW), viewW, m_leftLabel, m_rightLabel);
+    drawLabel(painter, {0, band.y, split, band.h}, QStringLiteral("Before  ·  %1").arg(m_leftLabel));
+    drawLabel(painter, {split, band.y, viewW - split, band.h}, QStringLiteral("After  ·  %1").arg(m_rightLabel));
 }
 
