@@ -134,10 +134,10 @@ bool rubyOnWord(const QString &line, int column, const QString &word)
     return column >= at && column < at + word.size() && line.mid(at, word.size()) == word;
 }
 
-QStringList rubyFileLines(const QString &root, const QString &path, int line)
+QStringList rubyFileLines(const QString &root, const QString &path, int line, bool old)
 {
     if (line < 1 || root.isEmpty() || path.isEmpty())
         return {};
-    const QStringList lines = linesFor(root, path);
+    const QStringList lines = linesFor(defSpot(root, path, line, 0, {}, {}, false, old));
     return line > lines.size() ? QStringList() : lines;
 }

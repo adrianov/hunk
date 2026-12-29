@@ -66,57 +66,58 @@ QString spanName(const QString &text, const QList<SynSpan> &spans, int column, c
 }
 
 QString ledReceiver(const QString &root, const QString &path, int line, int column, const QString &name,
-                    const QString &text, const QString &receiver)
+                    const QString &text, const QString &receiver, bool old)
 {
-    const QString lead = rubyTyped(defSpot(root, path, line, column, name, receiver), text);
+    const QString lead = rubyTyped(defSpot(root, path, line, column, name, receiver, false, old), text);
     return lead.isEmpty() ? receiver : lead;
 }
 
-QString assocSig(const QString &root, const QString &path, int line, const QString &text)
+QString assocSig(const QString &root, const QString &path, int line, const QString &text, bool old)
 {
     if (!text.trimmed().endsWith(QLatin1Char(',')))
         return text;
-    const QStringList lines = linesFor(root, path);
+    const QStringList lines = linesFor(defSpot(root, path, line, 0, {}, {}, false, old));
     if (line < 1 || line > lines.size() || lines.at(line - 1) != text)
         return text;
     return rubyJoin(lines, line, rubySigEnd(lines, line));
 }
 
-QString hoverName(const QString &root, const QString &path, int line, int column, QString name, const QString &text)
+QString hoverName(const QString &root, const QString &path, int line, int column, QString name, const QString &text,
+                  bool old)
 {
     if (name.isEmpty())
         name = rubyClassQuote(text, column);
-    const QString assoc = rubyAssocClass(text, column, name, assocSig(root, path, line, text));
+    const QString assoc = rubyAssocClass(text, column, name, assocSig(root, path, line, text, old));
     return assoc.isEmpty() ? name : assoc;
 }
 
 QString fileName(bool ruby, const QString &root, const QString &path, int line, int column, const QString &text,
-                 const QList<SynSpan> &spans)
+                 const QList<SynSpan> &spans, bool old)
 {
     QString name = spanName(text, spans, column, path);
     if (!ruby)
         return name;
     if (name.isEmpty())
-        name = rubyGroupName(root, path, line, column);
-    return hoverName(root, path, line, column, name, text);
+        name = rubyGroupName(root, path, line, column, old);
+    return hoverName(root, path, line, column, name, text, old);
 }
 
 QString fileReceiver(bool ruby, const QString &root, const QString &path, int line, int column, const QString &name,
-                     const QString &text, const QList<SynSpan> &spans)
+                     const QString &text, const QList<SynSpan> &spans, bool old)
 {
     if (!ruby)
         return cppReceiver(text, spans, column);
     QString receiver = dotReceiver(text, spans, column);
     if (receiver.isEmpty())
-        receiver = rubyNewRecv(root, path, line, column, text);
-    return ledReceiver(root, path, line, column, name, text, receiver);
+        receiver = rubyNewRecv(root, path, line, column, text, old);
+    return ledReceiver(root, path, line, column, name, text, receiver, old);
 }
 
-bool rubyOnDef(const QString &root, const QString &path, int line, const QString &text, const QString &name)
+bool rubyOnDef(const QString &root, const QString &path, int line, const QString &text, const QString &name, bool old)
 {
     if (rubyLineDeclares(text, name))
         return true;
-    const QStringList lines = linesFor(root, path);
+    const QStringList lines = linesFor(defSpot(root, path, line, 0, name, {}, false, old));
     return line >= 1 && line <= lines.size() && lines.at(line - 1) == text && rubyAttrOn(lines, line, name);
 }
 
@@ -141,10 +142,10 @@ QString DiffCanvas::methodName(int file, int row, bool old, int column, int *lin
     const QList<SynSpan> spans = old ? lineRow.leftSyn : lineRow.rightSyn;
     *line = old ? lineRow.leftNum : lineRow.rightNum;
     const bool ruby = rubyFile(path);
-    const QString name = fileName(ruby, m_root, path, *line, column, text, spans);
+    const QString name = fileName(ruby, m_root, path, *line, column, text, spans, old);
     if (receiver)
-        *receiver = fileReceiver(ruby, m_root, path, *line, column, name, text, spans);
+        *receiver = fileReceiver(ruby, m_root, path, *line, column, name, text, spans, old);
     if (onDef)
-        *onDef = ruby && rubyOnDef(m_root, path, *line, text, name);
+        *onDef = ruby && rubyOnDef(m_root, path, *line, text, name, old);
     return name;
 }

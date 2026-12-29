@@ -95,7 +95,7 @@ int readerAt(const LangSpot &spot)
 {
     if (spot.line < 1 || spot.name.isEmpty() || spot.name.at(0).isUpper() || spot.name.startsWith(QLatin1Char('@')))
         return 0;
-    const QStringList lines = linesFor(spot.root, spot.path);
+    const QStringList lines = linesFor(spot);
     if (spot.line > lines.size() || rubyAttrOn(lines, spot.line, spot.name)
         || !bareUse(lines.at(spot.line - 1), spot.column, spot.name))
         return 0;
@@ -114,6 +114,6 @@ bool rubyReaderExtra(const LangSpot &spot, LangDef *out)
     if (at == spot.line)
         *out = {};
     else
-        *out = assignDef(linesFor(spot.root, spot.path), at, spot.path);
+        *out = assignDef(linesFor(spot), at, spot.path);
     return true;
 }

@@ -131,9 +131,9 @@ bool rubyShared(const QString &text, QString *name)
     return true;
 }
 
-QString rubyGroupName(const QString &root, const QString &path, int line, int column)
+QString rubyGroupName(const QString &root, const QString &path, int line, int column, bool old)
 {
-    const QStringList lines = rubyFileLines(root, path, line);
+    const QStringList lines = rubyFileLines(root, path, line, old);
     if (lines.isEmpty())
         return {};
     const RubyArg include = includeAt(lines, line);
@@ -142,18 +142,18 @@ QString rubyGroupName(const QString &root, const QString &path, int line, int co
     return rubyUseArgName(lines, line, column);
 }
 
-QString rubyGroupSeek(const QString &root, const QString &path, int line, const QString &name)
+QString rubyGroupSeek(const QString &root, const QString &path, int line, const QString &name, bool old)
 {
-    const QStringList lines = rubyFileLines(root, path, line);
+    const QStringList lines = rubyFileLines(root, path, line, old);
     if (lines.isEmpty() || (!rubyIncludeWord(name) && !rubyUseWord(name)))
-        return rubySeek(root, path, line, name);
+        return rubySeek(root, path, line, name, old);
     const QString key = soughtName(lines, line, name);
-    return key.isEmpty() ? rubySeek(root, path, line, name) : key;
+    return key.isEmpty() ? rubySeek(root, path, line, name, old) : key;
 }
 
 bool rubyGroupExtra(const LangSpot &spot, LangDef *out)
 {
-    const QStringList lines = rubyFileLines(spot.root, spot.path, spot.line);
+    const QStringList lines = rubyFileLines(spot.root, spot.path, spot.line, spot.old);
     const QString key = lines.isEmpty() || spot.name.isEmpty() ? QString() : groupKey(spot, lines);
     if (key.isEmpty())
         return false;

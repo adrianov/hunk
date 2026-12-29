@@ -65,7 +65,7 @@ bool fillDescribed(LangSpot *spot)
     const bool recvHit = spot->receiver == QLatin1String("described_class");
     if (!nameHit && !recvHit)
         return false;
-    const QString klass = describeClass(rubyFileLines(spot->root, spot->path, spot->line), spot->line);
+    const QString klass = describeClass(rubyFileLines(spot->root, spot->path, spot->line, spot->old), spot->line);
     if (klass.isEmpty())
         return false;
     if (nameHit)
@@ -77,11 +77,11 @@ bool fillDescribed(LangSpot *spot)
 
 } // namespace
 
-QString rubyDescribeSeek(const QString &root, const QString &path, int line, const QString &name)
+QString rubyDescribeSeek(const QString &root, const QString &path, int line, const QString &name, bool old)
 {
     if (!describedName(name))
         return {};
-    LangSpot spot = defSpot(root, path, line, 0, name);
+    LangSpot spot = defSpot(root, path, line, 0, name, {}, false, old);
     return fillDescribed(&spot) ? spot.name : QString();
 }
 

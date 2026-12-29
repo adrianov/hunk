@@ -14,7 +14,7 @@ namespace {
 
 QString seekName(const LangSpot &spot)
 {
-    return langSeek(spot.root, spot.path, spot.line, spot.name);
+    return langSeek(spot.root, spot.path, spot.line, spot.name, spot.old);
 }
 
 bool sameHover(const LangSpot &left, const LangSpot &right)

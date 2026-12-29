@@ -43,7 +43,7 @@ int namedDot(const QString &text, const QString &name)
 
 QString useLine(const QString &root, const LangDef &use)
 {
-    const QStringList lines = linesFor(root, use.path);
+    const QStringList lines = linesFor(defSpot(root, use.path, use.line, 0, {}, {}, false, use.old));
     if (use.line < 1 || use.line > lines.size())
         return {};
     return lines.at(use.line - 1);
@@ -51,7 +51,7 @@ QString useLine(const QString &root, const LangDef &use)
 
 QString callClass(const QString &root, const LangDef &use, const QString &text, int at)
 {
-    const QString built = rubyNewRecv(root, use.path, use.line, at, text);
+    const QString built = rubyNewRecv(root, use.path, use.line, at, text, use.old);
     if (built.endsWith(QLatin1String(".new")))
         return built.left(built.size() - 4);
     const QString recv = rubyReceiver(text, at);

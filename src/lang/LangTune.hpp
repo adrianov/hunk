@@ -17,7 +17,7 @@ struct LangTune {
     bool type = false;
     bool keyword = false;
     QString (*name)(const QString &text, int start, int end, SynKind kind) = nullptr;
-    QString (*seek)(const QString &root, const QString &path, int line, const QString &name) = nullptr;
+    QString (*seek)(const QString &root, const QString &path, int line, const QString &name, bool old) = nullptr;
     bool (*extra)(const LangSpot &spot, LangDef *out) = nullptr;
     LangDef (*choose)(const QList<LangDef> &hits, const LangSpot &spot) = nullptr;
     void (*note)(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out) = nullptr;
@@ -30,7 +30,7 @@ struct LangTune {
 
 const LangTune *langTune(Lang lang);
 bool tuneKind(const LangTune *tune, SynKind kind);
-QString langSeek(const QString &root, const QString &path, int line, const QString &name);
+QString langSeek(const QString &root, const QString &path, int line, const QString &name, bool old = false);
 void langReset(int ticket);
 // Folder names the worktree walk and the previous-revision walk both skip, at any depth.
 const char *const *langSkipDirs();
@@ -81,3 +81,5 @@ void langWalkRev(const QString &root, const QString &rev, const QStringList &nam
                  QHash<QString, QList<LangDef>> *uses);
 // File text at `rev` for each path that contains one of `names`.
 QHash<QString, QString> revTexts(const QString &root, const QString &rev, const QStringList &names);
+// One file at `rev`, or empty when git cannot read it.
+QString revText(const QString &root, const QString &rev, const QString &path);

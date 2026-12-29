@@ -149,6 +149,52 @@ void testPriorUse()
     forgetLang();
 }
 
+bool writeHold(const QString &root, const char *text)
+{
+    QFile file(QDir(root).filePath(QStringLiteral("hold.rb")));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(text) >= 0;
+}
+
+bool seedReaderUse(const QString &root)
+{
+    return gitUser(root)
+        && writeHold(root, "class Hold\n  def initialize\n    @token = 1\n  end\n  def call\n    token\n  end\n"
+                           "  attr_reader :token\nend\n")
+        && git(root, {QStringLiteral("add"), QStringLiteral("hold.rb")})
+        && git(root, {QStringLiteral("commit"), QStringLiteral("-m"), QStringLiteral("add")})
+        && writeHold(root, "class Hold\n  def initialize\n    @token = 1\n    other\n  end\n  def call\n    token\n  end\n"
+                           "  attr_reader :token\nend\n");
+}
+
+void checkOldReader(const QString &root)
+{
+    const LangDef old =
+        lookupDef(defSpot(root, QStringLiteral("hold.rb"), 6, 4, QStringLiteral("token"), {}, false, true));
+    CHECK(old.line == 3 && old.signature.contains(QLatin1String("@token =")) && old.old && !old.prior);
+}
+
+void checkNowReader(const QString &root)
+{
+    const LangDef now = lookupDef(defSpot(root, QStringLiteral("hold.rb"), 7, 4, QStringLiteral("token")));
+    CHECK(now.line == 3 && now.signature.contains(QLatin1String("@token =")) && !now.old);
+}
+
+void testPriorReader()
+{
+    QTemporaryDir dir;
+    const QString root = dir.path();
+    CHECK(dir.isValid() && seedReaderUse(root));
+    armPrior(root);
+    langEnsure(root, QStringLiteral("token"));
+    langEnsureOld(root, QStringLiteral("token"));
+    checkOldReader(root);
+    checkNowReader(root);
+    langBase({});
+    forgetLang();
+}
+
 } // namespace
 
 int rubyTests();
@@ -159,6 +205,7 @@ int rubyPriorTests()
     testPriorGone();
     testPriorRow();
     testPriorUse();
+    testPriorReader();
     return g_fails;
 }
 

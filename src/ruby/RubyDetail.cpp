@@ -58,10 +58,15 @@ QStringList linesFor(const QString &root, const QString &path)
     return lines;
 }
 
+void rubyDropOldLines();
+
 void rubyForgetLines()
 {
-    const QMutexLocker lock(&g_mutex);
-    g_files.clear();
+    {
+        const QMutexLocker lock(&g_mutex);
+        g_files.clear();
+    }
+    rubyDropOldLines();
 }
 
 QStringList readLines(const QString &root, const QString &path)
@@ -156,7 +161,7 @@ RubyBound rubyBound(const LangSpot &spot)
     RubyBound bound;
     if (spot.line < 1)
         return bound;
-    bound.lines = linesFor(spot.root, spot.path);
+    bound.lines = linesFor(spot);
     if (spot.line > bound.lines.size())
         return bound;
     bound.opened = defLine(bound.lines, spot.line);

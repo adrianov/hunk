@@ -53,11 +53,11 @@ bool tuneKind(const LangTune *tune, SynKind kind)
     return kind == SynKind::Keyword && tune->keyword;
 }
 
-QString langSeek(const QString &root, const QString &path, int line, const QString &name)
+QString langSeek(const QString &root, const QString &path, int line, const QString &name, bool old)
 {
     const LangTune *tune = langTune(langFor(path));
     if (tune && tune->seek)
-        return tune->seek(root, path, line, name);
+        return tune->seek(root, path, line, name, old);
     return name;
 }
 

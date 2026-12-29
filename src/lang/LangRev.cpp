@@ -162,3 +162,8 @@ QHash<QString, QString> revTexts(const QString &root, const QString &rev, const 
     const QStringList paths = grepPaths(raw, rev);
     return paths.isEmpty() ? QHash<QString, QString>() : readBlobs(root, rev, paths);
 }
+
+QString revText(const QString &root, const QString &rev, const QString &path)
+{
+    return readBlobs(root, rev, {path}).value(path);
+}

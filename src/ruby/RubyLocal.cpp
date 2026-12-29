@@ -98,7 +98,7 @@ int localLine(const LangSpot &spot)
 {
     if (spot.line < 1 || spot.name.isEmpty() || spot.name.at(0).isUpper() || spot.name.startsWith(QLatin1Char('@')))
         return 0;
-    const QStringList lines = linesFor(spot.root, spot.path);
+    const QStringList lines = linesFor(spot);
     if (spot.line > lines.size() || tokenAt(lines.at(spot.line - 1), spot.column, spot.name) != Token::Bare)
         return 0;
     const int defLine = defAt(lines, spot.line);
@@ -120,7 +120,7 @@ int rubyLocalBind(const LangSpot &spot)
 
 int rubyMethodLastAt(const LangSpot &spot)
 {
-    const QStringList lines = linesFor(spot.root, spot.path);
+    const QStringList lines = linesFor(spot);
     if (spot.line < 1 || spot.line > lines.size())
         return 0;
     const int opened = defAt(lines, spot.line);
@@ -135,23 +135,23 @@ bool rubyExtra(const LangSpot &spot, LangDef *out)
             *out = {};
             return true;
         }
-        *out = localDef(linesFor(spot.root, spot.path), at, spot.path);
+        *out = localDef(linesFor(spot), at, spot.path);
         return true;
     }
     if (spot.name == QLatin1String("super")) {
         *out = rubySuper(spot);
         return true;
     }
-    const LangDef column = schemaFind(spot.root, spot.receiver, spot.name, spot.path, spot.line);
+    const LangDef column = schemaFind(spot.root, spot.receiver, spot.name, spot.path, spot.line, spot.old);
     if (!column.found() || (column.path == spot.path && column.line == spot.line))
         return false;
     *out = column;
     return true;
 }
 
-QString rubySeek(const QString &root, const QString &path, int line, const QString &name)
+QString rubySeek(const QString &root, const QString &path, int line, const QString &name, bool old)
 {
     if (name == QLatin1String("super"))
-        return rubyMethodAt(root, path, line);
+        return rubyMethodAt(root, path, line, old);
     return name;
 }

@@ -50,11 +50,11 @@ bool rubyHelpersMix(const QString &line, QString *name)
     return !name->isEmpty();
 }
 
-QString rubyHelpersSeek(const QString &root, const QString &path, int line, const QString &name)
+QString rubyHelpersSeek(const QString &root, const QString &path, int line, const QString &name, bool old)
 {
     if (name != QLatin1String("helpers"))
         return {};
-    const QStringList lines = rubyFileLines(root, path, line);
+    const QStringList lines = rubyFileLines(root, path, line, old);
     QString mod;
     if (lines.isEmpty() || !rubyHelpersMix(lines.at(line - 1), &mod))
         return {};
@@ -63,7 +63,7 @@ QString rubyHelpersSeek(const QString &root, const QString &path, int line, cons
 
 bool rubyHelpersExtra(const LangSpot &spot, LangDef *out)
 {
-    const QString mod = rubyHelpersSeek(spot.root, spot.path, spot.line, spot.name);
+    const QString mod = rubyHelpersSeek(spot.root, spot.path, spot.line, spot.name, spot.old);
     if (mod.isEmpty())
         return false;
     langEnsure(spot.root, mod);

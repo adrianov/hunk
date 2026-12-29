@@ -67,17 +67,17 @@ bool enclose(const QStringList &lines, int line, Encl *out)
 
 } // namespace
 
-QString rubyMethodAt(const QString &root, const QString &path, int line)
+QString rubyMethodAt(const QString &root, const QString &path, int line, bool old)
 {
     Encl encl;
-    enclose(linesFor(root, path), line, &encl);
+    enclose(linesFor(defSpot(root, path, line, 0, {}, {}, false, old)), line, &encl);
     return encl.method;
 }
 
 LangDef rubySuper(const LangSpot &spot)
 {
     Encl encl;
-    if (!enclose(linesFor(spot.root, spot.path), spot.line, &encl) || encl.method.isEmpty())
+    if (!enclose(linesFor(spot), spot.line, &encl) || encl.method.isEmpty())
         return {};
     langEnsure(spot.root, encl.method);
     const QList<LangDef> hits = langHits(spot.root, encl.method, Lang::Ruby);

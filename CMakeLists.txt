@@ -182,6 +182,7 @@ add_library(hunk_core STATIC
   src/ruby/RubyChain.cpp
   src/ruby/RubyLead.cpp
   src/ruby/RubyDetail.cpp
+  src/ruby/RubyLines.cpp
   src/ruby/RubyType.cpp
   src/ruby/RubyProc.cpp
   src/ruby/RubyReturn.cpp
