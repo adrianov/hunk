@@ -532,11 +532,57 @@ void checkProjectFiles(const QString &root)
     checkNamed(result, QStringLiteral("c.png"), false, true, true);
 }
 
+bool matchedHead(const QString &root)
+{
+    FileDiff prior;
+    prior.oldPath = QStringLiteral("a.txt");
+    prior.newPath = prior.oldPath;
+    FileDiff next;
+    QString error;
+    return loadReverted(root, QStringLiteral("HEAD"), QString(), prior, &next, &error) && next.path().isEmpty();
+}
+
+bool listedPlain(const QString &root)
+{
+    FileDiff plain;
+    return loadWorkFile(root, QStringLiteral("a.txt"), &plain) && plain.plain && plain.singlePane();
+}
+
+void checkProjectRestore(const QString &root)
+{
+    CHECK(writeAt(QDir(root).filePath(QStringLiteral("a.txt")), QStringLiteral("one\n")));
+    CHECK(matchedHead(root) && listedPlain(root));
+}
+
+void checkProjectReuse(const QString &root)
+{
+    GitResult first = loadProject(root);
+    const int same = fileNamed(first.doc, QStringLiteral("keep.txt"));
+    CHECK(same >= 0);
+    if (same < 0)
+        return;
+    first.doc.files[same].rows[0].rightText = QStringLiteral("cached");
+    first.doc.files[same].rows[0].leftText = QStringLiteral("cached");
+    GitResult again;
+    again.root = root;
+    addProjectFiles(&again, first.doc.files);
+    const int reused = fileNamed(again.doc, QStringLiteral("keep.txt"));
+    CHECK(reused >= 0 && again.doc.files.at(reused).rows.at(0).rightText == QLatin1String("cached"));
+    CHECK(writeAt(QDir(root).filePath(QStringLiteral("keep.txt")), QStringLiteral("changed\n")));
+    GitResult fresh;
+    fresh.root = root;
+    addProjectFiles(&fresh, first.doc.files);
+    const int reread = fileNamed(fresh.doc, QStringLiteral("keep.txt"));
+    CHECK(reread >= 0 && fresh.doc.files.at(reread).rows.at(0).rightText == QLatin1String("changed"));
+}
+
 void checkProject(const QString &root)
 {
     checkProjectFiles(root);
     CHECK(projectFiles(root).contains(QStringLiteral("keep.txt")));
     CHECK(discardSource(DiffMode::Project, true, QStringLiteral("HEAD")) == QLatin1String("HEAD"));
+    checkProjectRestore(root);
+    checkProjectReuse(root);
     expectMode("feature", DiffMode::Project, false, root, DiffMode::Project);
 }
 

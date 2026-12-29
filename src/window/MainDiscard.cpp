@@ -30,7 +30,7 @@ struct DiscardPick {
 
 void takeFilePaths(DiscardPick *pick, const FileDiff &file)
 {
-    if (file.opened)
+    if (file.opened || file.plain)
         return;
     const QString shown = file.path();
     if (!shown.isEmpty() && !pick->shown.contains(shown))

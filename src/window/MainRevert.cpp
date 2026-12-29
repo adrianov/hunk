@@ -5,12 +5,14 @@
 
 #include "DiffCanvas.hpp"
 #include "GitDetail.hpp"
+#include "GitRepo.hpp"
 #include "LangDef.hpp"
 #include "MainSeen.hpp"
 #include "ReviewStore.hpp"
 #include "Syntax.hpp"
 
 #include <QCheckBox>
+#include <QComboBox>
 
 void MainWindow::showReverted(int file)
 {
@@ -22,10 +24,22 @@ void MainWindow::showReverted(int file)
         return;
     }
     if (next.rows.isEmpty()) {
-        dropReverted(file);
+        if (!restoreProjectFile(file, next))
+            dropReverted(file);
         return;
     }
     paintReverted(file, next);
+}
+
+bool MainWindow::restoreProjectFile(int file, const FileDiff &next)
+{
+    if (static_cast<DiffMode>(m_mode->currentIndex()) != DiffMode::Project || !next.path().isEmpty())
+        return false;
+    FileDiff plain;
+    if (!loadWorkFile(m_root, m_doc.files.at(file).path(), &plain))
+        return false;
+    paintReverted(file, plain);
+    return true;
 }
 
 void MainWindow::paintReverted(int file, FileDiff next)

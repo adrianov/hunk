@@ -140,6 +140,8 @@ void MainWindow::showLoadedTitle()
 
 bool MainWindow::sameDiff(const GitResult &result) const
 {
+    if (result.mode == DiffMode::Project)
+        return false;
     return m_quiet && result.error.isEmpty() && result.diffText == m_appliedDiff && result.title == m_title;
 }
 

@@ -242,6 +242,7 @@ private:
     void discardFiles(const QStringList &paths);
     void revertSelection(int file, const QList<RevertPick> &picks);
     void showReverted(int file);
+    bool restoreProjectFile(int file, const FileDiff &next);
     void paintReverted(int file, FileDiff next);
     void dropReverted(int file);
     void keepApplied();

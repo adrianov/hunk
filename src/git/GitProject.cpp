@@ -5,6 +5,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QHash>
 
 namespace {
 
@@ -20,8 +21,36 @@ bool listedFile(const QString &root, const QString &path)
     return QFileInfo(QDir(root).filePath(path)).isFile();
 }
 
+bool sameStamp(const QString &root, const FileDiff &prior)
+{
+    if (prior.modified <= 0)
+        return false;
+    const QFileInfo info(QDir(root).filePath(prior.path()));
+    return info.exists() && info.lastModified().toMSecsSinceEpoch() == prior.modified;
+}
+
+QHash<QString, FileDiff> plainPrior(const QList<FileDiff> &prior)
+{
+    QHash<QString, FileDiff> files;
+    for (const FileDiff &file : prior) {
+        if (file.plain && !file.opened)
+            files.insert(file.path(), file);
+    }
+    return files;
+}
+
+FileDiff takePlain(const QHash<QString, FileDiff> &priors, const QString &root, const QString &path)
+{
+    const auto found = priors.constFind(path);
+    if (found != priors.cend() && sameStamp(root, *found))
+        return *found;
+    FileDiff file;
+    return loadWorkFile(root, path, &file) ? file : FileDiff();
+}
+
 } // namespace
 
+// Same comparison as Uncommitted: HEAD on the left, the worktree on the right.
 void fillProject(GitResult &result, const QString &headShort, QStringList *args)
 {
     result.leftLabel = headShort;
@@ -49,15 +78,16 @@ QStringList projectFiles(const QString &root)
     return paths;
 }
 
-void addProjectFiles(GitResult *result)
+void addProjectFiles(GitResult *result, const QList<FileDiff> &prior)
 {
     if (!result || result->root.isEmpty())
         return;
+    const QHash<QString, FileDiff> priors = plainPrior(prior);
     for (const QString &path : projectFiles(result->root)) {
         if (fileNamed(result->doc, path) >= 0)
             continue;
-        FileDiff file;
-        if (loadWorkFile(result->root, path, &file))
+        const FileDiff file = takePlain(priors, result->root, path);
+        if (!file.path().isEmpty())
             result->doc.files.append(file);
     }
 }
