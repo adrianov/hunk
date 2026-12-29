@@ -1101,7 +1101,7 @@ Feature: Diff view
     When I select that file
     Then the picture is in the diff, and the diff scrolls through it like a text file
     And a picture wider than the pane is fitted smoothly into that pane
-    And the heading shows the picture's width and height, beside when the file was created and last modified
+    And the heading shows the picture's width and height and its file size, beside when the file was created and last modified
     And a changed picture shows the old and new images side by side
     And a new picture uses one pane
     And a changed binary file shows each side's type and size
