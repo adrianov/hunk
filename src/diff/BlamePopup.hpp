@@ -9,10 +9,12 @@
 
 #include <functional>
 
+class QFrame;
 class QLabel;
-class QScrollArea;
+class QTextBrowser;
 
 // Floating blame card: date and author, email, short hash, then the full commit message as Markdown.
+// Type, spacing, and colors follow the app theme and the compact hover markdown scale.
 // Grows to the free screen space near the cursor; scrolls only when taller than that.
 class BlamePopup : public QFrame {
 public:
@@ -31,6 +33,6 @@ private:
     QLabel *m_head = nullptr;
     QLabel *m_mail = nullptr;
     QLabel *m_commit = nullptr;
-    QLabel *m_text = nullptr;
-    QScrollArea *m_scroll = nullptr;
+    QFrame *m_rule = nullptr;
+    QTextBrowser *m_text = nullptr;
 };

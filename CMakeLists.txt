@@ -284,6 +284,7 @@ add_executable(hunk
   src/diff/DiffLink.cpp
   src/diff/DiffPopup.cpp
   src/diff/DefPane.cpp
+  src/diff/BlameMark.cpp
   src/diff/BlamePopup.cpp
   src/diff/DiffBlameTip.cpp
   src/diff/DefCode.cpp
