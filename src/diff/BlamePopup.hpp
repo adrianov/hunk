@@ -12,7 +12,7 @@
 class QLabel;
 class QScrollArea;
 
-// Floating blame card: date and author, email, short hash, then the full commit message.
+// Floating blame card: date and author, email, short hash, then the full commit message as Markdown.
 // Grows to the free screen space near the cursor; scrolls only when taller than that.
 class BlamePopup : public QFrame {
 public:

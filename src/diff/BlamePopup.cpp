@@ -27,6 +27,7 @@ QLabel *tipLabel(QWidget *parent, const QColor &color)
 {
     auto *label = new QLabel(parent);
     label->setWordWrap(true);
+    label->setTextFormat(Qt::MarkdownText);
     label->setStyleSheet(QStringLiteral("color: %1; background: transparent;").arg(color.name()));
     return label;
 }
@@ -35,7 +36,6 @@ QScrollArea *messageScroll(QLabel *text, QWidget *parent)
 {
     auto *scroll = new QScrollArea(parent);
     scroll->setWidget(text);
-    scroll->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(false);
     scroll->setFocusPolicy(Qt::WheelFocus);
@@ -122,7 +122,7 @@ BlamePopup::BlamePopup(QWidget *parent)
 void BlamePopup::present(const BlameLine &line, const QPoint &global)
 {
     tipStyle(this);
-    m_head->setText(line.label);
+    m_head->setText(line.head);
     m_mail->setText(line.mail);
     m_mail->setVisible(!line.mail.isEmpty());
     const QString hash = shortHash(line.hash);

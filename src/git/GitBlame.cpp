@@ -89,7 +89,7 @@ void takeLine(BlameFile *file, const QHash<QString, BlameMeta> &meta, const QStr
         return;
     const BlameMeta info = meta.value(hash);
     growLines(file, finalLine);
-    file->lines[finalLine] = BlameLine{hash, info.author, info.mail, info.summary, info.time, {}, false, 0};
+    file->lines[finalLine] = BlameLine{hash, info.author, info.mail, info.summary, info.time, {}, false, 0, {}};
 }
 
 } // namespace
@@ -139,6 +139,15 @@ QString blameLabel(const BlameLine &line, bool newest)
     return label;
 }
 
+QString blameHead(const BlameLine &line)
+{
+    if (line.hash.isEmpty())
+        return {};
+    QString head = QDateTime::fromSecsSinceEpoch(line.time).toString(QStringLiteral("dd.MM.yy HH:mm"))
+        + QLatin1Char(' ') + line.author;
+    return line.newest ? head + QStringLiteral(" *") : head;
+}
+
 void fillBlameLabels(BlameFile *file)
 {
     if (!file)
@@ -147,11 +156,13 @@ void fillBlameLabels(BlameFile *file)
         BlameLine &line = file->lines[index];
         if (line.hash.isEmpty()) {
             line.label.clear();
+            line.head.clear();
             line.newest = false;
             continue;
         }
         line.newest = line.hash == file->newest;
         line.label = blameLabel(line, line.newest);
+        line.head = blameHead(line);
     }
     fillBlameTones(file);
 }

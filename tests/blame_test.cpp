@@ -118,6 +118,7 @@ BlameLine datedLine(int offset)
 void checkToday()
 {
     CHECK(blameLabel(datedLine(0), false).startsWith(QLatin1String("Today ")));
+    CHECK(blameHead(datedLine(0)).contains(QLatin1String("12:00 JaneDoe")));
 }
 
 void checkYesterday()
