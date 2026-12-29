@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: MIT
 
 #include "GitBlame.hpp"
+#include "GitDetail.hpp"
 
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
 
 namespace {
 
@@ -154,6 +158,64 @@ void checkSummary(const BlameFile &file)
     CHECK(file.lines.at(3).summary == QLatin1String("second"));
 }
 
+bool run(const QString &root, const QStringList &args)
+{
+    return runGit(root, args).code == 0;
+}
+
+bool writeAt(const QString &path, const QString &text)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(text.toUtf8()) >= 0;
+}
+
+bool commitFile(const QString &root, const QString &text, const QString &message)
+{
+    const QString path = QDir(root).filePath(QStringLiteral("a.cpp"));
+    return writeAt(path, text) && run(root, {QStringLiteral("add"), QStringLiteral("a.cpp")})
+        && run(root, {QStringLiteral("commit"), QStringLiteral("-m"), message});
+}
+
+bool initRepo(const QString &root)
+{
+    return run(root, {QStringLiteral("init"), QStringLiteral("-b"), QStringLiteral("main")})
+        && run(root, {QStringLiteral("config"), QStringLiteral("user.email"), QStringLiteral("test@example.com")})
+        && run(root, {QStringLiteral("config"), QStringLiteral("user.name"), QStringLiteral("Test")});
+}
+
+bool blamedAs(const QString &root, const char *summary)
+{
+    const BlameFile file = loadBlame(root, QString(), QStringLiteral("a.cpp"));
+    return file.lines.size() > 1 && file.lines.at(1).summary == QLatin1String(summary);
+}
+
+bool makeSpaceRepo(const QString &root)
+{
+    return initRepo(root) && commitFile(root, QStringLiteral("int x = 1;\n"), QStringLiteral("add x"))
+        && commitFile(root, QStringLiteral("int  x = 1;\n"), QStringLiteral("whitespace"));
+}
+
+bool dirtySpace(const QString &root)
+{
+    return writeAt(QDir(root).filePath(QStringLiteral("a.cpp")), QStringLiteral("int   x = 1;\n"))
+        && blamedAs(root, "add x");
+}
+
+bool realChange(const QString &root)
+{
+    return commitFile(root, QStringLiteral("int x = 2;\n"), QStringLiteral("change value"))
+        && blamedAs(root, "change value");
+}
+
+void checkSpaceBlame()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid() && makeSpaceRepo(dir.path()) && blamedAs(dir.path(), "add x") && dirtySpace(dir.path())
+          && realChange(dir.path()));
+}
+
 void parseSample()
 {
     BlameFile file = parseBlame(sampleBlame());
@@ -168,6 +230,7 @@ void parseSample()
     checkExternalFile();
     checkToday();
     checkYesterday();
+    checkSpaceBlame();
 }
 
 } // namespace

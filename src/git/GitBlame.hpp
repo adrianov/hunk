@@ -34,6 +34,7 @@ struct BlameSides {
 };
 
 // Blame for `path` at `rev`. Empty `rev` is the worktree; ":" is the index. Empty on failure.
+// Whitespace-only edits stay with the previous commit.
 BlameFile loadBlame(const QString &root, const QString &rev, const QString &path);
 // Left blame of `oldPath` at `leftRev`, and right blame of `newPath` at `rightRev`.
 BlameSides loadBlameSides(const QString &root, const QString &leftRev, const QString &rightRev, const QString &oldPath,

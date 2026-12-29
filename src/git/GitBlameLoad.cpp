@@ -14,7 +14,8 @@ namespace {
 
 QStringList blameArgs(const QString &rev, const QString &path)
 {
-    QStringList args{QStringLiteral("blame"), QStringLiteral("--porcelain")};
+    // -w skips a spacing-only edit, the same default IntelliJ and RubyMine use for annotate.
+    QStringList args{QStringLiteral("blame"), QStringLiteral("--porcelain"), QStringLiteral("-w")};
     if (rev == QLatin1String(":"))
         args << QStringLiteral("--contents") << QStringLiteral("-") << QStringLiteral("HEAD");
     else if (!rev.isEmpty())
