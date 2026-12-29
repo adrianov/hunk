@@ -122,6 +122,7 @@ Feature: Diff view
     Given a diff is on screen
     Then files are grouped by folder
     And hovering a folder shows its full path, even when the list cuts the name short
+    And folders and files sort by name, with 64x64 before 256x256
     And the diff lists those files in that same order
     And each file's added count is green and its removed count is red
     And the counts line up on the right beside the review check
