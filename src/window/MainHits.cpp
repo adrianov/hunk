@@ -41,7 +41,7 @@ bool rootFirst(const HitGroup &left, const HitGroup &right)
         return !right.folder.isEmpty();
     if (right.folder.isEmpty())
         return false;
-    return left.folder.localeAwareCompare(right.folder) < 0;
+    return nameBefore(left.folder, right.folder);
 }
 
 void addGrouped(QList<HitGroup> *groups, QHash<QString, int> *index, const QString &path)
@@ -63,6 +63,8 @@ void collectHits(QList<HitGroup> *groups, const QStringList &hits, const QString
             addGrouped(groups, &index, path);
     }
     std::sort(groups->begin(), groups->end(), rootFirst);
+    for (HitGroup &group : *groups)
+        std::sort(group.paths.begin(), group.paths.end(), nameBefore);
 }
 
 void addHitFile(QTreeWidgetItem *folder, const QString &path, const DiffDoc &doc)

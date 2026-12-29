@@ -5,6 +5,7 @@
 
 #include "DiffDetail.hpp"
 
+#include <QCollator>
 #include <QDir>
 #include <QFileInfo>
 #include <QHash>
@@ -35,13 +36,20 @@ struct FileGroup {
     QList<int> files;
 };
 
+QCollator &nameOrder()
+{
+    static QCollator order;
+    order.setNumericMode(true);
+    return order;
+}
+
 bool folderBefore(const FileGroup &left, const FileGroup &right)
 {
     if (left.folder.isEmpty())
         return !right.folder.isEmpty();
     if (right.folder.isEmpty())
         return false;
-    return left.folder.localeAwareCompare(right.folder) < 0;
+    return nameBefore(left.folder, right.folder);
 }
 
 void addListed(QList<FileGroup> *groups, QHash<QString, int> *index, int fileIndex, const QString &folder)
@@ -63,9 +71,18 @@ QList<int> listedOrder(const DiffDoc &doc)
         addListed(&groups, &index, fileIndex, doc.files.at(fileIndex).folder());
     std::sort(groups.begin(), groups.end(), folderBefore);
     QList<int> order;
-    for (const FileGroup &group : groups)
+    for (FileGroup &group : groups) {
+        std::sort(group.files.begin(), group.files.end(), [&doc](int left, int right) {
+            return nameBefore(doc.files.at(left).path(), doc.files.at(right).path());
+        });
         order += group.files;
+    }
     return order;
+}
+
+bool nameBefore(const QString &left, const QString &right)
+{
+    return nameOrder().compare(left, right) < 0;
 }
 
 QString FileDiff::title() const

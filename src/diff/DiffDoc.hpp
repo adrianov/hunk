@@ -142,6 +142,8 @@ QString lifeClock(qint64 when);
 // Tip time: the header date and clock together.
 QString lifeWhen(qint64 when);
 
+// Natural name order: digit runs compare as numbers, so 64x64 comes before 256x256.
+bool nameBefore(const QString &left, const QString &right);
 // File indexes in the same order as the file list: root first, then folders.
 QList<int> listedOrder(const DiffDoc &doc);
 // Worktree last-modified time for each file that still exists on disk.

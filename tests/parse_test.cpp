@@ -146,6 +146,7 @@ int fileTests();
 int noteTests();
 int lifeTextTests();
 int newBinaryTests();
+int orderTests();
 int reviewTests();
 int shiftTests();
 int rubyAndPriorTests();
@@ -164,7 +165,8 @@ int navTests()
 
 int diffTests()
 {
-    return fileTests() + noteTests() + lifeTextTests() + newBinaryTests() + foldTests() + looseTests() + gapTests();
+    return fileTests() + noteTests() + lifeTextTests() + newBinaryTests() + orderTests() + foldTests() + looseTests()
+        + gapTests();
 }
 
 int main(int argc, char **argv)

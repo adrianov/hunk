@@ -269,6 +269,26 @@ void testSpacedRename()
     CHECK(renamed.files.size() == 1 && renamed.files.at(0).title() == QStringLiteral("clip one.bin → clip two.bin"));
 }
 
+FileDiff namedFile(const QString &path)
+{
+    FileDiff file;
+    file.newPath = path;
+    return file;
+}
+
+void testNaturalName()
+{
+    CHECK(nameBefore(QStringLiteral("64x64"), QStringLiteral("256x256")));
+    CHECK(nameBefore(QStringLiteral("icon_16.png"), QStringLiteral("icon_128.png")));
+}
+
+void testNaturalOrder()
+{
+    DiffDoc doc;
+    doc.files << namedFile(QStringLiteral("icons/256x256/app.png")) << namedFile(QStringLiteral("icons/64x64/app.png"));
+    CHECK(doc.files.at(listedOrder(doc).first()).folder() == QLatin1String("icons/64x64"));
+}
+
 void testUnifiedDiff(const FileDiff &file)
 {
     const QString text = unifiedDiff(file);
@@ -322,6 +342,13 @@ int fileTests()
     testUnchangedFile();
     testUnchangedRow();
     testDedent();
+    return g_fails;
+}
+
+int orderTests()
+{
+    testNaturalName();
+    testNaturalOrder();
     return g_fails;
 }
 
