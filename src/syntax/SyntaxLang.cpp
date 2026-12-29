@@ -113,6 +113,7 @@ const Ext kExts[] = {
     {"sh", Lang::Shell}, {"bash", Lang::Shell}, {"zsh", Lang::Shell}, {"dockerfile", Lang::Shell}, {"makefile", Lang::Shell},
     {"css", Lang::Css}, {"scss", Lang::Css},
     {"html", Lang::Html}, {"htm", Lang::Html}, {"xml", Lang::Html}, {"svg", Lang::Html}, {"vue", Lang::Html},
+    {"plist", Lang::Html}, {"desktop", Lang::Desktop},
     {"erb", Lang::Erb}, {"app", Lang::Erb}, {"slim", Lang::Slim},
     {"json", Lang::Json}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
     {"toml", Lang::Toml},
@@ -173,6 +174,8 @@ Rule dataRule(Lang lang)
         return {"#", nullptr, nullptr, kToml, Toml};
     case Lang::Man:
         return {".\"", nullptr, nullptr, nullptr, Man};
+    case Lang::Desktop:
+        return {"#", nullptr, nullptr, nullptr, Desktop};
     default:
         return {};
     }
@@ -220,19 +223,21 @@ bool active(const Rule &rule)
 Lang langFor(const QString &path)
 {
     const QString base = baseName(path);
-    const QString ext = extOf(base);
+    // A CMake template such as Info.plist.in colors as the file it becomes.
+    const QString named = base.endsWith(QLatin1String(".in")) ? base.chopped(3) : base;
+    const QString ext = extOf(named);
     for (const Ext &item : kExts) {
         if (ext == QLatin1String(item.ext))
             return item.lang;
     }
-    if (base == QLatin1String("cmakelists.txt"))
+    if (named == QLatin1String("cmakelists.txt"))
         return Lang::Cmake;
-    if (base == QLatin1String("cargo.lock"))
+    if (named == QLatin1String("cargo.lock"))
         return Lang::Toml;
     // Man page sections: rrubocop.1, intro.3, setup.8.
     if (ext.size() == 1 && ext.at(0).isDigit())
         return Lang::Man;
-    return envFile(base) ? Lang::Env : Lang::None;
+    return envFile(named) ? Lang::Env : Lang::None;
 }
 
 Rule ruleFor(Lang lang)

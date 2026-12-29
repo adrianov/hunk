@@ -112,6 +112,30 @@ void testManSectionDigit()
     CHECK(rowOf("notes.10", "hello world").rightSyn.isEmpty());
 }
 
+void testPlistTag()
+{
+    CHECK(has(rowOf("Info.plist", "<key>CFBundleName</key>"), SynKind::Keyword, "<key>"));
+    CHECK(has(rowOf("icons/Info.plist.in", "<string>Hunk</string>"), SynKind::Keyword, "<string>"));
+    CHECK(has(rowOf("icons/Info.plist.in", "<true/>"), SynKind::Keyword, "<true/>"));
+}
+
+void testDesktopEntry()
+{
+    CHECK(has(rowOf("app.desktop", "[Desktop Entry]"), SynKind::Type, "[Desktop Entry]"));
+    const DiffRow row = rowOf("app.desktop", "Name=Hunk");
+    CHECK(has(row, SynKind::Keyword, "Name"));
+    CHECK(has(row, SynKind::String, "Hunk"));
+    CHECK(has(rowOf("app.desktop", "Name[en]=Hunk"), SynKind::Keyword, "Name[en]"));
+    CHECK(has(rowOf("app.desktop", "# note"), SynKind::Comment, "# note"));
+}
+
+void testDesktopSpace()
+{
+    const DiffRow row = rowOf("app.desktop", "Name = Hunk");
+    CHECK(has(row, SynKind::Keyword, "Name"));
+    CHECK(has(row, SynKind::String, "Hunk"));
+}
+
 } // namespace
 
 int tomlTests()
@@ -125,5 +149,8 @@ int tomlTests()
     testManRequest();
     testManCommentAndEscape();
     testManSectionDigit();
+    testPlistTag();
+    testDesktopEntry();
+    testDesktopSpace();
     return g_fails;
 }

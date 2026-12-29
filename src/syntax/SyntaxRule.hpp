@@ -7,7 +7,7 @@
 
 enum class Lang {
     None, Ruby, Py, Js, Cpp, Rust, Go, Java, Kotlin, Swift, Shell, Css, Html, Json, Yaml, Sql, Php, Lua, Elixir,
-    Markdown, Env, Erb, Slim, Cmake, Gherkin, Toml, Man
+    Markdown, Env, Erb, Slim, Cmake, Gherkin, Toml, Man, Desktop
 };
 
 enum RuleFlag : unsigned {
@@ -28,7 +28,8 @@ enum RuleFlag : unsigned {
     Gherkin = 16384,
     Toml = 32768,
     Json = 65536,
-    Man = 131072
+    Man = 131072,
+    Desktop = 262144
 };
 
 struct Rule {
@@ -87,4 +88,5 @@ int eatSlim(const QString &text, int index, const Rule &rule, QList<SynSpan> *ou
 int eatToml(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatJson(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatMan(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+int eatDesktop(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 void colorRuby(const QString &text, int start, int end, QList<SynSpan> *out);
