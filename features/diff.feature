@@ -610,6 +610,9 @@ Feature: Diff view
     Given a changed line longer than the pane
     Then the rest of the line continues on the next lines in that pane
     And the other pane stays beside it
+    When a line is thousands of characters long
+    Then the pane shows the start of that line and an ellipsis
+    And the window stays usable
 
   Scenario: Drag the border between the panes
     Given a diff with a left and a right pane
