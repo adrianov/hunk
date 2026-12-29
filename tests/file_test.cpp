@@ -70,15 +70,26 @@ FileDiff sampleLife()
 void testLifeText()
 {
     const QString text = sampleLife().lifeText();
-    CHECK(text.contains(QLatin1String("Created Ann")));
-    CHECK(text.contains(QLatin1String("Modified Bob")));
+    CHECK(text.contains(QLatin1String("Created by Ann")));
+    CHECK(text.contains(QLatin1String("Modified by Bob")));
+}
+
+void testLifeBare()
+{
+    FileDiff file;
+    file.createdAt = 1609459200000;
+    file.editedAt = 1609545600000;
+    const QString text = file.lifeText();
+    CHECK(text.contains(QLatin1String("Created ")));
+    CHECK(text.contains(QLatin1String("Modified ")));
+    CHECK(!text.contains(QLatin1String(" by ")));
 }
 
 void testLifeTip()
 {
     const QString tip = sampleLife().lifeTip();
     CHECK(tip.contains(QLatin1Char('\n')));
-    CHECK(tip.startsWith(QLatin1String("Created Ann")));
+    CHECK(tip.startsWith(QLatin1String("Created by Ann")));
 }
 
 DiffDoc splitRename()
@@ -246,6 +257,7 @@ int noteTests()
 int lifeTextTests()
 {
     testLifeText();
+    testLifeBare();
     testLifeTip();
     return g_fails;
 }

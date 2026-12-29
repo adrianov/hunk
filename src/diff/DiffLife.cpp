@@ -21,7 +21,7 @@ QString lifeBit(const QString &label, const QString &who, qint64 when)
     const QString time = whenText(when);
     if (who.isEmpty() && time.isEmpty())
         return {};
-    QString text = label;
+    QString text = who.isEmpty() ? label : label + QStringLiteral(" by");
     if (!who.isEmpty())
         text += QLatin1Char(' ') + who;
     if (!time.isEmpty())
