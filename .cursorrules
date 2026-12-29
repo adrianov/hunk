@@ -66,7 +66,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffHeader.cpp` / `DiffMode.cpp` / `DiffNote.cpp` / `DiffNote.hpp` — file name and creation and edit history on the right, with names, dates, and clocks in columns; author names stay whole while the header has room; the same creator and editor name is shown only on the first line; today and yesterday say Today and Yesterday. A markdown title shows Source and Rendered as one segmented control
 - `src/diff/DiffPaint.cpp` — row paint
 - `src/diff/DiffBits.cpp` — cached pane so a long file only draws the rows that scroll into view; a scroll repaints the whole pane so a pending repaint cannot leave stale pixels
-- `src/diff/DiffLay.cpp` — colors and lays out a loaded diff in slices so the window stays usable
+- `src/diff/DiffLay.cpp` — lays out a loaded diff in slices so the window stays usable. A file is colored the first time one of its rows is shown
 - `src/diff/DiffGuess.cpp` — estimates a row height until that row scrolls into view, then wraps it. A very long line shows its start and an ellipsis
 - `src/diff/DiffSide.cpp` — one pane, word highlights, search highlights, selected text
 - `src/diff/DiffBlame.cpp` / `DiffBlameTip.cpp` / `BlamePopup.cpp` / `BlamePopup.hpp` / `BlameCopy.cpp` / `BlameMark.cpp` / `BlameMark.hpp` — blame gutters with colored commit bands and amber for uncommitted lines, and the pane menu. The hover card pairs author and email with time and short hash in a file-style header. The Markdown message uses the app font, shows link addresses, and scrolls only when needed. Right-click the card to copy the revision, or the revision and its description
