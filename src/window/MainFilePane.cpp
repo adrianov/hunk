@@ -11,6 +11,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPalette>
 #include <QPushButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -41,15 +42,32 @@ QTreeWidget *fileTree(QWidget *parent)
     return tree;
 }
 
-QLabel *lineStat(QWidget *parent)
+QLabel *countLabel(QWidget *parent)
 {
     auto *stat = new QLabel(parent);
-    stat->setTextFormat(Qt::RichText);
-    stat->setContentsMargins(12, 0, 8, 0);
+    stat->setTextFormat(Qt::PlainText);
+    stat->setTextInteractionFlags(Qt::NoTextInteraction);
     QFont font = stat->font();
     font.setWeight(QFont::DemiBold);
     stat->setFont(font);
     return stat;
+}
+
+void tintCount(QLabel *lab, const QColor &color)
+{
+    QPalette pal = lab->palette();
+    pal.setColor(QPalette::WindowText, color);
+    lab->setPalette(pal);
+}
+
+void fillCounts(QLabel *addsLab, QLabel *delsLab, int adds, int dels)
+{
+    if (!addsLab || !delsLab)
+        return;
+    tintCount(addsLab, kAddFg);
+    tintCount(delsLab, kDelFg);
+    addsLab->setText(QStringLiteral("+%1").arg(adds));
+    delsLab->setText(QStringLiteral("−%1").arg(dels));
 }
 
 QPushButton *hideReset(QWidget *parent)
@@ -72,13 +90,14 @@ void stackFields(QVBoxLayout *layout, QWidget *parent, QLineEdit **filter, QLine
     layout->addLayout(fields);
 }
 
-QWidget *statBar(QWidget *parent, QLabel *stat, QPushButton *unhide)
+QWidget *statBar(QWidget *parent, QLabel *adds, QLabel *dels, QPushButton *unhide)
 {
     auto *bar = new QWidget(parent);
     auto *stats = new QHBoxLayout(bar);
-    stats->setContentsMargins(0, 8, 8, 8);
-    stats->setSpacing(0);
-    stats->addWidget(stat, 0, Qt::AlignVCenter);
+    stats->setContentsMargins(12, 8, 8, 8);
+    stats->setSpacing(18);
+    stats->addWidget(adds, 0, Qt::AlignVCenter);
+    stats->addWidget(dels, 0, Qt::AlignVCenter);
     stats->addStretch(1);
     stats->addWidget(unhide, 0, Qt::AlignVCenter);
     return bar;
@@ -95,9 +114,10 @@ QWidget *MainWindow::makeFilePane()
     layout->setSpacing(0);
     stackFields(layout, this, &m_filter, &m_search);
     layout->addWidget(m_tree, 1);
-    m_stat = lineStat(left);
+    m_stat = countLabel(left);
+    m_dels = countLabel(left);
     m_unhide = hideReset(left);
-    layout->addWidget(statBar(left, m_stat, m_unhide));
+    layout->addWidget(statBar(left, m_stat, m_dels, m_unhide));
     showLineStat();
     return left;
 }
@@ -117,10 +137,7 @@ int MainWindow::showLineStat()
         adds += file.adds;
         dels += file.dels;
     }
-    if (m_stat) {
-        m_stat->setText(QStringLiteral("<span style=\"color:%1\">+%2</span>&nbsp;&nbsp;&nbsp;<span style=\"color:%3\">−%4</span>")
-                            .arg(kAddFg.name(), QString::number(adds), kDelFg.name(), QString::number(dels)));
-    }
+    fillCounts(m_stat, m_dels, adds, dels);
     if (m_unhide) {
         m_unhide->setText(hidden == 1 ? QStringLiteral("Unhide 1 reviewed file")
                                       : QStringLiteral("Unhide %1 reviewed files").arg(hidden));

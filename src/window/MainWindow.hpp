@@ -288,6 +288,7 @@ private:
     QMenu *m_recent = nullptr;
     QLabel *m_repoLabel = nullptr;
     QLabel *m_stat = nullptr;
+    QLabel *m_dels = nullptr;
     QPushButton *m_unhide = nullptr;
     QListWidget *m_notes = nullptr;
     QPlainTextEdit *m_editor = nullptr;
