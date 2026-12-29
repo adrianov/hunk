@@ -74,10 +74,17 @@ bool DiffCanvas::paintNotice()
     return true;
 }
 
+void DiffCanvas::wrapPaint()
+{
+    if (wrapShown(verticalScrollBar()->value()))
+        layBands();
+}
+
 void DiffCanvas::paintContents(const QRegion &dirty)
 {
     if (paintNotice())
         return;
+    wrapPaint();
     syncBits(dirty.isEmpty() ? QRegion(viewport()->rect()) : dirty);
     QPainter painter(viewport());
     painter.drawImage(0, 0, m_bits);

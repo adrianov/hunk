@@ -182,8 +182,14 @@ private:
     void revealRow(int file, int row);
     void ensureRow(int fileIndex, int rowIndex, bool single);
     void wrapRow(DiffRow *row, bool single, const QString &path);
+    bool rowReady(int fileIndex, const DiffRow &row) const;
+    int guessHigh(const DiffRow &row, bool single, const QString &path) const;
+    int guessSide(const DiffRow &row, bool old, const QString &path) const;
     int rowHeight(const DiffRow &row, bool single) const;
     int sideHigh(const DiffRow &row, bool old) const;
+    int shownHigh(const Band &band) const;
+    bool wrapShown(int scrollY);
+    void wrapPaint();
     void updateScroll();
     void updateVertical(int viewH);
     void paintContents(const QRegion &dirty);

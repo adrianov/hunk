@@ -72,6 +72,7 @@ void DiffCanvas::paintSelection(QPainter &painter, const Band &band, int viewW)
 
 void DiffCanvas::paintRow(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
 {
+    ensureRow(band.file, band.row, file.singlePane() && !band.split);
     const DiffRow &row = file.rows.at(band.row);
     if (band.split)
         paintLoose(painter, band, file, viewW);

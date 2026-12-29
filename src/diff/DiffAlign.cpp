@@ -139,8 +139,8 @@ void DiffCanvas::addLooseSide(int fileIndex, bool old, int *y)
             *y += m_rowH;
             continue;
         }
-        ensureRow(fileIndex, step.row, false);
-        const int height = sideHigh(file.rows.at(step.row), old);
+        const DiffRow &row = file.rows.at(step.row);
+        const int height = rowReady(fileIndex, row) ? sideHigh(row, old) : guessSide(row, old, file.path());
         Band band{Band::Row, fileIndex, step.row, *y, height};
         band.split = true;
         band.old = old;

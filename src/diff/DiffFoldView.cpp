@@ -78,8 +78,9 @@ void DiffCanvas::addFoldBand(int fileIndex, const FoldSpan &span, int *y)
 
 void DiffCanvas::addCodeBand(int fileIndex, int rowIndex, bool single, int *y)
 {
-    ensureRow(fileIndex, rowIndex, single);
-    const int height = rowHeight(m_doc.files.at(fileIndex).rows.at(rowIndex), single);
+    const FileDiff &file = m_doc.files.at(fileIndex);
+    const DiffRow &row = file.rows.at(rowIndex);
+    const int height = rowReady(fileIndex, row) ? rowHeight(row, single) : guessHigh(row, single, file.path());
     m_bands.push_back(Band{Band::Row, fileIndex, rowIndex, *y, height});
     *y += height;
 }
