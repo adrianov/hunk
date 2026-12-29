@@ -153,8 +153,12 @@ Feature: Diff view
     Then a popup shows the commit time, author, email, and commit description
     And the popup includes the commit body when the commit has one
     And that commit message is formatted as Markdown
+    And a named link in that message also shows the address it opens
     And headings, lists, and body in that message share one type size and aligned margins
     And a long message scrolls inside the popup
+    And the message is inset from the left and right of that area
+    And in the dark theme the commit message area is darker than the heading
+    And in the light theme the heading background is darker than the window
     And a shorter message shrinks the popup to that text
     And the popup stays open while the pointer is on it
     When a later commit only changes spaces on a line
