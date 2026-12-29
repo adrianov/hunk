@@ -452,6 +452,7 @@ Feature: Diff view
     And each file title shows who last modified it and when
     And the last editor is under the creator
     And the creator and last editor names line up on the left
+    And when the same person created and last modified the file, that name appears only on the first line
     And the created and modified dates line up
     And the created and modified clocks line up on the right
     And a created or modified date from today says "Today"
