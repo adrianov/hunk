@@ -150,11 +150,15 @@ Feature: Diff view
     And the newest commit's lines end with "*"
     And other files keep the normal margin
     When I hover a blame line
-    Then a popup shows the commit time, author, email, and commit description
-    And the popup includes the commit body when the commit has one
+    Then the popup header matches the file header
+    And the author's name and email line up on the left
+    And the commit time and short hash line up on the right
+    And the full commit message appears below the header
     And that commit message is formatted as Markdown
     And a named link in that message also shows the address it opens
-    And headings, lists, and body in that message share one type size and aligned margins
+    And headings, lists, and paragraphs use the window's text size
+    And the subject and headings stand out in semibold
+    And inline code uses a fixed-width font
     And a long message scrolls inside the popup
     And the message is inset from the left and right of that area
     And in the dark theme the heading is lighter than the message and not white
