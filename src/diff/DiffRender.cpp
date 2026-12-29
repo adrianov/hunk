@@ -3,92 +3,112 @@
 
 #include "DiffCanvas.hpp"
 
+#include "DiffColors.hpp"
+#include "MdGrab.hpp"
 #include "MdRead.hpp"
 
-#include <QScrollBar>
+#include <QStringList>
 
 namespace {
 
 constexpr int kRenderedHigh = 320;
 
+int imageHigh(const QImage &image)
+{
+    if (image.isNull())
+        return 0;
+    return qMax(1, qRound(image.height() / image.devicePixelRatio()));
+}
+
 } // namespace
 
 bool DiffCanvas::renderedFile(int file) const
 {
-    return m_rendered && file >= 0 && file < m_doc.files.size() && markdownFile(m_doc.files.at(file));
+    return file >= 0 && file < m_doc.files.size() && markdownFile(m_doc.files.at(file))
+        && m_rendered.contains(m_doc.files.at(file).path());
 }
 
-int DiffCanvas::renderedHigh(int file) const
+QString DiffCanvas::mdKey(int file) const
 {
-    return qMax(m_rowH, m_mdHigh.value(file, kRenderedHigh));
+    const FileDiff &doc = m_doc.files.at(file);
+    const int viewW = qMax(1, viewport()->width());
+    const int split = doc.singlePane() || doc.removed ? 0 : pairSplit(viewW);
+    return QStringList{doc.path(), QString::number(doc.modified), QString::number(doc.adds), QString::number(doc.dels),
+                       QString::number(split), QString::number(viewW), QString::number(kBg.lightness() < 128)}
+        .join(QLatin1Char('\n'));
 }
 
-void DiffCanvas::setRendered(bool on)
+bool DiffCanvas::needMd(int file, const QString &key) const
 {
-    if (m_rendered == on)
+    return m_mdGrab && renderedFile(file) && !m_mdBy.contains(key) && !m_mdWait.contains(key);
+}
+
+void DiffCanvas::armMd(int file)
+{
+    const QString key = renderedFile(file) ? mdKey(file) : QString();
+    if (!needMd(file, key))
         return;
-    m_rendered = on;
-    rebuild();
+    m_mdWait.insert(key);
+    const FileDiff &doc = m_doc.files.at(file);
+    const int viewW = qMax(1, viewport()->width());
+    const bool one = doc.singlePane() || doc.removed;
+    const int split = one ? viewW : pairSplit(viewW);
+    m_mdGrab->grab(key, readFile(doc, m_root), split, one ? viewW : viewW - split);
 }
 
-void DiffCanvas::setRenderedHigh(int file, int high)
+void DiffCanvas::takeMd(const QString &key, const MdShot &shot)
 {
-    if (!renderedFile(file) || renderedHigh(file) == qMax(m_rowH, high))
-        return;
-    m_mdHigh.insert(file, high);
+    m_mdWait.remove(key);
+    m_mdBy.insert(key, shot);
     const int y = scrollTop();
-    relayoutFile(file);
+    for (int file = 0; file < m_doc.files.size(); ++file) {
+        if (renderedFile(file) && mdKey(file) == key)
+            relayoutFile(file);
+    }
     setScrollTop(y);
     publishLayout();
 }
 
-void DiffCanvas::shiftRendered(int file)
+void DiffCanvas::dropMarkdown()
 {
-    QHash<int, int> next;
-    for (auto it = m_mdHigh.cbegin(); it != m_mdHigh.cend(); ++it) {
-        if (it.key() == file)
-            continue;
-        next.insert(it.key() > file ? it.key() - 1 : it.key(), it.value());
-    }
-    m_mdHigh.swap(next);
+    m_mdBy.clear();
+    m_mdWait.clear();
+    if (m_mdGrab)
+        m_mdGrab->cancel();
 }
 
-namespace {
-
-bool renderedSide(const FileDiff &file, bool left)
+int DiffCanvas::renderedHigh(int file)
 {
-    if (file.removed)
-        return left;
-    return !file.singlePane() || !left;
+    armMd(file);
+    const QString key = mdKey(file);
+    if (!m_mdBy.contains(key))
+        return kRenderedHigh;
+    const MdShot &shot = m_mdBy.value(key);
+    return qMax(m_rowH, qMax(imageHigh(shot.left), imageHigh(shot.right)));
 }
 
-QRect renderedRect(const FileDiff &file, const QRect &band, int viewW, int split, bool left)
+bool DiffCanvas::renderedReady(const QString &path)
 {
-    if (file.removed || file.singlePane())
-        return band;
-    if (left)
-        return QRect(band.x(), band.y(), split, band.height());
-    return QRect(split, band.y(), viewW - split, band.height());
-}
-
-} // namespace
-
-QRect DiffCanvas::renderedBand(int file) const
-{
-    for (const Band &band : m_bands) {
-        if (band.file == file && band.kind == Band::Note)
-            return QRect(0, band.y - verticalScrollBar()->value(), viewport()->width(), band.h);
-    }
-    return {};
-}
-
-bool DiffCanvas::renderedPane(int file, bool left, QRect *pane) const
-{
-    if (!renderedFile(file) || !pane || !renderedSide(m_doc.files.at(file), left))
+    const int file = fileNamed(m_doc, path);
+    if (!renderedFile(file))
         return false;
-    const QRect full = renderedBand(file);
-    if (full.isEmpty())
-        return false;
-    *pane = renderedRect(m_doc.files.at(file), full, full.width(), pairSplit(full.width()), left);
-    return pane->width() > 0 && pane->height() > 0;
+    armMd(file);
+    return m_mdBy.contains(mdKey(file));
+}
+
+void DiffCanvas::setRendered(const QString &path, bool on)
+{
+    if (path.isEmpty() || m_rendered.contains(path) == on)
+        return;
+    if (on)
+        m_rendered.insert(path);
+    else
+        m_rendered.remove(path);
+    const int file = fileNamed(m_doc, path);
+    if (file < 0)
+        return;
+    const int y = scrollTop();
+    relayoutFile(file);
+    setScrollTop(y);
+    publishLayout();
 }

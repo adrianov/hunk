@@ -5,7 +5,6 @@
 
 #include "DiffCanvas.hpp"
 #include "MainSeen.hpp"
-#include "MdView.hpp"
 
 #include <QMouseEvent>
 #include <QTreeWidget>
@@ -101,16 +100,7 @@ void MainWindow::applyHidden()
         writeHidden(m_root, m_hidden);
     rebuildTree();
     m_diff->setSkipped(hiddenIndexes(m_doc, m_hidden));
-    keepShownFile();
     updateStatus();
-}
-
-void MainWindow::keepShownFile()
-{
-    const int shown = m_md->shownFile();
-    if (shown < 0 || shown >= m_doc.files.size() || !fileHidden(m_doc.files.at(shown), m_hidden))
-        return;
-    m_md->leaveFile(shown);
 }
 
 void MainWindow::noteReviewed(const FileDiff &diff)

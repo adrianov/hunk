@@ -140,7 +140,6 @@ void shiftFile(int *index, int dropped)
 
 void DiffCanvas::shiftDropped(int file)
 {
-    shiftFile(&m_barFile, file);
     shiftFile(&m_selFile, file);
     if (m_selFile < 0)
         m_selRow = -1;
@@ -152,7 +151,6 @@ void DiffCanvas::shiftDropped(int file)
     }
     shiftFile(&m_checkFile, file);
     shiftFile(&m_lastFile, file);
-    shiftRendered(file);
 }
 
 void DiffCanvas::keepFileOpen(int file, const FileDiff &next)

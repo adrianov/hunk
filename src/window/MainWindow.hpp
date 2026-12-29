@@ -18,7 +18,6 @@
 #include <memory>
 
 class DiffCanvas;
-class MdView;
 class GitRepo;
 class QAction;
 class QActionGroup;
@@ -211,7 +210,6 @@ private:
     void unhideReviewed();
     void revealReviewed(int file);
     void applyHidden();
-    void keepShownFile();
     bool fileCheckEvent(QObject *object, QEvent *event);
     bool takeCheck(QEvent *event);
     bool pressCheck(const QPoint &pos);
@@ -267,7 +265,6 @@ private:
     GitRepo *m_git = nullptr;
     ReviewStore *m_store = nullptr;
     DiffCanvas *m_diff = nullptr;
-    MdView *m_md = nullptr;
     QTreeWidget *m_tree = nullptr;
     QLineEdit *m_filter = nullptr;
     QLineEdit *m_search = nullptr;

@@ -6,7 +6,6 @@
 #include "DiffCanvas.hpp"
 #include "DiffColors.hpp"
 #include "MainSeen.hpp"
-#include "MdView.hpp"
 
 #include <QCursor>
 #include <QHash>
@@ -178,7 +177,6 @@ void MainWindow::selectTreeFile(int file)
             break;
         }
     }
-    m_md->track(file, m_doc, m_root);
     m_navLock = false;
 }
 

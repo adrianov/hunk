@@ -3,6 +3,8 @@
 
 #include "DiffCanvas.hpp"
 
+#include "MdRead.hpp"
+
 #include <QMouseEvent>
 #include <QScrollBar>
 
@@ -37,11 +39,33 @@ int DiffCanvas::titleFile(int viewY, QRect *check) const
     return bandTitle(viewY, scrollY, check);
 }
 
+QRect DiffCanvas::titleHeader(int viewY, const QRect &check) const
+{
+    if (stickyZone(viewY, verticalScrollBar()->value()))
+        return QRect(0, 0, viewport()->width(), m_headerH);
+    return QRect(0, check.top() - (m_headerH - check.height()) / 2, viewport()->width(), m_headerH);
+}
+
+bool DiffCanvas::pressMode(int file, const QRect &header, int x, int viewY)
+{
+    if (!markdownFile(m_doc.files.at(file)))
+        return false;
+    const int mode = modeAt(header, x, viewY);
+    if (mode < 0)
+        return false;
+    setRendered(m_doc.files.at(file).path(), mode == 1);
+    return true;
+}
+
 bool DiffCanvas::titlePress(int x, int viewY)
 {
     QRect check;
     const int file = titleFile(viewY, &check);
-    if (file < 0 || !check.contains(x, viewY))
+    if (file < 0)
+        return false;
+    if (pressMode(file, titleHeader(viewY, check), x, viewY))
+        return true;
+    if (!check.contains(x, viewY))
         return false;
     emit reviewRequested(file);
     return true;
@@ -66,9 +90,15 @@ bool DiffCanvas::hoverTitle(int x, int viewY)
     }
     m_headTip = true;
     m_hoverFile = m_hoverRow = -1;
-    setToolTip(onCheck ? m_doc.files.at(file).markTip() : m_doc.files.at(file).lifeTip());
-    viewport()->setCursor(onCheck ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    showTitleTip(file, onCheck, modeAt(titleHeader(viewY, check), x, viewY) >= 0);
     return true;
+}
+
+void DiffCanvas::showTitleTip(int file, bool onCheck, bool onMode)
+{
+    const bool markdown = markdownFile(m_doc.files.at(file));
+    setToolTip(onCheck ? m_doc.files.at(file).markTip() : markdown && onMode ? QString() : m_doc.files.at(file).lifeTip());
+    viewport()->setCursor(onCheck || (markdown && onMode) ? Qt::PointingHandCursor : Qt::ArrowCursor);
 }
 
 void DiffCanvas::takePress(QMouseEvent *mouse)

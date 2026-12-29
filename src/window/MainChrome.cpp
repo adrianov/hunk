@@ -4,7 +4,6 @@
 #include "MainWindow.hpp"
 
 #include "DiffCanvas.hpp"
-#include "MdView.hpp"
 #include "ReviewStore.hpp"
 
 #include <QAbstractItemView>
@@ -26,10 +25,9 @@
 void MainWindow::buildDiffPane()
 {
     m_diff = new DiffCanvas(this);
-    m_md = new MdView(m_diff, this);
     auto *split = new QSplitter(this);
     split->addWidget(makeFilePane());
-    split->addWidget(m_md);
+    split->addWidget(m_diff);
     split->setStretchFactor(0, 0);
     split->setStretchFactor(1, 1);
     split->setSizes({300, 980});
@@ -132,7 +130,6 @@ void MainWindow::openTreeItem(QTreeWidgetItem *item)
     m_navLock = true;
     m_diff->showFile(index);
     m_navLock = false;
-    m_md->track(index, m_doc, m_root);
 }
 
 void MainWindow::wireTree()

@@ -7,7 +7,6 @@
 #include "GitDetail.hpp"
 #include "LangDef.hpp"
 #include "MainSeen.hpp"
-#include "MdView.hpp"
 #include "ReviewStore.hpp"
 #include "Syntax.hpp"
 
@@ -59,7 +58,6 @@ void MainWindow::dropReverted(int file)
         m_diff->setMessage(QStringLiteral("No changes."));
     else
         m_diff->setSkipped(hiddenIndexes(m_doc, m_hidden));
-    m_md->dropShown(file);
     pushNoteKeys();
     keepApplied();
     updateStatus();
@@ -69,7 +67,6 @@ void MainWindow::keepApplied()
 {
     refreshLang(m_leftRev);
     refreshBlame();
-    m_md->reload(m_doc, m_root);
     if (m_smoke || !m_seenLoad)
         return;
     m_appliedStamp.clear();

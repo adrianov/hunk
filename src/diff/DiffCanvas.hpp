@@ -6,6 +6,7 @@
 #include "DiffDoc.hpp"
 #include "DiffFold.hpp"
 #include "BinRead.hpp"
+#include "MdGrab.hpp"
 #include "PicRead.hpp"
 #include "DiffPopup.hpp"
 #include "DiffRevert.hpp"
@@ -65,10 +66,10 @@ public:
     bool interacting() const;
     QString visiblePath(int *bandTop) const;
     int headerHeight() const { return m_headerH; }
-    void barFile(int file);
-    void setRendered(bool on);
-    void setRenderedHigh(int file, int high);
-    bool renderedPane(int file, bool left, QRect *pane) const;
+    void setRendered(const QString &path, bool on);
+    void dropMarkdown();
+    bool renderedFile(int file) const;
+    bool renderedReady(const QString &path);
     void markReviewed(int file) { if (file >= 0) emit reviewRequested(file); }
     bool hasSelection() const { return m_selFile >= 0 && m_selRow >= 0; }
     int selectedFile() const { return m_selFile; }
@@ -187,6 +188,7 @@ private:
     void paintContents(const QRegion &dirty);
     void paintDoc(QPainter &painter, const QRegion &dirty);
     void paintVisible(QPainter &painter, int scrollY, const QRegion &dirty);
+    int stickyFile(int scrollY, const QRegion &dirty) const;
     void paintSticky(QPainter &painter, int scrollY, const QRegion &dirty);
     void keepBars();
     void resetBits();
@@ -197,6 +199,7 @@ private:
     void paintBand(QPainter &painter, const Band &band);
     void paintHeaderBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
+    void paintRendered(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintRow(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintLoose(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
     void paintPad(QPainter &painter, const Band &band, int viewW);
@@ -395,13 +398,19 @@ private:
     void emitVisibleFile();
     void scrollToAnchor(const QString &path, int offset);
     int fileAt(int y) const;
-    bool renderedFile(int file) const;
-    int renderedHigh(int file) const;
-    QRect renderedBand(int file) const;
-    void shiftRendered(int file);
+    int renderedHigh(int file);
+    QString mdKey(int file) const;
+    void armWrap();
+    void armMarkdown();
+    bool needMd(int file, const QString &key) const;
+    void armMd(int file);
+    void takeMd(const QString &key, const MdShot &shot);
     void shiftDropped(int file);
-    bool barHeads(int file) const { return file == m_barFile; }
     bool headerStuck(int scrollY) const;
+    int modeAt(const QRect &header, int x, int y) const;
+    QRect titleHeader(int viewY, const QRect &check) const;
+    bool pressMode(int file, const QRect &header, int x, int viewY);
+    void showTitleTip(int file, bool onCheck, bool onMode);
 
     DiffDoc m_doc;
     QString m_root;
@@ -420,9 +429,10 @@ private:
     QList<Band> m_bands;
     QSet<QString> m_notes;
     QSet<int> m_skip;
-    int m_barFile = -1;
-    bool m_rendered = false;
-    QHash<int, int> m_mdHigh;
+    QSet<QString> m_rendered;
+    QHash<QString, MdShot> m_mdBy;
+    QSet<QString> m_mdWait;
+    MdGrab *m_mdGrab = nullptr;
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;
     QVector<int> m_gutterOf;

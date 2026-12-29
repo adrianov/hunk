@@ -5,7 +5,6 @@
 
 #include "DiffCanvas.hpp"
 #include "MainDetail.hpp"
-#include "MdView.hpp"
 
 #include <QGuiApplication>
 #include <QStyleHints>
@@ -25,8 +24,8 @@ void MainWindow::repaintTheme()
     applyTheme(m_smoke);
     if (!m_diff)
         return;
+    m_diff->dropMarkdown();
     m_diff->update();
-    m_md->applyTheme();
     showLineStat();
     showRepoPath();
     rebuildTree();

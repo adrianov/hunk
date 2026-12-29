@@ -98,7 +98,6 @@ struct FileDiff {
     QString lifeText() const;
     QString lifeTip() const;
     QString markTip() const;
-    QString paneLabel(const QString &branch) const;
 
     QString folder() const
     {

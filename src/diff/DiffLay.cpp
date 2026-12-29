@@ -32,7 +32,7 @@ void DiffCanvas::keepUi()
 
 void DiffCanvas::colorDoc()
 {
-    m_mdHigh.clear();
+    dropMarkdown();
     for (FileDiff &file : m_doc.files) {
         highlightFile(&file);
         keepUi();

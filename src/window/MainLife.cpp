@@ -5,7 +5,6 @@
 
 #include "DiffCanvas.hpp"
 #include "GitLife.hpp"
-#include "MdView.hpp"
 
 #include <QFutureWatcher>
 #include <QTreeWidget>
@@ -72,8 +71,6 @@ void MainWindow::takeLife(int token, const DiffDoc &doc)
     if (m_diff)
         m_diff->takeLife(m_doc);
     refreshLifeTips();
-    if (m_md)
-        m_md->reload(m_doc, m_root);
 }
 
 void MainWindow::refreshLifeTips()

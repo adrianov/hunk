@@ -14,6 +14,7 @@
 #include <QListWidget>
 #include <QMouseEvent>
 #include <QPlainTextEdit>
+#include <QThread>
 #include <QTimer>
 
 namespace {
@@ -21,7 +22,7 @@ namespace {
 void clickGutter(DiffCanvas *canvas)
 {
     canvas->setScrollTop(0);
-    const QPoint pos(canvas->viewport()->width() / 2 + 10, 80);
+    const QPoint pos(canvas->viewport()->width() / 2 + 10, 56);
     QMouseEvent press(QEvent::MouseButtonPress, QPointF(pos), QPointF(canvas->viewport()->mapToGlobal(pos)),
                       Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
     QApplication::sendEvent(canvas->viewport(), &press);
@@ -84,13 +85,37 @@ void saveShot(MainWindow &window)
     qInfo().noquote() << file;
 }
 
+bool waitRendered(DiffCanvas *canvas, const QString &path)
+{
+    canvas->setRendered(path, true);
+    for (int step = 0; step < 80; ++step) {
+        QApplication::processEvents();
+        if (canvas->renderedReady(path))
+            return true;
+        QThread::msleep(50);
+    }
+    return false;
+}
+
+bool checkRendered(DiffCanvas *canvas)
+{
+    if (waitRendered(canvas, QStringLiteral("README.md")) || waitRendered(canvas, QStringLiteral(".cursorrules")))
+        return true;
+    qCritical() << "rendered markdown did not finish";
+    return false;
+}
+
 void finishSmoke(MainWindow &window, QApplication &app, bool ok)
 {
+    auto *canvas = window.findChild<DiffCanvas *>();
     const QString previousClip = QGuiApplication::clipboard()->text();
     const bool commentsOk = !ok || checkComments(window);
+    const bool renderedOk = !ok || (canvas && checkRendered(canvas));
     QGuiApplication::clipboard()->setText(previousClip);
     saveShot(window);
-    app.exit(ok && commentsOk ? 0 : 1);
+    const int code = ok && commentsOk && renderedOk ? 0 : 1;
+    window.close();
+    app.exit(code);
 }
 
 } // namespace

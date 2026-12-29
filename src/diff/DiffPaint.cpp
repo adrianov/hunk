@@ -89,8 +89,6 @@ void DiffCanvas::paintBand(QPainter &painter, const Band &band)
     const FileDiff &file = m_doc.files.at(band.file);
     if (band.kind == Band::Header)
         paintHeaderBand(painter, band, file, viewW);
-    else if (band.kind == Band::Labels)
-        paintLabels(painter, band, file, viewW);
     else if (band.kind == Band::Note)
         paintNoteBand(painter, band, file, viewW);
     else if (band.kind == Band::Fold)
@@ -112,11 +110,16 @@ void DiffCanvas::paintVisible(QPainter &painter, int scrollY, const QRegion &dir
     }
 }
 
-void DiffCanvas::paintSticky(QPainter &painter, int scrollY, const QRegion &dirty)
+int DiffCanvas::stickyFile(int scrollY, const QRegion &dirty) const
 {
     if (!headerStuck(scrollY) || !dirty.intersects(QRect(0, 0, viewport()->width(), m_headerH)))
-        return;
-    const int file = fileAt(scrollY);
+        return -1;
+    return fileAt(scrollY);
+}
+
+void DiffCanvas::paintSticky(QPainter &painter, int scrollY, const QRegion &dirty)
+{
+    const int file = stickyFile(scrollY, dirty);
     if (file < 0)
         return;
     QFont headerFont = font();

@@ -264,10 +264,8 @@ add_executable(hunk
   src/diff/DiffGutter.cpp
   src/diff/DiffAlign.cpp
   src/diff/DiffLoosePaint.cpp
-  src/preview/MdView.cpp
-  src/preview/MdChrome.cpp
-  src/preview/MdBar.cpp
-  src/preview/MdBand.cpp
+  src/preview/MdGrab.cpp
+  src/preview/MdPaint.cpp
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
   src/preview/PicLoad.cpp

@@ -6,7 +6,6 @@
 #include "DiffCanvas.hpp"
 #include "GitText.hpp"
 #include "MainSeen.hpp"
-#include "MdView.hpp"
 #include "ReviewStore.hpp"
 
 #include <QCheckBox>
@@ -140,8 +139,7 @@ void MainWindow::closeOpened(int file)
 void MainWindow::showPlain()
 {
     rebuildTree();
-    m_diff->setDoc(m_doc, m_leftLabel, m_rightLabel, hiddenIndexes(m_doc, m_hidden));
-    m_md->reload(m_doc, m_root);
+    m_diff->setDoc(m_doc, hiddenIndexes(m_doc, m_hidden));
     armLife();
 }
 
@@ -162,7 +160,6 @@ void MainWindow::openHit(const QString &path)
     else
         m_diff->showFile(file);
     selectTreeFile(file);
-    m_md->track(file, m_doc, m_root);
 }
 
 void MainWindow::showAt(int file, int line, bool prior)

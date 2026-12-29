@@ -1,0 +1,65 @@
+// Copyright © 2026 Peter Adrianov
+// SPDX-License-Identifier: MIT
+
+#pragma once
+
+#include "MdRead.hpp"
+
+#include <QImage>
+#include <QObject>
+#include <QQueue>
+#include <QString>
+
+class QWebEngineView;
+
+// One rendered markdown file, old side and new side.
+struct MdShot {
+    QImage left;
+    QImage right;
+};
+
+// Draws markdown in a hidden browser and returns the page as images.
+class MdGrab : public QObject {
+    Q_OBJECT
+public:
+    explicit MdGrab(QObject *parent = nullptr);
+    ~MdGrab() override;
+
+    void grab(const QString &key, const ReadText &text, int leftW, int rightW);
+    void cancel();
+
+signals:
+    void ready(const QString &key, const MdShot &shot);
+
+private:
+    struct Job {
+        QString key;
+        ReadText text;
+        int leftW = 0;
+        int rightW = 0;
+    };
+
+    void startNext();
+    void loadSide(bool left);
+    void measure();
+    void takeHigh(int high);
+    void startTiles(int high);
+    void resizeShot();
+    void takeShot();
+    void finishSide();
+    void finishJob();
+    int sideWidth() const;
+    const MdSide &sideText() const;
+
+    QWebEngineView *m_view = nullptr;
+    QQueue<Job> m_jobs;
+    Job m_job;
+    MdShot m_shot;
+    QImage m_page;
+    bool m_busy = false;
+    bool m_left = true;
+    int m_high = 0;
+    int m_stable = 0;
+    int m_tries = 0;
+    int m_tileY = 0;
+};

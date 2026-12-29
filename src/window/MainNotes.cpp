@@ -7,7 +7,6 @@
 #include "DiffColors.hpp"
 #include "DiffParse.hpp"
 #include "MainDetail.hpp"
-#include "MdView.hpp"
 #include "ReviewStore.hpp"
 
 #include <QEvent>
@@ -132,7 +131,7 @@ void MainWindow::loadNote(int row)
     }
     const LineHit hit = findLine(m_doc, note.path, note.oldSide, note.line);
     if (hit.file >= 0) {
-        m_md->showSource();
+        m_diff->setRendered(note.path, false);
         revealReviewed(hit.file);
         m_diff->showRow(hit.file, hit.row, note.oldSide);
     }

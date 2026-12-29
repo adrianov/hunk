@@ -6,7 +6,6 @@
 #include "DiffCanvas.hpp"
 #include "GitDetail.hpp"
 #include "MainSeen.hpp"
-#include "MdView.hpp"
 
 #include <QFutureWatcher>
 #include <QtConcurrent>
@@ -134,7 +133,6 @@ void MainWindow::applyDirFiles(const QList<FileDiff> &files, bool focus)
         return;
     m_diff->showFile(first);
     selectTreeFile(first);
-    m_md->track(first, m_doc, m_root);
 }
 
 void MainWindow::showDirFiles(const QString &folder)

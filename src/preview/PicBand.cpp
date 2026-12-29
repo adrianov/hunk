@@ -78,6 +78,7 @@ void DiffCanvas::setRevs(const QString &left, const QString &right)
     m_picWait.clear();
     m_binBy.clear();
     m_binWait.clear();
+    dropMarkdown();
     hidePicZoom();
 }
 
@@ -143,7 +144,11 @@ bool DiffCanvas::paintLoaded(QPainter &painter, const Band &band, const FileDiff
 
 void DiffCanvas::paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
 {
-    if (renderedFile(band.file) || paintLoaded(painter, band, file, viewW) || paintBin(painter, band, file, viewW))
+    if (renderedFile(band.file)) {
+        paintRendered(painter, band, file, viewW);
+        return;
+    }
+    if (paintLoaded(painter, band, file, viewW) || paintBin(painter, band, file, viewW))
         return;
     painter.setPen(kMuted);
     painter.setFont(font());

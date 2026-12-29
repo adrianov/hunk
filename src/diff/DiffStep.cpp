@@ -146,7 +146,7 @@ const DiffCanvas::Band *DiffCanvas::caretBand() const
 void DiffCanvas::scrollBand(const Band &band)
 {
     const int scroll = verticalScrollBar()->value();
-    const int pad = barHeads(band.file) ? 0 : m_headerH;
+    const int pad = m_headerH;
     const int top = scroll + (headerStuck(scroll) ? pad : 0);
     const int viewH = viewport()->height();
     if (band.y >= top && band.y + m_rowH <= scroll + viewH)

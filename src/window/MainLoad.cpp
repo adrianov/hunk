@@ -7,7 +7,6 @@
 #include "MainRef.hpp"
 #include "GitRepo.hpp"
 #include "LangDef.hpp"
-#include "MdView.hpp"
 #include "MainSeen.hpp"
 #include "ReviewStore.hpp"
 
@@ -81,7 +80,6 @@ void MainWindow::showLoadError(const GitResult &result)
         m_repoLabel->setText(result.root);
     }
     statusBar()->showMessage(result.error);
-    m_md->reload(m_doc, m_root);
     emit loaded(false);
 }
 
@@ -90,8 +88,6 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     m_title = result.title;
     m_conflict = result.conflict;
     m_drift = result.drift;
-    m_leftLabel = result.leftLabel;
-    m_rightLabel = result.rightLabel;
     restoreLife(result.doc);
     takeChangeset();
     refreshLang(result.leftRev);
@@ -100,9 +96,6 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     m_store->sync(m_doc, m_cleanup->isChecked());
     rebuildTree();
     showDiff(result, m_quiet ? m_diff->scrollTop() : m_scrollKeep);
-    m_md->setLabels(result.leftLabel, result.rightLabel);
-    m_md->reload(m_doc, m_root);
-    keepShownFile();
     pushNoteKeys();
     showLoadedTitle();
 }
@@ -124,7 +117,7 @@ void MainWindow::showDiff(const GitResult &result, int scroll)
         else
             anchorOffset = scroll - top;
     }
-    m_diff->setDoc(m_doc, result.leftLabel, result.rightLabel, hiddenIndexes(m_doc, m_hidden), anchor, anchorOffset);
+    m_diff->setDoc(m_doc, hiddenIndexes(m_doc, m_hidden), anchor, anchorOffset);
     if (anchor.isEmpty())
         m_diff->setScrollTop(scroll);
     refreshBlame();

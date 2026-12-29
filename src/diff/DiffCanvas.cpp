@@ -4,6 +4,7 @@
 #include "DiffCanvas.hpp"
 
 #include "DiffSyntax.hpp"
+#include "MdGrab.hpp"
 #include "Syntax.hpp"
 
 #include <oclero/qlementine/style/QlementineStyle.hpp>
@@ -42,12 +43,11 @@ DiffCanvas::DiffCanvas(QWidget *parent)
     viewport()->setAttribute(Qt::WA_OpaquePaintEvent);
     ensureFont();
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_wrapTimer.setSingleShot(true);
-    m_wrapTimer.setInterval(100);
-    connect(&m_wrapTimer, &QTimer::timeout, this, &DiffCanvas::rebuild);
+    armWrap();
     armHover();
     wireScrollbar();
     armPicZoom();
+    armMarkdown();
     qApp->installEventFilter(this);
     qRegisterMetaType<RevertPick>();
 }
@@ -169,22 +169,24 @@ int DiffCanvas::rowHeight(const DiffRow &row, bool single) const
     return lines * m_rowH;
 }
 
-// This file's heading is the markdown title bar, so the canvas does not draw another. -1 draws them again.
-void DiffCanvas::barFile(int file)
+void DiffCanvas::armWrap()
 {
-    if (file == m_barFile)
-        return;
-    m_barFile = file;
-    rebuild();
+    m_wrapTimer.setSingleShot(true);
+    m_wrapTimer.setInterval(100);
+    connect(&m_wrapTimer, &QTimer::timeout, this, &DiffCanvas::rebuild);
+}
+
+void DiffCanvas::armMarkdown()
+{
+    m_mdGrab = new MdGrab(this);
+    connect(m_mdGrab, &MdGrab::ready, this, &DiffCanvas::takeMd);
 }
 
 void DiffCanvas::addFileBands(int fileIndex, int *y)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
-    if (!barHeads(fileIndex)) {
-        m_bands.push_back(Band{Band::Header, fileIndex, -1, *y, m_headerH});
-        *y += m_headerH;
-    }
+    m_bands.push_back(Band{Band::Header, fileIndex, -1, *y, m_headerH});
+    *y += m_headerH;
     if (renderedFile(fileIndex)) {
         const int high = renderedHigh(fileIndex);
         m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, high});
