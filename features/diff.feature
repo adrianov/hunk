@@ -418,10 +418,16 @@ Feature: Diff view
     When I scroll inside that file
     Then its name stays at the top of the diff
 
-  Scenario: The file header shows when the file was modified
+  Scenario: The file header shows git created and modified history
     Given a diff is on screen
-    Then each file title shows when that file was last modified on disk
-    And the file list tip includes that time too
+    Then each file title shows when that file was created and who created it
+    And each file title shows when that file was last modified and who last modified it
+    And those times and names come from the first and last git revision of that file
+    And a renamed file keeps the created time and author of the original path
+    And a file with uncommitted edits shows that edit as the last modification, by the current git user
+    And a file that is not in git yet shows the time on disk
+    And a deleted file shows the history of the revision that still has it
+    And the file list tip includes the same created and modified lines
 
   Scenario: The file list follows the pointer
     Given a diff of several files
@@ -621,7 +627,7 @@ Feature: Diff view
   Scenario: Hover a C++ name
     Given a diff of a C++ file
     When I hover a call to a function
-    Then a popup shows where that function is defined, with the comment above it, its signature, and its body
+    Then a popup shows where that function is defined, with the comment above it as Markdown, its signature, and its body
     When I hover a class, a struct, an enum, or an enumerator
     Then a popup shows that definition
     When I hover a type that the project does not define
@@ -639,13 +645,13 @@ Feature: Diff view
   Scenario: Hover a Rust name
     Given a diff of a Rust file
     When I hover a const or a static
-    Then a popup shows that definition, with the comment above it and its value
+    Then a popup shows that definition, with the comment above it as Markdown and its value
     When I hover that const or static on its definition
     Then a popup shows a use of it
     When I hover a struct or an enum on its definition
     Then a popup shows a use of it, and a block such as an impl shows through the closing brace
     When I hover a call to a function
-    Then a popup shows where that function is defined, with the comment above it, its signature, and its body
+    Then a popup shows where that function is defined, with the comment above it as Markdown, its signature, and its body
     When I hover a struct, an enum, a trait, a type alias, or an enum variant
     Then a popup shows that definition
     When I hover a local, a parameter, or a field
@@ -695,6 +701,7 @@ Feature: Diff view
     And the same holds for &.call and for .call on the next line
     And a definition in this file is labeled "Same file" and the line
     And the popup shows the comment above it, its signature, and its whole body, using the free screen space and scrolling only when it still does not fit
+    And that comment is formatted as Markdown, with comment marks and extra blank lines removed
     And that code is colored like the diff, and long lines wrap
     And shared leading spaces are removed
     And when I move the pointer off that name, the popup stays for a moment so I can reach it and scroll
@@ -1025,7 +1032,7 @@ Feature: Diff view
     When I select that file
     Then the picture is in the diff, and the diff scrolls through it like a text file
     And a picture wider than the pane is fitted smoothly into that pane
-    And the heading shows the picture's width and height, beside when the file was modified
+    And the heading shows the picture's width and height, beside when the file was created and last modified
     And a changed picture shows the old and new images side by side
     And a new picture uses one pane
     And a changed binary file shows each side's type and size
