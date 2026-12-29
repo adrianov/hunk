@@ -157,7 +157,7 @@ Feature: Diff view
     And headings, lists, and body in that message share one type size and aligned margins
     And a long message scrolls inside the popup
     And the message is inset from the left and right of that area
-    And in the dark theme the commit message area is darker than the heading
+    And in the dark theme the heading is lighter than the message and not white
     And in the light theme the heading background is darker than the window
     And a shorter message shrinks the popup to that text
     And the popup stays open while the pointer is on it
