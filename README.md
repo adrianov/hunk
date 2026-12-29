@@ -21,6 +21,7 @@ Drop a Git repository folder onto Hunk or choose **“Open”**. Pick a mode in 
 | “Staged” | Only what you’ve staged for the next commit. |
 | “Last Commit” | The latest commit compared with its first parent. |
 | “Today's Changes” | Commits on the current branch since local midnight, plus uncommitted changes. |
+| “Full Project” | Every tracked and untracked file in the worktree. Uncommitted changes are shown against `HEAD`. |
 
 In **“Merge Request”** mode, Hunk suggests a base. Use **Base** and **Branch** to compare other branches without checking them out. The status bar flags merge conflicts with the target.
 

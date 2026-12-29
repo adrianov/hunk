@@ -89,6 +89,15 @@ Feature: Diff view
     And Base and Branch still show branch names, not commit numbers
     And a branch stacked on another branch, with no commits of its own yet, shows that other branch as Base
 
+  Scenario: Full Project lists every file
+    Given a repository is on screen
+    When I choose "Full Project"
+    Then the list includes every tracked and untracked file
+    And an unchanged file is shown in one pane
+    And a file with uncommitted changes is shown against HEAD
+    And Base and Branch are disabled
+    And "Full Project" is still selected the next time hunk opens on a branch other than main or master
+
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master
     When the worktree has uncommitted changes

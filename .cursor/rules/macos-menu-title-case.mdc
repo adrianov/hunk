@@ -22,7 +22,7 @@ use macOS title-style capitalization (Apple HIG).
 
 A combo box or popup that chooses a mode or command uses that same title case
 for each value. The mode list is `Merge Request`, `Uncommitted`, `Staged`,
-`Last Commit`, and `Today's Changes`.
+`Last Commit`, `Today's Changes`, and `Full Project`.
 
 ## Examples
 
@@ -41,6 +41,7 @@ for each value. The mode list is `Merge Request`, `Uncommitted`, `Staged`,
 | Merge Request | Merge request |
 | Last Commit | Last commit |
 | Today's Changes | Today's changes |
+| Full Project | Full project |
 
 ## Not commands
 
