@@ -45,9 +45,14 @@ QStringList oldLines(const QString &root, const QString &path)
 
 } // namespace
 
+QStringList linesFor(const QString &root, const QString &path, bool old)
+{
+    return old ? oldLines(root, path) : linesFor(root, path);
+}
+
 QStringList linesFor(const LangSpot &spot)
 {
-    return spot.old ? oldLines(spot.root, spot.path) : linesFor(spot.root, spot.path);
+    return linesFor(spot.root, spot.path, spot.old);
 }
 
 void rubyDropOldLines()

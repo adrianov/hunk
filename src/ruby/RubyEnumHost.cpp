@@ -139,11 +139,11 @@ QString rubyEnumHost(const LangSpot &spot, const QString &line)
 {
     if (spot.line <= 0 || spot.name.isEmpty())
         return {};
-    const QString text = line.isEmpty() ? lineAt(spot.root, spot.path, spot.line) : line;
+    const QString text = line.isEmpty() ? lineAt(spot.root, spot.path, spot.line, spot.old) : line;
     const int dot = nameDot(text, spot.column, spot.name);
     if (dot < 0 || !bareQuery(spot.root, text, dot))
         return {};
     bool module = false;
-    const QString type = enclose(readLines(spot.root, spot.path), spot.line, &module);
+    const QString type = enclose(linesFor(spot), spot.line, &module);
     return type.isEmpty() ? QString() : enumModel(spot.root, spot.name, type, module);
 }

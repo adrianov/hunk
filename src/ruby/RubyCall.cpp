@@ -43,7 +43,7 @@ int namedDot(const QString &text, const QString &name)
 
 QString useLine(const QString &root, const LangDef &use)
 {
-    const QStringList lines = linesFor(defSpot(root, use.path, use.line, 0, {}, {}, false, use.old));
+    const QStringList lines = linesFor(root, use.path, use.old);
     if (use.line < 1 || use.line > lines.size())
         return {};
     return lines.at(use.line - 1);

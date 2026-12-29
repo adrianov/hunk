@@ -59,7 +59,8 @@ QString wordAt(const QString &text, int at);
 QString followText(const QString &root, const QString &text, const QString &nest, const QString &method);
 QString rubyFollow(const LangSpot &spot, const RubyBound &bound);
 QStringList linesFor(const QString &root, const QString &path);
-// Worktree lines, or the previous revision when the hover is on the left pane.
+// Worktree lines, or the previous revision when `old` is set.
+QStringList linesFor(const QString &root, const QString &path, bool old);
 QStringList linesFor(const LangSpot &spot);
 void rubyForgetLines();
 LangDef rubyChain(const QList<LangDef> &hits, const LangSpot &spot);

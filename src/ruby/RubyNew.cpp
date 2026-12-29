@@ -31,7 +31,7 @@ int builtScore(const QString &owner, const QString &type)
 
 QString rubyNewRecv(const QString &root, const QString &path, int line, int column, const QString &text, bool old)
 {
-    const QStringList lines = linesFor(defSpot(root, path, line, column, {}, {}, false, old));
+    const QStringList lines = linesFor(root, path, old);
     if (line < 1 || line > lines.size() || lines.at(line - 1) != text)
         return {};
     const int dot = callDot(text, column);

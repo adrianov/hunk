@@ -124,7 +124,7 @@ QString methodConst(const LangSpot &spot, const QString &name)
 
 QString shownLine(const LangSpot &spot, const QString &line)
 {
-    return line.isEmpty() ? lineAt(spot.root, spot.path, spot.line) : line;
+    return line.isEmpty() ? lineAt(spot.root, spot.path, spot.line, spot.old) : line;
 }
 
 // Same-file const, or the model the calls before this one return, as in user.orders.not_carts.

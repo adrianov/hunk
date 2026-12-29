@@ -61,7 +61,7 @@ QString rubyProcType(const LangSpot &spot, const QString &line)
 {
     if (spot.column < 0 || spot.name.isEmpty())
         return {};
-    const QString text = line.isEmpty() ? lineAt(spot.root, spot.path, spot.line) : line;
+    const QString text = line.isEmpty() ? lineAt(spot.root, spot.path, spot.line, spot.old) : line;
     const int amp = procAt(text, spot.column, spot.name);
     const int call = amp < 0 ? -1 : callStart(text, amp);
     const int end = call < 0 ? -1 : dotEnd(text, call);

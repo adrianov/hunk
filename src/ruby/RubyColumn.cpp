@@ -108,7 +108,8 @@ void schemaLazy(const QString &root)
     schemaStore(ticket, root, std::move(columns));
 }
 
-LangDef schemaFind(const QString &root, const QString &receiver, const QString &column, const QString &path, int line)
+LangDef schemaFind(const QString &root, const QString &receiver, const QString &column, const QString &path, int line,
+                   bool old)
 {
     schemaLazy(root);
     const LangDef known = receiverColumn(root, receiver, column);
@@ -120,5 +121,5 @@ LangDef schemaFind(const QString &root, const QString &receiver, const QString &
     const QString model = modelTable(path);
     if (hits.size() == 1 && model.isEmpty())
         return hits.first();
-    return bestColumn(hits, model, lineAt(root, path, line));
+    return bestColumn(hits, model, lineAt(root, path, line, old));
 }

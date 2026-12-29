@@ -70,7 +70,7 @@ bool enclose(const QStringList &lines, int line, Encl *out)
 QString rubyMethodAt(const QString &root, const QString &path, int line, bool old)
 {
     Encl encl;
-    enclose(linesFor(defSpot(root, path, line, 0, {}, {}, false, old)), line, &encl);
+    enclose(linesFor(root, path, old), line, &encl);
     return encl.method;
 }
 

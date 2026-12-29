@@ -3,9 +3,6 @@
 
 #include "RubyDetail.hpp"
 
-#include <QDir>
-#include <QFile>
-
 namespace {
 
 QString tableOf(const LangDef &def)
@@ -70,14 +67,11 @@ QString modelTable(const QString &path)
     return rubyPlural(rest.chopped(3));
 }
 
-QString lineAt(const QString &root, const QString &path, int line)
+QString lineAt(const QString &root, const QString &path, int line, bool old)
 {
     if (line <= 0 || path.isEmpty())
         return {};
-    QFile file(QDir(root).filePath(path));
-    if (!file.open(QIODevice::ReadOnly))
-        return {};
-    const QStringList lines = rubyLines(QString::fromUtf8(file.readAll()));
+    const QStringList lines = linesFor(root, path, old);
     return line > lines.size() ? QString() : lines.at(line - 1);
 }
 

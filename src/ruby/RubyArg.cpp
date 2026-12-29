@@ -138,6 +138,6 @@ QStringList rubyFileLines(const QString &root, const QString &path, int line, bo
 {
     if (line < 1 || root.isEmpty() || path.isEmpty())
         return {};
-    const QStringList lines = linesFor(defSpot(root, path, line, 0, {}, {}, false, old));
+    const QStringList lines = linesFor(root, path, old);
     return line > lines.size() ? QStringList() : lines;
 }

@@ -76,7 +76,7 @@ QString assocSig(const QString &root, const QString &path, int line, const QStri
 {
     if (!text.trimmed().endsWith(QLatin1Char(',')))
         return text;
-    const QStringList lines = linesFor(defSpot(root, path, line, 0, {}, {}, false, old));
+    const QStringList lines = linesFor(root, path, old);
     if (line < 1 || line > lines.size() || lines.at(line - 1) != text)
         return text;
     return rubyJoin(lines, line, rubySigEnd(lines, line));
@@ -117,7 +117,7 @@ bool rubyOnDef(const QString &root, const QString &path, int line, const QString
 {
     if (rubyLineDeclares(text, name))
         return true;
-    const QStringList lines = linesFor(defSpot(root, path, line, 0, name, {}, false, old));
+    const QStringList lines = linesFor(root, path, old);
     return line >= 1 && line <= lines.size() && lines.at(line - 1) == text && rubyAttrOn(lines, line, name);
 }
 
