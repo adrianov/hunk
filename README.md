@@ -26,7 +26,7 @@ In **“Merge Request”** mode, Hunk suggests a base. Use **Base** and **Branch
 
 ## Review changes
 
-Select a file to see the old version on the left and the new version on the right. Hunk highlights changed words and folds long stretches of unchanged code. Click a fold to see more context. As you save edits, Hunk refreshes the diff without losing your place.
+Scan the added and removed line counts on the right of the file list. Select a file to compare “Before” on the left with “After” on the right. Hunk highlights changed words and folds long stretches of unchanged code. Click a fold to see more context. As you save edits, Hunk refreshes the diff without losing your place.
 
 - **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
 - **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.
@@ -43,7 +43,9 @@ For whole files, right-click them in the file list and choose **“Discard Chang
 
 ## Share a review
 
-Click a line number on either side to leave a comment. If the review panel is closed, it opens so you can write. For a range, select the lines first, then click a line number in the selection. You can also right-click the text and choose **“Add Review”**, or use **“Comment”** (⌘↩ on macOS, Ctrl+Enter on Linux). Double-click a comment to return to the code.
+Click a line number on either side to leave a comment. For a range, select the lines first, then click a line number in the selection. You can also right-click the text and choose **“Add Review”**, or use **“Comment”** (⌘↩ on macOS, Ctrl+Enter on Linux).
+
+The review panel opens with the comment list beside the editor. Drag the divider to resize them. Double-click a comment to return to the code.
 
 **“Copy Reviews”** (⇧⌘C on macOS, Ctrl+Shift+C on Linux) puts your comments on the clipboard as Markdown. Each one includes a `path:line` reference and the code you’re commenting on:
 

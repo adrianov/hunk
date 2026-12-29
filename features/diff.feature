@@ -8,7 +8,7 @@ Feature: Diff view
     Then the window shows the last diff mode, or that repository's merge request
     And on main or master, opening selects "Uncommitted" when the worktree is dirty, "Today's Changes" when a commit was made today, and otherwise "Last Commit"
     And the window title shows the full path to that repository
-    And the toolbar shows the path to that repository
+    And the toolbar shows the repository path beside "Refresh"
     And toolbar labels use the normal text color
     And the "Merge Request" menu uses the same arrow as Base and Branch
     And the dock or taskbar shows the Hunk icon
@@ -56,6 +56,8 @@ Feature: Diff view
     And the context menu on either box, or on a branch in its list, copies that branch name
     And the diff is a merge request between them
     And uncommitted changes on the current branch are included
+    When I narrow the window with a long branch name selected
+    Then Base and Branch shrink to keep the repository path and "Refresh" in view
     When a new branch appears after hunk opened
     And I refresh, or switch back to hunk
     Then that branch is in the Base and Branch lists
@@ -72,7 +74,7 @@ Feature: Diff view
     Then the diff is the HEAD commit against its first parent
     And Base and Branch are disabled
     And clicking either field does not leave its text selected
-    And the panes are labeled with the parent and the HEAD commit
+    And "Before" shows the parent commit and "After" shows the HEAD commit
     And in a repository with one commit, every file of that commit is added
     When I choose "Today's Changes"
     Then the diff is today's commits and uncommitted changes against the last commit on this branch from before today
@@ -103,6 +105,9 @@ Feature: Diff view
     And hovering a folder shows its full path, even when the list cuts the name short
     And the diff lists those files in that same order
     And each file's added count is green and its removed count is red
+    And the counts line up on the right beside the review check
+    And long names are shortened in the middle so I can see the file extension
+    And the selected row has a blue edge
     And under the file list the total added lines are green and the total removed lines are red
     And that total stays visible while the file list scrolls
     When I select a folder in the file list
@@ -145,9 +150,9 @@ Feature: Diff view
     Then both gutters show each line's date and author
     And a line from today says "Today"
     And a line from yesterday says "Yesterday"
-    And lines from the same commit share one soft color
+    And lines from the same commit share a subtle tint and a thin colored stripe
     And a commit beside a different commit uses another color
-    And the newest commit's lines end with "*"
+    And the newest commit's lines end with "*" even when the author name is shortened
     And other files keep the normal margin
     When I hover a blame line
     Then the popup header matches the file header
@@ -407,7 +412,7 @@ Feature: Diff view
   Scenario: Lines above the hunk stay folded
     Given a changed file with many unchanged lines before the change
     Then the change's block stays visible
-    And a bar counts the unchanged lines before that block
+    And a blue-tinted bar counts the unchanged lines before that block
     When I show 20 lines from the side of that bar
     Then a bar remains for the lines still hidden
 
@@ -430,6 +435,7 @@ Feature: Diff view
     Given a diff of a long file
     When I scroll inside that file
     Then its name stays at the top of the diff
+    And the file name stands out from the folder path
 
   Scenario: The file header shows git created and modified history
     Given a diff is on screen
@@ -439,6 +445,7 @@ Feature: Diff view
     And the creator and last editor names line up on the left
     And the created and modified times line up on the right
     And that history stays on the right of the file title
+    And a long author name is shortened to leave room for the file name
     And hovering that history shows "Created by" and "Modified by"
     And those times and names come from the first and last git revision of that file
     And a renamed file keeps the created time and author of the original path
@@ -1089,13 +1096,15 @@ Feature: Diff view
     And the View menu can switch to dark or light
     And buttons, fields, and menus have rounded corners
     And the toolbar buttons have a filled background
-    And Open, Refresh, and Copy Reviews each show a matching icon
+    And "Open", "Refresh", and "Copy Reviews" each show a matching icon
+    And the file filter and content search have distinct icons
+    And the toolbar and the file header share a background color
     And tooltips use the window background and the normal text color
 
   Scenario: Text sizes follow the theme
     Given a diff is on screen
     Then the code uses the theme monospace size
-    And file names, labels, and the rest of the window use the theme text size
+    And file names, blame labels, and the rest of the window use the theme text size
 
   Scenario: A rename keeps each side's language
     Given "app.rb" is renamed to "app.cpp"

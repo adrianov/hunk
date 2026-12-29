@@ -9,9 +9,9 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `icons/` — app icon for the macOS bundle and the Linux menu
 - `src/app/Smoke.cpp` / `Smoke.hpp` — offscreen `--smoke` check
 - `src/window/MainWindow.cpp` / `MainWindow.hpp` — window lifecycle
-- `src/window/MainActions.cpp` / `BarIcon.cpp` — menus, toolbar, and button icons
+- `src/window/MainActions.cpp` / `src/app/BarIcon.cpp` — menus, toolbar, and button and search icons
 - `src/window/MainRecent.cpp` — File menu recent repositories
-- `src/window/MainChrome.cpp` — splitter, review dock, and wiring
+- `src/window/MainChrome.cpp` — split view and review dock with a resizable comment list beside the editor
 - `src/window/MainAbout.cpp` — About dialog
 - `src/window/MainFilePane.cpp` — file list, name filter, content search, and the totals bar
 - `src/window/MainPathMenu.cpp` — copy relative or full paths, Mark as Reviewed for one or more selected files, and show or hide every file in a folder
@@ -29,12 +29,12 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainHide.cpp` — hide a reviewed file until it changes, show it again, or close a file that is not in the changeset
 - `src/window/MainNext.cpp` — after that check, select the next file in the list, and Mark as Reviewed on the file-list menu
 - `src/window/MainSeen.cpp` / `MainSeen.hpp` / `MainHeat.cpp` — files and lines changed since review, and files hidden until they change
-- `src/window/MainFileRow.cpp` — file-list added and removed counts, the reviewed check, and the file tip
+- `src/window/MainFileRow.cpp` — file names, right-aligned change counts, review checks, and file tips
 - `src/window/MainNotes.cpp` / `MainNoteList.cpp` / `MainNoteKeep.cpp` — review list, double-click jumps to the line, per-line delete, and which comment stays selected
 - `src/window/MainReview.cpp` — comment and copy; a closed review panel opens when a comment is added
 - `src/window/MainLoad.cpp` — git result applied to the window
 - `src/window/MainJump.cpp` — open a definition or a project search hit in the diff, including a file with no changes and a previous-revision file the changeset does not list, and close that opened file
-- `src/window/MainPath.cpp` — project path on the toolbar
+- `src/window/MainPath.cpp` — repository path shares toolbar space with the branch fields
 - `src/window/MainRef.cpp` / `MainRef.hpp` / `MainRefShow.cpp` — mode, base, and branch dropdowns. Today's Changes shows the tip minus those commits, such as origin/main~4, or the stacked parent branch when nothing landed today
 - `src/window/MainRefFilter.cpp` — typing in a base or branch field lists matching branches under it
 - `src/window/MainRefCopy.cpp` — context menu on Base or Branch copies that branch name
@@ -42,7 +42,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainDisk.cpp` / `MainDiskWalk.cpp` — filesystem watch for the worktree and git refs
 - `src/window/MainDefer.cpp` — deferred quiet reloads held while the user interacts with the pane
 - `src/window/MainDetail.hpp` — theme and note label
-- `src/app/Theme.cpp` — system, dark, and light palettes
+- `src/app/Theme.cpp` — shared type, icons, and system, dark, and light palettes
 - `src/window/MainTheme.cpp` — theme menu and live system theme
 - `src/diff/DiffCanvas.cpp` / `DiffCanvas.hpp` — diff view state; new and unchanged opened files use one pane
 - `src/diff/DiffGutter.cpp` — line-number gutter width from that file's line count
@@ -61,12 +61,12 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffMove.cpp` — arrow keys move and extend the selection
 - `src/diff/DiffStep.cpp` — caret steps by character, word, and line
 - `src/diff/DiffLine.cpp` — double-click selects a word and drag grows by words; a second double-click selects that whole line
-- `src/diff/DiffHeader.cpp` / `DiffNote.cpp` / `DiffNote.hpp` — file header and labels, and the created and modified block on the right of that header, with the last editor under the creator, names on the left, times on the right, and Created by / Modified by on the hover tip
+- `src/diff/DiffHeader.cpp` / `DiffNote.cpp` / `DiffNote.hpp` — file name, Before and After labels, and creation and edit history on the right, with names and times in columns
 - `src/diff/DiffPaint.cpp` — row paint
 - `src/diff/DiffBits.cpp` — cached pane so a long file only draws the rows that scroll into view; a scroll repaints the whole pane so a pending repaint cannot leave stale pixels
 - `src/diff/DiffLay.cpp` — colors and lays out a loaded diff in slices so the window stays usable
 - `src/diff/DiffSide.cpp` — one pane, word highlights, search highlights, selected text
-- `src/diff/DiffBlame.cpp` / `DiffBlameTip.cpp` / `BlamePopup.cpp` / `BlamePopup.hpp` / `BlameMark.cpp` / `BlameMark.hpp` — git blame gutters and pane menu. The hover card pairs author and email with time and short hash in a file-style header. The Markdown message uses the app font, shows link addresses, and scrolls only when needed
+- `src/diff/DiffBlame.cpp` / `DiffBlameTip.cpp` / `BlamePopup.cpp` / `BlamePopup.hpp` / `BlameMark.cpp` / `BlameMark.hpp` — git blame gutters with a stripe per commit, and the pane menu. The hover card pairs author and email with time and short hash in a file-style header. The Markdown message uses the app font, shows link addresses, and scrolls only when needed
 - `src/diff/DiffI18n.cpp` — a hovered `I18n.t` key shows the message the repository's locale files give it in a tooltip, and Command-click opens the locale file at the line that defines it
 - `src/diff/DiffSyntax.cpp` / `DiffSyntax.hpp` — paint syntax colors
 - `src/syntax/Syntax.hpp` / `SyntaxRule.hpp` / `SyntaxLang.cpp` / `SyntaxScan.cpp` / `SyntaxSide.cpp` / `SyntaxText.cpp` / `SyntaxRegex.cpp` / `SyntaxInterp.cpp` / `SyntaxWord.cpp` / `SyntaxMd.cpp` / `SyntaxEmph.cpp` / `SyntaxEnv.cpp` / `SyntaxEnvFile.cpp` / `SyntaxCmake.cpp` / `SyntaxToml.cpp` / `SyntaxJson.cpp` / `SyntaxMan.cpp` / `SyntaxIdent.cpp` / `SyntaxErb.cpp` / `SyntaxSlim.cpp` — language tokens; a `.env` / `env.*` key is a constant and its value a string, and an unknown path whose lines are KEY=value colors the same way; Ruby `#{...}` inside a string or a regex is colored as code; a Ruby or JavaScript regex is one string; ERB (`.erb`, `.app`) and Slim color Ruby in their tags and the same hover opens those names; a `.jbuilder` file colors as Ruby; a `.yml` or `.yaml` file colors as YAML; a `.cursorrules` file colors as markdown; a `CMakeLists.txt` or `.cmake` file colors commands, comments, strings, and `${}` variables; a `.feature` file colors Gherkin keywords, strings, comments, and tags; a `Cargo.toml`, `Cargo.lock`, or `.toml` file colors keys, `[table]` headers, comments, strings, and numbers; a `.json` file colors object keys as keywords and other strings as values; a man page like `man/ls.1` (`.1` through `.8`) colors roff requests, comments, and `\` escapes

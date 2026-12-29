@@ -7,6 +7,8 @@ Feature: Review comments
     Given a diff of "src/app.rb"
     When I click the line number on line 1
     Then the review panel is open
+    And the comment list sits beside the editor
+    And I can drag the divider to give either side more room
     And I can write a review comment for that line
 
   Scenario: A closed review panel opens for a new comment
