@@ -152,11 +152,22 @@ void checkBody(const QTextDocument *doc)
     CHECK(doc->find(QStringLiteral("link")).charFormat().foreground().color() == kFile);
 }
 
+// A second long message keeps the same popup size, so no resize event corrects the wrap width.
+void checkWrap(BlamePopup &popup, BlameLine line)
+{
+    line.summary = QStringLiteral("A long line of text ").repeated(400);
+    popup.present(line, {20, 20});
+    auto *text = popup.findChild<QTextBrowser *>();
+    const int room = text->width() - text->verticalScrollBar()->sizeHint().width();
+    CHECK(text->document()->textWidth() <= room);
+}
+
 void checkScroll(BlamePopup &popup, BlameLine line, QScrollBar *bar)
 {
     line.summary = QStringLiteral("Paragraph\n\n").repeated(100);
     popup.present(line, {20, 20});
     CHECK(bar->maximum() > 0);
+    checkWrap(popup, line);
     const int high = popup.height();
     useDiffColors(false);
     line.summary = QStringLiteral("Short");
@@ -198,7 +209,7 @@ void checkHeaderFit()
     popup.present(line, {20, 20});
     QApplication::processEvents();
     const int compact = popup.height();
-    line.author = QStringLiteral("Long name ").repeated(12);
+    line.author = QString(80, QLatin1Char('W'));
     popup.present(line, {20, 20});
     QApplication::processEvents();
     CHECK(popup.height() > compact);

@@ -29,17 +29,9 @@ QLabel *tipLabel(QGridLayout *grid, int row, int column)
 {
     auto *label = new QLabel;
     label->setTextFormat(Qt::PlainText);
-    label->setWordWrap(column == 0);
     label->setAlignment(Qt::AlignVCenter | (column ? Qt::AlignRight : Qt::AlignLeft));
     grid->addWidget(label, row, column);
     return label;
-}
-
-void setLabel(QLabel *label, const QString &text, const QColor &ink)
-{
-    label->setStyleSheet(QStringLiteral("color: %1; background: transparent;").arg(ink.name()));
-    label->setText(text);
-    label->setVisible(!text.isEmpty());
 }
 
 int fitAxis(int cursor, int size, int low, int high, int gap)
@@ -82,15 +74,20 @@ BlamePopup::BlamePopup(QWidget *parent)
     layout->addWidget(m_text);
 }
 
+int BlamePopup::setRevision(const BlameLine &line)
+{
+    const auto time = QDateTime::fromSecsSinceEpoch(line.time);
+    setBlameLabel(m_time, time.toString(QStringLiteral("dd.MM.yy HH:mm")), kMuted);
+    setBlameLabel(m_commit, line.hash.startsWith(QLatin1String("0000000")) ? QString() : line.hash.left(8), kText);
+    return qMax(m_time->sizeHint().width(), m_commit->sizeHint().width());
+}
+
 void BlamePopup::fillHeader(const BlameLine &line)
 {
     tipFonts(m_author, m_commit, font());
-    setLabel(m_author, line.newest ? line.author + QStringLiteral(" *") : line.author, kFile);
-    setLabel(m_mail, line.mail, kMuted);
-    const auto time = QDateTime::fromSecsSinceEpoch(line.time);
-    setLabel(m_time, time.toString(QStringLiteral("dd.MM.yy HH:mm")), kMuted);
-    setLabel(m_commit, line.hash.startsWith(QLatin1String("0000000")) ? QString() : line.hash.left(8), kText);
-    // The nested grid otherwise keeps the previous commit's wrapped height until the next layout pass.
+    const int room = kTextW - m_header->horizontalSpacing() - setRevision(line);
+    setBlameLabel(m_author, line.newest ? line.author + QStringLiteral(" *") : line.author, kFile, room);
+    setBlameLabel(m_mail, line.mail, kMuted, room);
     m_header->invalidate();
 }
 
@@ -116,8 +113,9 @@ void BlamePopup::fitMessage(const QString &message, int space)
 {
     const bool body = !message.isEmpty();
     m_text->setVisible(body);
-    const int wide = body ? kTextW : qMin(kTextW, m_header->sizeHint().width());
-    int high = m_header->heightForWidth(wide) + 2 * kPad;
+    const QSize header = m_header->sizeHint();
+    const int wide = body ? kTextW : header.width();
+    int high = header.height() + 2 * kPad;
     if (body) {
         high += kGap;
         showBlameMarkdown(m_text, message, wide, qMax(1, space - high));

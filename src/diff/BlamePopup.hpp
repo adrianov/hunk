@@ -27,6 +27,7 @@ protected:
     void leaveEvent(QEvent *event) override;
 
 private:
+    int setRevision(const BlameLine &line);
     void fillHeader(const BlameLine &line);
     void place(const QPoint &global, const QRect &area);
     void fitMessage(const QString &message, int space);
