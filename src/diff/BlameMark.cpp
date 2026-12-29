@@ -8,9 +8,15 @@
 #include <QFontDatabase>
 #include <QFontInfo>
 #include <QFrame>
+#include <QPalette>
 #include <QRegularExpression>
 #include <QScrollBar>
+#include <QTextBlock>
 #include <QTextBrowser>
+#include <QTextCursor>
+#include <QTextDocument>
+#include <QTextFragment>
+#include <QVector>
 
 namespace {
 
@@ -48,6 +54,7 @@ void fillMarkdown(QTextBrowser *text, const QString &message)
     text->document()->setDefaultStyleSheet(css);
     text->document()->setDocumentMargin(0);
     text->setHtml(html);
+    showLinkUrls(text->document());
 }
 
 int messageHigh(QTextBrowser *text, int wide)
@@ -65,6 +72,52 @@ void fitBlameText(QTextBrowser *text, int wide, int high)
     text->verticalScrollBar()->setValue(0);
 }
 
+struct LinkBit {
+    int end = 0;
+    QString href;
+    QString text;
+};
+
+void takeLink(QVector<LinkBit> *links, const QTextFragment &frag)
+{
+    const QString href = frag.charFormat().anchorHref();
+    if (!frag.charFormat().isAnchor() || href.isEmpty())
+        return;
+    if (!links->isEmpty() && links->last().href == href && links->last().end == frag.position()) {
+        links->last().text += frag.text();
+        links->last().end = frag.position() + frag.length();
+        return;
+    }
+    links->push_back({frag.position() + frag.length(), href, frag.text()});
+}
+
+void showLinkUrls(QTextDocument *doc)
+{
+    QVector<LinkBit> links;
+    for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it)
+            takeLink(&links, it.fragment());
+    }
+    for (int i = links.size() - 1; i >= 0; --i) {
+        if (links.at(i).text == links.at(i).href)
+            continue;
+        QTextCursor cur(doc);
+        cur.setPosition(links.at(i).end);
+        QTextCharFormat fmt;
+        fmt.setForeground(kMuted);
+        cur.insertText(QStringLiteral(" (") + links.at(i).href + QLatin1Char(')'), fmt);
+    }
+}
+
+void paintBlameBody(QTextBrowser *text, QFrame *rule)
+{
+    text->setStyleSheet(QStringLiteral("QTextBrowser { background: %1; border: none; }").arg(kBg.name()));
+    QPalette pal = text->viewport()->palette();
+    pal.setColor(QPalette::Base, kBg);
+    text->viewport()->setPalette(pal);
+    rule->setStyleSheet(QStringLiteral("background: %1; border: none;").arg(kLine.name()));
+}
+
 } // namespace
 
 QTextBrowser *blameBrowser(QWidget *parent)
@@ -76,8 +129,8 @@ QTextBrowser *blameBrowser(QWidget *parent)
     text->setFocusPolicy(Qt::WheelFocus);
     text->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     text->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    text->setStyleSheet(QStringLiteral("QTextBrowser { background: transparent; border: none; }"));
-    text->viewport()->setAutoFillBackground(false);
+    text->setStyleSheet(QStringLiteral("QTextBrowser { background: %1; border: none; }").arg(kBg.name()));
+    text->viewport()->setAutoFillBackground(true);
     text->document()->setDocumentMargin(0);
     return text;
 }
@@ -96,7 +149,7 @@ void showBlameMarkdown(QTextBrowser *text, QFrame *rule, const QString &message,
     const bool show = !message.isEmpty();
     text->setVisible(show);
     rule->setVisible(show);
-    rule->setStyleSheet(QStringLiteral("background: %1; border: none;").arg(kLine.name()));
+    paintBlameBody(text, rule);
     if (!show) {
         text->setFixedSize(wide, 0);
         return;

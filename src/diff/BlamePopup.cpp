@@ -11,6 +11,7 @@
 #include <QFontInfo>
 #include <QGuiApplication>
 #include <QLabel>
+#include <QPalette>
 #include <QScreen>
 #include <QTextBrowser>
 #include <QVBoxLayout>
@@ -22,8 +23,10 @@ constexpr int kChromeH = 88;
 
 void tipStyle(QFrame *frame)
 {
-    frame->setStyleSheet(QStringLiteral("BlamePopup { background: %1; border: 1px solid %2; border-radius: 6px; }")
-                             .arg(kBg.name(), kLine.name()));
+    QPalette pal = frame->palette();
+    pal.setColor(QPalette::Window, kBg);
+    frame->setPalette(pal);
+    frame->setStyleSheet(QStringLiteral("BlamePopup { background: %1; border: 1px solid %2; }").arg(kBg.name(), kLine.name()));
 }
 
 QLabel *tipLabel(QWidget *parent, const QColor &color)
@@ -103,7 +106,7 @@ BlamePopup::BlamePopup(QWidget *parent)
 {
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_ShowWithoutActivating);
-    setAttribute(Qt::WA_TranslucentBackground);
+    setAutoFillBackground(true);
     m_head = tipLabel(this, kText);
     m_mail = tipLabel(this, kMuted);
     m_commit = tipLabel(this, kMuted);
