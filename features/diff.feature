@@ -153,6 +153,7 @@ Feature: Diff view
     Then a popup shows the commit time, author, email, and commit description
     And the popup includes the commit body when the commit has one
     And that commit message is formatted as Markdown
+    And headings, lists, and body in that message share one type size and aligned margins
     And a long message scrolls inside the popup
     And a shorter message shrinks the popup to that text
     And the popup stays open while the pointer is on it
@@ -428,7 +429,7 @@ Feature: Diff view
     And a known last editor is labeled "Modified by"
     And "Modified by" is under "Created by"
     And the creator and last editor names line up on the left
-    And the created and modified times line up on the left
+    And the created and modified times line up on the right
     And that history stays on the right of the file title
     And those times and names come from the first and last git revision of that file
     And a renamed file keeps the created time and author of the original path
