@@ -178,6 +178,14 @@ bool commitFile(const QString &root, const QString &text, const QString &message
         && run(root, {QStringLiteral("commit"), QStringLiteral("-m"), message});
 }
 
+bool commitPair(const QString &root, const QString &left, const QString &right, const QString &message)
+{
+    return writeAt(QDir(root).filePath(QStringLiteral("a.cpp")), left)
+        && writeAt(QDir(root).filePath(QStringLiteral("b.cpp")), right)
+        && run(root, {QStringLiteral("add"), QStringLiteral("a.cpp"), QStringLiteral("b.cpp")})
+        && run(root, {QStringLiteral("commit"), QStringLiteral("-m"), message});
+}
+
 bool initRepo(const QString &root)
 {
     return run(root, {QStringLiteral("init"), QStringLiteral("-b"), QStringLiteral("main")})
@@ -185,10 +193,15 @@ bool initRepo(const QString &root)
         && run(root, {QStringLiteral("config"), QStringLiteral("user.name"), QStringLiteral("Test")});
 }
 
-bool blamedAs(const QString &root, const char *summary)
+bool blamedLine(const QString &root, int line, const char *summary)
 {
     const BlameFile file = loadBlame(root, QString(), QStringLiteral("a.cpp"));
-    return file.lines.size() > 1 && file.lines.at(1).summary == QLatin1String(summary);
+    return file.lines.size() > line && file.lines.at(line).summary == QLatin1String(summary);
+}
+
+bool blamedAs(const QString &root, const char *summary)
+{
+    return blamedLine(root, 1, summary);
 }
 
 bool makeSpaceRepo(const QString &root)
@@ -216,6 +229,39 @@ void checkSpaceBlame()
           && realChange(dir.path()));
 }
 
+bool makeSwapRepo(const QString &root)
+{
+    return initRepo(root)
+        && commitFile(root,
+                      QStringLiteral("int alphaValue = 1000;\nint alphaOther = 2000;\nint betaValue = 3000;\n"
+                                     "int betaOther = 4000;\n"),
+                      QStringLiteral("add blocks"))
+        && commitFile(root,
+                      QStringLiteral("int betaValue = 3000;\nint betaOther = 4000;\nint alphaValue = 1000;\n"
+                                     "int alphaOther = 2000;\n"),
+                      QStringLiteral("swap blocks"));
+}
+
+bool makeCrossRepo(const QString &root)
+{
+    return initRepo(root)
+        && commitPair(root, QStringLiteral("int keep = 1;\n"),
+                      QStringLiteral("int copiedFromOtherFileValue = 12345;\nint copiedFromOtherFileOther = 67890;\n"),
+                      QStringLiteral("add source"))
+        && commitPair(root,
+                      QStringLiteral("int keep = 1;\nint copiedFromOtherFileValue = 12345;\n"
+                                     "int copiedFromOtherFileOther = 67890;\n"),
+                      QStringLiteral("int gone = 0;\n"), QStringLiteral("move across"));
+}
+
+void checkMoveBlame()
+{
+    QTemporaryDir swap;
+    QTemporaryDir cross;
+    CHECK(swap.isValid() && makeSwapRepo(swap.path()) && blamedLine(swap.path(), 3, "add blocks"));
+    CHECK(cross.isValid() && makeCrossRepo(cross.path()) && blamedLine(cross.path(), 2, "add source"));
+}
+
 void parseSample()
 {
     BlameFile file = parseBlame(sampleBlame());
@@ -231,6 +277,7 @@ void parseSample()
     checkToday();
     checkYesterday();
     checkSpaceBlame();
+    checkMoveBlame();
 }
 
 } // namespace
