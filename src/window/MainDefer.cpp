@@ -50,6 +50,31 @@ void MainWindow::applyDeferred()
     showLoadedDiff(held);
 }
 
+namespace {
+
+bool sameProject(const DiffDoc &shown, const DiffDoc &next)
+{
+    if (shown.files.size() != next.files.size())
+        return false;
+    for (int index = 0; index < shown.files.size(); ++index) {
+        const FileDiff &left = shown.files.at(index);
+        const FileDiff &right = next.files.at(index);
+        if (left.path() != right.path() || left.modified != right.modified || left.adds != right.adds
+            || left.dels != right.dels)
+            return false;
+    }
+    return true;
+}
+
+} // namespace
+
+bool MainWindow::sameDiff(const GitResult &result) const
+{
+    if (result.mode == DiffMode::Project)
+        return m_quiet && result.error.isEmpty() && sameProject(m_doc, result.doc);
+    return m_quiet && result.error.isEmpty() && result.diffText == m_appliedDiff && result.title == m_title;
+}
+
 // The reload agrees with what is on screen, so any held doc is stale; drop it and
 // refresh the drift and conflict badges from the fresh result.
 void MainWindow::refreshSameDiff(const GitResult &result)
