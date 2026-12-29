@@ -152,6 +152,7 @@ Feature: Diff view
     When I hover a blame line
     Then a popup shows the full date, author, email, and commit description
     And the popup includes the commit body when the commit has one
+    And that commit message is formatted as Markdown
     And a long message scrolls inside the popup
     And a shorter message shrinks the popup to that text
     And the popup stays open while the pointer is on it
@@ -425,6 +426,10 @@ Feature: Diff view
     And a known creator is labeled "Created by"
     And each file title shows when that file was last modified and who last modified it
     And a known last editor is labeled "Modified by"
+    And "Modified by" is under "Created by"
+    And the creator and last editor names line up on the left
+    And the created and modified times line up on the left
+    And that history stays on the right of the file title
     And those times and names come from the first and last git revision of that file
     And a renamed file keeps the created time and author of the original path
     And a file with uncommitted edits shows that edit as the last modification, by the current git user
