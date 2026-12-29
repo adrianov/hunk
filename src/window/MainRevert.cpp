@@ -23,7 +23,7 @@ void MainWindow::showReverted(int file)
         reloadQuiet();
         return;
     }
-    if (next.rows.isEmpty()) {
+    if (!next.binary && next.rows.isEmpty()) {
         if (!restoreProjectFile(file, next))
             dropReverted(file);
         return;

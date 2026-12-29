@@ -87,7 +87,10 @@ QString readDiff(const QString &path, QFile *file)
 {
     if (file->peek(8192).contains('\0'))
         return binaryNote(path);
-    return textHead(shownPath(path)) + plusBody(QString::fromUtf8(file->readAll()));
+    const QByteArray bytes = file->readAll();
+    if (packedJs(path, bytes))
+        return binaryNote(path);
+    return textHead(shownPath(path)) + plusBody(QString::fromUtf8(bytes));
 }
 
 QString oneFile(const QString &root, const QString &path)

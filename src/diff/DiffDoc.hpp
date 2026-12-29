@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QByteArray>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -153,7 +154,11 @@ void seedModified(DiffDoc *doc, const QString &root);
 void seedModified(FileDiff *file, const QString &root);
 // Both sides of `path`, unchanged. Line numbers match the file.
 FileDiff unchangedFile(const QString &path, const QStringList &lines);
-// Worktree file as itself: text rows, or a picture or binary with no rows.
+// Minified JavaScript: average line length over 110, the same test GitHub uses.
+bool packedJs(const QString &path, const QByteArray &bytes);
+// Turn a minified JavaScript diff into a binary file, with no rows to draw.
+void packJs(FileDiff *file);
+// Worktree file as itself: text rows, or a picture, binary, or minified JavaScript with no rows.
 bool loadWorkFile(const QString &root, const QString &path, FileDiff *file);
 // Same as `loadWorkFile`, marked opened so the check closes it.
 bool loadPlain(const QString &root, const QString &path, FileDiff *file);

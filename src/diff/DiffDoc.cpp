@@ -132,6 +132,7 @@ FileDiff unchangedFile(const QString &path, const QStringList &lines)
         row.rightText = row.leftText;
         file.rows.append(row);
     }
+    packJs(&file);
     return file;
 }
 

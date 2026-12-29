@@ -10,12 +10,36 @@
 
 namespace {
 
+constexpr int kPackedAvg = 110;
+
 QStringList plainLines(const QByteArray &bytes)
 {
     QStringList lines = QString::fromUtf8(bytes).split(QLatin1Char('\n'));
     if (!lines.isEmpty() && lines.last().isEmpty())
         lines.removeLast();
     return lines;
+}
+
+bool jsPath(const QString &path)
+{
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    return suffix == QLatin1String("js") || suffix == QLatin1String("mjs") || suffix == QLatin1String("cjs");
+}
+
+bool longAverage(qint64 chars, int lines)
+{
+    return lines > 0 && chars / lines > kPackedAvg;
+}
+
+bool packedRows(const FileDiff &file)
+{
+    qint64 chars = 0;
+    int lines = 0;
+    for (const DiffRow &row : file.rows) {
+        chars += (row.kind == RowKind::Del ? row.leftText : row.rightText).size();
+        ++lines;
+    }
+    return longAverage(chars, lines);
 }
 
 bool picturePath(const QString &path)
@@ -45,6 +69,13 @@ FileDiff binaryFile(const QString &path)
     return file;
 }
 
+FileDiff bytesFile(const QString &path, const QByteArray &bytes)
+{
+    if (bytes.contains('\0') || packedJs(path, bytes))
+        return binaryFile(path);
+    return unchangedFile(path, plainLines(bytes));
+}
+
 } // namespace
 
 bool loadWorkFile(const QString &root, const QString &path, FileDiff *file)
@@ -62,8 +93,7 @@ bool loadWorkFile(const QString &root, const QString &path, FileDiff *file)
     QByteArray bytes;
     if (!readDisk(disk, &bytes))
         return false;
-    const bool binary = bytes.contains('\0');
-    *file = binary ? binaryFile(path) : unchangedFile(path, plainLines(bytes));
+    *file = bytesFile(path, bytes);
     seedModified(file, root);
     return true;
 }
@@ -74,4 +104,27 @@ bool loadPlain(const QString &root, const QString &path, FileDiff *file)
         return false;
     file->opened = true;
     return true;
+}
+
+bool packedJs(const QString &path, const QByteArray &bytes)
+{
+    if (!jsPath(path) || bytes.isEmpty())
+        return false;
+    QList<QByteArray> lines = bytes.split('\n');
+    if (!lines.isEmpty() && lines.last().isEmpty())
+        lines.removeLast();
+    qint64 chars = 0;
+    for (const QByteArray &line : lines)
+        chars += line.size();
+    return longAverage(chars, lines.size());
+}
+
+void packJs(FileDiff *file)
+{
+    if (!file || file->binary || !jsPath(file->path()) || !packedRows(*file))
+        return;
+    file->binary = true;
+    file->rows.clear();
+    file->adds = 0;
+    file->dels = 0;
 }

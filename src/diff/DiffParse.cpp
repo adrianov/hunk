@@ -83,6 +83,7 @@ void finishFile(ParseCursor &cur, DiffDoc &doc)
     if (!cur.file.binary)
         cur.file.rows = zipRows(cur.lines);
     countChanges(cur.file);
+    packJs(&cur.file);
     doc.files.push_back(cur.file);
 }
 

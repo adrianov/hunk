@@ -586,6 +586,38 @@ void checkProjectReuse(const QString &root)
     CHECK(keepText(reuseProject(root, first.doc.files)) == QLatin1String("changed"));
 }
 
+void checkPackedFile(const QString &root, const QString &path, bool binary)
+{
+    FileDiff file;
+    CHECK(loadWorkFile(root, path, &file));
+    CHECK(file.binary == binary);
+    CHECK(binary ? file.rows.isEmpty() : file.rows.size() == 1);
+}
+
+bool writePackedJs(const QString &root)
+{
+    return writeAt(QDir(root).filePath(QStringLiteral("packed.js")), QString(200, QLatin1Char('x')) + QLatin1Char('\n'))
+        && writeAt(QDir(root).filePath(QStringLiteral("plain.js")), QStringLiteral("var n = 1;\n"));
+}
+
+void checkPackedLoad(const QString &root)
+{
+    CHECK(writePackedJs(root));
+    checkPackedFile(root, QStringLiteral("packed.js"), true);
+    checkPackedFile(root, QStringLiteral("plain.js"), false);
+}
+
+void checkPackedFresh(const QString &root)
+{
+    GitResult fresh;
+    fresh.root = root;
+    fresh.worktree = true;
+    fresh.untracked = {QStringLiteral("packed.js")};
+    addUntracked(&fresh);
+    fresh.doc = parseDiff(fresh.diffText);
+    CHECK(fresh.doc.files.size() == 1 && fresh.doc.files.at(0).binary && fresh.doc.files.at(0).added);
+}
+
 void checkProject(const QString &root)
 {
     checkProjectFiles(root);
@@ -593,6 +625,8 @@ void checkProject(const QString &root)
     CHECK(discardSource(DiffMode::Project, true, QStringLiteral("HEAD")) == QLatin1String("HEAD"));
     checkProjectRestore(root);
     checkProjectReuse(root);
+    checkPackedLoad(root);
+    checkPackedFresh(root);
     expectMode("feature", DiffMode::Project, false, root, DiffMode::Project);
 }
 

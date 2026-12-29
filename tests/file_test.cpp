@@ -269,6 +269,40 @@ void testSpacedRename()
     CHECK(renamed.files.size() == 1 && renamed.files.at(0).title() == QStringLiteral("clip one.bin → clip two.bin"));
 }
 
+QString packedLine(QChar fill)
+{
+    return QString(120, fill);
+}
+
+QString packedDiff()
+{
+    return QStringLiteral("diff --git app.js app.js\n--- app.js\n+++ app.js\n@@ -1 +1 @@\n-") + packedLine(QLatin1Char('a'))
+        + QStringLiteral("\n+") + packedLine(QLatin1Char('b')) + QLatin1Char('\n');
+}
+
+void testPackedJs()
+{
+    const DiffDoc doc = parseDiff(packedDiff());
+    CHECK(doc.files.size() == 1);
+    CHECK(doc.files.at(0).binary);
+    CHECK(doc.files.at(0).rows.isEmpty());
+}
+
+void testReadableJs()
+{
+    const DiffDoc doc = parseDiff(QStringLiteral("diff --git app.js app.js\n--- app.js\n+++ app.js\n@@ -1 +1 @@\n"
+                                                 "-var n = 1;\n+var n = 2;\n"));
+    CHECK(doc.files.size() == 1 && !doc.files.at(0).binary && doc.files.at(0).rows.size() == 1);
+}
+
+void testPackedPlain()
+{
+    const FileDiff packed = unchangedFile(QStringLiteral("app.js"), {packedLine(QLatin1Char('x'))});
+    CHECK(packed.binary && packed.plain && packed.rows.isEmpty() && packed.singlePane());
+    const FileDiff ruby = unchangedFile(QStringLiteral("app.rb"), {packedLine(QLatin1Char('x'))});
+    CHECK(!ruby.binary && ruby.rows.size() == 1);
+}
+
 FileDiff namedFile(const QString &path)
 {
     FileDiff file;
@@ -325,6 +359,9 @@ int newBinaryTests()
     testSpacedFolder();
     testSpacedMode();
     testSpacedRename();
+    testPackedJs();
+    testReadableJs();
+    testPackedPlain();
     return g_fails;
 }
 

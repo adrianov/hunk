@@ -47,8 +47,10 @@ FileDiff addedFile(const QString &path, const QStringList &lines)
 bool loadAdded(const QString &root, const QString &rightRev, const FileDiff &prior, FileDiff *out)
 {
     const SideText right = loadSide(root, rightRev, revertPath(prior));
-    if (!right.missing)
+    if (!right.missing) {
         *out = addedFile(revertPath(prior), right.lines);
+        packJs(out);
+    }
     seedModified(out, root);
     return true;
 }
