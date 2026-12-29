@@ -43,7 +43,7 @@ void fillLifeText(LifeGrid &grid, const FileDiff &file)
     grid.createdWho = file.createdBy;
     grid.createdDay = lifeDay(file.createdAt);
     grid.createdClock = lifeClock(file.createdAt);
-    grid.editedWho = file.editedBy;
+    grid.editedWho = file.editedBy == file.createdBy ? QString() : file.editedBy;
     grid.editedDay = lifeDay(file.editedAt);
     grid.editedClock = lifeClock(file.editedAt);
 }
@@ -82,9 +82,7 @@ void drawLifeRow(QPainter &painter, int x, int baseline, const QFontMetrics &met
     const QString clock = created ? grid.createdClock : grid.editedClock;
     if (!lifeSide(who, day))
         return;
-    painter.drawText(x, baseline, metrics.horizontalAdvance(who) <= grid.whoW
-                                      ? who
-                                      : metrics.elidedText(who, Qt::ElideRight, grid.whoW));
+    painter.drawText(x, baseline, metrics.elidedText(who, Qt::ElideRight, grid.whoW));
     const int right = x + width;
     painter.drawText(right - metrics.horizontalAdvance(clock), baseline, clock);
     painter.drawText(right - grid.clockW
