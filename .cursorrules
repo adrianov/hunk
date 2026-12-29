@@ -82,7 +82,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/diff/DiffColors.cpp` / `DiffColors.hpp` — diff colors, change counts, and review checks shared by file rows and headers
 - `src/diff/DiffDoc.cpp` / `DiffDoc.hpp` / `DiffLife.cpp` / `DiffLoad.cpp` — file and row model, each file's worktree modified time, git created and modified authors and times, worktree text or binary for a file shown as itself, and one pane for new files, including new binary files, or unchanged files shown as themselves
 - `src/diff/DiffText.cpp` — unified diff text for one file or several selected files
-- `src/diff/DiffParse.cpp` / `DiffParse.hpp` — unified diff walk
+- `src/diff/DiffParse.cpp` / `DiffParse.hpp` / `DiffGit.cpp` — unified diff walk, including a spaced name on a binary diff that has no `---` line
 - `src/diff/DiffGap.cpp` — unchanged lines the diff skipped
 - `src/diff/DiffPath.cpp` / `DiffDetail.hpp` / `Dedent.cpp` / `NoteText.cpp` — paths and headers, the shared indent removed from a definition, and a comment prepared as Markdown
 - `src/diff/WordDiff.cpp` / `WordScan.cpp` / `WordAlign.cpp` — word highlights, and the alignment used when reverting part of a line

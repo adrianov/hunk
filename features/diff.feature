@@ -281,6 +281,7 @@ Feature: Diff view
     Then that file is shown in one pane
     And a new binary file is shown in one pane
     And that pane shows the file type and size
+    And a deleted binary file whose name contains spaces keeps that full name
 
   Scenario: An unchanged file uses one pane
     Given a file opened beside the changeset with no line changes
