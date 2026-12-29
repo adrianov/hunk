@@ -160,7 +160,7 @@ Feature: Diff view
     And headings, lists, and paragraphs use the window's text size
     And the subject and headings stand out in semibold
     And inline code uses a fixed-width font
-    And a long message scrolls inside the popup
+    And a long message opens at the top and scrolls inside the popup
     And wrapped lines stay clear of the scrollbar when I hover another long message
     And the message is inset from the left and right of that area
     And in the dark theme the heading is lighter than the message and not white
