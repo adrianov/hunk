@@ -119,7 +119,7 @@ void MainWindow::finishClose(int listed)
 {
     showPlain();
     if (m_doc.files.isEmpty())
-        m_diff->setMessage(QStringLiteral("No changes."));
+        m_diff->setMessage(emptyDiff());
     showListed(listed);
     m_store->sync(m_doc, m_cleanup->isChecked());
     updateStatus();

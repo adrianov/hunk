@@ -137,7 +137,7 @@ namespace {
 QStringList modeLabels()
 {
     return {QStringLiteral("Merge Request"), QStringLiteral("Uncommitted"), QStringLiteral("Staged"),
-            QStringLiteral("Last Commit"), QStringLiteral("Today's Changes")};
+            QStringLiteral("Last Commit"), QStringLiteral("Today's Changes"), QStringLiteral("Full Project")};
 }
 
 QStringList modeTips()
@@ -145,7 +145,8 @@ QStringList modeTips()
     return {QStringLiteral("Three-dot diff from the base, including uncommitted changes"),
             QStringLiteral("Staged and unstaged changes against HEAD"), QStringLiteral("Staged changes only"),
             QStringLiteral("Changes in the HEAD commit against its first parent"),
-            QStringLiteral("Today's commits and uncommitted changes. Base is the tip minus those commits, such as origin/main~4")};
+            QStringLiteral("Today's commits and uncommitted changes. Base is the tip minus those commits, such as origin/main~4"),
+            QStringLiteral("Every worktree file. Uncommitted changes against HEAD.")};
 }
 
 } // namespace

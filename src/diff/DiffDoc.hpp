@@ -77,6 +77,8 @@ struct FileDiff {
     bool binary = false;
     // Open beside the changeset. Its check closes it instead of marking it reviewed.
     bool opened = false;
+    // Shown as the file itself, with no old side to compare.
+    bool plain = false;
     int adds = 0;
     int dels = 0;
     qint64 modified = 0;
@@ -107,12 +109,12 @@ struct FileDiff {
     }
 
     // One pane when there is nothing to compare: a new file, including a new
-    // binary or picture, or an unchanged file opened beside the changeset.
+    // binary or picture, or an unchanged file shown as itself.
     bool singlePane() const
     {
         if (removed)
             return false;
-        if (added)
+        if (added || plain)
             return true;
         if (binary || rows.isEmpty())
             return false;
@@ -147,7 +149,9 @@ void seedModified(DiffDoc *doc, const QString &root);
 void seedModified(FileDiff *file, const QString &root);
 // Both sides of `path`, unchanged. Line numbers match the file.
 FileDiff unchangedFile(const QString &path, const QStringList &lines);
-// Worktree text for an opened unchanged file. False when missing or binary.
+// Worktree file as itself: text rows, or a picture or binary with no rows.
+bool loadWorkFile(const QString &root, const QString &path, FileDiff *file);
+// Same as `loadWorkFile`, marked opened so the check closes it.
 bool loadPlain(const QString &root, const QString &path, FileDiff *file);
 int fileNamed(const DiffDoc &doc, const QString &path);
 // Row for `line`. `prior` prefers the old side, where a removed definition still sits.

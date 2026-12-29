@@ -70,6 +70,7 @@ set(CMAKE_AUTOMOC ON)
 
 add_library(hunk_core STATIC
   src/diff/DiffDoc.cpp
+  src/diff/DiffLoad.cpp
   src/diff/DiffLife.cpp
   src/diff/DiffText.cpp
   src/diff/DiffParse.cpp
@@ -335,6 +336,7 @@ add_executable(hunk
   src/git/GitRange.cpp
   src/git/GitLast.cpp
   src/git/GitToday.cpp
+  src/git/GitProject.cpp
   src/git/GitPoint.cpp
   src/git/GitFork.cpp
   src/review/ReviewStore.cpp
@@ -483,7 +485,7 @@ target_link_libraries(hunk_life PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_day tests/day_test.cpp src/git/GitCmd.cpp src/git/GitToday.cpp src/git/GitDiscard.cpp src/git/GitText.cpp
   src/git/GitRevert.cpp
-  src/git/GitReload.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
+  src/git/GitReload.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/git/GitProject.cpp src/git/GitFresh.cpp)
 target_link_libraries(hunk_day PRIVATE hunk_core Qt6::Core)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

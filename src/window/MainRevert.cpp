@@ -55,7 +55,7 @@ void MainWindow::dropReverted(int file)
     rebuildTree();
     m_diff->dropFile(file);
     if (m_doc.files.isEmpty())
-        m_diff->setMessage(QStringLiteral("No changes."));
+        m_diff->setMessage(emptyDiff());
     else
         m_diff->setSkipped(hiddenIndexes(m_doc, m_hidden));
     pushNoteKeys();

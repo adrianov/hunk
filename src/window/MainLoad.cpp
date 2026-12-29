@@ -100,11 +100,17 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     showLoadedTitle();
 }
 
+QString MainWindow::emptyDiff() const
+{
+    return static_cast<DiffMode>(m_mode->currentIndex()) == DiffMode::Project ? QStringLiteral("No files.")
+                                                                              : QStringLiteral("No changes.");
+}
+
 void MainWindow::showDiff(const GitResult &result, int scroll)
 {
     m_diff->setRevs(result.leftRev, result.rightRev);
     if (m_doc.files.isEmpty()) {
-        m_diff->setMessage(QStringLiteral("No changes."));
+        m_diff->setMessage(emptyDiff());
         return;
     }
     QString anchor;

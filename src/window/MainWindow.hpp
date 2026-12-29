@@ -152,6 +152,7 @@ private:
     void showLoadError(const GitResult &result);
     void showLoadedDiff(const GitResult &result);
     void showDiff(const GitResult &result, int scroll);
+    QString emptyDiff() const;
     void showLoadedTitle();
     void keepOpened();
     void restoreLife(const DiffDoc &next);

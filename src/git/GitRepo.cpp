@@ -90,6 +90,8 @@ bool applyMode(GitResult &result, DiffMode mode, const QString &headShort, QStri
         fillLast(result, headShort, args);
     else if (mode == DiffMode::Today)
         fillToday(result, headShort, args);
+    else if (mode == DiffMode::Project)
+        fillProject(result, headShort, args);
     else
         fillWorktree(result, headShort, mode == DiffMode::Staged, args);
     return true;
@@ -108,6 +110,8 @@ bool runDiff(GitResult &result, const QStringList &args)
     joinIndexRenames(&result);
     fillDocGaps(&result.doc, result);
     seedModified(&result.doc, result.root);
+    if (result.mode == DiffMode::Project)
+        addProjectFiles(&result);
     return true;
 }
 

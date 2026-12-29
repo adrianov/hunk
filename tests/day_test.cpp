@@ -1,6 +1,7 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
+#include "DiffParse.hpp"
 #include "DiffRevert.hpp"
 #include "GitDetail.hpp"
 
@@ -446,11 +447,14 @@ void checkRevertRepos(const QString &path)
     checkLoadReverted(childPath(path, "reload"));
 }
 
+void checkProject(const QString &root);
+
 void checkSideRepos(const QString &path)
 {
     checkMergeRepo(childPath(path, "merged"));
     checkFreshRepo(childPath(path, "fresh"));
     checkStackedRepo(childPath(path, "stacked"));
+    checkProject(childPath(path, "project"));
 }
 
 void runRepos(const QString &path)
@@ -461,6 +465,79 @@ void runRepos(const QString &path)
     checkRevertRepos(path);
     CHECK(discardSource(DiffMode::Today, false, QStringLiteral("abc")).isEmpty()
           && discardSource(DiffMode::Today, true, QStringLiteral("abc")) == QLatin1String("abc"));
+}
+
+bool writeShot(const QString &root)
+{
+    QFile shot(QDir(root).filePath(QStringLiteral("c.png")));
+    return shot.open(QIODevice::WriteOnly) && shot.write(QByteArray("\x89PNG\0", 5)) == 5;
+}
+
+bool keepFile(const QString &root)
+{
+    return writeAt(QDir(root).filePath(QStringLiteral("keep.txt")), QStringLiteral("same\n"))
+        && run(root, {QStringLiteral("add"), QStringLiteral("keep.txt")})
+        && run(root, {QStringLiteral("commit"), QStringLiteral("-m"), QStringLiteral("keep")});
+}
+
+bool dirtyProject(const QString &root)
+{
+    return writeAt(QDir(root).filePath(QStringLiteral("a.txt")), QStringLiteral("two\n"))
+        && writeAt(QDir(root).filePath(QStringLiteral("b.txt")), QStringLiteral("new\n")) && writeShot(root);
+}
+
+bool seedProject(const QString &root)
+{
+    return initRepo(root) && commitText(root, "one\n", "start", nullptr) && keepFile(root) && dirtyProject(root);
+}
+
+GitResult loadProject(const QString &root)
+{
+    GitResult result;
+    result.root = root;
+    result.mode = DiffMode::Project;
+    result.untracked = {QStringLiteral("b.txt"), QStringLiteral("c.png")};
+    QStringList args{QStringLiteral("diff"), QStringLiteral("-w"), QStringLiteral("-W"), QStringLiteral("--no-prefix"),
+                     QStringLiteral("--find-renames"), QStringLiteral("--diff-algorithm=histogram")};
+    fillProject(result, headShort(root), &args);
+    const GitCmd diff = runGit(root, args);
+    CHECK(diff.code == 0);
+    result.diffText = diff.out;
+    addUntracked(&result);
+    result.doc = parseDiff(result.diffText);
+    addProjectFiles(&result);
+    return result;
+}
+
+void checkNamed(const GitResult &result, const QString &path, bool plain, bool added, bool binary)
+{
+    const int index = fileNamed(result.doc, path);
+    CHECK(index >= 0);
+    if (index < 0)
+        return;
+    const FileDiff &file = result.doc.files.at(index);
+    CHECK(file.plain == plain);
+    CHECK(file.added == added);
+    CHECK(file.binary == binary);
+    CHECK(file.singlePane() == (plain || added));
+}
+
+void checkProjectFiles(const QString &root)
+{
+    CHECK(seedProject(root));
+    const GitResult result = loadProject(root);
+    checkNamed(result, QStringLiteral("a.txt"), false, false, false);
+    checkNamed(result, QStringLiteral("keep.txt"), true, false, false);
+    checkNamed(result, QStringLiteral("b.txt"), false, true, false);
+    checkNamed(result, QStringLiteral("c.png"), false, true, true);
+}
+
+void checkProject(const QString &root)
+{
+    checkProjectFiles(root);
+    CHECK(projectFiles(root).contains(QStringLiteral("keep.txt")));
+    CHECK(discardSource(DiffMode::Project, true, QStringLiteral("HEAD")) == QLatin1String("HEAD"));
+    expectMode("feature", DiffMode::Project, false, root, DiffMode::Project);
 }
 
 } // namespace
