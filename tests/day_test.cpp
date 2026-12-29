@@ -554,26 +554,36 @@ void checkProjectRestore(const QString &root)
     CHECK(matchedHead(root) && listedPlain(root));
 }
 
+QString keepText(const GitResult &result)
+{
+    const int index = fileNamed(result.doc, QStringLiteral("keep.txt"));
+    return index >= 0 ? result.doc.files.at(index).rows.value(0).rightText : QString();
+}
+
+void markKeep(GitResult *result)
+{
+    const int same = fileNamed(result->doc, QStringLiteral("keep.txt"));
+    if (same < 0 || result->doc.files.at(same).rows.isEmpty())
+        return;
+    result->doc.files[same].rows[0].rightText = QStringLiteral("cached");
+    result->doc.files[same].rows[0].leftText = QStringLiteral("cached");
+}
+
+GitResult reuseProject(const QString &root, const QList<FileDiff> &prior)
+{
+    GitResult result;
+    result.root = root;
+    addProjectFiles(&result, prior);
+    return result;
+}
+
 void checkProjectReuse(const QString &root)
 {
     GitResult first = loadProject(root);
-    const int same = fileNamed(first.doc, QStringLiteral("keep.txt"));
-    CHECK(same >= 0);
-    if (same < 0)
-        return;
-    first.doc.files[same].rows[0].rightText = QStringLiteral("cached");
-    first.doc.files[same].rows[0].leftText = QStringLiteral("cached");
-    GitResult again;
-    again.root = root;
-    addProjectFiles(&again, first.doc.files);
-    const int reused = fileNamed(again.doc, QStringLiteral("keep.txt"));
-    CHECK(reused >= 0 && again.doc.files.at(reused).rows.at(0).rightText == QLatin1String("cached"));
+    markKeep(&first);
+    CHECK(keepText(reuseProject(root, first.doc.files)) == QLatin1String("cached"));
     CHECK(writeAt(QDir(root).filePath(QStringLiteral("keep.txt")), QStringLiteral("changed\n")));
-    GitResult fresh;
-    fresh.root = root;
-    addProjectFiles(&fresh, first.doc.files);
-    const int reread = fileNamed(fresh.doc, QStringLiteral("keep.txt"));
-    CHECK(reread >= 0 && fresh.doc.files.at(reread).rows.at(0).rightText == QLatin1String("changed"));
+    CHECK(keepText(reuseProject(root, first.doc.files)) == QLatin1String("changed"));
 }
 
 void checkProject(const QString &root)

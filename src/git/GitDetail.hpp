@@ -54,7 +54,8 @@ void fillProject(GitResult &result, const QString &headShort, QStringList *args)
 // Tracked and untracked worktree files, including pictures and binaries.
 QStringList projectFiles(const QString &root);
 // Append worktree files that the uncommitted diff does not already list.
-void addProjectFiles(GitResult *result);
+// Reuses `prior` plain entries whose worktree mtime is unchanged.
+void addProjectFiles(GitResult *result, const QList<FileDiff> &prior = {});
 // On main or master, when opening: a dirty worktree, then commits since local midnight, then the last commit.
 DiffMode settleMode(const QString &branch, DiffMode mode, bool pick, const QString &root);
 void fillDocGaps(DiffDoc *doc, const GitResult &result);

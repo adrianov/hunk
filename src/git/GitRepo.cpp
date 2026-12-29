@@ -97,7 +97,7 @@ bool applyMode(GitResult &result, DiffMode mode, const QString &headShort, QStri
     return true;
 }
 
-bool runDiff(GitResult &result, const QStringList &args)
+bool runDiff(GitResult &result, const QStringList &args, const QList<FileDiff> &prior)
 {
     const GitCmd diff = runGit(result.root, args);
     if (diff.code != 0) {
@@ -111,7 +111,7 @@ bool runDiff(GitResult &result, const QStringList &args)
     fillDocGaps(&result.doc, result);
     seedModified(&result.doc, result.root);
     if (result.mode == DiffMode::Project)
-        addProjectFiles(&result);
+        addProjectFiles(&result, prior);
     return true;
 }
 
@@ -143,7 +143,8 @@ bool openRepo(GitResult &result, const QString &startPath, bool listIgnored, QSt
 }
 
 GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-                   const QString &previous, bool quiet, bool listIgnored, bool follow, bool pick)
+                   const QString &previous, bool quiet, bool listIgnored, bool follow, bool pick,
+                   const QList<FileDiff> &prior)
 {
     GitResult result;
     result.mode = mode;
@@ -161,7 +162,7 @@ GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRe
     QStringList args = diffFlags();
     if (!applyMode(result, mode, headShort, &args))
         return result;
-    runDiff(result, args);
+    runDiff(result, args, prior);
     return result;
 }
 
@@ -173,7 +174,8 @@ GitRepo::GitRepo(QObject *parent)
 }
 
 void GitRepo::load(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-                    const QString &stamp, bool quiet, bool listIgnored, bool follow, bool pick)
+                    const QString &stamp, bool quiet, bool listIgnored, bool follow, bool pick,
+                    const QList<FileDiff> &prior)
 {
     const int token = ++generation;
     auto *watcher = new QFutureWatcher<GitResult>(this);
@@ -184,7 +186,7 @@ void GitRepo::load(const QString &startPath, DiffMode mode, const QString &baseR
             return;
         emit ready(result);
     });
-    watcher->setFuture(QtConcurrent::run([startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow, pick]() {
-        return loadGit(startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow, pick);
+    watcher->setFuture(QtConcurrent::run([startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow, pick, prior]() {
+        return loadGit(startPath, mode, baseRef, headRef, stamp, quiet, listIgnored, follow, pick, prior);
     }));
 }

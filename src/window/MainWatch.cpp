@@ -63,7 +63,8 @@ void MainWindow::startLoad(const QString &path)
     bool follow = true;
     takeRefs(&m_typedRefs, m_base->currentText().trimmed(), m_head->currentText().trimmed(), m_appliedBase, m_appliedHead,
              &base, &head, &follow);
-    m_git->load(path, mode, base, head, m_appliedStamp, m_quiet, listIgnored, follow, pick);
+    m_git->load(path, mode, base, head, m_appliedStamp, m_quiet, listIgnored, follow, pick,
+                sameRoot ? m_doc.files : QList<FileDiff>{});
 }
 
 void MainWindow::askLoad(bool keepScroll, bool quiet)

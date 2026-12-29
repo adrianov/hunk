@@ -47,7 +47,8 @@ class GitRepo : public QObject {
 public:
     explicit GitRepo(QObject *parent = nullptr);
     void load(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
-              const QString &stamp, bool quiet, bool listIgnored, bool follow, bool pick);
+              const QString &stamp, bool quiet, bool listIgnored, bool follow, bool pick,
+              const QList<FileDiff> &prior = {});
 
 signals:
     void ready(const GitResult &result);
