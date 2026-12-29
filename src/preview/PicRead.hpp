@@ -48,7 +48,7 @@ bool picCanZoom(const PicSides &pics, int split, int viewW);
 QSize picFullSize(const PicSides &pics);
 // Width, height, and locale file size for the heading. Both sides when they differ.
 QString picInfo(const PicSides &pics);
-void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSides &pics);
+void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSides &pics, int inset = 0);
 void paintPicFull(QPainter *painter, const QPoint &origin, const PicSides &pics);
 // Left or right half of a split band. A split of 0 leaves the whole rect on the right.
 QRect halfRect(const QRect &rect, int split, bool left);

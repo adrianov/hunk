@@ -214,6 +214,9 @@ private:
                       bool oldSide, const QString &path);
     void paintBlame(QPainter &painter, int cellX, int top, int height, int number, int file, const QString &path,
                     bool oldSide);
+    void paintNoteBlame(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
+    void paintNoteText(QPainter &painter, const Band &band, const FileDiff &file, int viewW);
+    int noteInset(const FileDiff &file) const;
     void paintTextMark(QPainter &painter, int cellX, int cellW, int top, int height, int file, int row, bool oldSide,
                        const QString &text, const QList<Piece> &pieces, int margin);
     void paintSearch(QPainter &painter, int cellX, int cellW, int top, int height, const QString &text,

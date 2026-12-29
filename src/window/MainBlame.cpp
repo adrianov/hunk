@@ -128,13 +128,14 @@ void MainWindow::startBlame(const QString &path, const FileDiff &file)
     const QString rightRev = m_rightRev;
     const QString oldPath = file.oldPath;
     const QString newPath = file.newPath;
+    const bool binary = file.binary;
     auto *watcher = new QFutureWatcher<BlameSides>(this);
     connect(watcher, &QFutureWatcher<BlameSides>::finished, this, [this, watcher, token, path]() {
         applyBlame(path, token, watcher->result());
         watcher->deleteLater();
     });
-    watcher->setFuture(QtConcurrent::run([root, leftRev, rightRev, oldPath, newPath]() {
-        return loadBlameSides(root, leftRev, rightRev, oldPath, newPath);
+    watcher->setFuture(QtConcurrent::run([root, leftRev, rightRev, oldPath, newPath, binary]() {
+        return loadBlameSides(root, leftRev, rightRev, oldPath, newPath, binary);
     }));
 }
 

@@ -51,14 +51,14 @@ int binBandHeight(const BinSides &bins, int split, int viewW, const QFont &font,
     return high;
 }
 
-void paintBinBand(QPainter *painter, const QRect &rect, int split, const BinSides &bins, const QFont &font)
+void paintBinBand(QPainter *painter, const QRect &rect, int split, const BinSides &bins, const QFont &font, int inset)
 {
     painter->fillRect(rect, kBg);
     const int cut = sideSplit(bins, split);
     if (bins.pair || bins.oldOnly)
-        paintCaption(*painter, halfRect(rect, cut, true), binCaption(bins.left), font);
+        paintCaption(*painter, halfRect(rect, cut, true).adjusted(inset, 0, 0, 0), binCaption(bins.left), font);
     if (!bins.oldOnly)
-        paintCaption(*painter, halfRect(rect, cut, false), binCaption(bins.right), font);
+        paintCaption(*painter, halfRect(rect, cut, false).adjusted(inset, 0, 0, 0), binCaption(bins.right), font);
     paintCut(painter, rect, cut);
 }
 
@@ -127,6 +127,7 @@ bool DiffCanvas::paintBin(QPainter &painter, const Band &band, const FileDiff &f
     const QString key = picKey(band.file);
     if (!m_binBy.contains(key))
         return false;
-    paintBinBand(&painter, QRect(0, band.y, viewW, band.h), picSplit(file, viewW), m_binBy.value(key), font());
+    paintBinBand(&painter, QRect(0, band.y, viewW, band.h), picSplit(file, viewW), m_binBy.value(key), font(),
+                 noteInset(file));
     return true;
 }

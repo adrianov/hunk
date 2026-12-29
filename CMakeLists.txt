@@ -322,6 +322,7 @@ add_executable(hunk
   src/git/GitBlob.cpp
   src/git/GitBlame.cpp
   src/git/GitBlameLoad.cpp
+  src/git/GitBlameFile.cpp
   src/git/GitLife.cpp
   src/git/GitLifeWalk.cpp
   src/git/GitDirty.cpp
@@ -477,7 +478,8 @@ add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitBlameLoad.cpp src/git/GitTone.cpp
+add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitBlameLoad.cpp src/git/GitBlameFile.cpp
+  src/git/GitTone.cpp
   src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
   src/diff/BlameMark.cpp src/diff/BlamePopup.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Widgets)

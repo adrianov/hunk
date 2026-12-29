@@ -131,7 +131,9 @@ BlameFile loadBlame(const QString &root, const QString &rev, const QString &path
 }
 
 BlameSides loadBlameSides(const QString &root, const QString &leftRev, const QString &rightRev, const QString &oldPath,
-                          const QString &newPath)
+                          const QString &newPath, bool binary)
 {
+    if (binary)
+        return {loadFileBlame(root, leftRev, oldPath), loadFileBlame(root, rightRev, newPath)};
     return {loadBlame(root, leftRev, oldPath), loadBlame(root, rightRev, newPath)};
 }

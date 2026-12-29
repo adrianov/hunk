@@ -109,13 +109,13 @@ bool picCanZoom(const PicSides &pics, int split, int viewW)
     return widerThan(pics.right, viewW);
 }
 
-void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSides &pics)
+void paintPicBand(QPainter *painter, const QRect &rect, int split, const PicSides &pics, int inset)
 {
     painter->fillRect(rect, kBg);
     if (pics.pair || pics.oldOnly)
-        drawSide(*painter, halfRect(rect, split, true), pics.left);
+        drawSide(*painter, halfRect(rect, split, true).adjusted(inset, 0, 0, 0), pics.left);
     if (!pics.oldOnly)
-        drawSide(*painter, halfRect(rect, split, false), pics.right);
+        drawSide(*painter, halfRect(rect, split, false).adjusted(inset, 0, 0, 0), pics.right);
     paintCut(painter, rect, split);
 }
 

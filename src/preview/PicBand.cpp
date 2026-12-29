@@ -138,8 +138,33 @@ bool DiffCanvas::paintLoaded(QPainter &painter, const Band &band, const FileDiff
     const QString key = picKey(band.file);
     if (!m_picBy.contains(key))
         return false;
-    paintPicBand(&painter, QRect(0, band.y, viewW, band.h), picSplit(file, viewW), m_picBy.value(key));
+    paintPicBand(&painter, QRect(0, band.y, viewW, band.h), picSplit(file, viewW), m_picBy.value(key),
+                 noteInset(file));
     return true;
+}
+
+int DiffCanvas::noteInset(const FileDiff &file) const
+{
+    return file.rows.isEmpty() ? blameWidth(file.path()) : 0;
+}
+
+void DiffCanvas::paintNoteBlame(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
+{
+    if (noteInset(file) <= 0)
+        return;
+    const int split = file.singlePane() ? 0 : pairSplit(viewW);
+    if (!file.singlePane())
+        paintBlame(painter, 0, band.y, band.h, 1, band.file, file.path(), true);
+    paintBlame(painter, split, band.y, band.h, 1, band.file, file.path(), false);
+}
+
+void DiffCanvas::paintNoteText(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
+{
+    painter.setPen(kMuted);
+    painter.setFont(font());
+    const int inset = noteInset(file);
+    painter.drawText(QRect(12 + inset, band.y, viewW - 16 - inset, band.h), Qt::AlignVCenter | Qt::AlignLeft,
+                     noteCaption(file));
 }
 
 void DiffCanvas::paintNoteBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW)
@@ -148,9 +173,7 @@ void DiffCanvas::paintNoteBand(QPainter &painter, const Band &band, const FileDi
         paintRendered(painter, band, file, viewW);
         return;
     }
-    if (paintLoaded(painter, band, file, viewW) || paintBin(painter, band, file, viewW))
-        return;
-    painter.setPen(kMuted);
-    painter.setFont(font());
-    painter.drawText(QRect(12, band.y, viewW - 16, band.h), Qt::AlignVCenter | Qt::AlignLeft, noteCaption(file));
+    if (!paintLoaded(painter, band, file, viewW) && !paintBin(painter, band, file, viewW))
+        paintNoteText(painter, band, file, viewW);
+    paintNoteBlame(painter, band, file, viewW);
 }

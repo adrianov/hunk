@@ -417,6 +417,43 @@ void checkLongBlame()
           && blamedAs(dir.path(), "subject line\n\nlong body first\nlong body second"));
 }
 
+bool writeBytes(const QString &path, const QByteArray &bytes)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(bytes) == bytes.size();
+}
+
+bool commitBytes(const QString &root, const QByteArray &bytes, const QString &message)
+{
+    const QString path = QDir(root).filePath(QStringLiteral("clip.bin"));
+    return writeBytes(path, bytes) && run(root, {QStringLiteral("add"), QStringLiteral("clip.bin")})
+        && run(root, {QStringLiteral("commit"), QStringLiteral("-m"), message});
+}
+
+bool makeClipRepo(const QString &root)
+{
+    return initRepo(root) && commitBytes(root, QByteArray("GIF\0clip", 8), QStringLiteral("add clip\n\nwhy this file"));
+}
+
+void checkFileBlame()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid() && makeClipRepo(dir.path()));
+    const BlameFile committed = loadFileBlame(dir.path(), QString(), QStringLiteral("clip.bin"));
+    CHECK(committed.lines.value(1).summary == QLatin1String("add clip\n\nwhy this file"));
+}
+
+void checkDirtyFileBlame()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid() && makeClipRepo(dir.path())
+          && writeBytes(QDir(dir.path()).filePath(QStringLiteral("clip.bin")), QByteArray("GIF\0next", 8))
+          && loadFileBlame(dir.path(), QString(), QStringLiteral("clip.bin")).lines.value(1).author
+              == QLatin1String("Not Committed Yet"));
+}
+
 void parseSample()
 {
     BlameSides sides{parseBlame(sampleBlame()), {}};
@@ -433,6 +470,8 @@ void parseSample()
     checkSpaceBlame();
     checkMoveBlame();
     checkLongBlame();
+    checkFileBlame();
+    checkDirtyFileBlame();
 }
 
 } // namespace

@@ -36,9 +36,12 @@ struct BlameSides {
 // Blame for `path` at `rev`. Empty `rev` is the worktree; ":" is the index. Empty on failure.
 // Whitespace-only edits and moved lines stay with the previous commit.
 BlameFile loadBlame(const QString &root, const QString &rev, const QString &path);
+// Last commit that changed a binary or picture. Empty when that revision has no such file.
+BlameFile loadFileBlame(const QString &root, const QString &rev, const QString &path);
 // Left blame of `oldPath` at `leftRev`, and right blame of `newPath` at `rightRev`.
+// A binary file uses the last commit on each side, not line blame.
 BlameSides loadBlameSides(const QString &root, const QString &leftRev, const QString &rightRev, const QString &oldPath,
-                          const QString &newPath);
+                          const QString &newPath, bool binary = false);
 BlameFile parseBlame(const QString &porcelain);
 // Git uses an all-zero object ID for uncommitted lines, regardless of ID length.
 bool isWorkHash(QStringView hash);

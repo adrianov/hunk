@@ -99,6 +99,8 @@ void DiffCanvas::measureBlame()
 
 int DiffCanvas::gutterAt(int file) const
 {
+    if (file >= 0 && file < m_doc.files.size() && m_doc.files.at(file).rows.isEmpty())
+        return 0;
     if (file >= 0 && file < m_gutterOf.size())
         return m_gutterOf.at(file);
     return m_gutterW;

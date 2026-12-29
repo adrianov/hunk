@@ -33,4 +33,5 @@ QString binCaption(const BinSide &side);
 // Size for the file heading. Both sides when they differ.
 QString binInfo(const BinSides &bins);
 int binBandHeight(const BinSides &bins, int split, int viewW, const QFont &font, int rowH);
-void paintBinBand(QPainter *painter, const QRect &rect, int split, const BinSides &bins, const QFont &font);
+void paintBinBand(QPainter *painter, const QRect &rect, int split, const BinSides &bins, const QFont &font,
+                  int inset = 0);

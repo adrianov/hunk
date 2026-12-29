@@ -142,11 +142,15 @@ bool DiffCanvas::blameHit(const FileDiff &file, int x, bool *oldSide) const
 
 const BlameLine *DiffCanvas::blameLineAt(const Band *band, int x) const
 {
-    if (!band || band->kind != Band::Row || band->file < 0 || band->file >= m_doc.files.size())
+    if (!band || band->file < 0 || band->file >= m_doc.files.size())
         return nullptr;
     const FileDiff &file = m_doc.files.at(band->file);
     bool oldSide = false;
     if (!blameHit(file, x, &oldSide))
+        return nullptr;
+    if (band->kind == Band::Note)
+        return file.rows.isEmpty() ? blameAt(file.path(), 1, oldSide) : nullptr;
+    if (band->kind != Band::Row)
         return nullptr;
     const DiffRow &row = file.rows.at(band->row);
     return blameAt(file.path(), oldSide ? row.leftNum : row.rightNum, oldSide);
