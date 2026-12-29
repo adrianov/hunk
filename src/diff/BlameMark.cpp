@@ -102,6 +102,7 @@ int messageHigh(QTextBrowser *text, int wide)
 
 void fitBlameText(QTextBrowser *text, int wide, int high)
 {
+    text->setFixedWidth(wide);
     int textH = messageHigh(text, wide);
     if (textH > high)
         textH = messageHigh(text, wide - text->verticalScrollBar()->sizeHint().width());
@@ -129,7 +130,6 @@ QTextBrowser *blameBrowser(QWidget *parent)
     text->setFocusPolicy(Qt::WheelFocus);
     text->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     text->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    text->setStyleSheet(QStringLiteral("QTextBrowser { background: %1; border: none; }").arg(kBg.name()));
     text->viewport()->setAutoFillBackground(true);
     text->document()->setDocumentMargin(0);
     return text;

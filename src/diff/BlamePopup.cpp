@@ -11,6 +11,7 @@
 #include <QFontInfo>
 #include <QGuiApplication>
 #include <QLabel>
+#include <QPalette>
 #include <QScreen>
 #include <QTextBrowser>
 #include <QVBoxLayout>
@@ -22,8 +23,11 @@ constexpr int kChromeH = 88;
 
 void tipStyle(QFrame *frame, QFrame *body)
 {
-    const QColor &head = kBg.lightness() < 128 ? kBg : kHeaderBg;
-    frame->setStyleSheet(QStringLiteral("BlamePopup { background: %1; border: 1px solid %2; }").arg(head.name(), kLine.name()));
+    QPalette pal = frame->palette();
+    pal.setColor(QPalette::Window, kHeaderBg);
+    frame->setPalette(pal);
+    frame->setStyleSheet(
+        QStringLiteral("BlamePopup { background: %1; border: 1px solid %2; }").arg(kHeaderBg.name(), kLine.name()));
     body->setStyleSheet(QStringLiteral("background: %1;").arg(kEmpty.name()));
 }
 
