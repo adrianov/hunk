@@ -72,6 +72,8 @@ void testLifeText()
     const QString text = sampleLife().lifeText();
     CHECK(text.contains(QLatin1String("Created by Ann")));
     CHECK(text.contains(QLatin1String("Modified by Bob")));
+    CHECK(text.indexOf(QLatin1Char('\n')) > 0);
+    CHECK(text.indexOf(QLatin1String("Modified by")) > text.indexOf(QLatin1Char('\n')));
 }
 
 void testLifeBare()

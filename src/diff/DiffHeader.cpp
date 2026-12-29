@@ -59,6 +59,15 @@ void paintHeaderBar(QPainter &painter, const QRect &rect, const QFont &font)
     painter.setFont(font);
 }
 
+int paintTrail(QPainter &painter, const QRect &rect, const QFont &font, const FileDiff &file, const QString &note,
+               int statsW, int baseline)
+{
+    const int lifeW = drawLife(painter, rect, font, file, statsW);
+    const QString size = fitNote(font, rect, note, statsW + lifeW, kTitleX);
+    drawNote(painter, rect, baseline, font, size, statsW + lifeW);
+    return lifeW + noteWidth(font, size);
+}
+
 void paintLabelBar(QPainter &painter, int y, int height, int viewW)
 {
     painter.fillRect(0, y, viewW, height, kGutter);
@@ -90,13 +99,11 @@ void DiffCanvas::paintFileHeader(QPainter &painter, const QRect &rect, const Fil
     const QFontMetrics metrics(font);
     const StatText stat = measureStats(metrics, file);
     const int statsW = stat.plusW + stat.minusW + 28;
-    const QString when = fitNote(font, rect, headerNote(fileIndex), statsW, kTitleX);
-    const int whenW = noteWidth(font, when);
     const int baseline = headerBaseline(rect, metrics);
     drawStats(painter, rect, baseline, stat);
-    drawNote(painter, rect, baseline, font, when, statsW);
+    const int trailW = paintTrail(painter, rect, font, file, headerNote(fileIndex), statsW, baseline);
     paintReviewCheck(&painter, titleCheck(rect), hot, false, kText);
-    drawTitle(painter, rect, metrics, file.title(), statsW + whenW);
+    drawTitle(painter, rect, metrics, file.title(), statsW + trailW);
 }
 
 void DiffCanvas::paintHeaderBand(QPainter &painter, const Band &band, const FileDiff &file, int viewW)

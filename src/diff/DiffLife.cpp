@@ -43,13 +43,12 @@ QString joinLife(const QString &created, const QString &edited, const QString &s
 QString FileDiff::lifeText() const
 {
     return joinLife(lifeBit(QStringLiteral("Created"), createdBy, createdAt),
-                    lifeBit(QStringLiteral("Modified"), editedBy, editedAt), QStringLiteral("  "));
+                    lifeBit(QStringLiteral("Modified"), editedBy, editedAt), QStringLiteral("\n"));
 }
 
 QString FileDiff::lifeTip() const
 {
-    return joinLife(lifeBit(QStringLiteral("Created"), createdBy, createdAt),
-                    lifeBit(QStringLiteral("Modified"), editedBy, editedAt), QStringLiteral("\n"));
+    return lifeText();
 }
 
 namespace {

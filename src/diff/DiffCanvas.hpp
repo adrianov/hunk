@@ -420,7 +420,7 @@ private:
     QVector<int> m_gutterOf;
     QFont m_mono;
     int m_rowH = 20;
-    int m_headerH = 34;
+    int m_headerH = 48;
     int m_labelH = 24;
     int m_digitW = 8;
     int m_gutterW = 56;

@@ -103,16 +103,10 @@ void DiffCanvas::takeBin(const QString &key, const BinSides &bins)
 QString DiffCanvas::binNote(int fileIndex)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
-    const QString when = file.lifeText();
     const QString key = picKey(fileIndex);
     if (!binaryNote(file) || !m_binBy.contains(key))
-        return when;
-    const QString size = binInfo(m_binBy.value(key));
-    if (size.isEmpty())
-        return when;
-    if (when.isEmpty())
-        return size;
-    return size + QStringLiteral("  ") + when;
+        return {};
+    return binInfo(m_binBy.value(key));
 }
 
 int DiffCanvas::binHigh(int fileIndex)
