@@ -70,6 +70,7 @@ public:
     void dropMarkdown();
     bool renderedFile(int file) const;
     bool renderedReady(const QString &path);
+    bool hasFile(const QString &path) const;
     void markReviewed(int file) { if (file >= 0) emit reviewRequested(file); }
     bool hasSelection() const { return m_selFile >= 0 && m_selRow >= 0; }
     int selectedFile() const { return m_selFile; }

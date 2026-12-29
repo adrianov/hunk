@@ -87,6 +87,11 @@ int DiffCanvas::renderedHigh(int file)
     return qMax(m_rowH, qMax(imageHigh(shot.left), imageHigh(shot.right)));
 }
 
+bool DiffCanvas::hasFile(const QString &path) const
+{
+    return fileNamed(m_doc, path) >= 0;
+}
+
 bool DiffCanvas::renderedReady(const QString &path)
 {
     const int file = fileNamed(m_doc, path);

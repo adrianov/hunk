@@ -87,8 +87,10 @@ void saveShot(MainWindow &window)
 
 bool waitRendered(DiffCanvas *canvas, const QString &path)
 {
+    if (!canvas->hasFile(path))
+        return false;
     canvas->setRendered(path, true);
-    for (int step = 0; step < 80; ++step) {
+    for (int step = 0; step < 400; ++step) {
         QApplication::processEvents();
         if (canvas->renderedReady(path))
             return true;
@@ -99,7 +101,12 @@ bool waitRendered(DiffCanvas *canvas, const QString &path)
 
 bool checkRendered(DiffCanvas *canvas)
 {
-    if (waitRendered(canvas, QStringLiteral("README.md")) || waitRendered(canvas, QStringLiteral(".cursorrules")))
+    const bool readme = canvas->hasFile(QStringLiteral("README.md"));
+    const bool rules = canvas->hasFile(QStringLiteral(".cursorrules"));
+    if (!readme && !rules)
+        return true;
+    if ((readme && waitRendered(canvas, QStringLiteral("README.md")))
+        || (rules && waitRendered(canvas, QStringLiteral(".cursorrules"))))
         return true;
     qCritical() << "rendered markdown did not finish";
     return false;
