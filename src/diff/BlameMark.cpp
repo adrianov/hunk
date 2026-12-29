@@ -5,11 +5,6 @@
 
 #include "DiffColors.hpp"
 
-#include <QFontDatabase>
-#include <QFontInfo>
-#include <QFrame>
-#include <QPalette>
-#include <QRegularExpression>
 #include <QScrollBar>
 #include <QTextBlock>
 #include <QTextBrowser>
@@ -20,34 +15,47 @@
 
 namespace {
 
-int fontPx(const QFont &font)
+int blockGap(const QTextBlock &block)
 {
-    const int px = QFontInfo(font).pixelSize();
-    return px > 0 ? px : 12;
+    const auto prev = block.previous();
+    if (!prev.isValid())
+        return 0;
+    if (block.textList() && prev.textList() == block.textList())
+        return 2;
+    if (block.blockFormat().nonBreakableLines() && prev.blockFormat().hasProperty(QTextFormat::BlockCodeLanguage))
+        return 0;
+    if (block.blockFormat().headingLevel())
+        return 12;
+    return prev.blockFormat().headingLevel() ? 4 : 8;
 }
 
-// GitHub heading weight, VS Code hover margins, Qlementine body and H5 sizes.
-QString blameCss(const QFont &font)
+// Qt scales Markdown headings up to twice the body size. Use weight and space instead.
+void styleTitle(QTextCursor cursor)
 {
-    const int body = fontPx(font);
-    return QStringLiteral(
-               "body { color: %1; }"
-               "h1,h2 { font-size: %2px; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }"
-               "h3,h4,h5,h6 { font-size: %3px; font-weight: 600; margin-top: 8px; margin-bottom: 4px; }"
-               "p { margin-top: 0px; margin-bottom: 8px; line-height: 150%; }"
-               "ul,ol { margin-top: 0px; margin-bottom: 8px; -qt-list-indent: 1; }"
-               "li { margin-top: 2px; margin-bottom: 2px; line-height: 150%; }"
-               "a { color: %4; text-decoration: none; }"
-               "code,pre,tt { font-family: '%5'; }"
-               "blockquote { margin-left: 8px; color: %6; }")
-        .arg(kText.name(), QString::number(body + 2), QString::number(body), kAccent.name(),
-             QFontDatabase::systemFont(QFontDatabase::FixedFont).family(), kMuted.name());
+    QTextCharFormat title;
+    title.setProperty(QTextFormat::FontSizeAdjustment, 0);
+    title.setFontWeight(QFont::DemiBold);
+    cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+    cursor.mergeCharFormat(title);
+}
+
+void styleBlock(const QTextBlock &block)
+{
+    QTextCursor cursor(block);
+    auto format = block.blockFormat();
+    const bool subject = !block.position() && !block.textList() && !format.nonBreakableLines();
+    format.setTopMargin(blockGap(block));
+    format.setLineHeight(125, QTextBlockFormat::ProportionalHeight);
+    format.setNonBreakableLines(false);
+    cursor.setBlockFormat(format);
+    if (format.headingLevel() || subject)
+        styleTitle(cursor);
 }
 
 struct LinkBit {
+    int start = 0;
     int end = 0;
     QString href;
-    QString text;
 };
 
 void takeLink(QVector<LinkBit> *links, const QTextFragment &frag)
@@ -56,67 +64,40 @@ void takeLink(QVector<LinkBit> *links, const QTextFragment &frag)
     if (!frag.charFormat().isAnchor() || href.isEmpty())
         return;
     if (!links->isEmpty() && links->last().href == href && links->last().end == frag.position()) {
-        links->last().text += frag.text();
         links->last().end = frag.position() + frag.length();
         return;
     }
-    links->push_back({frag.position() + frag.length(), href, frag.text()});
+    links->push_back({frag.position(), frag.position() + frag.length(), href});
 }
 
-void showLinkUrls(QTextDocument *doc)
+void styleLink(QTextDocument *doc, const LinkBit &link)
 {
+    QTextCursor cursor(doc);
+    cursor.setPosition(link.start);
+    cursor.setPosition(link.end, QTextCursor::KeepAnchor);
+    QTextCharFormat ink;
+    ink.setForeground(kFile);
+    cursor.mergeCharFormat(ink);
+    if (cursor.selectedText() == link.href)
+        return;
+    cursor.clearSelection();
+    ink.setForeground(kMuted);
+    cursor.insertText(QStringLiteral(" (") + link.href + QLatin1Char(')'), ink);
+}
+
+void fillMessage(QTextDocument *doc, const QString &message)
+{
+    doc->setLayoutEnabled(false);
+    doc->setMarkdown(message);
     QVector<LinkBit> links;
     for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+        styleBlock(block);
         for (auto it = block.begin(); !it.atEnd(); ++it)
             takeLink(&links, it.fragment());
     }
-    for (int i = links.size() - 1; i >= 0; --i) {
-        if (links.at(i).text == links.at(i).href)
-            continue;
-        QTextCursor cur(doc);
-        cur.setPosition(links.at(i).end);
-        QTextCharFormat fmt;
-        fmt.setForeground(kMuted);
-        cur.insertText(QStringLiteral(" (") + links.at(i).href + QLatin1Char(')'), fmt);
-    }
-}
-
-void fillMarkdown(QTextBrowser *text, const QString &message)
-{
-    const QString css = blameCss(text->font());
-    text->document()->setDefaultStyleSheet(css);
-    text->setMarkdown(message);
-    QString html = text->document()->toHtml();
-    html.remove(QRegularExpression(QStringLiteral(" style=\"[^\"]*\"")));
-    text->document()->setDefaultStyleSheet(css);
-    text->document()->setDocumentMargin(0);
-    text->setHtml(html);
-    showLinkUrls(text->document());
-}
-
-int messageHigh(QTextBrowser *text, int wide)
-{
-    text->document()->setTextWidth(wide);
-    return qCeil(text->document()->size().height());
-}
-
-void fitBlameText(QTextBrowser *text, int wide, int high)
-{
-    text->setFixedWidth(wide);
-    int textH = messageHigh(text, wide);
-    if (textH > high)
-        textH = messageHigh(text, wide - text->verticalScrollBar()->sizeHint().width());
-    text->setFixedSize(wide, qMin(textH, high));
-    text->verticalScrollBar()->setValue(0);
-}
-
-void paintBlameBody(QTextBrowser *text, QFrame *rule)
-{
-    text->setStyleSheet(QStringLiteral("QTextBrowser { background: %1; border: none; }").arg(kEmpty.name()));
-    QPalette pal = text->viewport()->palette();
-    pal.setColor(QPalette::Base, kEmpty);
-    text->viewport()->setPalette(pal);
-    rule->setStyleSheet(QStringLiteral("background: %1; border: none;").arg(kLine.name()));
+    for (auto it = links.crbegin(); it != links.crend(); ++it)
+        styleLink(doc, *it);
+    doc->setLayoutEnabled(true);
 }
 
 } // namespace
@@ -130,30 +111,18 @@ QTextBrowser *blameBrowser(QWidget *parent)
     text->setFocusPolicy(Qt::WheelFocus);
     text->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     text->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    text->viewport()->setAutoFillBackground(true);
+    text->document()->setIndentWidth(20);
     text->document()->setDocumentMargin(0);
     return text;
 }
 
-QFrame *blameRule(QWidget *parent)
+void showBlameMarkdown(QTextBrowser *text, const QString &message, int wide, int high)
 {
-    auto *rule = new QFrame(parent);
-    rule->setFrameShape(QFrame::HLine);
-    rule->setFixedHeight(1);
-    rule->setStyleSheet(QStringLiteral("background: %1; border: none;").arg(kLine.name()));
-    return rule;
-}
-
-void showBlameMarkdown(QTextBrowser *text, QFrame *rule, const QString &message, int wide, int high)
-{
-    const bool show = !message.isEmpty();
-    text->setVisible(show);
-    rule->setVisible(show);
-    paintBlameBody(text, rule);
-    if (!show) {
-        text->setFixedSize(wide, 0);
-        return;
-    }
-    fillMarkdown(text, message);
-    fitBlameText(text, wide, high);
+    text->setStyleSheet(QStringLiteral("QTextBrowser { background: %1; color: %2; border: none; }")
+                            .arg(kBg.name(), kText.name()));
+    auto *doc = text->document();
+    fillMessage(doc, message);
+    doc->setTextWidth(wide);
+    text->setFixedSize(wide, qMin(qCeil(doc->size().height()), high));
+    text->verticalScrollBar()->setValue(0);
 }

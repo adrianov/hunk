@@ -1,15 +1,21 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
+#include "BlamePopup.hpp"
+#include "DiffColors.hpp"
 #include "GitBlame.hpp"
 #include "GitDetail.hpp"
 
-#include <QCoreApplication>
+#include <QApplication>
 #include <QDateTime>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QLabel>
+#include <QScrollBar>
 #include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextBrowser>
 
 namespace {
 
@@ -118,7 +124,87 @@ BlameLine datedLine(int offset)
 void checkToday()
 {
     CHECK(blameLabel(datedLine(0), false).startsWith(QLatin1String("Today ")));
-    CHECK(blameHead(datedLine(0)).contains(QLatin1String("12:00 JaneDoe")));
+}
+
+void checkHeader(const BlamePopup &popup)
+{
+    QRect author, time;
+    for (auto *label : popup.findChildren<QLabel *>()) {
+        if (label->text() == QLatin1String("JaneDoe *"))
+            author = label->geometry();
+        if (label->text().endsWith(QLatin1String(" 12:00")))
+            time = label->geometry();
+    }
+    CHECK(author.isValid() && author.right() < time.left());
+}
+
+void checkType(const QTextDocument *doc)
+{
+    const auto title = doc->find(QStringLiteral("Heading")).charFormat().font();
+    CHECK(title.pixelSize() == doc->defaultFont().pixelSize() && title.weight() == QFont::DemiBold);
+    CHECK(doc->find(QStringLiteral("bold")).charFormat().font().bold());
+}
+
+void checkBody(const QTextDocument *doc)
+{
+    CHECK(doc->lastBlock().textList());
+    CHECK(doc->toPlainText().contains(QStringLiteral("link (https://example.com)")));
+    CHECK(doc->find(QStringLiteral("link")).charFormat().foreground().color() == kFile);
+}
+
+void checkScroll(BlamePopup &popup, BlameLine line, QScrollBar *bar)
+{
+    line.summary = QStringLiteral("Paragraph\n\n").repeated(100);
+    popup.present(line, {20, 20});
+    CHECK(bar->maximum() > 0);
+    const int high = popup.height();
+    useDiffColors(false);
+    line.summary = QStringLiteral("Short");
+    popup.present(line, {20, 20});
+    CHECK(popup.height() < high && bar->maximum() == 0);
+}
+
+void checkPopup()
+{
+    useDiffColors(true);
+    BlamePopup popup(nullptr);
+    BlameLine line = datedLine(0);
+    line.newest = true;
+    line.mail = QStringLiteral("jane@example.com");
+    line.summary = QStringLiteral("Subject\n\n# Heading\n\nBody **bold** and [link](https://example.com)\n\n- Item");
+    popup.present(line, {20, 20});
+    checkHeader(popup);
+    auto *text = popup.findChild<QTextBrowser *>();
+    checkType(text->document());
+    checkBody(text->document());
+    checkScroll(popup, line, text->verticalScrollBar());
+}
+
+void checkEmptyPopup()
+{
+    BlamePopup popup(nullptr);
+    BlameLine line = datedLine(0);
+    line.hash = QString(40, QLatin1Char('0'));
+    popup.present(line, {20, 20});
+    CHECK(popup.findChild<QTextBrowser *>()->isHidden());
+    CHECK(popup.height() >= popup.fontMetrics().height());
+}
+
+void checkHeaderFit()
+{
+    BlamePopup popup(nullptr);
+    BlameLine line = datedLine(0);
+    line.summary = QStringLiteral("Subject");
+    popup.present(line, {20, 20});
+    QApplication::processEvents();
+    const int compact = popup.height();
+    line.author = QStringLiteral("Long name ").repeated(12);
+    popup.present(line, {20, 20});
+    QApplication::processEvents();
+    CHECK(popup.height() > compact);
+    line.author = QStringLiteral("Short");
+    popup.present(line, {20, 20});
+    CHECK(popup.height() == compact);
 }
 
 void checkYesterday()
@@ -302,8 +388,15 @@ void parseSample()
 
 int main(int argc, char **argv)
 {
-    QCoreApplication app(argc, argv);
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    QFont font = app.font();
+    font.setPixelSize(12);
+    app.setFont(font);
     parseSample();
+    checkPopup();
+    checkEmptyPopup();
+    checkHeaderFit();
     if (g_fails)
         qCritical() << g_fails << "failures";
     Q_UNUSED(app);

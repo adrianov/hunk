@@ -38,7 +38,7 @@ BlameFile freshBlame(const QByteArray &raw)
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     const QString hash = QStringLiteral("0000000000000000000000000000000000000000");
     for (int index = 1; index < file.lines.size(); ++index)
-        file.lines[index] = BlameLine{hash, QStringLiteral("Not Committed Yet"), {}, {}, now, {}, false, 0, {}};
+        file.lines[index] = BlameLine{hash, QStringLiteral("Not Committed Yet"), {}, {}, now, {}, false, 0};
     return file;
 }
 

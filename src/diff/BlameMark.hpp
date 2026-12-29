@@ -5,11 +5,9 @@
 
 #include <QString>
 
-class QFrame;
 class QTextBrowser;
 class QWidget;
 
-// Markdown body of the blame card, styled to the app type and the compact hover scale.
+// Markdown body of the blame card, measured at the same scale as the app text.
 QTextBrowser *blameBrowser(QWidget *parent);
-QFrame *blameRule(QWidget *parent);
-void showBlameMarkdown(QTextBrowser *text, QFrame *rule, const QString &message, int wide, int high);
+void showBlameMarkdown(QTextBrowser *text, const QString &message, int wide, int high);
