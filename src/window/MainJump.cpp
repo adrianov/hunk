@@ -61,8 +61,10 @@ void MainWindow::keepOpened()
 {
     QStringList still;
     for (const QString &path : m_opened) {
-        if (fileNamed(m_doc, path) >= 0) {
+        if (const int found = fileNamed(m_doc, path); found >= 0) {
             still.append(path);
+            if (!m_doc.files.at(found).opened)
+                m_priorOpened.remove(path);
             continue;
         }
         FileDiff plain;
@@ -140,6 +142,7 @@ void MainWindow::showPlain()
     rebuildTree();
     m_diff->setDoc(m_doc, m_leftLabel, m_rightLabel, hiddenIndexes(m_doc, m_hidden));
     m_md->reload(m_doc, m_root);
+    armLife();
 }
 
 void MainWindow::openHit(const QString &path)

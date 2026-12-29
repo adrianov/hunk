@@ -31,7 +31,9 @@ void MainWindow::showReverted(int file)
 
 void MainWindow::paintReverted(int file, FileDiff next)
 {
-    next.opened = m_doc.files.at(file).opened;
+    const FileDiff &was = m_doc.files.at(file);
+    next.opened = was.opened;
+    storeLife(&next, FileLife{was.createdBy, was.createdAt, was.editedBy, was.editedAt});
     DiffDoc one;
     one.files.append(next);
     highlightDoc(&one);
@@ -43,6 +45,7 @@ void MainWindow::paintReverted(int file, FileDiff next)
     pushNoteKeys();
     keepApplied();
     updateStatus();
+    armLife();
 }
 
 void MainWindow::dropReverted(int file)

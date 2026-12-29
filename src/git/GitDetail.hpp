@@ -32,6 +32,8 @@ QString mainStamp(const QString &root);
 QString branchDrift(const QString &root);
 QStringList ignoredDirs(const QString &root);
 QString stampKey(DiffMode mode, const QString &baseRef, const QString &headRef, const QString &disk);
+// Paths changed in `status`, plus untracked `fresh` unless `staged` is the index side.
+QStringList dirtyPaths(const QString &status, const QStringList &fresh, bool staged);
 bool reuseDiff(GitResult &result, DiffMode mode, const QString &baseRef, const QString &headRef, const QString &previous,
                bool quiet, bool follow);
 void addUntracked(GitResult *result);

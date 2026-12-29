@@ -5,12 +5,10 @@
 
 #include "DiffDetail.hpp"
 
-#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
-#include <QLocale>
 
 #include <algorithm>
 
@@ -87,13 +85,6 @@ QString FileDiff::title() const
     if (slash >= 0 && newPath.startsWith(oldPath.left(slash + 1)))
         return oldPath + QStringLiteral(" → ") + newPath.mid(slash + 1);
     return oldPath + QStringLiteral(" → ") + newPath;
-}
-
-QString FileDiff::modifiedText() const
-{
-    if (modified <= 0)
-        return {};
-    return QLocale::system().toString(QDateTime::fromMSecsSinceEpoch(modified), QLocale::ShortFormat);
 }
 
 QString FileDiff::markTip() const

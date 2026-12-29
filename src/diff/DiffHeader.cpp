@@ -4,6 +4,7 @@
 #include "DiffCanvas.hpp"
 
 #include "DiffColors.hpp"
+#include "DiffNote.hpp"
 
 #include <QFontMetrics>
 #include <QPainter>
@@ -51,29 +52,6 @@ void drawTitle(QPainter &painter, const QRect &rect, const QFontMetrics &metrics
                      metrics.elidedText(title, Qt::ElideMiddle, qMax(20, rect.width() - statsW - kTitleX - 4)));
 }
 
-int modifiedWidth(const QFont &font, const QString &when)
-{
-    if (when.isEmpty())
-        return 0;
-    QFont timeFont = font;
-    timeFont.setBold(false);
-    return QFontMetrics(timeFont).horizontalAdvance(when) + 16;
-}
-
-void drawModified(QPainter &painter, const QRect &rect, int baseline, const QFont &font, const QString &when,
-                  int statsW)
-{
-    if (when.isEmpty())
-        return;
-    QFont timeFont = font;
-    timeFont.setBold(false);
-    painter.setFont(timeFont);
-    painter.setPen(kMuted);
-    const int width = QFontMetrics(timeFont).horizontalAdvance(when);
-    painter.drawText(rect.right() - statsW - 12 - width, baseline, when);
-    painter.setFont(font);
-}
-
 void paintHeaderBar(QPainter &painter, const QRect &rect, const QFont &font)
 {
     painter.fillRect(rect, kHeaderBg);
@@ -111,12 +89,12 @@ void DiffCanvas::paintFileHeader(QPainter &painter, const QRect &rect, const Fil
     paintHeaderBar(painter, rect, font);
     const QFontMetrics metrics(font);
     const StatText stat = measureStats(metrics, file);
-    const QString when = headerNote(fileIndex);
-    const int whenW = modifiedWidth(font, when);
     const int statsW = stat.plusW + stat.minusW + 28;
+    const QString when = fitNote(font, rect, headerNote(fileIndex), statsW, kTitleX);
+    const int whenW = noteWidth(font, when);
     const int baseline = headerBaseline(rect, metrics);
     drawStats(painter, rect, baseline, stat);
-    drawModified(painter, rect, baseline, font, when, statsW);
+    drawNote(painter, rect, baseline, font, when, statsW);
     paintReviewCheck(&painter, titleCheck(rect), hot, false, kText);
     drawTitle(painter, rect, metrics, file.title(), statsW + whenW);
 }

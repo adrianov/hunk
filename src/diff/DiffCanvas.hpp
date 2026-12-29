@@ -49,6 +49,7 @@ public:
     void setDoc(const DiffDoc &doc, const QString &leftLabel, const QString &rightLabel, const QSet<int> &skip,
                 const QString &anchor = QString(), int anchorOffset = 0);
     void setFile(int file, const FileDiff &next);
+    void takeLife(const DiffDoc &doc);
     void dropFile(int file);
     void setSkipped(const QSet<int> &files);
     void setNoteKeys(const QSet<QString> &keys);

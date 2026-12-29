@@ -31,6 +31,7 @@ struct GitResult {
     bool worktree = false;
     DiffMode mode = DiffMode::MergeRequest;
     QStringList untracked;
+    QString workStatus;
     DiffDoc doc;
     QString error;
     QString diskStamp;

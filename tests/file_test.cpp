@@ -57,6 +57,30 @@ void testRenameTitle()
     CHECK(file.shortName() == QStringLiteral("build.rb → base.rb"));
 }
 
+FileDiff sampleLife()
+{
+    FileDiff file;
+    file.createdBy = QStringLiteral("Ann");
+    file.createdAt = 1609459200000;
+    file.editedBy = QStringLiteral("Bob");
+    file.editedAt = 1609545600000;
+    return file;
+}
+
+void testLifeText()
+{
+    const QString text = sampleLife().lifeText();
+    CHECK(text.contains(QLatin1String("Created Ann")));
+    CHECK(text.contains(QLatin1String("Modified Bob")));
+}
+
+void testLifeTip()
+{
+    const QString tip = sampleLife().lifeTip();
+    CHECK(tip.contains(QLatin1Char('\n')));
+    CHECK(tip.startsWith(QLatin1String("Created Ann")));
+}
+
 DiffDoc splitRename()
 {
     return parseDiff(QStringLiteral(R"(diff --git build.rb build.rb
@@ -119,6 +143,14 @@ void testDedent()
 {
     CHECK(dedent(QStringLiteral("  # note\n  def hi\n\n    go\n  end")) == QStringLiteral("# note\ndef hi\n\n  go\nend"));
     CHECK(dedent(QStringLiteral("\tdef hi\n\t  go")) == QStringLiteral("def hi\n  go"));
+}
+
+void testNoteText()
+{
+    CHECK(noteText(QStringLiteral("  # Title\n  #\n  #\n  # ## Head\n  #\n  # body\n  #   - item"))
+          == QStringLiteral("Title\n\n## Head\n\nbody\n  - item"));
+    CHECK(noteText(QStringLiteral("// one\n/// two\n//! three")) == QStringLiteral("one\ntwo\nthree"));
+    CHECK(noteText(QStringLiteral("#\n#\n")) == QString());
 }
 
 void testBinary(const FileDiff &file)
@@ -202,5 +234,18 @@ int fileTests()
     testUnchangedFile();
     testUnchangedRow();
     testDedent();
+    return g_fails;
+}
+
+int noteTests()
+{
+    testNoteText();
+    return g_fails;
+}
+
+int lifeTextTests()
+{
+    testLifeText();
+    testLifeTip();
     return g_fails;
 }

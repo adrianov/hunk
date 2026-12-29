@@ -152,6 +152,12 @@ void DiffCanvas::keepFileOpen(int file, const FileDiff &next)
     }
 }
 
+void DiffCanvas::takeLife(const DiffDoc &doc)
+{
+    copyLife(&m_doc, doc);
+    viewport()->update();
+}
+
 void DiffCanvas::setFile(int file, const FileDiff &next)
 {
     if (file < 0 || file >= m_doc.files.size())

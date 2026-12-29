@@ -17,7 +17,7 @@ QString MainWindow::fileTip(const QTreeWidgetItem *item) const
         return item->toolTip(0);
     const FileDiff &diff = m_doc.files.at(file);
     QString tip = diff.title();
-    if (const QString when = diff.modifiedText(); !when.isEmpty())
+    if (const QString when = diff.lifeTip(); !when.isEmpty())
         tip += QLatin1Char('\n') + when;
     if (staleFile(diff, m_seen))
         tip += QStringLiteral("\nChanged since you reviewed it");

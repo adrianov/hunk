@@ -60,6 +60,14 @@ struct DiffRow {
     RowHeat heat = RowHeat::Open;
 };
 
+// First and last git revision of one file: author and author time in milliseconds.
+struct FileLife {
+    QString createdBy;
+    qint64 createdAt = 0;
+    QString editedBy;
+    qint64 editedAt = 0;
+};
+
 // One file from a unified diff.
 struct FileDiff {
     QString oldPath;
@@ -72,6 +80,10 @@ struct FileDiff {
     int adds = 0;
     int dels = 0;
     qint64 modified = 0;
+    QString createdBy;
+    qint64 createdAt = 0;
+    QString editedBy;
+    qint64 editedAt = 0;
     QList<DiffRow> rows;
 
     QString path() const
@@ -83,7 +95,8 @@ struct FileDiff {
 
     QString title() const;
     QString shortName() const;
-    QString modifiedText() const;
+    QString lifeText() const;
+    QString lifeTip() const;
     QString markTip() const;
     QString paneLabel(const QString &branch) const;
 
@@ -117,6 +130,10 @@ struct FileDiff {
 struct DiffDoc {
     QList<FileDiff> files;
 };
+
+void storeLife(FileDiff *file, const FileLife &life);
+// Copy created and modified fields onto files in `into` that share a path with `from`.
+void copyLife(DiffDoc *into, const DiffDoc &from);
 
 // File indexes in the same order as the file list: root first, then folders.
 QList<int> listedOrder(const DiffDoc &doc);

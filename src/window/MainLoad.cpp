@@ -63,6 +63,7 @@ void MainWindow::applyBases(const GitResult &result)
 
 void MainWindow::showLoadError(const GitResult &result)
 {
+    ++m_lifeGen;
     m_doc = {};
     dropLoad();
     m_bodies.clear();
@@ -91,10 +92,9 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     m_drift = result.drift;
     m_leftLabel = result.leftLabel;
     m_rightLabel = result.rightLabel;
-    m_doc = result.doc;
+    restoreLife(result.doc, result);
     takeChangeset();
     refreshLang(result.leftRev);
-    keepOpened();
     m_bodies.clear();
     applySeen(&m_doc, m_seen);
     m_store->sync(m_doc, m_cleanup->isChecked());
@@ -135,6 +135,7 @@ void MainWindow::showLoadedTitle()
     showRepoPath();
     setWindowTitle(QStringLiteral("Hunk — ") + m_root);
     updateStatus();
+    armLife();
     emit loaded(true);
 }
 

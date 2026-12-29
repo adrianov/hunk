@@ -64,7 +64,7 @@ void tagCounts(QTreeWidgetItem *item, const FileDiff &file)
 QString fileTip(const FileDiff &file, bool stale)
 {
     QString tip = file.title();
-    if (const QString when = file.modifiedText(); !when.isEmpty())
+    if (const QString when = file.lifeTip(); !when.isEmpty())
         tip += QLatin1Char('\n') + when;
     if (stale)
         tip += QStringLiteral("\nChanged since you reviewed it");

@@ -70,11 +70,13 @@ set(CMAKE_AUTOMOC ON)
 
 add_library(hunk_core STATIC
   src/diff/DiffDoc.cpp
+  src/diff/DiffLife.cpp
   src/diff/DiffText.cpp
   src/diff/DiffParse.cpp
   src/diff/DiffGap.cpp
   src/diff/DiffPath.cpp
   src/diff/Dedent.cpp
+  src/diff/NoteText.cpp
   src/diff/WordDiff.cpp
   src/diff/WordScan.cpp
   src/diff/WordAlign.cpp
@@ -228,6 +230,7 @@ add_executable(hunk
   src/window/MainPathMenu.cpp
   src/window/MainCopyDiff.cpp
   src/window/MainBlame.cpp
+  src/window/MainLife.cpp
   src/window/MainDiscard.cpp
   src/window/MainRevert.cpp
   src/window/MainTree.cpp
@@ -279,6 +282,7 @@ add_executable(hunk
   src/diff/DiffJump.cpp
   src/diff/DiffLink.cpp
   src/diff/DiffPopup.cpp
+  src/diff/DefPane.cpp
   src/diff/BlamePopup.cpp
   src/diff/DiffBlameTip.cpp
   src/diff/DefCode.cpp
@@ -293,6 +297,7 @@ add_executable(hunk
   src/diff/DiffStep.cpp
   src/diff/DiffLine.cpp
   src/diff/DiffHeader.cpp
+  src/diff/DiffNote.cpp
   src/diff/DiffPaint.cpp
   src/diff/DiffBits.cpp
   src/diff/DiffLay.cpp
@@ -308,6 +313,9 @@ add_executable(hunk
   src/git/GitBlob.cpp
   src/git/GitBlame.cpp
   src/git/GitBlameLoad.cpp
+  src/git/GitLife.cpp
+  src/git/GitLifeWalk.cpp
+  src/git/GitDirty.cpp
   src/git/GitTone.cpp
   src/git/GitCmd.cpp
   src/git/GitGrep.cpp
@@ -463,6 +471,10 @@ add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitB
   src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Core)
 
+add_executable(hunk_life tests/life_test.cpp src/git/GitLife.cpp src/git/GitLifeWalk.cpp src/git/GitDirty.cpp
+  src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
+target_link_libraries(hunk_life PRIVATE hunk_core Qt6::Core)
+
 add_executable(hunk_day tests/day_test.cpp src/git/GitCmd.cpp src/git/GitToday.cpp src/git/GitDiscard.cpp src/git/GitText.cpp
   src/git/GitRevert.cpp
   src/git/GitReload.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
@@ -477,6 +489,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk_bin PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_fork PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_blame PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(hunk_life PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_day PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
@@ -487,5 +500,6 @@ add_test(NAME pic COMMAND hunk_pic)
 add_test(NAME bin COMMAND hunk_bin)
 add_test(NAME fork COMMAND hunk_fork)
 add_test(NAME blame COMMAND hunk_blame)
+add_test(NAME life COMMAND hunk_life)
 add_test(NAME day COMMAND hunk_day)
 

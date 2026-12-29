@@ -153,6 +153,7 @@ private:
     void showDiff(const GitResult &result, int scroll);
     void showLoadedTitle();
     void keepOpened();
+    void restoreLife(const DiffDoc &next, const GitResult &result);
     void openDefinition(const QString &path, int line, bool prior);
     void openHit(const QString &path);
     void dropOpened();
@@ -253,6 +254,9 @@ private:
     void forgetGoneBlame();
     void refreshBlame();
     void dropBlame();
+    void armLife();
+    void takeLife(int token, const DiffDoc &doc);
+    void refreshLifeTips();
     void takePathAction(QAction *picked, const QString &path, const QString &folder);
     void finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder);
 
@@ -272,6 +276,7 @@ private:
     int m_grepGen = 0;
     QSet<QString> m_blameWant;
     QHash<QString, int> m_blameToken;
+    int m_lifeGen = 0;
     QComboBox *m_mode = nullptr;
     QComboBox *m_base = nullptr;
     QComboBox *m_head = nullptr;
@@ -304,6 +309,7 @@ private:
     QString m_appliedHead;
     bool m_typedRefs = false;
     QString m_appliedStamp;
+    QSet<QString> m_dirty;
     QString m_appliedDiff;
     QString m_discardRev;
     QString m_leftRev;

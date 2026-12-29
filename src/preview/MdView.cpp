@@ -101,7 +101,7 @@ void MdView::showTitle(const FileDiff &file)
 {
     m_title->setText(file.title());
     QString tip = file.title();
-    if (const QString when = file.modifiedText(); !when.isEmpty())
+    if (const QString when = file.lifeTip(); !when.isEmpty())
         tip += QLatin1Char('\n') + when;
     m_title->setToolTip(tip);
     m_counts->setText(QStringLiteral("<span style=\"color:%1\">+%2</span>  <span style=\"color:%3\">−%4</span>")

@@ -56,13 +56,16 @@ QString freshStamp(const QString &root, const QStringList &paths)
     return stamp;
 }
 
-QString workStamp(const QString &root, const QString &baseRef, const QString &headRef, const QStringList &fresh)
+QString workStamp(const QString &root, const QString &baseRef, const QString &headRef, const QStringList &fresh,
+                  QString *status)
 {
     const GitCmd head = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("HEAD")});
-    const GitCmd status = runGit(root, {QStringLiteral("status"), QStringLiteral("--porcelain"), QStringLiteral("-uno")});
-    if (head.code != 0 || status.code != 0)
+    const GitCmd listed = runGit(root, {QStringLiteral("status"), QStringLiteral("--porcelain"), QStringLiteral("-uno")});
+    if (head.code != 0 || listed.code != 0)
         return {};
-    return joinStamp(head.out.trimmed(), baseCommit(root, baseRef, headRef), status.out + freshStamp(root, fresh), root);
+    if (status)
+        *status = listed.out;
+    return joinStamp(head.out.trimmed(), baseCommit(root, baseRef, headRef), listed.out + freshStamp(root, fresh), root);
 }
 
 // The field still shows the last loaded ref. A rename drops that ref, so keep the checkout name.
@@ -102,7 +105,9 @@ bool reuseDiff(GitResult &result, DiffMode mode, const QString &baseRef, const Q
 {
     result.headRef = followedHead(result, headRef, follow);
     result.untracked = listFresh(result.root);
-    result.diskStamp = workStamp(result.root, baseRef, result.headRef, result.untracked);
+    QString status;
+    result.diskStamp = workStamp(result.root, baseRef, result.headRef, result.untracked, &status);
+    result.workStatus = status;
     result.stamp = stampKey(mode, baseRef.trimmed(), result.headRef.trimmed(), result.diskStamp);
     if (!quiet)
         return false;

@@ -84,7 +84,7 @@ void DiffCanvas::setRevs(const QString &left, const QString &right)
 QString DiffCanvas::picNote(int fileIndex)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
-    const QString when = file.modifiedText();
+    const QString when = file.lifeText();
     const QString key = picKey(fileIndex);
     if (!imageFile(file) || !m_picBy.contains(key))
         return when;
