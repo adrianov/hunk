@@ -26,30 +26,19 @@ QString MainWindow::fileTip(const QTreeWidgetItem *item) const
 
 namespace {
 
-// Numbers grow to the left, leaving the review target and the file extension in place.
-int drawCount(QPainter *painter, const QRect &row, int right, const QString &text, const QColor &color)
-{
-    const int width = qMax(36, painter->fontMetrics().horizontalAdvance(text));
-    painter->setPen(color);
-    painter->drawText(QRect(right - width, row.top(), width, row.height()), Qt::AlignVCenter | Qt::AlignRight, text);
-    return right - width - 8;
-}
-
-int drawStats(QPainter *painter, const QRect &row, const QModelIndex &index)
+int rowCounts(QPainter &painter, const QRect &row, const QModelIndex &index)
 {
     const QVariant adds = index.data(Qt::UserRole + 1);
     if (!adds.isValid())
-        return row.right();
-    const QString minus = QStringLiteral("−%1").arg(index.data(Qt::UserRole + 2).toInt());
-    const int right = drawCount(painter, row, row.right(), minus, kDelFg);
-    return drawCount(painter, row, right, QStringLiteral("+%1").arg(adds.toInt()), kAddFg);
+        return 0;
+    return paintCounts(painter, row, adds.toInt(), index.data(Qt::UserRole + 2).toInt(), 36);
 }
 
 void paintFileText(QPainter *painter, const QStyleOptionViewItem &opt, QRect row, const QModelIndex &index)
 {
     painter->setClipRect(row, Qt::IntersectClip);
     painter->setFont(opt.font);
-    row.setRight(drawStats(painter, row, index));
+    row.adjust(0, 0, -rowCounts(*painter, row, index), 0);
     painter->setPen(opt.palette.color(QPalette::Text));
     const QString name = opt.fontMetrics.elidedText(opt.text, Qt::ElideMiddle, qMax(0, row.width()));
     painter->drawText(row, Qt::AlignVCenter | Qt::AlignLeft, name);

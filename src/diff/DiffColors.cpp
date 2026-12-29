@@ -87,12 +87,28 @@ void paintMark(bool dark)
     kDelWord = QColor(237, 76, 95, dark ? 90 : 68);
 }
 
+void drawCount(QPainter &painter, QRect &room, const QString &text, const QColor &color, int column)
+{
+    const int width = qMax(column, painter.fontMetrics().horizontalAdvance(text));
+    painter.setPen(color);
+    painter.drawText(room, Qt::AlignRight | Qt::AlignVCenter, text);
+    room.setRight(room.right() - width - 8);
+}
+
 } // namespace
 
 void useDiffColors(bool dark)
 {
     paintHex(dark);
     paintMark(dark);
+}
+
+int paintCounts(QPainter &painter, const QRect &row, int adds, int dels, int column)
+{
+    QRect room = row;
+    drawCount(painter, room, QStringLiteral("−%1").arg(dels), kDelFg, column);
+    drawCount(painter, room, QStringLiteral("+%1").arg(adds), kAddFg, column);
+    return row.width() - room.width();
 }
 
 void paintReviewCheck(QPainter *painter, const QRect &rect, bool hot, bool selected, const QColor &selectedInk)

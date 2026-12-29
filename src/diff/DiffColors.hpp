@@ -36,4 +36,6 @@ extern QColor kSynVariable;
 
 QColor synColor(SynKind kind);
 void useDiffColors(bool dark);
+// Paint the counts at the right edge and return the width to reserve, including spacing.
+int paintCounts(QPainter &painter, const QRect &row, int adds, int dels, int column = 0);
 void paintReviewCheck(QPainter *painter, const QRect &rect, bool hot, bool selected, const QColor &selectedInk);
