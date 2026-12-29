@@ -682,6 +682,21 @@ Feature: Diff view
     And "NAME" is colored plainly
     And a ".\" note" line is colored as a comment
 
+  Scenario: A property list colors its tags
+    Given a diff of "Info.plist"
+    When a line adds "<key>CFBundleName</key>"
+    Then "<key>" is colored as a keyword
+    And a ".plist.in" template is colored the same way
+
+  Scenario: A desktop entry colors its keys and values
+    Given a diff of "app.desktop"
+    When a line adds "Name=Hunk"
+    Then "Name" is colored as a keyword
+    And "Hunk" is colored as a string
+    And "Name = Hunk" colors the key and the value the same way
+    And "[Desktop Entry]" is colored as a type
+    And a "# note" line is colored as a comment
+
   Scenario: A regex with quotes inside stays one string
     Given a diff of "spec/xml_spec.rb"
     When a line adds "io.scan(/id="([^"]+)"/).flatten).to eq(ids)"

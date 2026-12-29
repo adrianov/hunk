@@ -106,10 +106,11 @@ Hunk also highlights these languages and file formats:
 | --- | --- |
 | CMake | `CMakeLists.txt`, `.cmake` |
 | CSS and SCSS | `.css`, `.scss` |
+| Desktop entries | `.desktop` |
 | Elixir | `.ex`, `.exs` |
 | Gherkin | `.feature` |
 | Go | `.go` |
-| HTML, XML, SVG, and Vue | `.html`, `.htm`, `.xml`, `.svg`, `.vue` |
+| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in` |
 | Java | `.java` |
 | JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |
 | JSON | `.json` |
