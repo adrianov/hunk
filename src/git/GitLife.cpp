@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QHash>
+#include <QMutex>
 
 namespace {
 
@@ -18,6 +19,7 @@ struct LifeCache {
     QHash<QString, FileLife> left;
 };
 
+QMutex g_mutex;
 LifeCache g_cache;
 
 QString userName(const QString &root)
@@ -107,14 +109,26 @@ QString cacheKey(const QString &root, const QString &leftRev, const QString &rig
         + walkId(root, walkRight(rightRev));
 }
 
-bool cacheHas(const DiffDoc &doc, const QSet<QString> &prior)
+bool cacheHas(const LifeCache &cache, const DiffDoc &doc, const QSet<QString> &prior)
 {
     for (const FileDiff &file : doc.files) {
-        const QHash<QString, FileLife> &walked = leftLife(file, prior) ? g_cache.left : g_cache.right;
+        const QHash<QString, FileLife> &walked = leftLife(file, prior) ? cache.left : cache.right;
         if (!walked.contains(file.path()))
             return false;
     }
     return true;
+}
+
+LifeCache takeCache()
+{
+    const QMutexLocker lock(&g_mutex);
+    return g_cache;
+}
+
+void storeCache(const LifeCache &cache)
+{
+    const QMutexLocker lock(&g_mutex);
+    g_cache = cache;
 }
 
 void keepWalked(QHash<QString, FileLife> *life, const QHash<QString, QString> &hist)
@@ -154,8 +168,8 @@ QSet<QString> loadDirty(const QString &root, const QString &rightRev)
     return {};
 }
 
-void fillWalk(const QString &root, const QString &leftRev, const QString &rightRev, const DiffDoc &doc,
-              const QSet<QString> &prior)
+LifeCache fillWalk(const QString &root, const QString &leftRev, const QString &rightRev, const DiffDoc &doc,
+                   const QSet<QString> &prior)
 {
     const QHash<QString, QString> hist = histPaths(doc.files, prior);
     QHash<QString, FileLife> rightWalk = walkLife(root, walkRight(rightRev), hist);
@@ -164,7 +178,7 @@ void fillWalk(const QString &root, const QString &leftRev, const QString &rightR
         : walkLife(root, walkHead(leftRev), hist);
     keepWalked(&rightWalk, hist);
     keepWalked(&leftWalk, hist);
-    g_cache = LifeCache{cacheKey(root, leftRev, rightRev), rightWalk, leftWalk};
+    return LifeCache{cacheKey(root, leftRev, rightRev), rightWalk, leftWalk};
 }
 
 } // namespace
@@ -180,7 +194,11 @@ void fillLife(DiffDoc *doc, const QString &root, const QString &leftRev, const Q
 {
     if (!doc || root.isEmpty())
         return;
-    if (g_cache.key != cacheKey(root, leftRev, rightRev) || !cacheHas(*doc, prior))
-        fillWalk(root, leftRev, rightRev, *doc, prior);
-    applyLife(doc, root, rightRev, prior, g_cache.right, g_cache.left, loadDirty(root, rightRev), userName(root));
+    const QString key = cacheKey(root, leftRev, rightRev);
+    LifeCache cache = takeCache();
+    if (cache.key != key || !cacheHas(cache, *doc, prior)) {
+        cache = fillWalk(root, leftRev, rightRev, *doc, prior);
+        storeCache(cache);
+    }
+    applyLife(doc, root, rightRev, prior, cache.right, cache.left, loadDirty(root, rightRev), userName(root));
 }
