@@ -74,6 +74,7 @@ void DiffCanvas::clearHover()
 {
     m_hoverFile = m_hoverRow = -1;
     m_checkFile = -1;
+    m_headTip = false;
     setToolTip(QString());
     if (!m_dragSplit)
         viewport()->unsetCursor();

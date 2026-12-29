@@ -474,5 +474,6 @@ private:
     BlameLine m_blameLine;
     QWidget *m_blamePopup = nullptr;
     int m_checkFile = -1;
+    bool m_headTip = false;
     int m_lastFile = -1;
 };

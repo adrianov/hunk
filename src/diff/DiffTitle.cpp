@@ -51,17 +51,24 @@ bool DiffCanvas::hoverTitle(int x, int viewY)
 {
     QRect check;
     const int file = titleFile(viewY, &check);
-    const int hot = file >= 0 && check.contains(x, viewY) ? file : -1;
-    if (hot == m_checkFile)
-        return hot >= 0;
-    m_checkFile = hot;
-    setToolTip(hot >= 0 && hot < m_doc.files.size() ? m_doc.files.at(hot).markTip() : QString());
-    if (hot >= 0) {
-        m_hoverFile = m_hoverRow = -1;
-        viewport()->setCursor(Qt::PointingHandCursor);
+    const bool onCheck = file >= 0 && check.contains(x, viewY);
+    const int hot = onCheck ? file : -1;
+    if (hot != m_checkFile) {
+        m_checkFile = hot;
+        viewport()->update();
     }
-    viewport()->update();
-    return hot >= 0;
+    if (file < 0) {
+        if (m_headTip) {
+            m_headTip = false;
+            setToolTip(QString());
+        }
+        return false;
+    }
+    m_headTip = true;
+    m_hoverFile = m_hoverRow = -1;
+    setToolTip(onCheck ? m_doc.files.at(file).markTip() : m_doc.files.at(file).lifeTip());
+    viewport()->setCursor(onCheck ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    return true;
 }
 
 void DiffCanvas::takePress(QMouseEvent *mouse)

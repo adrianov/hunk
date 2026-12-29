@@ -28,45 +28,27 @@ QString whenText(qint64 when)
     return QLocale::system().toString(QDateTime::fromMSecsSinceEpoch(when), QLocale::ShortFormat);
 }
 
-QString lifeLabel(const QString &verb, const QString &who, qint64 at)
-{
-    if (at <= 0 && who.isEmpty())
-        return {};
-    return who.isEmpty() ? verb : verb + QStringLiteral(" by");
-}
-
 struct LifeGrid {
-    QString createdLabel;
     QString createdWho;
     QString createdWhen;
-    QString editedLabel;
     QString editedWho;
     QString editedWhen;
-    int labelW = 0;
     int whoW = 0;
     int whenW = 0;
 };
 
-void fillSide(LifeGrid *grid, bool created, const QString &who, qint64 at)
+bool lifeSide(const QString &who, const QString &when)
 {
-    const QString verb = created ? QStringLiteral("Created") : QStringLiteral("Modified");
-    if (created) {
-        grid->createdLabel = lifeLabel(verb, who, at);
-        grid->createdWho = who;
-        grid->createdWhen = whenText(at);
-        return;
-    }
-    grid->editedLabel = lifeLabel(verb, who, at);
-    grid->editedWho = who;
-    grid->editedWhen = whenText(at);
+    return !who.isEmpty() || !when.isEmpty();
 }
 
 LifeGrid lifeGrid(const QFontMetrics &metrics, const FileDiff &file)
 {
     LifeGrid grid;
-    fillSide(&grid, true, file.createdBy, file.createdAt);
-    fillSide(&grid, false, file.editedBy, file.editedAt);
-    grid.labelW = qMax(metrics.horizontalAdvance(grid.createdLabel), metrics.horizontalAdvance(grid.editedLabel));
+    grid.createdWho = file.createdBy;
+    grid.createdWhen = whenText(file.createdAt);
+    grid.editedWho = file.editedBy;
+    grid.editedWhen = whenText(file.editedAt);
     grid.whoW = qMax(metrics.horizontalAdvance(grid.createdWho), metrics.horizontalAdvance(grid.editedWho));
     grid.whenW = qMax(metrics.horizontalAdvance(grid.createdWhen), metrics.horizontalAdvance(grid.editedWhen));
     return grid;
@@ -74,37 +56,26 @@ LifeGrid lifeGrid(const QFontMetrics &metrics, const FileDiff &file)
 
 int gridWidth(const LifeGrid &grid)
 {
-    int width = grid.labelW;
-    if (grid.whoW > 0)
-        width += kLifeGap + grid.whoW;
-    if (grid.whenW > 0)
-        width += kLifeGap + grid.whenW;
-    return width;
+    int width = grid.whoW;
+    if (grid.whoW > 0 && grid.whenW > 0)
+        width += kLifeGap;
+    return width + grid.whenW;
 }
 
-int whoX(const LifeGrid &grid, int x)
+void drawLifeRow(QPainter &painter, int x, int baseline, const QFontMetrics &metrics, const LifeGrid &grid, int width,
+                 bool created)
 {
-    return x + grid.labelW + kLifeGap;
-}
-
-int whenX(const LifeGrid &grid, int x)
-{
-    return grid.whoW > 0 ? whoX(grid, x) + grid.whoW + kLifeGap : x + grid.labelW + kLifeGap;
-}
-
-void drawLifeRow(QPainter &painter, int x, int baseline, const LifeGrid &grid, bool created)
-{
-    const QString label = created ? grid.createdLabel : grid.editedLabel;
-    if (label.isEmpty())
+    const QString who = created ? grid.createdWho : grid.editedWho;
+    const QString when = created ? grid.createdWhen : grid.editedWhen;
+    if (!lifeSide(who, when))
         return;
-    painter.drawText(x, baseline, label);
-    painter.drawText(whoX(grid, x), baseline, created ? grid.createdWho : grid.editedWho);
-    painter.drawText(whenX(grid, x), baseline, created ? grid.createdWhen : grid.editedWhen);
+    painter.drawText(x, baseline, who);
+    painter.drawText(x + width - metrics.horizontalAdvance(when), baseline, when);
 }
 
 int lifeRows(const LifeGrid &grid)
 {
-    return grid.createdLabel.isEmpty() || grid.editedLabel.isEmpty() ? 1 : 2;
+    return lifeSide(grid.createdWho, grid.createdWhen) && lifeSide(grid.editedWho, grid.editedWhen) ? 2 : 1;
 }
 
 int lifeTop(const QRect &rect, const QFontMetrics &metrics, int rows)
@@ -117,8 +88,8 @@ void paintLifeRows(QPainter &painter, const QRect &rect, const QFontMetrics &met
 {
     const int top = lifeTop(rect, metrics, lifeRows(grid));
     const int x = rect.right() - statsW - 12 - width;
-    drawLifeRow(painter, x, top, grid, true);
-    drawLifeRow(painter, x, top + (lifeRows(grid) - 1) * metrics.height(), grid, false);
+    drawLifeRow(painter, x, top, metrics, grid, width, true);
+    drawLifeRow(painter, x, top + (lifeRows(grid) - 1) * metrics.height(), metrics, grid, width, false);
 }
 
 } // namespace
