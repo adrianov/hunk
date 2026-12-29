@@ -64,6 +64,10 @@ BlamePopup::BlamePopup(QWidget *parent)
     , m_text(blameBrowser(this))
 {
     setAttribute(Qt::WA_ShowWithoutActivating);
+    m_text->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_text, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos) {
+        copyMenu(m_text->mapToGlobal(pos));
+    });
     m_header->setColumnStretch(0, 1);
     m_header->setHorizontalSpacing(12);
     m_header->setVerticalSpacing(3);
@@ -93,6 +97,7 @@ void BlamePopup::fillHeader(const BlameLine &line)
 
 void BlamePopup::present(const BlameLine &line, const QPoint &global)
 {
+    m_line = line;
     fillHeader(line);
     const auto *target = QGuiApplication::screenAt(global);
     const QRect area = (target ? target : screen())->availableGeometry();
@@ -147,6 +152,7 @@ void BlamePopup::enterEvent(QEnterEvent *event)
 void BlamePopup::leaveEvent(QEvent *event)
 {
     QFrame::leaveEvent(event);
-    if (onLeave)
+    if (!m_menu && onLeave)
         onLeave();
 }
+

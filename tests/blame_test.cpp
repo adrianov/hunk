@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "BlamePopup.hpp"
+
 #include "DiffColors.hpp"
 #include "GitBlame.hpp"
 #include "GitDetail.hpp"
@@ -227,6 +228,16 @@ void checkPopup()
     checkHeader(popup);
     checkType(text->document());
     checkBody(text->document());
+}
+
+void checkBlameClip()
+{
+    BlameLine line = datedLine(0);
+    line.summary = QStringLiteral("add clip\n\nwhy this file");
+    CHECK(blameClip(line, false) == line.hash);
+    CHECK(blameClip(line, true) == line.hash + QStringLiteral("\n\nadd clip\n\nwhy this file"));
+    line.hash = QString(40, QLatin1Char('0'));
+    CHECK(blameClip(line, true).isEmpty());
 }
 
 void checkEmptyPopup()
@@ -486,6 +497,7 @@ int main(int argc, char **argv)
     parseSample();
     checkCrowded();
     checkPopup();
+    checkBlameClip();
     checkEmptyPopup();
     checkHeaderFit();
     if (g_fails)

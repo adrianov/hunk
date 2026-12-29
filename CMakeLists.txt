@@ -292,6 +292,7 @@ add_executable(hunk
   src/diff/DefPane.cpp
   src/diff/BlameMark.cpp
   src/diff/BlamePopup.cpp
+  src/diff/BlameCopy.cpp
   src/diff/DiffBlameTip.cpp
   src/diff/DefCode.cpp
   src/diff/DiffTitle.cpp
@@ -482,7 +483,7 @@ target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
 add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitBlameLoad.cpp src/git/GitBlameFile.cpp
   src/git/GitTone.cpp
   src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
-  src/diff/BlameMark.cpp src/diff/BlamePopup.cpp src/diff/DiffColors.cpp)
+  src/diff/BlameMark.cpp src/diff/BlamePopup.cpp src/diff/BlameCopy.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Widgets)
 
 add_executable(hunk_life tests/life_test.cpp src/git/GitLife.cpp src/git/GitLifeWalk.cpp src/git/GitDirty.cpp
