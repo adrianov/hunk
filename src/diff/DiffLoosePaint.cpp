@@ -57,7 +57,10 @@ void paintFoldEdges(QPainter &painter, const QRect &rect, int count)
 
 void paintFoldBar(QPainter &painter, const QFont &font, const QRect &rect, int count)
 {
-    painter.fillRect(rect, kHeaderBg);
+    QColor tint = kAccent;
+    tint.setAlpha(24);
+    painter.fillRect(rect, kBg);
+    painter.fillRect(rect, tint);
     painter.setFont(font);
     painter.setPen(kFile);
     painter.drawText(rect.adjusted(kFoldEdge, 0, -kFoldEdge, 0), Qt::AlignCenter, foldText(count));

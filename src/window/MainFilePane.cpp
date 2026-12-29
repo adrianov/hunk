@@ -7,6 +7,7 @@
 #include "MainSeen.hpp"
 
 #include <QAbstractItemView>
+#include <QAction>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -16,11 +17,14 @@
 
 namespace {
 
-QLineEdit *fileField(QWidget *parent, const QString &placeholder)
+QLineEdit *fileField(QWidget *parent, const QString &placeholder, ButtonIcon icon)
 {
     auto *field = new QLineEdit(parent);
     field->setPlaceholderText(placeholder);
     field->setClearButtonEnabled(true);
+    auto *action = field->addAction(buttonIcon(icon), QLineEdit::LeadingPosition);
+    action->setToolTip(placeholder);
+    QObject::connect(action, &QAction::triggered, field, [field] { field->setFocus(); });
     return field;
 }
 
@@ -28,6 +32,8 @@ QTreeWidget *fileTree(QWidget *parent)
 {
     auto *tree = new QTreeWidget(parent);
     tree->setHeaderHidden(true);
+    tree->setFrameShape(QFrame::NoFrame);
+    tree->setUniformRowHeights(true);
     tree->setIndentation(14);
     tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
     tree->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -39,7 +45,10 @@ QLabel *lineStat(QWidget *parent)
 {
     auto *stat = new QLabel(parent);
     stat->setTextFormat(Qt::RichText);
-    stat->setContentsMargins(8, 0, 8, 0);
+    stat->setContentsMargins(12, 0, 8, 0);
+    QFont font = stat->font();
+    font.setWeight(QFont::DemiBold);
+    stat->setFont(font);
     return stat;
 }
 
@@ -53,17 +62,21 @@ QPushButton *hideReset(QWidget *parent)
 
 void stackFields(QVBoxLayout *layout, QWidget *parent, QLineEdit **filter, QLineEdit **search)
 {
-    *filter = fileField(parent, QStringLiteral("Filter files"));
-    *search = fileField(parent, QStringLiteral("Search in files"));
-    layout->addWidget(*filter);
-    layout->addWidget(*search);
+    *filter = fileField(parent, QStringLiteral("Filter files"), ButtonIcon::Filter);
+    *search = fileField(parent, QStringLiteral("Search in files"), ButtonIcon::Search);
+    auto *fields = new QVBoxLayout;
+    fields->setContentsMargins(10, 10, 10, 10);
+    fields->setSpacing(6);
+    fields->addWidget(*filter);
+    fields->addWidget(*search);
+    layout->addLayout(fields);
 }
 
 QWidget *statBar(QWidget *parent, QLabel *stat, QPushButton *unhide)
 {
     auto *bar = new QWidget(parent);
     auto *stats = new QHBoxLayout(bar);
-    stats->setContentsMargins(0, 4, 4, 4);
+    stats->setContentsMargins(0, 8, 8, 8);
     stats->setSpacing(0);
     stats->addWidget(stat, 0, Qt::AlignVCenter);
     stats->addStretch(1);
@@ -105,7 +118,7 @@ int MainWindow::showLineStat()
         dels += file.dels;
     }
     if (m_stat) {
-        m_stat->setText(QStringLiteral("<span style=\"color:%1\">+%2</span>  <span style=\"color:%3\">−%4</span>")
+        m_stat->setText(QStringLiteral("<span style=\"color:%1\">+%2</span>&nbsp;&nbsp;&nbsp;<span style=\"color:%3\">−%4</span>")
                             .arg(kAddFg.name(), QString::number(adds), kDelFg.name(), QString::number(dels)));
     }
     if (m_unhide) {

@@ -87,6 +87,7 @@ AppStyle *appStyle()
     if (style)
         return style;
     style = new AppStyle(qApp);
+    style->setAutoIconColor(oclero::qlementine::AutoIconColor::ForegroundColor);
     qApp->setStyle(style);
     return style;
 }
@@ -119,9 +120,18 @@ void noteSystemTheme()
 void applyTheme(bool forceDark)
 {
     const bool dark = picksDark(forceDark);
-    const auto theme = dark ? oclero::qlementine::Theme::makeDark() : oclero::qlementine::Theme::makeLight();
-    appStyle()->setTheme(theme);
     useDiffColors(dark);
+    auto theme = dark ? oclero::qlementine::Theme::makeDark() : oclero::qlementine::Theme::makeLight();
+    theme.fontSize = 13;
+    theme.fontRegular.setPixelSize(theme.fontSize);
+    theme.fontBold.setPixelSize(theme.fontSize);
+    theme.controlHeightLarge = 30;
+    theme.backgroundColorMain2 = kHeaderBg;
+    theme.borderColor = kLine;
+    theme.neutralColor = dark ? QColor(60, 68, 84) : QColor(218, 225, 236);
+    theme.palette.setColor(QPalette::Window, kHeaderBg);
+    theme.palette.setColor(QPalette::PlaceholderText, kMuted);
+    appStyle()->setTheme(theme);
 }
 
 ThemePick themePick()

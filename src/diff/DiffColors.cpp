@@ -64,13 +64,13 @@ struct HexSlot {
 };
 
 const HexSlot kHex[] = {
-    {&kBg, "#1e1e1e", "#ffffff"},       {&kHeaderBg, "#252526", "#f3f3f3"}, {&kGutter, "#252526", "#f3f3f3"},
-    {&kText, "#d4d4d4", "#1e1e1e"},      {&kMuted, "#858585", "#6e6e6e"},    {&kFile, "#7eb8da", "#0451a5"},
-    {&kAccent, "#0e639c", "#0078d4"},    {&kAddFg, "#3fb950", "#1a7f37"},    {&kDelFg, "#f85149", "#d1242f"},
-    {&kEmpty, "#1a1a1a", "#f6f6f6"},     {&kLine, "#333333", "#e5e5e5"},     {&kNote, "#c586c0", "#a626a4"},
-    {&kSynComment, "#6a9955", "#008000"}, {&kSynString, "#ce9178", "#a31515"}, {&kSynNumber, "#b5cea8", "#098658"},
-    {&kSynKeyword, "#569cd6", "#0000ff"}, {&kSynType, "#4ec9b0", "#267f99"},  {&kSynMethod, "#dcdcaa", "#795e26"},
-    {&kSynVariable, "#9cdcfe", "#001080"},
+    {&kBg, "#181b21", "#ffffff"},        {&kHeaderBg, "#282b33", "#edf1f7"}, {&kGutter, "#1f2127", "#f6f8fb"},
+    {&kText, "#dee4ee", "#202938"},      {&kMuted, "#a1adbf", "#58667b"},    {&kFile, "#93c5fd", "#205da8"},
+    {&kAccent, "#659dff", "#2563cf"},    {&kAddFg, "#60d69c", "#117343"},    {&kDelFg, "#ff858d", "#bb3045"},
+    {&kEmpty, "#13161b", "#f1f4f8"},     {&kLine, "#383e4a", "#d8dee8"},     {&kNote, "#d3a5ff", "#9039ac"},
+    {&kSynComment, "#92a890", "#48704c"}, {&kSynString, "#efb08e", "#983c24"}, {&kSynNumber, "#b4d8a1", "#116e56"},
+    {&kSynKeyword, "#86b7ff", "#2755ae"}, {&kSynType, "#6bd5c2", "#086d79"},  {&kSynMethod, "#ead69d", "#795710"},
+    {&kSynVariable, "#b8d9ff", "#354b88"},
 };
 
 void paintHex(bool dark)
@@ -81,17 +81,10 @@ void paintHex(bool dark)
 
 void paintMark(bool dark)
 {
-    if (dark) {
-        kAddBg = QColor(46, 160, 67, 38);
-        kDelBg = QColor(248, 81, 73, 32);
-        kAddWord = QColor(46, 160, 67, 110);
-        kDelWord = QColor(248, 81, 73, 110);
-        return;
-    }
-    kAddBg = QColor(46, 160, 67, 48);
-    kDelBg = QColor(207, 34, 46, 36);
-    kAddWord = QColor(46, 160, 67, 90);
-    kDelWord = QColor(207, 34, 46, 80);
+    kAddBg = QColor(34, 176, 109, dark ? 36 : 32);
+    kDelBg = QColor(237, 76, 95, dark ? 33 : 28);
+    kAddWord = QColor(34, 176, 109, dark ? 96 : 76);
+    kDelWord = QColor(237, 76, 95, dark ? 90 : 68);
 }
 
 } // namespace
@@ -107,11 +100,11 @@ void paintReviewCheck(QPainter *painter, const QRect &rect, bool hot, bool selec
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
     QColor fill = kAccent;
-    fill.setAlpha(hot && !selected ? 48 : 0);
+    fill.setAlpha(hot ? 48 : 0);
     const QColor ink = selected ? selectedInk : (hot ? kText : kMuted);
     painter->setPen(selected ? ink : (hot ? kAccent : kLine));
     painter->setBrush(fill);
-    painter->drawRoundedRect(rect.adjusted(1, 1, -1, -1), 4, 4);
+    painter->drawRoundedRect(rect.adjusted(2, 2, -2, -2), 5, 5);
     painter->setPen(ink);
     painter->drawText(rect, Qt::AlignCenter, QStringLiteral("✓"));
     painter->restore();

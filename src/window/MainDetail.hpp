@@ -12,7 +12,7 @@ class QLabel;
 class QWidget;
 
 enum class ThemePick { System, Dark, Light };
-enum class ButtonIcon { Open, Refresh, Copy };
+enum class ButtonIcon { Open, Refresh, Copy, Filter, Search };
 
 QIcon buttonIcon(ButtonIcon kind);
 void setButtonIcon(QPushButton *button, const QIcon &icon);
