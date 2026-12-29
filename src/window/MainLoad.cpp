@@ -88,6 +88,8 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     m_title = result.title;
     m_conflict = result.conflict;
     m_drift = result.drift;
+    if (result.mode == DiffMode::Project && !m_quiet)
+        dropOpened();
     restoreLife(result.doc);
     takeChangeset();
     refreshLang(result.leftRev);

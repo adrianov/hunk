@@ -5,9 +5,13 @@
 
 #include "DiffCanvas.hpp"
 #include "GitDetail.hpp"
+#include "GitRepo.hpp"
 #include "MainSeen.hpp"
 
+#include <QComboBox>
 #include <QFutureWatcher>
+#include <QMenu>
+#include <QTreeWidgetItem>
 #include <QtConcurrent>
 
 namespace {
@@ -160,6 +164,30 @@ void MainWindow::toggleDirFiles(const QString &folder)
         hideDirFiles(folder);
     else
         showDirFiles(folder);
+}
+
+namespace {
+
+bool folderHit(const QTreeWidgetItem *hit, QString *folder)
+{
+    if (!hit || hit->data(0, Qt::UserRole).toInt() != -1)
+        return false;
+    if (!hit->data(0, Qt::UserRole + 3).toString().isEmpty())
+        return false;
+    const QString name = hit->text(0);
+    *folder = name == QLatin1String("(root)") ? QString() : name;
+    return true;
+}
+
+} // namespace
+
+void MainWindow::addDirToggle(QMenu *menu, QTreeWidgetItem *hit, QString *folder)
+{
+    if (static_cast<DiffMode>(m_mode->currentIndex()) == DiffMode::Project || !folderHit(hit, folder))
+        return;
+    QAction *action = menu->addAction(m_fullDirs.contains(*folder) ? QStringLiteral("Hide Unchanged Files")
+                                                                  : QStringLiteral("Show All Files in the Directory"));
+    action->setObjectName(QStringLiteral("dirToggle"));
 }
 
 void MainWindow::applyDir(int token, const QString &folder, const QList<FileDiff> &files, bool focus)

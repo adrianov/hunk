@@ -168,6 +168,7 @@ private:
     void showDirFiles(const QString &folder);
     void hideDirFiles(const QString &folder);
     void toggleDirFiles(const QString &folder);
+    void addDirToggle(QMenu *menu, QTreeWidgetItem *hit, QString *folder);
     void launchDir(const QString &folder, bool focus);
     void applyDir(int token, const QString &folder, const QList<FileDiff> &files, bool focus);
     void applyDirFiles(const QList<FileDiff> &files, bool focus);

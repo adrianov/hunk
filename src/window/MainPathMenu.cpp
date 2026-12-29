@@ -7,7 +7,6 @@
 #include <QDir>
 #include <QGuiApplication>
 #include <QMenu>
-#include <QSet>
 #include <QTreeWidget>
 
 namespace {
@@ -48,25 +47,6 @@ QString listedPath(const QTreeWidget *tree, const DiffDoc &doc, const QPoint &po
     for (int index = 0; index < tree->topLevelItemCount(); ++index)
         collectPicked(&paths, tree->topLevelItem(index), doc);
     return paths.join(QLatin1Char('\n'));
-}
-
-bool menuFolder(const QTreeWidgetItem *hit, QString *folder)
-{
-    if (!hit || hit->data(0, Qt::UserRole).toInt() != -1)
-        return false;
-    if (!hit->data(0, Qt::UserRole + 3).toString().isEmpty())
-        return false;
-    const QString name = hit->text(0);
-    *folder = name == QLatin1String("(root)") ? QString() : name;
-    return true;
-}
-
-QAction *dirToggle(QMenu *menu, QTreeWidgetItem *hit, const QSet<QString> &fullDirs, QString *folder)
-{
-    if (!menuFolder(hit, folder))
-        return nullptr;
-    return menu->addAction(fullDirs.contains(*folder) ? QStringLiteral("Hide Unchanged Files")
-                                                      : QStringLiteral("Show All Files in the Directory"));
 }
 
 void nameAction(QAction *action, const char *name)
@@ -141,7 +121,7 @@ void MainWindow::filePathMenu(const QPoint &pos)
     addCopyActions(&menu);
     addCopyDiff(&menu, m_tree, m_doc, pos);
     nameAction(reviewMenuAction(&menu, pos), "review");
-    nameAction(dirToggle(&menu, hit, m_fullDirs, &folder), "dirToggle");
+    addDirToggle(&menu, hit, &folder);
     nameAction(blameMenuAction(&menu, pos, path), "blame");
     nameAction(discardMenuAction(&menu, pos), "discard");
     finishPathMenu(&menu, pos, path, folder);
