@@ -22,10 +22,15 @@ namespace {
 void clickGutter(DiffCanvas *canvas)
 {
     canvas->setScrollTop(0);
-    const QPoint pos(8, 56);
-    QMouseEvent press(QEvent::MouseButtonPress, QPointF(pos), QPointF(canvas->viewport()->mapToGlobal(pos)),
-                      Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
-    QApplication::sendEvent(canvas->viewport(), &press);
+    const int last = canvas->viewport()->height();
+    for (int y = canvas->headerHeight() + 2; y < last; y += 4) {
+        const QPoint pos(8, y);
+        QMouseEvent press(QEvent::MouseButtonPress, QPointF(pos), QPointF(canvas->viewport()->mapToGlobal(pos)),
+                          Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(canvas->viewport(), &press);
+        if (canvas->hasSelection())
+            return;
+    }
 }
 
 void triggerCopy(MainWindow &window)
