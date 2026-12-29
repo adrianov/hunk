@@ -55,6 +55,8 @@ void colorSide(FileDiff *file, bool left, const Rule &rule);
 // Unknown paths that are only KEY=value (and # comments) color as .env.
 bool envContent(const FileDiff &file, bool left);
 bool envFile(const QString &base);
+// Unknown paths whose first line is a shell shebang color as shell.
+bool shellContent(const FileDiff &file, bool left);
 
 void addSpan(QList<SynSpan> *out, int start, int end, SynKind kind);
 bool wordChar(QChar ch, const Rule &rule);

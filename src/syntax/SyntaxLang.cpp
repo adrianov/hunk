@@ -257,6 +257,8 @@ QString sidePath(const FileDiff &file, bool left)
 void colorPath(FileDiff *file, bool left)
 {
     Lang lang = langFor(sidePath(*file, left));
+    if (lang == Lang::None && shellContent(*file, left))
+        lang = Lang::Shell;
     if (lang == Lang::None && envContent(*file, left))
         lang = Lang::Env;
     const Rule rule = ruleFor(lang);

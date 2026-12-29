@@ -261,6 +261,30 @@ void testPlain()
     testGherkinHead();
 }
 
+DiffRow shellRow(const QString &path, const QString &head, const QString &line)
+{
+    return colorFile(path, {head, line}).files.at(0).rows.at(1);
+}
+
+void testShellShebang()
+{
+    const DiffRow row = shellRow("bin/deploy", "#!/bin/bash", "if [ -n $NUM_LINES ]; then");
+    CHECK(rightHas(row, SynKind::Keyword, "if"));
+    CHECK(rightHas(row, SynKind::Variable, "$NUM_LINES"));
+}
+
+void testShellNote()
+{
+    CHECK(rightHas(shellRow("bin/restart", "#!/bin/bash", "# note"), SynKind::Comment, "# note"));
+    CHECK(rightHas(firstRow("bin/setup.sh", "if true; then"), SynKind::Keyword, "if"));
+}
+
+void testShellSkip()
+{
+    CHECK(shellRow("bin/rails", "#!/usr/bin/env ruby", "if true").rightSyn.isEmpty());
+    CHECK(rightHas(shellRow("bin/logs", "#!/usr/bin/env bash", "echo hi"), SynKind::Keyword, "echo"));
+}
+
 void testApos()
 {
     const DiffRow row = firstRow("lib/app.rb", "name = don't");
@@ -317,6 +341,9 @@ int main(int argc, char **argv)
     testRubyRegex();
     testBlock();
     testPlain();
+    testShellShebang();
+    testShellNote();
+    testShellSkip();
     runSuites();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;

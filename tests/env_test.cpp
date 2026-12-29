@@ -78,7 +78,9 @@ void testEnvContent()
 void testEnvSkip()
 {
     CHECK(docOf("notes.txt", {"# hi", "not an assignment"}).rows.at(0).rightSyn.isEmpty());
-    CHECK(docOf("setup", {"#!/bin/sh", "FOO=1"}).rows.at(1).rightSyn.isEmpty());
+    const FileDiff script = docOf("setup", {"#!/bin/sh", "FOO=1"});
+    CHECK(!has(script.rows.at(1), SynKind::Type, "FOO"));
+    CHECK(has(script.rows.at(0), SynKind::Comment, "#!/bin/sh"));
 }
 
 void testEnvExport()
