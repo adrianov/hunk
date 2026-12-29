@@ -28,16 +28,13 @@ bool DiffCanvas::openI18n(const TextMark &hit)
 }
 
 // Hovering a translation key shows the text the repository's locale files give it,
-// the way the blame gutter shows a line's author. A key with no entry stays quiet.
+// the way the blame gutter shows a line's author. A key with no entry stays quiet
+// and leaves a blame tip in place.
 void DiffCanvas::hoverI18n(int x, int y)
 {
-    QString tip;
-    const TextMark hit = textAt(x, y);
-    if (hit.code && hit.file >= 0 && hit.file < m_doc.files.size() && !m_root.isEmpty()) {
-        const QString key = hoverI18nKey(hit.file, hit.row, hit.old, hit.pos);
-        if (!key.isEmpty())
-            tip = i18nDef(m_root, key).text;
-    }
+    const QString tip = i18nJump(textAt(x, y)).text;
+    if (tip.isEmpty() && !toolTip().isEmpty())
+        return;
     if (toolTip() != tip)
         setToolTip(tip);
 }
