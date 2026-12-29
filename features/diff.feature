@@ -99,6 +99,8 @@ Feature: Diff view
     And Discard Changes is not offered for an unchanged file
     And reverting a file so it matches HEAD leaves that file in the list
     And "Full Project" is still selected the next time hunk opens on a branch other than main or master
+    When I open the context menu on a folder in the file list
+    Then "Show All Files in the Directory" is not offered
     When I type in Search in files
     Then the list shows only files whose content matches
     And the diff shows only those files
@@ -212,6 +214,10 @@ Feature: Diff view
     Then that gutter still shows each line's date and author
     When blame cannot be loaded for a file I showed
     Then that blame gutter is gone
+    When I choose "Show Git Blame" on a binary file or a picture
+    Then that file shows the date and author of the commit that last changed it
+    When I hover that blame
+    Then the full commit message appears
 
   Scenario: Discard changes to a file
     Given an uncommitted, merge-request, or today's changes diff of "src/app.rb"
