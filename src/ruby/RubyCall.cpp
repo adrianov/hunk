@@ -79,7 +79,7 @@ bool rubyCiteFit(const QString &root, const LangDef &use, const QString &name, c
     const int fit = callFit(root, use, name, owner);
     if (fit != 0)
         return fit > 0;
-    // Signature may use a short class (CatalogSource.model). Scopes need the full owner so
-    // Aws::Client in another file does not count as TimeSlots::Client for result.failure.
+    // Signature may use a short class (Source.model). Scopes need the full owner so
+    // Aws::Client in another file does not count as Http::Client for result.failure.
     return namesOwner(use.signature, owner) || hasWord(use.owner, owner);
 }

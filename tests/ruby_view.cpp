@@ -41,9 +41,9 @@ int rubyViewTests()
     CHECK(dir.isValid());
     const QString root = dir.path();
     CHECK(putFile(root, "app/helpers/currency_helper.rb", "def currency_format(amount)\n  amount\nend\n")
-          && putFile(root, "app/decorators/deposit_decorator.rb", "def currency_format(amount)\n  amount\nend\n")
-          && putFile(root, "app/decorators/withdraw_decorator.rb", "def currency_format(amount)\n  amount\nend\n")
-          && putFile(root, "app/views/notifiers/body.app", "<%= currency_format(volume, volume_precision) %>\n"));
+          && putFile(root, "app/decorators/order_decorator.rb", "def currency_format(amount)\n  amount\nend\n")
+          && putFile(root, "app/decorators/item_decorator.rb", "def currency_format(amount)\n  amount\nend\n")
+          && putFile(root, "app/views/notifiers/body.app", "<%= currency_format(volume, digits) %>\n"));
     warmLang(root);
     CHECK(lookupDef(defSpot(root, QStringLiteral("app/views/notifiers/body.app"), 1, 0,
                             QStringLiteral("currency_format"), {}))

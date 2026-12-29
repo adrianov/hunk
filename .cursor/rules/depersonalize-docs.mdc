@@ -1,18 +1,19 @@
 ---
-description: Keep README and UX docs free of private project identifiers
+description: Keep docs, tests, and code free of private project identifiers
 alwaysApply: true
 ---
 
-# Depersonalize product docs
+# Depersonalize product docs and code
 
-User-facing docs must not echo names from private working repositories.
-Describe behavior with ordinary, public phrases only.
+User-facing docs, tests, and comments must not echo names from private
+working repositories. Describe behavior with ordinary, public phrases only.
 
 ## Where this applies
 
 - `README.md`
 - `features/*.feature`
 - Feature blurbs in `.cursorrules` that name example identifiers
+- Tests, fixtures, and source comments
 - Any other committed prose that ships as product documentation
 
 ## Do
@@ -29,8 +30,8 @@ Describe behavior with ordinary, public phrases only.
 - Paste class, module, method, constant, env-key, path, or branch names from
   employer or personal app trees into README, Gherkin, or structure blurbs
 - Stack many invented class, method, or env names in README or Gherkin even when they sound generic
+- Paste those names into tests, comments, or other committed code
 - Treat test fixtures as a license to repeat those identifiers in product docs
-  (tests may keep their own fixtures; docs stay generic)
 
 ## Shape
 

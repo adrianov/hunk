@@ -26,7 +26,7 @@ QString nestName(const QList<Scope> &stack, const QString &name)
     return stack.constLast().name + QStringLiteral("::") + name;
 }
 
-// Short name for `class TimeSlots::Fallback` so bare Fallback still finds it.
+// Short name for `class Http::Fallback` so bare Fallback still finds it.
 QString typeTail(const QString &full)
 {
     const int cut = full.lastIndexOf(QLatin1String("::"));

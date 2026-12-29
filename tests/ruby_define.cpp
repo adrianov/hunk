@@ -47,12 +47,12 @@ void putDefine(const QString &root)
 {
     CHECK(putFile(root, "app/models/order.rb", "class Order\n  include Certs\nend\n")
           && putFile(root, "app/models/concerns/certs.rb",
-                     "module Certs\n  NAMES = %w[gift_cards vouchers].freeze\n"
+                     "module Certs\n  NAMES = %w[cards notes].freeze\n"
                      "  included do\n    define_method(:plain_card) do\n      1\n    end\n"
                      "    NAMES.each do |item|\n      define_method(\"add_#{item.singularize}\") do\n"
                      "        2\n      end\n    end\n    %w[cards].each do |item|\n"
                      "      define_method(item) do\n        3\n      end\n    end\n  end\nend\n")
-          && putFile(root, "app/use.rb", "order.add_gift_card\norder.plain_card\norder.cards\n"));
+          && putFile(root, "app/use.rb", "order.add_card\norder.plain_card\norder.cards\n"));
 }
 
 bool defineHit(const QString &root, const char *name, const char *receiver, const char *bit)
@@ -112,13 +112,13 @@ int rubyDefineTests()
     warmLang(dir.path());
     const char *hits[][3] = {{"plain_card", "Order", "define_method(:plain_card)"},
                              {"plain_card", "order", "define_method(:plain_card)"},
-                             {"add_gift_card", "Order", "define_method"},
-                             {"add_gift_card", "order", "define_method"},
-                             {"add_voucher", "order", "define_method"},
+                             {"add_card", "Order", "define_method"},
+                             {"add_card", "order", "define_method"},
+                             {"add_note", "order", "define_method"},
                              {"cards", "order", "define_method(item)"}};
     for (const auto &hit : hits)
         CHECK(defineHit(dir.path(), hit[0], hit[1], hit[2]));
-    CHECK(!look(dir.path(), "add_gift_card", "io").found());
+    CHECK(!look(dir.path(), "add_card", "io").found());
     testPred();
     return g_fails;
 }

@@ -35,7 +35,7 @@ bool putFile(const QString &root, const char *rel, const char *text)
     return file.write(QLatin1String(text).toUtf8()) >= 0;
 }
 
-const char *kCall = "    parent.store_leg_quantity!";
+const char *kCall = "    parent.store_qty!";
 
 LangSpot legSpot(const QString &root, const char *path, int line)
 {
@@ -43,23 +43,23 @@ LangSpot legSpot(const QString &root, const char *path, int line)
     spot.root = root;
     spot.path = QLatin1String(path);
     spot.line = line;
-    spot.column = QLatin1String(kCall).indexOf(QLatin1String("store_leg_quantity!"));
-    spot.name = QStringLiteral("store_leg_quantity!");
+    spot.column = QLatin1String(kCall).indexOf(QLatin1String("store_qty!"));
+    spot.name = QStringLiteral("store_qty!");
     spot.receiver = QStringLiteral("parent");
     return spot;
 }
 
 bool legHit(const LangDef &def)
 {
-    return def.path.endsWith(QLatin1String("exchanger.rb"))
-        && def.signature.contains(QLatin1String("def store_leg_quantity!"));
+    return def.path.endsWith(QLatin1String("host.rb"))
+        && def.signature.contains(QLatin1String("def store_qty!"));
 }
 
 bool legOpen(const QString &root, const char *path, int line)
 {
     LangSpot spot = legSpot(root, path, line);
     spot.receiver = rubyTyped(spot, QLatin1String(kCall));
-    return spot.receiver == QLatin1String("Exchanger") && legHit(lookupDef(spot));
+    return spot.receiver == QLatin1String("Host") && legHit(lookupDef(spot));
 }
 
 bool legShut(const QString &root, const char *path, int line)
@@ -70,8 +70,8 @@ bool legShut(const QString &root, const char *path, int line)
 
 void legModels(const QString &root)
 {
-    CHECK(putFile(root, "app/models/exchanger.rb", "class Exchanger\n  def store_leg_quantity!\n    1\n  end\nend\n"));
-    CHECK(putFile(root, "app/models/other.rb", "class Other\n  def store_leg_quantity!\n    2\n  end\nend\n"));
+    CHECK(putFile(root, "app/models/host.rb", "class Host\n  def store_qty!\n    1\n  end\nend\n"));
+    CHECK(putFile(root, "app/models/other.rb", "class Other\n  def store_qty!\n    2\n  end\nend\n"));
 }
 
 void testAssoc()
@@ -80,11 +80,11 @@ void testAssoc()
     CHECK(dir.isValid());
     const QString root = dir.path();
     legModels(root);
-    CHECK(putFile(root, "app/models/order_trigger.rb",
-                  "class OrderTrigger\n  belongs_to :tpsl_exchanger, class_name: \"Exchanger\"\nend\n"));
+    CHECK(putFile(root, "app/models/order_note.rb",
+                  "class OrderNote\n  belongs_to :parent_host, class_name: \"Host\"\nend\n"));
     CHECK(putFile(root, "app/execute.rb",
-                  "class Execute\n  def sync(order_trigger)\n    parent = order_trigger.tpsl_exchanger\n"
-                  "    parent.store_leg_quantity!\n  end\nend\n"));
+                  "class Execute\n  def sync(order_note)\n    parent = order_note.parent_host\n"
+                  "    parent.store_qty!\n  end\nend\n"));
     warmLang(root);
     CHECK(legOpen(root, "app/execute.rb", 4));
 }
@@ -95,11 +95,11 @@ void testSafe()
     CHECK(dir.isValid());
     const QString root = dir.path();
     legModels(root);
-    CHECK(putFile(root, "app/models/order_trigger.rb",
-                  "class OrderTrigger\n  belongs_to :tpsl_exchanger, class_name: \"Exchanger\"\nend\n"));
+    CHECK(putFile(root, "app/models/order_note.rb",
+                  "class OrderNote\n  belongs_to :parent_host, class_name: \"Host\"\nend\n"));
     CHECK(putFile(root, "app/safe.rb",
-                  "class Execute\n  def sync(order_trigger)\n    parent = order_trigger&.tpsl_exchanger\n"
-                  "    parent.store_leg_quantity!\n  end\nend\n"));
+                  "class Execute\n  def sync(order_note)\n    parent = order_note&.parent_host\n"
+                  "    parent.store_qty!\n  end\nend\n"));
     warmLang(root);
     CHECK(legOpen(root, "app/safe.rb", 4));
 }
@@ -111,8 +111,8 @@ void testDirect()
     const QString root = dir.path();
     legModels(root);
     CHECK(putFile(root, "app/direct.rb",
-                  "class Execute\n  def sync\n    parent = Exchanger.find_by(id: 1)\n"
-                  "    parent.store_leg_quantity!\n  end\nend\n"));
+                  "class Execute\n  def sync\n    parent = Host.find_by(id: 1)\n"
+                  "    parent.store_qty!\n  end\nend\n"));
     warmLang(root);
     CHECK(legOpen(root, "app/direct.rb", 4));
 }
@@ -124,11 +124,11 @@ void testOr()
     const QString root = dir.path();
     legModels(root);
     CHECK(putFile(root, "app/or.rb",
-                  "class Execute\n  def sync\n    parent ||= Exchanger.find_by(id: 1)\n"
-                  "    parent.store_leg_quantity!\n  end\nend\n"));
+                  "class Execute\n  def sync\n    parent ||= Host.find_by(id: 1)\n"
+                  "    parent.store_qty!\n  end\nend\n"));
     CHECK(putFile(root, "app/eq.rb",
-                  "class Execute\n  def sync\n    parent == Exchanger.find_by(id: 1)\n"
-                  "    parent.store_leg_quantity!\n  end\nend\n"));
+                  "class Execute\n  def sync\n    parent == Host.find_by(id: 1)\n"
+                  "    parent.store_qty!\n  end\nend\n"));
     warmLang(root);
     CHECK(legOpen(root, "app/or.rb", 4) && legShut(root, "app/eq.rb", 4));
 }
@@ -140,8 +140,8 @@ void testMiss()
     const QString root = dir.path();
     legModels(root);
     CHECK(putFile(root, "app/miss.rb",
-                  "class Execute\n  def sync(order_trigger)\n    parent = order_trigger.missing\n"
-                  "    parent.store_leg_quantity!\n  end\nend\n"));
+                  "class Execute\n  def sync(order_note)\n    parent = order_note.missing\n"
+                  "    parent.store_qty!\n  end\nend\n"));
     warmLang(root);
     CHECK(legShut(root, "app/miss.rb", 4) && legShut(root, "app/miss.rb", 40));
 }
@@ -152,12 +152,12 @@ void testBody()
     CHECK(dir.isValid());
     const QString root = dir.path();
     legModels(root);
-    CHECK(putFile(root, "app/models/order_trigger.rb",
-                  "class OrderTrigger\n  def tpsl_exchanger\n"
-                  "    @tpsl_exchanger ||= Exchanger.find_by(id: exchanger_id)\n  end\nend\n"));
+    CHECK(putFile(root, "app/models/order_note.rb",
+                  "class OrderNote\n  def parent_host\n"
+                  "    @parent_host ||= Host.find_by(id: host_id)\n  end\nend\n"));
     CHECK(putFile(root, "app/execute.rb",
-                  "class Execute\n  def sync(order_trigger)\n    parent = order_trigger.tpsl_exchanger\n"
-                  "    parent.store_leg_quantity!\n  end\nend\n"));
+                  "class Execute\n  def sync(order_note)\n    parent = order_note.parent_host\n"
+                  "    parent.store_qty!\n  end\nend\n"));
     warmLang(root);
     CHECK(legOpen(root, "app/execute.rb", 4));
 }

@@ -51,7 +51,7 @@ bool gitUser(const QString &root)
 
 bool commitZip(const QString &root)
 {
-    return writeZip(root, "class Zip\n  # Packs the main photo\n  def put_main_image_to_zip\n    zip\n  end\nend\n")
+    return writeZip(root, "class Zip\n  # Packs the file\n  def pack_file\n    zip\n  end\nend\n")
         && git(root, {QStringLiteral("add"), QStringLiteral("zip.rb")})
         && git(root, {QStringLiteral("commit"), QStringLiteral("-m"), QStringLiteral("add")});
 }
@@ -68,7 +68,7 @@ LangDef lookupName(const QString &root, const char *name)
 void checkRemoved(const LangDef &def)
 {
     CHECK(def.prior && def.line == 3 && def.path == QLatin1String("zip.rb"));
-    CHECK(def.signature.contains(QLatin1String("def put_main_image_to_zip")));
+    CHECK(def.signature.contains(QLatin1String("def pack_file")));
     CHECK(def.comment.contains(QLatin1String("Packs")) && def.body.contains(QLatin1String("zip")));
 }
 
@@ -84,10 +84,10 @@ void testPriorGone()
     QTemporaryDir dir;
     const QString root = dir.path();
     CHECK(dir.isValid() && gitUser(root) && commitZip(root));
-    CHECK(writeZip(root, "class Zip\n  def put_images_to_zip\n    zip\n  end\nend\n"));
+    CHECK(writeZip(root, "class Zip\n  def pack_files\n    zip\n  end\nend\n"));
     armPrior(root);
-    checkRemoved(lookupName(root, "put_main_image_to_zip"));
-    const LangDef kept = lookupName(root, "put_images_to_zip");
+    checkRemoved(lookupName(root, "pack_file"));
+    const LangDef kept = lookupName(root, "pack_files");
     CHECK(kept.found() && !kept.prior && kept.line == 2);
     langBase({});
     forgetLang();

@@ -16,17 +16,17 @@ bool groupHit(const QString &root, int line, int column, const char *name, int d
 
 namespace {
 
-const char *kLike = "  it_behaves_like('rejects a request without service authentication', :post, '/api/v1/spot/cancel_order')";
-const char *kSplit = "    'rejects a request without service authentication',";
-const char *kReject = "rejects a request without service authentication";
-const char *kPhrase = "when the instance processes bot orders";
+const char *kLike = "  it_behaves_like('rejects a request', :post, '/orders/1')";
+const char *kSplit = "    'rejects a request',";
+const char *kReject = "rejects a request";
+const char *kPhrase = "when the order is open";
 
 void checkLike(const QString &root)
 {
     CHECK(groupHit(root, 2, groupColumn(kLike, kReject), kReject, 8, "expect(verb)"));
-    const int pathAt = groupColumn(kLike, "/api");
+    const int pathAt = groupColumn(kLike, "/orders");
     CHECK(rubyGroupName(root, QStringLiteral("spec/api/cancel_spec.rb"), 2, pathAt).isEmpty());
-    CHECK(!groupLookup(root, "spec/api/cancel_spec.rb", 2, pathAt, "/api/v1/spot/cancel_order").found());
+    CHECK(!groupLookup(root, "spec/api/cancel_spec.rb", 2, pathAt, "/orders/1").found());
 }
 
 void checkSplit(const QString &root)
@@ -34,7 +34,7 @@ void checkSplit(const QString &root)
     CHECK(groupHit(root, 5, groupColumn("  it_behaves_like(", "it_behaves_like"), "it_behaves_like", 8, "expect(verb)"));
     CHECK(rubyGroupName(root, QStringLiteral("spec/api/cancel_spec.rb"), 6, groupColumn(kSplit, kReject)) == QLatin1String(kReject));
     CHECK(groupHit(root, 6, groupColumn(kSplit, kReject), kReject, 8, "expect(verb)"));
-    CHECK(rubyGroupName(root, QStringLiteral("spec/api/cancel_spec.rb"), 8, groupColumn("    '/api/v1/spot/cancel_order'", "/api")).isEmpty());
+    CHECK(rubyGroupName(root, QStringLiteral("spec/api/cancel_spec.rb"), 8, groupColumn("    '/orders/1'", "/orders")).isEmpty());
 }
 
 void checkLogs(const QString &root)
@@ -55,5 +55,5 @@ void rubyLikeTests()
     checkLike(root);
     checkSplit(root);
     checkLogs(root);
-    CHECK(!groupLookup(root, "spec/support/bot.rb", 4, groupColumn("RSpec.shared_context 'when the instance processes bot orders' do", kPhrase), kPhrase).found());
+    CHECK(!groupLookup(root, "spec/support/orders.rb", 4, groupColumn("RSpec.shared_context 'when the order is open' do", kPhrase), kPhrase).found());
 }

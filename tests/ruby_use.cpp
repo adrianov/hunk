@@ -45,12 +45,12 @@ LangSpot spotAt(const QString &root, const char *path, int line, const char *nam
 
 void testCallUse(const QString &root)
 {
-    const LangSpot spot = spotAt(root, "app/services/badges/add_price.rb", 2, "call");
+    const LangSpot spot = spotAt(root, "app/services/tags/add_price.rb", 2, "call");
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
     CHECK(use.line == 2
           && use.signature.contains(QLatin1String(
-              "Badges::AddPrice.call(\n    badges: badges,\n    discount: discount\n  )")));
+              "Tags::AddPrice.call(\n    tags: tags,\n    discount: discount\n  )")));
 }
 
 void testOwnCall(const QString &root)
@@ -63,7 +63,7 @@ void testOwnCall(const QString &root)
 
 void testClassUse(const QString &root)
 {
-    const LangSpot spot = spotAt(root, "lib/telemetry/metrics/counter.rb", 1, "Telemetry::Metrics::Counter");
+    const LangSpot spot = spotAt(root, "lib/app/metrics/counter.rb", 1, "App::Metrics::Counter");
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
     CHECK(use.path == QLatin1String("app/record.rb"));
@@ -72,34 +72,34 @@ void testClassUse(const QString &root)
 
 void testConcernUse(const QString &root)
 {
-    const LangSpot spot = spotAt(root, "app/models/concerns/exchangable.rb", 2, "order_volume");
+    const LangSpot spot = spotAt(root, "app/models/concerns/mixable.rb", 2, "volume");
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
-    CHECK(use.path == QLatin1String("app/interactors/ex_matching/match.rb"));
-    CHECK(use.signature.contains(QLatin1String("ask.order_volume")));
+    CHECK(use.path == QLatin1String("app/interactors/matching/match.rb"));
+    CHECK(use.signature.contains(QLatin1String("ask.volume")));
 }
 
 void testBareUse(const QString &root)
 {
-    const LangSpot spot = spotAt(root, "app/models/concerns/order_history.rb", 5, "status_change_context");
+    const LangSpot spot = spotAt(root, "app/models/concerns/order_history.rb", 5, "change_context");
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
     CHECK(use.line == 3);
-    CHECK(use.signature.contains(QLatin1String("context: status_change_context")));
+    CHECK(use.signature.contains(QLatin1String("context: change_context")));
     testConcernUse(root);
 }
 
 void testShortUse(const QString &root)
 {
-    const LangSpot spot = spotAt(root, "app/services/products/catalog_source.rb", 2, "model");
+    const LangSpot spot = spotAt(root, "app/services/products/source.rb", 2, "model");
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
     CHECK(use.path == QLatin1String("app/services/products/find.rb"));
-    CHECK(use.signature.contains(QLatin1String("CatalogSource.model")));
+    CHECK(use.signature.contains(QLatin1String("Source.model")));
 }
 void testMethodUse(const QString &root)
 {
-    const LangSpot spot = spotAt(root, "lib/telemetry/metrics/counter.rb", 4, "add");
+    const LangSpot spot = spotAt(root, "lib/app/metrics/counter.rb", 4, "add");
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
     CHECK(use.path == QLatin1String("app/record.rb"));
@@ -111,16 +111,16 @@ void testMethodUse(const QString &root)
 
 void testInitMore(const QString &root)
 {
-    const LangSpot spot = spotAt(root, "lib/telemetry/metrics/counter.rb", 2, "initialize");
+    const LangSpot spot = spotAt(root, "lib/app/metrics/counter.rb", 2, "initialize");
     CHECK(!lookupDef(spot).found());
-    CHECK(moreUse(spot) == QLatin1String("Telemetry::Metrics::Counter"));
+    CHECK(moreUse(spot) == QLatin1String("App::Metrics::Counter"));
 }
 
 void testInitUse(const QString &root)
 {
     testInitMore(root);
-    const LangSpot spot = spotAt(root, "lib/telemetry/metrics/counter.rb", 2, "initialize");
-    CHECK(lookupDef(spotAt(root, "app/record.rb", 1, "Telemetry::Metrics::Counter")).line == 1);
+    const LangSpot spot = spotAt(root, "lib/app/metrics/counter.rb", 2, "initialize");
+    CHECK(lookupDef(spotAt(root, "app/record.rb", 1, "App::Metrics::Counter")).line == 1);
     CHECK(lookupUse(spot).path == QLatin1String("app/record.rb"));
     CHECK(lookupUse(spot).signature.contains(QLatin1String(".new")));
 }
@@ -129,61 +129,61 @@ void putHistory(const QString &root)
 {
     const char *history = "module OrderHistory\n"
                           "  def log\n"
-                          "    details = { context: status_change_context }\n"
+                          "    details = { context: change_context }\n"
                           "  end\n"
-                          "  def status_change_context\n"
-                          "    Current.status_change_context\n"
+                          "  def change_context\n"
+                          "    Current.change_context\n"
                           "  end\n"
                           "end\n";
-    const char *concern = "module Exchangable\n"
-                          "  def order_volume(currency = nil)\n"
+    const char *concern = "module Mixable\n"
+                          "  def volume(currency = nil)\n"
                           "    converted_volume(currency)\n"
                           "  end\n"
                           "end\n";
-    const char *host = "class Exchanger\n"
-                       "  include Exchangable\n"
+    const char *host = "class Host\n"
+                       "  include Mixable\n"
                        "end\n";
-    const char *match = "module ExMatching\n"
+    const char *match = "module Matching\n"
                         "  class Match\n"
                         "    def call\n"
-                        "      ask.order_volume(currency)\n"
+                        "      ask.volume(currency)\n"
                         "    end\n"
                         "  end\n"
                         "end\n";
     CHECK(putFile(root, "app/models/concerns/order_history.rb", history));
-    CHECK(putFile(root, "app/models/concerns/exchangable.rb", concern));
-    CHECK(putFile(root, "app/models/exchanger.rb", host));
-    CHECK(putFile(root, "app/interactors/ex_matching/match.rb", match));
-    CHECK(putFile(root, "app/other_volume.rb", "Other.order_volume(1)\n"));
+    CHECK(putFile(root, "app/models/concerns/mixable.rb", concern));
+    CHECK(putFile(root, "app/models/host.rb", host));
+    CHECK(putFile(root, "app/interactors/matching/match.rb", match));
+    CHECK(putFile(root, "app/other.rb", "Other.volume(1)\n"));
 }
 
 void putModel(const QString &root)
 {
-    const char *source = "class Products::CatalogSource\n"
+    const char *source = "class Products::Source\n"
                          "  def self.model = postgres?\n"
                          "end\n";
     const char *find = "include Dry::Monads[:result]\n"
-                       "fallback = CatalogSource.model\n";
-    const char *sourceSpec = "RSpec.describe Products::CatalogSource do\n"
+                       "fallback = Source.model\n";
+    const char *sourceSpec = "RSpec.describe Products::Source do\n"
                              "  expect(described_class.model).to eq(1)\n"
                              "end\n";
-    CHECK(putFile(root, "app/services/products/catalog_source.rb", source));
+    CHECK(putFile(root, "app/services/products/source.rb", source));
     CHECK(putFile(root, "app/services/products/find.rb", find));
-    CHECK(putFile(root, "spec/services/products/catalog_source_spec.rb", sourceSpec));
+    CHECK(putFile(root, "spec/services/products/source_spec.rb", sourceSpec));
 }
 
 void putCall(const QString &root)
 {
-    CHECK(putFile(root, "app/services/badges/add_price.rb",
-                  "class Badges::AddPrice\n"
+    CHECK(putFile(root, "app/services/tags/add_price.rb",
+                  "class Tags::AddPrice\n"
                   "  def self.call(...) = new(...).call\n"
                   "  def call\n"
                   "  end\n"
                   "end\n"));
-    CHECK(putFile(root, "app/services/badges/build.rb",
+    CHECK(putFile(root, "app/services/tags/build.rb",
                   "def build\n"
-                  "  Badges::AddPrice.call(\n"
-                  "    badges: badges,\n"
+                  "  Tags::AddPrice.call(\n"
+                  "    tags: tags,\n"
                   "    discount: discount\n"
                   "  )\n"
                   "end\n"));
@@ -195,17 +195,17 @@ void putCall(const QString &root)
 
 void putCounter(const QString &root)
 {
-    const char *counter = "class Telemetry::Metrics::Counter\n"
+    const char *counter = "class App::Metrics::Counter\n"
                           "  def initialize(instrument, name:)\n"
                           "  end\n"
                           "  def add(value:)\n"
                           "  end\n"
                           "end\n";
-    const char *record = "metric = Telemetry::Metrics::Counter.new(instrument, name: \"rows\")\n"
+    const char *record = "metric = App::Metrics::Counter.new(instrument, name: \"rows\")\n"
                          "metric.add(value: 1)\n";
-    const char *spec = "Telemetry::Metrics::Counter.new(nil, name: \"x\")\n";
+    const char *spec = "App::Metrics::Counter.new(nil, name: \"x\")\n";
     const char *other = "basket.add(value: 1)\n";
-    CHECK(putFile(root, "lib/telemetry/metrics/counter.rb", counter));
+    CHECK(putFile(root, "lib/app/metrics/counter.rb", counter));
     CHECK(putFile(root, "app/record.rb", record));
     CHECK(putFile(root, "spec/counter_spec.rb", spec));
     CHECK(putFile(root, "app/other.rb", other));

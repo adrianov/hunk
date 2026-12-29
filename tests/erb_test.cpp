@@ -61,9 +61,9 @@ void testErb()
 
 void testErbLines()
 {
-    const QList<DiffRow> rows = colorFile("app/views/body.app", {"<%", "  value = ask_rate", "%>"}).files.at(0).rows;
+    const QList<DiffRow> rows = colorFile("app/views/body.app", {"<%", "  value = rate", "%>"}).files.at(0).rows;
     CHECK(has(rows.at(1), SynKind::Variable, "value"));
-    CHECK(has(rows.at(1), SynKind::Variable, "ask_rate"));
+    CHECK(has(rows.at(1), SynKind::Variable, "rate"));
     CHECK(has(rows.at(2), SynKind::Keyword, "%>"));
 }
 
@@ -87,7 +87,7 @@ void testErbRemark()
 void testErbCall()
 {
     CHECK(has(colorFile("app/views/notifiers/body.app",
-                        {"<%= I18n.t(", "      volume: currency_format(volume, volume_precision),", "    ) %>"})
+                        {"<%= I18n.t(", "      volume: currency_format(volume, digits),", "    ) %>"})
                   .files.at(0)
                   .rows.at(1),
               SynKind::Method, "currency_format"));

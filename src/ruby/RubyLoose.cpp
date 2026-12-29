@@ -93,7 +93,7 @@ LangDef pickCall(const QList<LangDef> &defs, const QString &path)
 
 } // namespace
 
-// online_order.foo opens foo on OnlineOrder, or on a module that class includes.
+// order.foo opens foo on Order, or on a module that class includes.
 LangDef rubyLooseDef(const QList<LangDef> &hits, const LangSpot &spot)
 {
     const QList<LangDef> loose = looseHits(hits, spot.receiver);

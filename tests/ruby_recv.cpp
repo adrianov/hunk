@@ -48,10 +48,10 @@ bool warmed(void (*files)(const QString &), bool (*hit)(const QString &))
 void schemaFiles(const QString &root)
 {
     CHECK(putFile(root, "db/schema.rb",
-                  "create_table \"online_orders\" do |t|\n  t.float \"final_delivery_price\", precision: 8, scale: 2\nend\n"
+                  "create_table \"orders\" do |t|\n  t.float \"delivery_price\", precision: 8, scale: 2\nend\n"
                   "create_table \"addresses\" do |t|\n  t.string \"city\"\nend\n"
                   "create_table \"statuses\" do |t|\n  t.string \"name\"\nend\n"));
-    CHECK(putFile(root, "db/clickhouse_schema.rb", "create_table \"prices\" do |t|\n  t.float \"current\"\nend\n"));
+    CHECK(putFile(root, "db/other_schema.rb", "create_table \"prices\" do |t|\n  t.float \"current\"\nend\n"));
 }
 
 LangDef columnDef(const QString &root, const QString &name, const QString &receiver)
@@ -66,15 +66,15 @@ LangDef columnDef(const QString &root, const QString &name, const QString &recei
 
 bool orderColumn(const QString &root)
 {
-    const LangDef def = columnDef(root, QStringLiteral("final_delivery_price"), QStringLiteral("@online_order"));
+    const LangDef def = columnDef(root, QStringLiteral("delivery_price"), QStringLiteral("@order"));
     return def.path == QLatin1String("db/schema.rb") && def.signature.contains(QLatin1String("precision: 8"))
-        && def.comment.contains(QLatin1String("online_orders"));
+        && def.comment.contains(QLatin1String("orders"));
 }
 
 bool priceColumn(const QString &root)
 {
-    return columnDef(root, QStringLiteral("current"), QStringLiteral("price")).path.endsWith(QLatin1String("clickhouse_schema.rb"))
-        && columnDef(root, QStringLiteral("current"), QStringLiteral("prices")).path.endsWith(QLatin1String("clickhouse_schema.rb"));
+    return columnDef(root, QStringLiteral("current"), QStringLiteral("price")).path.endsWith(QLatin1String("other_schema.rb"))
+        && columnDef(root, QStringLiteral("current"), QStringLiteral("prices")).path.endsWith(QLatin1String("other_schema.rb"));
 }
 
 bool sColumn(const QString &root)
@@ -83,13 +83,13 @@ bool sColumn(const QString &root)
         && columnDef(root, QStringLiteral("name"), QStringLiteral("status")).comment.contains(QLatin1String("statuses"));
 }
 
-bool goldColumn(const QString &root)
+bool productColumn(const QString &root)
 {
     LangSpot spot;
     spot.root = root;
     spot.path = QStringLiteral("app/models/user.rb");
     spot.line = 5;
-    spot.name = QStringLiteral("product_gold_erp_id");
+    spot.name = QStringLiteral("product_id");
     const LangDef def = lookupDef(spot);
     return def.comment.contains(QLatin1String("favorites")) && def.signature.contains(QLatin1String("null: false"));
 }
@@ -100,19 +100,19 @@ bool sessionColumn(const QString &root)
     spot.root = root;
     spot.path = QStringLiteral("app/models/user.rb");
     spot.line = 2;
-    spot.name = QStringLiteral("manzana_session_id");
+    spot.name = QStringLiteral("session_token");
     return lookupDef(spot).comment.contains(QLatin1String("users"));
 }
 
-void goldFiles(const QString &root)
+void columnFiles(const QString &root)
 {
     CHECK(putFile(root, "db/schema.rb",
-                  "create_table \"cart_items\" do |t|\n  t.string \"product_gold_erp_id\", null: false\nend\n"
-                  "create_table \"favorites\" do |t|\n  t.string \"product_gold_erp_id\", null: false\nend\n"
-                  "create_table \"users\" do |t|\n  t.string \"manzana_session_id\"\nend\n"
-                  "create_table \"sessions\" do |t|\n  t.string \"manzana_session_id\"\nend\n"));
+                  "create_table \"cart_items\" do |t|\n  t.string \"product_id\", null: false\nend\n"
+                  "create_table \"favorites\" do |t|\n  t.string \"product_id\", null: false\nend\n"
+                  "create_table \"users\" do |t|\n  t.string \"session_token\"\nend\n"
+                  "create_table \"sessions\" do |t|\n  t.string \"session_token\"\nend\n"));
     CHECK(putFile(root, "app/models/user.rb",
-                  "def manzana?\n  manzana_session_id.present?\nend\ndef ids\n  favorites.pluck(:product_gold_erp_id)\nend\n"));
+                  "def signed_in?\n  session_token.present?\nend\ndef ids\n  favorites.pluck(:product_id)\nend\n"));
 }
 
 void testBareColumn()
@@ -120,13 +120,13 @@ void testBareColumn()
     QTemporaryDir dir;
     CHECK(dir.isValid());
     const QString root = dir.path();
-    goldFiles(root);
+    columnFiles(root);
     warmLang(root);
-    CHECK(goldColumn(root) && sessionColumn(root));
+    CHECK(productColumn(root) && sessionColumn(root));
     LangSpot quiet;
     quiet.root = root;
     quiet.path = QStringLiteral("app/services/note.rb");
-    quiet.name = QStringLiteral("product_gold_erp_id");
+    quiet.name = QStringLiteral("product_id");
     CHECK(!lookupDef(quiet).found());
 }
 
@@ -139,7 +139,7 @@ void callFiles(const QString &root)
 {
     CHECK(putFile(root, "app/services/carts/build.rb", "class Build\n  def self.call\n    1\n  end\nend\n"));
     CHECK(putFile(root, "app/services/products/fields.rb",
-                  "module Products\n  class AdditionalFieldsFromPostgres\n    def self.call\n      2\n    end\n  end\nend\n"));
+                  "module Products\n  class ExtraFields\n    def self.call\n      2\n    end\n  end\nend\n"));
 }
 
 bool classCall(const QString &root)
@@ -148,7 +148,7 @@ bool classCall(const QString &root)
     spot.root = root;
     spot.path = QStringLiteral("app/services/carts/build.rb");
     spot.name = QStringLiteral("call");
-    spot.receiver = QStringLiteral("Products::AdditionalFieldsFromPostgres");
+    spot.receiver = QStringLiteral("Products::ExtraFields");
     const LangDef def = lookupDef(spot);
     return def.path.endsWith(QLatin1String("fields.rb")) && def.body.contains(QLatin1String("2"));
 }
@@ -165,7 +165,7 @@ bool writeCall(const QString &root, const char *path, const char *receiver)
     spot.path = QLatin1String(path);
     spot.name = QStringLiteral("write");
     spot.receiver = QLatin1String(receiver);
-    return lookupDef(spot).path.endsWith(QLatin1String("sentry_event.rb"));
+    return lookupDef(spot).path.endsWith(QLatin1String("event.rb"));
 }
 
 void testLocalCall()
@@ -173,11 +173,11 @@ void testLocalCall()
     QTemporaryDir dir;
     CHECK(dir.isValid());
     const QString root = dir.path();
-    CHECK(putFile(root, "sentry_event.rb", "class SentryEvent\n  def write(obj, key, value)\n    1\n  end\nend\n"));
-    CHECK(putFile(root, "stocks.rb", "def proceed_file\n  open_writer do |io|\n    io.write(\"a\")\n  end\nend\n"));
+    CHECK(putFile(root, "event.rb", "class Event\n  def write(obj, key, value)\n    1\n  end\nend\n"));
+    CHECK(putFile(root, "stocks.rb", "def read_file\n  open_writer do |io|\n    io.write(\"a\")\n  end\nend\n"));
     CHECK(putFile(root, "other.rb", "write(1)\n"));
     warmLang(root);
-    CHECK(!writeCall(root, "stocks.rb", "io") && writeCall(root, "other.rb", "") && writeCall(root, "use.rb", "SentryEvent"));
+    CHECK(!writeCall(root, "stocks.rb", "io") && writeCall(root, "other.rb", "") && writeCall(root, "use.rb", "Event"));
 }
 
 LangDef metricDef(const QString &root, const char *name)
@@ -186,7 +186,7 @@ LangDef metricDef(const QString &root, const char *name)
     spot.root = root;
     spot.path = QLatin1String("app/build.rb");
     spot.name = QLatin1String(name);
-    spot.receiver = QLatin1String("Telemetry::Metrics::VirtualProducts");
+    spot.receiver = QLatin1String("App::Metrics::Items");
     return lookupDef(spot);
 }
 
@@ -235,10 +235,10 @@ void testLooseMetric()
     QTemporaryDir dir;
     CHECK(dir.isValid());
     const QString root = dir.path();
-    CHECK(putFile(root, "lib/telemetry/metrics/http.rb",
-                  "class Telemetry::Metrics::Http < Base\n  up_down(:active_requests, 'client')\nend\n"));
-    CHECK(putFile(root, "lib/telemetry/metrics/server.rb",
-                  "class Telemetry::Metrics::Server < Base\n  up_down(:active_requests, 'server')\nend\n"));
+    CHECK(putFile(root, "lib/app/metrics/http.rb",
+                  "class App::Metrics::Http < Base\n  up_down(:active_requests, 'client')\nend\n"));
+    CHECK(putFile(root, "lib/app/metrics/server.rb",
+                  "class App::Metrics::Server < Base\n  up_down(:active_requests, 'server')\nend\n"));
     warmLang(root);
     CHECK(looseMetric(root));
 }
@@ -248,28 +248,28 @@ void testMetric()
     QTemporaryDir dir;
     CHECK(dir.isValid());
     const QString root = dir.path();
-    CHECK(putFile(root, "lib/telemetry/metrics/virtual_products.rb",
-                  "class Telemetry::Metrics::VirtualProducts < Base\n"
+    CHECK(putFile(root, "lib/app/metrics/items.rb",
+                  "class App::Metrics::Items < Base\n"
                   "  counter(:download, 'document')\n"
-                  "  counter(:missing_items, 'Missing items', unit: '{item}')\n"
+                  "  counter(:missing, 'Missing', unit: '{item}')\n"
                   "  histogram(:operation_duration, 'Duration',\n            buckets: [1])\nend\n"));
     warmLang(root);
-    CHECK(metricHit(root, "missing_items", "counter(:missing_items") && metricHit(root, "operation_duration", "buckets:"));
+    CHECK(metricHit(root, "missing", "counter(:missing") && metricHit(root, "operation_duration", "buckets:"));
     CHECK(metricHit(root, "download", "counter(:download") && metricDef(root, "download").body.isEmpty());
 }
 
 void testClassReceiver()
 {
-    const QString add = QStringLiteral("Telemetry::Metrics::VirtualProducts.errors.add(operation: 'cart_build')");
-    CHECK(rubyReceiver(add, add.indexOf(QLatin1String("add("))) == QLatin1String("Telemetry::Metrics::VirtualProducts.errors"));
-    CHECK(rubyReceiver(add, add.indexOf(QLatin1String("errors"))) == QLatin1String("Telemetry::Metrics::VirtualProducts"));
+    const QString add = QStringLiteral("App::Metrics::Items.errors.add(operation: 'build')");
+    CHECK(rubyReceiver(add, add.indexOf(QLatin1String("add("))) == QLatin1String("App::Metrics::Items.errors"));
+    CHECK(rubyReceiver(add, add.indexOf(QLatin1String("errors"))) == QLatin1String("App::Metrics::Items"));
 }
 
 void testDurationReceiver()
 {
-    const QString measure = QStringLiteral("Telemetry::Metrics::VirtualProducts.operation_duration.measure");
+    const QString measure = QStringLiteral("App::Metrics::Items.operation_duration.measure");
     CHECK(rubyReceiver(measure, measure.lastIndexOf(QLatin1String("measure")))
-          == QLatin1String("Telemetry::Metrics::VirtualProducts.operation_duration"));
+          == QLatin1String("App::Metrics::Items.operation_duration"));
 }
 
 void testPlainReceiver()
@@ -293,8 +293,8 @@ bool chainHit(const QString &root, const char *name, const char *receiver, const
 
 void chainFiles(const QString &root)
 {
-    CHECK(putFile(root, "lib/telemetry/metrics/base.rb",
-                  "class Telemetry::Metrics::Base\n  class << self\n"
+    CHECK(putFile(root, "lib/app/metrics/base.rb",
+                  "class App::Metrics::Base\n  class << self\n"
                   "    def counter(...) = define_instrument(:create_counter, ...)\n"
                   "    def histogram(method_name, description, buckets: nil)\n"
                   "      register_buckets(method_name, buckets) if buckets\n"
@@ -306,21 +306,21 @@ void chainFiles(const QString &root)
                   "      published = name || \"#{self.name.demodulize.underscore}.#{method_name}\"\n"
                   "      var = :\"@#{method_name}\"\n"
                   "      define_singleton_method(method_name) do\n"
-                  "        instance_variable_set(var, Telemetry::Metrics::Recorder.new(create, name: published))\n"
+                  "        instance_variable_set(var, App::Metrics::Recorder.new(create, name: published))\n"
                   "      end\n    end\n"
                   "  end\nend\n"));
-    CHECK(putFile(root, "lib/telemetry/metrics/recorder.rb",
-                  "class Telemetry::Metrics::Recorder\n  def add(value = 1)\n    1\n  end\n  def measure\n    2\n  end\nend\n"));
-    CHECK(putFile(root, "lib/telemetry/metrics/virtual_products.rb",
-                  "class Telemetry::Metrics::VirtualProducts < Telemetry::Metrics::Base\n"
+    CHECK(putFile(root, "lib/app/metrics/recorder.rb",
+                  "class App::Metrics::Recorder\n  def add(value = 1)\n    1\n  end\n  def measure\n    2\n  end\nend\n"));
+    CHECK(putFile(root, "lib/app/metrics/items.rb",
+                  "class App::Metrics::Items < App::Metrics::Base\n"
                   "  counter(:errors, 'errors')\n  histogram(:operation_duration, 'duration')\nend\n"));
     CHECK(putFile(root, "app/other.rb", "class Other\n  def add\n    9\n  end\nend\n"));
 }
 
 bool chainHits(const QString &root)
 {
-    return chainHit(root, "add", "Telemetry::Metrics::VirtualProducts.errors", "def add")
-        && chainHit(root, "measure", "Telemetry::Metrics::VirtualProducts.operation_duration", "def measure")
+    return chainHit(root, "add", "App::Metrics::Items.errors", "def add")
+        && chainHit(root, "measure", "App::Metrics::Items.operation_duration", "def measure")
         && !chainHit(root, "add", "io", "def add") && !chainHit(root, "add", "errors", "def add")
         && metricHit(root, "errors", "counter(:errors");
 }
@@ -347,30 +347,30 @@ bool feedHit(const QString &root, const char *path, int line, const char *text)
 
 void feedFiles(const QString &root)
 {
-    CHECK(putFile(root, "app/jobs/data_export_job.rb",
-                  "class DataExportJob\n"
+    CHECK(putFile(root, "app/jobs/export_job.rb",
+                  "class ExportJob\n"
                   "  def perform\n"
                   "    metrics.generate_duration.measure(\n"
                   "      attributes: { operation: 'generate_file' }\n"
                   "    )\n"
                   "  end\n"
-                  "  def metrics = Telemetry::Metrics::ProductFeeds\n"
+                  "  def metrics = App::Metrics::Feeds\n"
                   "end\n"));
     CHECK(putFile(root, "app/plain.rb",
                   "class Plain\n  def perform\n    metrics.generate_duration.measure(operation: 'x')\n  end\nend\n"));
-    CHECK(putFile(root, "lib/telemetry/metrics/base.rb",
-                  "class Telemetry::Metrics::Base\n  class << self\n"
+    CHECK(putFile(root, "lib/app/metrics/base.rb",
+                  "class App::Metrics::Base\n  class << self\n"
                   "    def register(method_name, name = nil)\n"
                   "      define_singleton_method(method_name) { name }\n    end\n  end\nend\n"));
-    CHECK(putFile(root, "lib/telemetry/metrics/product_feeds.rb",
-                  "class Telemetry::Metrics::ProductFeeds < Telemetry::Metrics::Base\n"
+    CHECK(putFile(root, "lib/app/metrics/feeds.rb",
+                  "class App::Metrics::Feeds < App::Metrics::Base\n"
                   "  register(:generate_duration) do |name|\n"
-                  "    Telemetry.meter.create_histogram(name, unit: 's')\n"
+                  "    App.meter.create_histogram(name, unit: 's')\n"
                   "  end\nend\n"));
-    CHECK(putFile(root, "lib/telemetry/metrics/measure.rb",
-                  "module Telemetry::Metrics::Measure\n  def measure(attributes: {})\n    1\n  end\nend\n"));
-    CHECK(putFile(root, "lib/telemetry/metrics.rb",
-                  "module Telemetry\n  module Metrics\n    def setup\n"
+    CHECK(putFile(root, "lib/app/metrics/measure.rb",
+                  "module App::Metrics::Measure\n  def measure(attributes: {})\n    1\n  end\nend\n"));
+    CHECK(putFile(root, "lib/app/metrics.rb",
+                  "module App\n  module Metrics\n    def setup\n"
                   "      OpenTelemetry::SDK::Metrics::Instrument::Histogram.prepend (\n"
                   "        Measure)\n"
                   "    end\n  end\nend\n"));
@@ -379,7 +379,7 @@ void feedFiles(const QString &root)
 
 bool feedHits(const QString &root)
 {
-    return feedHit(root, "app/jobs/data_export_job.rb", 3, "    metrics.generate_duration.measure(")
+    return feedHit(root, "app/jobs/export_job.rb", 3, "    metrics.generate_duration.measure(")
         && !feedHit(root, "app/plain.rb", 3, "    metrics.generate_duration.measure(operation: 'x')");
 }
 
@@ -469,16 +469,16 @@ void testSeekBatch()
 
 bool lateDef(const QString &root)
 {
-    const LangSpot spot = defSpot(root, QStringLiteral("job.rb"), 2, 3, QStringLiteral("zero_out"));
+    const LangSpot spot = defSpot(root, QStringLiteral("job.rb"), 2, 3, QStringLiteral("clear"));
     const bool missed = !lookupDef(spot).found();
-    CHECK(putFile(root, "stock.rb", "class Stock\n  def self.zero_out\n    0\n  end\nend\n"));
+    CHECK(putFile(root, "stock.rb", "class Stock\n  def self.clear\n    0\n  end\nend\n"));
     forgetLang();
     return missed && lookupDef(spot).path == QLatin1String("stock.rb");
 }
 
 void testLateDef()
 {
-    CHECK(warmed([](const QString &root) { CHECK(putFile(root, "job.rb", "Stock.where(id: 1)\n  .zero_out\n")); }, lateDef));
+    CHECK(warmed([](const QString &root) { CHECK(putFile(root, "job.rb", "Stock.where(id: 1)\n  .clear\n")); }, lateDef));
 }
 
 void builtFiles(const QString &root)

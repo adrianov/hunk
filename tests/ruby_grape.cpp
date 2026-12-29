@@ -23,8 +23,8 @@ const char *kNamed = "module APIv1\n"
                      "      optional :limit, type: Integer\n"
                      "    end\n"
                      "\n"
-                     "    params :bot_task do\n"
-                     "      optional :bot_task_id, type: String\n"
+                     "    params :task do\n"
+                     "      optional :task_id, type: String\n"
                      "    end\n"
                      "\n"
                      "    params :order do\n"
@@ -34,9 +34,9 @@ const char *kNamed = "module APIv1\n"
                      "end\n";
 
 const char *kSpot = "params do\n"
-                    "  use :pagination_filters, :bot_task\n"
+                    "  use :pagination_filters, :task\n"
                     "  use :order\n"
-                    "  use BotServiceMiddleware\n"
+                    "  use AuthMiddleware\n"
                     "end\n"
                     "\n"
                     "def order\n"
@@ -45,7 +45,7 @@ const char *kSpot = "params do\n"
                     "\n"
                     "order\n";
 
-const char *kUse = "  use :pagination_filters, :bot_task";
+const char *kUse = "  use :pagination_filters, :task";
 
 bool putFile(const QString &root, const char *rel, const char *text)
 {
@@ -59,7 +59,7 @@ bool putFile(const QString &root, const char *rel, const char *text)
 
 bool paramsHit(const QString &root, int line, int column, const char *name, int defLine, const char *part)
 {
-    const LangDef def = groupLookup(root, "app/api/api_v1/endpoints/spot.rb", line, column, name);
+    const LangDef def = groupLookup(root, "app/api/api_v1/endpoints/api.rb", line, column, name);
     return def.path == QLatin1String("app/api/api_v1/named_params.rb") && def.line == defLine
         && def.body.contains(QLatin1String(part));
 }
@@ -67,28 +67,28 @@ bool paramsHit(const QString &root, int line, int column, const char *name, int 
 void testParse()
 {
     QString name;
-    CHECK(rubyParams(QStringLiteral("params :bot_task do"), &name) && name == QLatin1String("bot_task"));
+    CHECK(rubyParams(QStringLiteral("params :task do"), &name) && name == QLatin1String("task"));
     CHECK(rubyParamsStart(QStringLiteral("params :pagination_filters do")));
     CHECK(!rubyParamsStart(QStringLiteral("params do")));
-    CHECK(!rubyParams(QStringLiteral("use :bot_task"), &name));
+    CHECK(!rubyParams(QStringLiteral("use :task"), &name));
 }
 
 void testUseHits(const QString &root)
 {
     CHECK(paramsHit(root, 2, groupColumn(kUse, "pagination_filters"), "pagination_filters", 3, "limit"));
-    CHECK(paramsHit(root, 2, groupColumn(kUse, "bot_task"), "bot_task", 7, "bot_task_id"));
+    CHECK(paramsHit(root, 2, groupColumn(kUse, "task"), "task", 7, "task_id"));
     CHECK(paramsHit(root, 2, groupColumn(kUse, "use"), "use", 3, "limit"));
     CHECK(paramsHit(root, 3, groupColumn("  use :order", "order"), "order", 11, "side"));
 }
 
 void testRackAndOrder(const QString &root)
 {
-    CHECK(!groupLookup(root, "app/api/api_v1/endpoints/spot.rb", 4,
-                       groupColumn("  use BotServiceMiddleware", "use"), "use")
+    CHECK(!groupLookup(root, "app/api/api_v1/endpoints/api.rb", 4,
+                       groupColumn("  use AuthMiddleware", "use"), "use")
                .found());
-    const LangDef call = groupLookup(root, "app/api/api_v1/endpoints/spot.rb", 11, groupColumn("order", "order"),
+    const LangDef call = groupLookup(root, "app/api/api_v1/endpoints/api.rb", 11, groupColumn("order", "order"),
                                      "order");
-    CHECK(call.path == QLatin1String("app/api/api_v1/endpoints/spot.rb") && call.line == 7
+    CHECK(call.path == QLatin1String("app/api/api_v1/endpoints/api.rb") && call.line == 7
           && call.body.contains(QLatin1String("1")));
 }
 
@@ -101,7 +101,7 @@ void rubyGrapeTests()
     const QString root = dir.path();
     CHECK(dir.isValid());
     CHECK(putFile(root, "app/api/api_v1/named_params.rb", kNamed));
-    CHECK(putFile(root, "app/api/api_v1/endpoints/spot.rb", kSpot));
+    CHECK(putFile(root, "app/api/api_v1/endpoints/api.rb", kSpot));
     warmLang(root);
     testUseHits(root);
     testRackAndOrder(root);

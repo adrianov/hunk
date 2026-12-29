@@ -72,7 +72,7 @@ QString constCall(const QString &expr)
     return finderWord(wordAt(expr, rubySkip(expr, dot + 1))) ? type : QString();
 }
 
-// Words called after each dot outside brackets: exchanger_triggers and active in user.exchanger_triggers.active.
+// Words called after each dot outside brackets: order_items and active in user.order_items.active.
 QStringList chainCalls(const QString &expr)
 {
     QStringList calls;

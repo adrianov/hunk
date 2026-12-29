@@ -54,10 +54,10 @@ bool paramShows(const LangDef &def, int line, const char *part)
 
 bool paramUse(const QString &root)
 {
-    const LangSpot bind = defSpot(root, QStringLiteral("slot.rb"), 2, 16, QStringLiteral("from_time"));
+    const LangSpot bind = defSpot(root, QStringLiteral("event.rb"), 2, 16, QStringLiteral("start_at"));
     return paramShows(lookupAt(root, "path_normalizer.rb", 3, 4, "prices"), 2, "def normalized(prices)")
-        && paramShows(lookupAt(root, "slot.rb", 3, 4, "from_time"), 2, "from_time:")
-        && paramShows(lookupAt(root, "slot.rb", 6, 4, "from_time"), 5, "def call(from_time)")
+        && paramShows(lookupAt(root, "event.rb", 3, 4, "start_at"), 2, "start_at:")
+        && paramShows(lookupAt(root, "event.rb", 6, 4, "start_at"), 5, "def call(start_at)")
         && !lookupDef(bind).found() && lookupUse(bind).line == 3;
 }
 
@@ -71,15 +71,15 @@ bool ifAssign(const QString &root)
 
 bool readerHead()
 {
-    const QString head = QStringLiteral("attr_reader :client_phone, :ticket_id");
-    return rubyLineDeclares(head, QStringLiteral("client_phone"))
-        && rubyLineDeclares(head, QStringLiteral("ticket_id"));
+    const QString head = QStringLiteral("attr_reader :phone, :ticket");
+    return rubyLineDeclares(head, QStringLiteral("phone"))
+        && rubyLineDeclares(head, QStringLiteral("ticket"));
 }
 
 // A later symbol on the reader line opens a call, not the @name assignment.
 bool readerLater(const QString &root)
 {
-    const LangSpot spot = defSpot(root, QStringLiteral("fetch.rb"), 11, 0, QStringLiteral("all_coupons"), {}, true);
+    const LangSpot spot = defSpot(root, QStringLiteral("fetch.rb"), 11, 0, QStringLiteral("all_items"), {}, true);
     if (lookupDef(spot).found())
         return false;
     const LangDef call = lookupUse(spot);
@@ -89,7 +89,7 @@ bool readerLater(const QString &root)
 // Old-side line number: the reader symbol opens a call, not the reader line.
 int readerCall(const QString &root)
 {
-    const LangSpot spot = defSpot(root, QStringLiteral("order.rb"), 1, 0, QStringLiteral("client_phone"), {}, true);
+    const LangSpot spot = defSpot(root, QStringLiteral("order.rb"), 1, 0, QStringLiteral("phone"), {}, true);
     if (lookupDef(spot).found())
         return 0;
     const LangDef call = lookupUse(spot);
@@ -110,18 +110,18 @@ bool readerSplit(const QString &root)
 
 bool readerUse(const QString &root)
 {
-    const LangDef opened = lookupDef(defSpot(root, QStringLiteral("order.rb"), 4, 36, QStringLiteral("client_phone")));
+    const LangDef opened = lookupDef(defSpot(root, QStringLiteral("order.rb"), 4, 32, QStringLiteral("phone")));
     return readerCall(root) == 4 && opened.line == 2 && readerHead() && readerLater(root) && readerSplit(root);
 }
 
 bool readerIvar(const QString &root)
 {
-    const LangDef use = lookupAt(root, "fetch.rb", 14, 4, "activated_user_coupons");
-    const LangDef mid = lookupAt(root, "fetch.rb", 15, 4, "all_coupons");
-    const LangDef quiet = lookupAt(root, "fetch.rb", 16, 4, "other_coupons");
+    const LangDef use = lookupAt(root, "fetch.rb", 14, 4, "used_items");
+    const LangDef mid = lookupAt(root, "fetch.rb", 15, 4, "all_items");
+    const LangDef quiet = lookupAt(root, "fetch.rb", 16, 4, "other_items");
     const LangDef below = lookupAt(root, "later.rb", 5, 4, "token");
-    return use.line == 6 && use.signature.contains(QLatin1String("@activated_user_coupons ="))
-        && mid.line == 5 && mid.signature.contains(QLatin1String("@all_coupons =")) && !quiet.found()
+    return use.line == 6 && use.signature.contains(QLatin1String("@used_items ="))
+        && mid.line == 5 && mid.signature.contains(QLatin1String("@all_items =")) && !quiet.found()
         && below.line == 9 && below.signature.contains(QLatin1String("@token =")) && readerUse(root);
 }
 
@@ -138,22 +138,22 @@ void putLocal(const QString &root)
                   "class Match\n  def price\n    # bridge\n    effective_price = if left\n      a\n    else\n      b\n"
                   "    end\n\n    effective_price\n  end\nend\n"));
     CHECK(putFile(root, "fetch.rb",
-                  "class Fetch\n  def call\n    @other_coupons = []\n\n"
-                  "    @all_coupons = []\n    @activated_user_coupons = yield load\n  end\n\n  private\n\n"
-                  "  attr_reader :user, :all_coupons, :activated_user_coupons\n\n  def fetch_not_activated\n"
-                  "    activated_user_coupons.pluck(:id)\n    all_coupons\n    other_coupons\n  end\nend\n"));
+                  "class Fetch\n  def call\n    @other_items = []\n\n"
+                  "    @all_items = []\n    @used_items = yield load\n  end\n\n  private\n\n"
+                  "  attr_reader :user, :all_items, :used_items\n\n  def fetch_unused\n"
+                  "    used_items.pluck(:id)\n    all_items\n    other_items\n  end\nend\n"));
     CHECK(putFile(root, "later.rb",
                   "class Later\n  attr_reader :token\n\n  def peek\n    token\n  end\n\n"
                   "  def call\n    @token = 1\n  end\nend\n"
                   "class Hold\n  def initialize\n    @claim = 1\n    @token = 2\n  end\n  def call\n"
                   "    claim.hold\n    token\n  end\n  attr_reader :token, # note\n              :claim\nend\n"));
     CHECK(putFile(root, "order.rb",
-                  "class Order\n  attr_reader :client_phone, :ticket_id\n  def buyer\n"
-                  "    PhonyRails.normalize_number(client_phone, country_code: 'RU')\n  end\nend\n"));
-    CHECK(putFile(root, "db/schema.rb", "create_table \"slots\" do |t|\n  t.datetime \"from_time\"\n  t.integer \"prices\"\nend\n"));
-    CHECK(putFile(root, "slot.rb",
-                  "class Slot\n  def self.call(from_time:)\n    from_time\n  end\n"
-                  "  def call(from_time)\n    from_time\n  end\nend\n"));
+                  "class Order\n  attr_reader :phone, :ticket\n  def buyer\n"
+                  "    PhonyRails.normalize_number(phone, country_code: 'RU')\n  end\nend\n"));
+    CHECK(putFile(root, "db/schema.rb", "create_table \"events\" do |t|\n  t.datetime \"start_at\"\n  t.integer \"prices\"\nend\n"));
+    CHECK(putFile(root, "event.rb",
+                  "class Event\n  def self.call(start_at:)\n    start_at\n  end\n"
+                  "  def call(start_at)\n    start_at\n  end\nend\n"));
 }
 
 } // namespace

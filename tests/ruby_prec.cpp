@@ -54,7 +54,7 @@ bool precOpen(const QString &root)
     LangSpot spot = precSpot(root);
     spot.receiver = rubyTyped(spot, QLatin1String(kPrec));
     const LangDef def = lookupDef(spot);
-    return spot.receiver == QLatin1String("MarketSettings::Base") && def.path.endsWith(QLatin1String("base.rb"))
+    return spot.receiver == QLatin1String("Settings::Base") && def.path.endsWith(QLatin1String("base.rb"))
         && def.signature.contains(QLatin1String("def precision_for"));
 }
 
@@ -62,21 +62,21 @@ void precMarket(const QString &root)
 {
     CHECK(putFile(root, "app/models/market.rb",
                   "class Market\n  def fix(type, d)\n    d.round(settings.precision_for(type), 1)\n  end\n"
-                  "  def settings\n    @settings ||= MarketSettings.for(self)\n  end\nend\n"));
-    CHECK(putFile(root, "app/services/market_settings.rb",
-                  "module MarketSettings\n  class UnsupportedAPI < StandardError; end\n  class << self\n    def for(market)\n"
+                  "  def settings\n    @settings ||= Settings.for(self)\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/settings.rb",
+                  "module Settings\n  class UnsupportedAPI < StandardError; end\n  class << self\n    def for(market)\n"
                   "      return Local.new(market)\n      Broken.new(market)\n      adapter.new(market)\n"
-                  "    end\n    def precision(settings, type)\n      settings.ask_precision\n    end\n  end\nend\n"));
+                  "    end\n    def precision(settings, type)\n      settings.digits\n    end\n  end\nend\n"));
 }
 
 void precKinds(const QString &root)
 {
-    CHECK(putFile(root, "app/services/market_settings/base.rb",
-                  "module MarketSettings\n  class Base\n    def precision_for(type)\n      type\n    end\n  end\nend\n"));
-    CHECK(putFile(root, "app/services/market_settings/local.rb",
-                  "module MarketSettings\n  class Local < Base\n  end\nend\n"));
-    CHECK(putFile(root, "app/services/market_settings/broken.rb",
-                  "module MarketSettings\n  class Broken < Base\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/settings/base.rb",
+                  "module Settings\n  class Base\n    def precision_for(type)\n      type\n    end\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/settings/local.rb",
+                  "module Settings\n  class Local < Base\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/settings/broken.rb",
+                  "module Settings\n  class Broken < Base\n  end\nend\n"));
 }
 
 void precDecoy(const QString &root)
@@ -94,9 +94,9 @@ bool classOpen(const QString &root)
     spot.path = QStringLiteral("app/models/market.rb");
     spot.line = 3;
     spot.name = QStringLiteral("precision");
-    spot.receiver = QStringLiteral("MarketSettings");
+    spot.receiver = QStringLiteral("Settings");
     const LangDef def = lookupDef(spot);
-    return def.path.endsWith(QLatin1String("market_settings.rb")) && def.signature.contains(QLatin1String("def precision"));
+    return def.path.endsWith(QLatin1String("settings.rb")) && def.signature.contains(QLatin1String("def precision"));
 }
 
 void testPrec()

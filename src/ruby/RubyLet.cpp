@@ -1,7 +1,7 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
-// RSpec let / let! opens that helper from a bare use such as older_order.
+// RSpec let / let! opens that helper from a bare use such as older.
 
 #include "LangTune.hpp"
 #include "RubyDetail.hpp"

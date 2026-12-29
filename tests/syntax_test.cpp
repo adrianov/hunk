@@ -82,9 +82,9 @@ void testScopeType()
 
 void testRubyCall()
 {
-    const DiffRow row = firstRow("lib/app.rb", "amount = ask_rate.zero?");
+    const DiffRow row = firstRow("lib/app.rb", "amount = rate.zero?");
     CHECK(rightHas(row, SynKind::Variable, "amount"));
-    CHECK(rightHas(row, SynKind::Variable, "ask_rate"));
+    CHECK(rightHas(row, SynKind::Variable, "rate"));
     CHECK(rightHas(row, SynKind::Method, "zero?"));
 }
 

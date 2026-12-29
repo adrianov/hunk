@@ -50,46 +50,46 @@ LangSpot spotAt(const QString &root, const char *path, int line, const char *nam
 bool seedRepo(const QString &root)
 {
     return putFile(root, "env.example",
-                   "# keep images\nPRODUCT_IMAGE_RETENTION_HOURS=48\nUNUSED_ENV_KEY=1\n")
-        && putFile(root, ".env", "DIXY_API_TOKEN=token\n")
+                   "# keep images\nIMAGE_KEEP_HOURS=48\nUNUSED_ENV_KEY=1\n")
+        && putFile(root, ".env", "API_TOKEN=token\n")
         && putFile(root, "app/models/image.rb",
                    "class Image\n"
-                   "  OTHER_ENV = 'PRODUCT_IMAGE_RETENTION_HOURS'\n"
-                   "  # ENV near 'PRODUCT_IMAGE_RETENTION_HOURS' is not a read\n"
-                   "  ENV.fetch('PRODUCT_IMAGE_RETENTION_HOURS', 48).to_i\n"
+                   "  OTHER_ENV = 'IMAGE_KEEP_HOURS'\n"
+                   "  # ENV near 'IMAGE_KEEP_HOURS' is not a read\n"
+                   "  ENV.fetch('IMAGE_KEEP_HOURS', 48).to_i\n"
                    "end\n")
-        && putFile(root, "app/services/auth.rb", "token = ENV['DIXY_API_TOKEN']\n")
-        && putFile(root, "app/notes.rb", "# mentions PRODUCT_IMAGE_RETENTION_HOURS only\n")
-        && putFile(root, "env.slots", "SLOT_URL=http://slots\nASSIGNED_SLOT_URL=http://assigned\n")
-        && putFile(root, "app/services/slots.rb",
-                   "def slot_url(kind)\n"
+        && putFile(root, "app/services/auth.rb", "token = ENV['API_TOKEN']\n")
+        && putFile(root, "app/notes.rb", "# mentions IMAGE_KEEP_HOURS only\n")
+        && putFile(root, "env.urls", "APP_URL=http://app\nBACKUP_URL=http://backup\n")
+        && putFile(root, "app/services/urls.rb",
+                   "def app_url(kind)\n"
                    "  case kind\n"
-                   "  when 'a' then ENV.fetch('SLOT_URL')\n"
-                   "  when 'b' then ENV.fetch('OTHER_SLOT_URL')\n"
+                   "  when 'a' then ENV.fetch('APP_URL')\n"
+                   "  when 'b' then ENV.fetch('OTHER_URL')\n"
                    "  end\n"
                    "end\n"
-                   "def assigned_slot_url(kind)\n"
+                   "def backup_url(kind)\n"
                    "  url = case kind\n"
-                   "  when 'a' then ENV.fetch('ASSIGNED_SLOT_URL')\n"
-                   "  else ENV.fetch('OTHER_SLOT_URL')\n"
+                   "  when 'a' then ENV.fetch('BACKUP_URL')\n"
+                   "  else ENV.fetch('OTHER_URL')\n"
                    "  end\n"
                    "end\n");
 }
 
 void testEnvFetch(const QString &root)
 {
-    const LangDef def = lookupDef(spotAt(root, "env.example", 2, "PRODUCT_IMAGE_RETENTION_HOURS"));
+    const LangDef def = lookupDef(spotAt(root, "env.example", 2, "IMAGE_KEEP_HOURS"));
     CHECK(def.path == QLatin1String("app/models/image.rb"));
     CHECK(def.line == 4);
-    CHECK(def.signature.contains(QLatin1String("ENV.fetch('PRODUCT_IMAGE_RETENTION_HOURS'")));
+    CHECK(def.signature.contains(QLatin1String("ENV.fetch('IMAGE_KEEP_HOURS'")));
 }
 
 void testEnvIndex(const QString &root)
 {
-    const LangDef def = lookupDef(spotAt(root, ".env", 1, "DIXY_API_TOKEN"));
+    const LangDef def = lookupDef(spotAt(root, ".env", 1, "API_TOKEN"));
     CHECK(def.path == QLatin1String("app/services/auth.rb"));
     CHECK(def.line == 1);
-    CHECK(def.signature.contains(QLatin1String("ENV['DIXY_API_TOKEN']")));
+    CHECK(def.signature.contains(QLatin1String("ENV['API_TOKEN']")));
 }
 
 void testEnvQuiet(const QString &root)
@@ -99,22 +99,22 @@ void testEnvQuiet(const QString &root)
 
 void testEnvCase(const QString &root)
 {
-    const LangDef def = lookupDef(spotAt(root, "env.slots", 1, "SLOT_URL"));
-    CHECK(def.path == QLatin1String("app/services/slots.rb"));
+    const LangDef def = lookupDef(spotAt(root, "env.urls", 1, "APP_URL"));
+    CHECK(def.path == QLatin1String("app/services/urls.rb"));
     CHECK(def.line == 3);
     CHECK(def.signature.contains(QLatin1String("case kind")));
-    CHECK(def.signature.contains(QLatin1String("when 'a' then ENV.fetch('SLOT_URL')")));
-    CHECK(def.signature.contains(QLatin1String("when 'b' then ENV.fetch('OTHER_SLOT_URL')")));
+    CHECK(def.signature.contains(QLatin1String("when 'a' then ENV.fetch('APP_URL')")));
+    CHECK(def.signature.contains(QLatin1String("when 'b' then ENV.fetch('OTHER_URL')")));
     CHECK(def.body.isEmpty());
 }
 
 void testEnvAssignedCase(const QString &root)
 {
-    const LangDef def = lookupDef(spotAt(root, "env.slots", 2, "ASSIGNED_SLOT_URL"));
-    CHECK(def.path == QLatin1String("app/services/slots.rb"));
+    const LangDef def = lookupDef(spotAt(root, "env.urls", 2, "BACKUP_URL"));
+    CHECK(def.path == QLatin1String("app/services/urls.rb"));
     CHECK(def.line == 9);
     CHECK(def.signature.contains(QLatin1String("url = case kind")));
-    CHECK(def.signature.contains(QLatin1String("when 'a' then ENV.fetch('ASSIGNED_SLOT_URL')")));
+    CHECK(def.signature.contains(QLatin1String("when 'a' then ENV.fetch('BACKUP_URL')")));
     CHECK(def.body.isEmpty());
 }
 
@@ -133,9 +133,9 @@ void testAsyncEnsure(const QString &root)
     langAsync(&watch);
     forgetLang();
     warmLang(root);
-    langEnsure(root, QStringLiteral("SLOT_URL"));
-    CHECK(waitSoughtName(root, QStringLiteral("SLOT_URL")));
-    const LangDef def = lookupDef(spotAt(root, "env.slots", 1, "SLOT_URL"));
+    langEnsure(root, QStringLiteral("APP_URL"));
+    CHECK(waitSoughtName(root, QStringLiteral("APP_URL")));
+    const LangDef def = lookupDef(spotAt(root, "env.urls", 1, "APP_URL"));
     CHECK(def.signature.contains(QLatin1String("case kind")) && def.line == 3);
     langAsync(nullptr);
     forgetLang();

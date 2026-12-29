@@ -53,10 +53,10 @@ bool putFile(const QString &root, const char *rel, const char *text)
 void testRubyType()
 {
     QString name;
-    CHECK(rubyTypeName(QStringLiteral("class Telemetry::Metrics::SyncStocks < Telemetry::Metrics::Base"), &name));
-    CHECK(name == QLatin1String("Telemetry::Metrics::SyncStocks"));
+    CHECK(rubyTypeName(QStringLiteral("class App::Metrics::Sync < App::Metrics::Base"), &name));
+    CHECK(name == QLatin1String("App::Metrics::Sync"));
     CHECK(!rubyTypeName(QStringLiteral("class << self"), &name));
-    CHECK(rubyConst(QStringLiteral("Telemetry::Metrics::SyncStocks.duration"), 20, 30) == name);
+    CHECK(rubyConst(QStringLiteral("App::Metrics::Sync.duration"), 14, 18) == name);
 }
 
 void testAssign()
@@ -79,10 +79,10 @@ void testConstArray()
     CHECK(dir.isValid());
     const QString root = dir.path();
     CHECK(putFile(root, "tags.rb",
-                  "ACTIVE_REQUEST_ATTRIBUTES = [\n  :one,\n  :two,\n  :three,\n  :four,\n  :five,\n  :six,\n"
+                  "TAG_LIST = [\n  :one,\n  :two,\n  :three,\n  :four,\n  :five,\n  :six,\n"
                   "  \"ho]st\",\n  :host,\n]\n\nFOR_SHOP = <<SQL.squish.freeze\n  JOIN shops\n  SQL\nSQL\n\ndef labels\nend\n"));
     warmLang(root);
-    CHECK(arrayShown(lookupName(root, "use.rb", "ACTIVE_REQUEST_ATTRIBUTES")));
+    CHECK(arrayShown(lookupName(root, "use.rb", "TAG_LIST")));
     CHECK(lookupName(root, "use.rb", "FOR_SHOP").signature.endsWith(u"JOIN shops\n  SQL\nSQL"));
 }
 
@@ -126,7 +126,7 @@ void testIncludeConst()
 
 bool userModel(const QString &root)
 {
-    const LangDef model = lookupName(root, "app/services/user/save_promocode_usage_history.rb", "User");
+    const LangDef model = lookupName(root, "app/services/user/save_history.rb", "User");
     return model.path == QLatin1String("app/models/user.rb") && model.line == 2 && model.comment.contains(QLatin1String("Account"));
 }
 
@@ -136,8 +136,8 @@ void testModel()
     CHECK(dir.isValid());
     const QString root = dir.path();
     CHECK(putFile(root, "app/models/user.rb", "# Account\nclass User < ApplicationRecord\n  MIN_AGE = 18\nend\n"));
-    CHECK(putFile(root, "app/services/user/save_promocode_usage_history.rb",
-                  "class User\n  class SavePromocodeUsageHistory\n    def self.call\n    end\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/user/save_history.rb",
+                  "class User\n  class SaveHistory\n    def self.call\n    end\n  end\nend\n"));
     warmLang(root);
     CHECK(userModel(root));
 }
@@ -159,9 +159,9 @@ void testBareClass()
 
 bool nestedClass(const QString &root)
 {
-    const LangDef def = lookupName(root, "karafka.rb", "Telemetry::KarafkaMonitor");
-    return def.path == QLatin1String("lib/telemetry/karafka_monitor.rb") && def.line == 3 && def.comment.isEmpty()
-        && def.signature.startsWith(QLatin1String("module Telemetry\n  # monitor\n"))
+    const LangDef def = lookupName(root, "karafka.rb", "App::KarafkaMonitor");
+    return def.path == QLatin1String("lib/app/karafka_monitor.rb") && def.line == 3 && def.comment.isEmpty()
+        && def.signature.startsWith(QLatin1String("module App\n  # monitor\n"))
         && def.signature.contains(QLatin1String("class KarafkaMonitor")) && def.body.contains(QLatin1String("1"))
         && def.body.endsWith(QLatin1String("\nend"));
 }
@@ -171,9 +171,9 @@ void testNestedClass()
     QTemporaryDir dir;
     CHECK(dir.isValid());
     const QString root = dir.path();
-    CHECK(putFile(root, "karafka.rb", "config.monitor = Telemetry::KarafkaMonitor.new\n"));
-    CHECK(putFile(root, "lib/telemetry/karafka_monitor.rb",
-                  "module Telemetry\n  # monitor\n  class KarafkaMonitor < Karafka::Instrumentation::Monitor\n    def instrument\n      1\n    end\n  end\nend\n"));
+    CHECK(putFile(root, "karafka.rb", "config.monitor = App::KarafkaMonitor.new\n"));
+    CHECK(putFile(root, "lib/app/karafka_monitor.rb",
+                  "module App\n  # monitor\n  class KarafkaMonitor < Karafka::Instrumentation::Monitor\n    def instrument\n      1\n    end\n  end\nend\n"));
     warmLang(root);
     CHECK(nestedClass(root));
 }
@@ -183,23 +183,23 @@ void testCompactNest()
     QTemporaryDir dir;
     CHECK(dir.isValid());
     const QString root = dir.path();
-    CHECK(putFile(root, "app/services/time_slots/client.rb",
-                  "module TimeSlots\n"
+    CHECK(putFile(root, "app/services/http/client.rb",
+                  "module Http\n"
                   "  class Client\n"
                   "    def initialize\n"
-                  "      @fallback = Fallback.new(shop_number: 1)\n"
+                  "      @fallback = Fallback.new(shop_id: 1)\n"
                   "    end\n"
                   "  end\n"
                   "end\n"));
-    CHECK(putFile(root, "app/services/time_slots/fallback.rb",
-                  "class TimeSlots::Fallback\n"
-                  "  def initialize(shop_number:, receive_by:)\n"
+    CHECK(putFile(root, "app/services/http/fallback.rb",
+                  "class Http::Fallback\n"
+                  "  def initialize(shop_id:, due_at:)\n"
                   "  end\n"
                   "end\n"));
     warmLang(root);
-    const LangDef def = lookupName(root, "app/services/time_slots/client.rb", "Fallback");
-    CHECK(def.path == QLatin1String("app/services/time_slots/fallback.rb") && def.line == 1
-          && def.signature.contains(QLatin1String("class TimeSlots::Fallback")));
+    const LangDef def = lookupName(root, "app/services/http/client.rb", "Fallback");
+    CHECK(def.path == QLatin1String("app/services/http/fallback.rb") && def.line == 1
+          && def.signature.contains(QLatin1String("class Http::Fallback")));
 }
 
 bool localNav(const QString &root)
@@ -231,12 +231,12 @@ void testLocal()
 void quoteFiles(const QString &root)
 {
     CHECK(putFile(root, "app/models/user.rb", "class User\nend\n"));
-    CHECK(putFile(root, "app/models/order.rb", "class Order\n  has_many :vouchers, class_name: 'User'\nend\n"));
+    CHECK(putFile(root, "app/models/order.rb", "class Order\n  has_many :cards, class_name: 'User'\nend\n"));
 }
 
 void quoteHit(const QString &root)
 {
-    const QString line = QStringLiteral("  has_many :vouchers, -> { valid }, class_name: 'User', dependent: :destroy");
+    const QString line = QStringLiteral("  has_many :cards, -> { valid }, class_name: 'User', dependent: :destroy");
     const int column = line.indexOf(QLatin1String("User"));
     CHECK(rubyClassQuote(line, column) == QLatin1String("User"));
     CHECK(lookupDef(defSpot(root, QStringLiteral("app/models/order.rb"), 2, column, QStringLiteral("User"))).path
@@ -263,7 +263,7 @@ void quoteNested()
 
 void quoteQuiet()
 {
-    const QString line = QStringLiteral("  has_many :vouchers, -> { valid }, class_name: 'User'");
+    const QString line = QStringLiteral("  has_many :cards, -> { valid }, class_name: 'User'");
     CHECK(rubyClassQuote(line, line.indexOf(QLatin1String("valid"))).isEmpty());
     CHECK(rubyClassQuote(QStringLiteral("  my_class_name: 'User'"), 16).isEmpty());
 }
@@ -294,7 +294,7 @@ void assocFiles(const QString &root)
 {
     CHECK(putFile(root, "app/models/user.rb", "class User\nend\n"));
     CHECK(putFile(root, "app/models/review.rb", "class Review\n  belongs_to :user\nend\n"));
-    CHECK(putFile(root, "db/schema.rb", "create_table \"pghero_query_stats\" do |t|\n  t.text \"user\"\nend\n"));
+    CHECK(putFile(root, "db/schema.rb", "create_table \"query_stats\" do |t|\n  t.text \"user\"\nend\n"));
 }
 
 bool assocHit(const QString &root)
@@ -320,9 +320,9 @@ void assocOpen()
 void assocNext()
 {
     const QString line = QStringLiteral("  has_many :events, -> { order(id: :desc) },");
-    const QString sig = line + QStringLiteral("\n    class_name: 'OnlineOrderEvent',");
+    const QString sig = line + QStringLiteral("\n    class_name: 'OrderEvent',");
     const int column = line.indexOf(QLatin1String("events"));
-    CHECK(rubyAssocClass(line, column, QStringLiteral("events"), sig) == QLatin1String("OnlineOrderEvent"));
+    CHECK(rubyAssocClass(line, column, QStringLiteral("events"), sig) == QLatin1String("OrderEvent"));
 }
 
 void testAssoc()
@@ -338,11 +338,11 @@ void testRubyClass()
     QTemporaryDir dir;
     CHECK(dir.isValid());
     const QString root = dir.path();
-    CHECK(putFile(root, "lib/sync_stocks.rb",
+    CHECK(putFile(root, "lib/sync.rb",
                   "# frozen_string_literal: true\n\n# Stages\n"
-                  "class Telemetry::Metrics::SyncStocks < Base\n  histogram(:duration)\nend\n"));
+                  "class App::Metrics::Sync < Base\n  histogram(:duration)\nend\n"));
     warmLang(root);
-    const LangDef def = lookupName(root, "call.rb", "Telemetry::Metrics::SyncStocks");
+    const LangDef def = lookupName(root, "call.rb", "App::Metrics::Sync");
     CHECK(def.line == 4 && def.comment.contains(QLatin1String("Stages"))
           && def.body.contains(QLatin1String("histogram(:duration)")));
 }

@@ -93,15 +93,15 @@ void testMemoize()
     QTemporaryDir dir;
     const QString root = dir.path();
     writeAt(QDir(root).filePath("build.rb"),
-            "class Build\nuse def things\nmemoize def online_order\n"
-            "current_user.online_orders.find(params[:order_id])\nend\ndef checkout\n"
-            "build(online_order:, version: current)\nend\n");
+            "class Build\nuse def things\nmemoize def order\n"
+            "current_user.orders.find(params[:order_id])\nend\ndef checkout\n"
+            "build(order:, version: current)\nend\n");
     warmLang(root);
     LangSpot spot;
     spot.root = root;
     spot.path = "build.rb";
     spot.line = 7;
-    spot.name = langTune(Lang::Ruby)->name(QStringLiteral("build(online_order:)"), 6, 18, SynKind::Variable);
+    spot.name = langTune(Lang::Ruby)->name(QStringLiteral("build(order:)"), 6, 11, SynKind::Variable);
     const LangDef def = lookupDef(spot);
     CHECK(def.line == 3 && def.body.contains("current_user") && !lookupName(root, "build.rb", "things").found());
 }

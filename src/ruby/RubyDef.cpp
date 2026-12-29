@@ -64,7 +64,7 @@ LangDef selfCall(const QList<LangDef> &defs, const QString &path)
     return langPick(selves.isEmpty() ? defs : selves, path);
 }
 
-// Scope or method defined on a module this class includes, such as scope :not_carts.
+// Scope or method defined on a module this class includes, such as scope :open_ones.
 LangDef mixedCall(const QList<LangDef> &hits, const LangSpot &spot)
 {
     langEnsure(spot.root, spot.receiver);

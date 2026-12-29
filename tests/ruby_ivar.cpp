@@ -45,19 +45,19 @@ LangDef at(const QString &root, const char *path, const char *name, const char *
 
 void putIvar(const QString &root)
 {
-    CHECK(putFile(root, "app/api/api_v1/helpers.rb", "def set_raven_context\n  1\nend\n")
-        && putFile(root, "app/api/api_v2/helpers.rb", "def set_raven_context\n  2\nend\n")
-        && putFile(root, "app/api/api_v1/access.rb", "@api.set_raven_context\n")
-        && putFile(root, "app/models/exchanger.rb", "class Exchanger\n  def store_leg_quantity!\n  end\nend\n")
-        && putFile(root, "app/job.rb", "@exchanger.store_leg_quantity!\n"));
+    CHECK(putFile(root, "app/api/api_v1/helpers.rb", "def set_context\n  1\nend\n")
+        && putFile(root, "app/api/api_v2/helpers.rb", "def set_context\n  2\nend\n")
+        && putFile(root, "app/api/api_v1/access.rb", "@api.set_context\n")
+        && putFile(root, "app/models/host.rb", "class Host\n  def store_qty!\n  end\nend\n")
+        && putFile(root, "app/job.rb", "@host.store_qty!\n"));
 }
 
 void checkIvar(const QString &root)
 {
-    CHECK(at(root, "app/api/api_v1/access.rb", "set_raven_context", "@api").path
+    CHECK(at(root, "app/api/api_v1/access.rb", "set_context", "@api").path
           == QLatin1String("app/api/api_v1/helpers.rb"));
-    CHECK(!at(root, "app/api/api_v1/access.rb", "set_raven_context", "api").found());
-    CHECK(at(root, "app/job.rb", "store_leg_quantity!", "@exchanger").path.endsWith(QLatin1String("exchanger.rb")));
+    CHECK(!at(root, "app/api/api_v1/access.rb", "set_context", "api").found());
+    CHECK(at(root, "app/job.rb", "store_qty!", "@host").path.endsWith(QLatin1String("host.rb")));
 }
 
 } // namespace

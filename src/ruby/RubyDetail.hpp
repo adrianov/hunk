@@ -194,7 +194,7 @@ void rubyResetMix();
 QStringList rubyHosts(const QString &module);
 // Best use of a sole concern method through include/prepend hosts, or empty.
 LangDef rubyMixUse(const QString &root, const QList<LangDef> &uses, const LangDef &def, const QString &name);
-// Bare call in a mixed-in module that also defines this method (Caching::Base#cache_init_params).
+// Bare call in a mixed-in module that also defines this method (Cache::Base#cache_params).
 bool rubyHookUse(const QString &root, const LangDef &use, const LangDef &def, const QString &name);
 bool rubyAssigned(const QString &line, const QString &name);
 // An attr_reader or attr_accessor symbol is a method. Hovering it opens a call, not this line

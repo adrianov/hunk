@@ -22,14 +22,14 @@ void groupCheck(bool ok, const char *text, int line)
 
 #define CHECK(cond) groupCheck(static_cast<bool>(cond), #cond, __LINE__)
 
-const char *kSupport = "include_context 'when the instance processes bot orders'\n"
+const char *kSupport = "include_context 'when the order is open'\n"
                        "\n"
-                       "# bots\n"
-                       "RSpec.shared_context 'when the instance processes bot orders' do\n"
-                       "  let(:task_order) { 1 }\n"
+                       "# orders\n"
+                       "RSpec.shared_context 'when the order is open' do\n"
+                       "  let(:order_id) { 1 }\n"
                        "end\n"
                        "\n"
-                       "shared_examples 'rejects a request without service authentication' do |verb, path|\n"
+                       "shared_examples 'rejects a request' do |verb, path|\n"
                        "  it { expect(verb).to eq(path) }\n"
                        "end\n"
                        "\n"
@@ -41,14 +41,14 @@ const char *kSupport = "include_context 'when the instance processes bot orders'
                        "  it { 2 }\n"
                        "end\n";
 
-const char *kSpec = "  include_context 'when the instance processes bot orders'\n"
-                    "  it_behaves_like('rejects a request without service authentication', :post, '/api/v1/spot/cancel_order')\n"
+const char *kSpec = "  include_context 'when the order is open'\n"
+                    "  it_behaves_like('rejects a request', :post, '/orders/1')\n"
                     "  include_examples 'logs the call'\n"
                     "  it_should_behave_like :logs\n"
                     "  it_behaves_like(\n"
-                    "    'rejects a request without service authentication',\n"
+                    "    'rejects a request',\n"
                     "    :post,\n"
-                    "    '/api/v1/spot/cancel_order'\n"
+                    "    '/orders/1'\n"
                     "  )\n";
 
 LangDef groupLookup(const QString &root, const char *path, int line, int column, const char *name)
@@ -80,12 +80,12 @@ int groupColumn(const char *line, const char *part)
 bool groupHit(const QString &root, int line, int column, const char *name, int defLine, const char *part)
 {
     const LangDef def = groupLookup(root, "spec/api/cancel_spec.rb", line, column, name);
-    return def.path == QLatin1String("spec/support/bot.rb") && def.line == defLine && def.body.contains(QLatin1String(part));
+    return def.path == QLatin1String("spec/support/orders.rb") && def.line == defLine && def.body.contains(QLatin1String(part));
 }
 
 bool groupWarm(const QString &root)
 {
-    const bool support = groupPut(root, "spec/support/bot.rb", QString::fromLatin1(kSupport));
+    const bool support = groupPut(root, "spec/support/orders.rb", QString::fromLatin1(kSupport));
     const bool spec = groupPut(root, "spec/api/cancel_spec.rb", QString::fromLatin1(kSpec));
     const bool method = groupPut(root, "app/logs.rb", QStringLiteral("def logs\n  3\nend\n"));
     if (support && spec && method)
@@ -95,15 +95,15 @@ bool groupWarm(const QString &root)
 
 namespace {
 
-const char *kInclude = "  include_context 'when the instance processes bot orders'";
-const char *kPhrase = "when the instance processes bot orders";
+const char *kInclude = "  include_context 'when the order is open'";
+const char *kPhrase = "when the order is open";
 
 void testParseContext()
 {
     QString name;
-    CHECK(rubyShared(QStringLiteral("shared_context 'when the instance processes bot orders' do"), &name));
+    CHECK(rubyShared(QStringLiteral("shared_context 'when the order is open' do"), &name));
     CHECK(name == QLatin1String(kPhrase));
-    CHECK(!rubyShared(QStringLiteral("include_context 'when the instance processes bot orders'"), &name));
+    CHECK(!rubyShared(QStringLiteral("include_context 'when the order is open'"), &name));
 }
 
 void testParseEscaped()
@@ -120,17 +120,17 @@ void testParseExamples()
     QString name;
     CHECK(rubyShared(QStringLiteral("shared_examples :logs do"), &name));
     CHECK(name == QLatin1String("logs"));
-    CHECK(rubyShared(QStringLiteral("RSpec.shared_examples(\n  'rejects a request without service authentication'\n) do |verb, path|"), &name));
-    CHECK(name == QLatin1String("rejects a request without service authentication"));
+    CHECK(rubyShared(QStringLiteral("RSpec.shared_examples(\n  'rejects a request'\n) do |verb, path|"), &name));
+    CHECK(name == QLatin1String("rejects a request"));
 }
 
 void checkContext(const QString &root)
 {
     const int phrase = groupColumn(kInclude, kPhrase);
-    CHECK(groupHit(root, 1, phrase, kPhrase, 4, "task_order"));
+    CHECK(groupHit(root, 1, phrase, kPhrase, 4, "order_id"));
     const LangDef def = groupLookup(root, "spec/api/cancel_spec.rb", 1, phrase, kPhrase);
-    CHECK(def.comment.contains(QLatin1String("bots")) && def.signature.contains(QLatin1String(kPhrase)));
-    CHECK(groupHit(root, 1, groupColumn(kInclude, "include_context"), "include_context", 4, "task_order"));
+    CHECK(def.comment.contains(QLatin1String("orders")) && def.signature.contains(QLatin1String(kPhrase)));
+    CHECK(groupHit(root, 1, groupColumn(kInclude, "include_context"), "include_context", 4, "order_id"));
 }
 
 void testContext()

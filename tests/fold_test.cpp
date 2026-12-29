@@ -154,10 +154,10 @@ void checkBlock(const QList<DiffRow> &rows, int from, int to)
 
 void testFoldTable()
 {
-    const QStringList lines = {QStringLiteral("  # voucher records"),
+    const QStringList lines = {QStringLiteral("  # note records"),
                                QStringLiteral("  # kept with the table"),
                                QString(),
-                               QStringLiteral("  create_table \"vouchers\" do |t|"),
+                               QStringLiteral("  create_table \"notes\" do |t|"),
                                QStringLiteral("    t.string \"c0\""),
                                QStringLiteral("    t.boolean \"ok\""),
                                QStringLiteral("    t.string \"tail\""),
@@ -216,11 +216,11 @@ void addTables(QStringList *lines, int from, int to)
         addTable(lines, QStringLiteral("t%1").arg(table));
 }
 
-void addVoucher(QStringList *lines, bool changed)
+void addNote(QStringList *lines, bool changed)
 {
-    *lines << QStringLiteral("  # voucher records");
+    *lines << QStringLiteral("  # note records");
     *lines << QString();
-    *lines << QStringLiteral("  create_table \"vouchers\", force: :cascade do |t|");
+    *lines << QStringLiteral("  create_table \"notes\", force: :cascade do |t|");
     addCols(lines);
     *lines << (changed ? QStringLiteral("    t.boolean \"ok\", default: false")
                        : QStringLiteral("    t.boolean \"ok\", default: true"));
@@ -231,7 +231,7 @@ QStringList schemaLines(bool changed)
 {
     QStringList lines{QStringLiteral("ActiveRecord::Schema.define do")};
     addTables(&lines, 0, 6);
-    addVoucher(&lines, changed);
+    addNote(&lines, changed);
     addTables(&lines, 6, 10);
     lines << QStringLiteral("end");
     return lines;
@@ -289,7 +289,7 @@ void testFoldGapTable()
     const QStringList right = schemaLines(true);
     FileDiff file = parseDiff(schemaDiff(left.indexOf(QStringLiteral("    t.boolean \"ok\", default: true")))).files.at(0);
     fillGaps(&file, left, right);
-    const int comment = right.indexOf(QStringLiteral("  # voucher records"));
+    const int comment = right.indexOf(QStringLiteral("  # note records"));
     checkBlock(file.rows, comment, comment + 12);
 }
 

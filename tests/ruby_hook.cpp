@@ -35,30 +35,30 @@ bool putFile(const QString &root, const char *rel, const char *text)
 
 void putHook(const QString &root)
 {
-    CHECK(putFile(root, "app/services/caching/base.rb",
-                  "module Caching::Base\n"
+    CHECK(putFile(root, "app/services/cache/base.rb",
+                  "module Cache::Base\n"
                   "  def hash_key\n"
-                  "    Digest::MD5.hexdigest(cache_init_params.presence || init_params)\n"
+                  "    Digest::MD5.hexdigest(cache_params.presence || init_params)\n"
                   "  end\n"
-                  "  def cache_init_params\n"
+                  "  def cache_params\n"
                   "    super if defined?(super)\n"
                   "  end\n"
                   "end\n"));
-    CHECK(putFile(root, "app/services/any_query/by_region.rb",
-                  "class AnyQuery::ByRegion\n"
-                  "  prepend Caching::Base\n"
-                  "  def cache_init_params\n"
+    CHECK(putFile(root, "app/services/search/by_region.rb",
+                  "class Search::ByRegion\n"
+                  "  prepend Cache::Base\n"
+                  "  def cache_params\n"
                   "    { region: 1 }\n"
                   "  end\n"
                   "end\n"));
     CHECK(putFile(root, "app/models/admin_user.rb",
                   "class AdminUser\n"
-                  "  validate :possibility_creating_admin_user_with_roles, if: :roles, "
-                  "unless: :created_via_super_admin\n"
-                  "  def possibility_creating_admin_user_with_roles\n"
+                  "  validate :roles_allowed, if: :roles, "
+                  "unless: :created_by_admin\n"
+                  "  def roles_allowed\n"
                   "  end\n"
                   "end\n"));
-    CHECK(putFile(root, "app/controllers/images/products_controller.rb",
+    CHECK(putFile(root, "app/controllers/images/items_controller.rb",
                   "SIZES = %w[small].freeze\ndef show = SIZES.include?(params[:size])\n"));
     CHECK(putFile(root, "app/decorators/image_decorator.rb",
                   "SIZES = %w[thumb].freeze\nprivate_constant :SIZES\nDigest::MD5.hexdigest(Foo::Bar)\n"));
@@ -68,12 +68,12 @@ void checkHook(const QString &root)
 {
     LangSpot spot;
     spot.root = root;
-    spot.path = QLatin1String("app/services/any_query/by_region.rb");
+    spot.path = QLatin1String("app/services/search/by_region.rb");
     spot.line = 3;
-    spot.name = QLatin1String("cache_init_params");
+    spot.name = QLatin1String("cache_params");
     CHECK(!lookupDef(spot).found());
-    CHECK(lookupUse(spot).path == QLatin1String("app/services/caching/base.rb"));
-    CHECK(lookupUse(spot).signature.contains(QLatin1String("cache_init_params.presence")));
+    CHECK(lookupUse(spot).path == QLatin1String("app/services/cache/base.rb"));
+    CHECK(lookupUse(spot).signature.contains(QLatin1String("cache_params.presence")));
 }
 
 void checkCallback(const QString &root)
@@ -82,15 +82,15 @@ void checkCallback(const QString &root)
     spot.root = root;
     spot.path = QLatin1String("app/models/admin_user.rb");
     spot.line = 3;
-    spot.name = QLatin1String("possibility_creating_admin_user_with_roles");
+    spot.name = QLatin1String("roles_allowed");
     CHECK(!lookupDef(spot).found());
     CHECK(lookupUse(spot).line == 2);
 }
 
 void checkParenDef(const QString &root)
 {
-    CHECK(putFile(root, "app/services/product_images/backfill.rb",
-                  "module ProductImages\n"
+    CHECK(putFile(root, "app/services/images/backfill.rb",
+                  "module Images\n"
                   "  class Backfill\n"
                   "    def call = write_positions(ids, 0)\n"
                   "    def write_positions(ids, position)\n"
@@ -102,7 +102,7 @@ void checkParenDef(const QString &root)
     warmLang(root);
     LangSpot spot;
     spot.root = root;
-    spot.path = QLatin1String("app/services/product_images/backfill.rb");
+    spot.path = QLatin1String("app/services/images/backfill.rb");
     spot.line = 4;
     spot.name = QLatin1String("write_positions");
     CHECK(!lookupDef(spot).found());
@@ -114,7 +114,7 @@ void checkConstUse(const QString &root)
 {
     LangSpot spot;
     spot.root = root;
-    spot.path = QLatin1String("app/controllers/images/products_controller.rb");
+    spot.path = QLatin1String("app/controllers/images/items_controller.rb");
     spot.line = 1;
     spot.name = QLatin1String("SIZES");
     CHECK(!lookupDef(spot).found());
@@ -124,12 +124,12 @@ void checkConstUse(const QString &root)
 
 void putCaseUse(const QString &root)
 {
-    CHECK(putFile(root, "app/models/slot.rb", "class Slot\n  def url\n  end\nend\n"));
-    CHECK(putFile(root, "app/services/slot_url.rb",
+    CHECK(putFile(root, "app/models/item.rb", "class Item\n  def url\n  end\nend\n"));
+    CHECK(putFile(root, "app/services/pick_url.rb",
                   "def pick(kind)\n"
                   "  case kind\n"
-                  "  when :a then Slot.new.url\n"
-                  "  when :b then Slot.new.url\n"
+                  "  when :a then Item.new.url\n"
+                  "  when :b then Item.new.url\n"
                   "  end\n"
                   "end\n"));
     forgetLang();
@@ -141,21 +141,21 @@ void checkCaseUse(const QString &root)
     putCaseUse(root);
     LangSpot spot;
     spot.root = root;
-    spot.path = QLatin1String("app/models/slot.rb");
+    spot.path = QLatin1String("app/models/item.rb");
     spot.line = 2;
     spot.name = QLatin1String("url");
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
-    CHECK(use.path == QLatin1String("app/services/slot_url.rb") && use.line == 3
+    CHECK(use.path == QLatin1String("app/services/pick_url.rb") && use.line == 3
           && use.signature.contains(QLatin1String("case kind"))
-          && use.signature.contains(QLatin1String("when :a then Slot.new.url")) && use.body.isEmpty());
+          && use.signature.contains(QLatin1String("when :a then Item.new.url")) && use.body.isEmpty());
 }
 
 void putCacheClash(const QString &root, const char *client)
 {
-    CHECK(putFile(root, "app/services/time_slots/client.rb", client));
-    CHECK(putFile(root, "app/controllers/api/v1/personalised_products_controller.rb",
-                  "class PersonalisedProductsController\n"
+    CHECK(putFile(root, "app/services/http/client.rb", client));
+    CHECK(putFile(root, "app/controllers/api/v1/items_controller.rb",
+                  "class ItemsController\n"
                   "  def show = Rails.cache.fetch(cache_key)\n"
                   "  def cache_key = [user_id]\n"
                   "end\n"));
@@ -165,7 +165,7 @@ LangSpot cacheSpot(const QString &root, int line)
 {
     LangSpot spot;
     spot.root = root;
-    spot.path = QLatin1String("app/services/time_slots/client.rb");
+    spot.path = QLatin1String("app/services/http/client.rb");
     spot.line = line;
     spot.name = QLatin1String("cache_key");
     return spot;
@@ -173,9 +173,9 @@ LangSpot cacheSpot(const QString &root, int line)
 
 void checkForeignQuiet(const QString &root)
 {
-    putCacheClash(root, "module TimeSlots\n"
+    putCacheClash(root, "module Http\n"
                         "  class Client\n"
-                        "    def cache_key = [shop_number.to_s, receive_by]\n"
+                        "    def cache_key = [shop_id.to_s, due_at]\n"
                         "  end\n"
                         "end\n");
     forgetLang();
@@ -187,10 +187,10 @@ void checkForeignQuiet(const QString &root)
 
 void checkForeignOwned(const QString &root)
 {
-    putCacheClash(root, "module TimeSlots\n"
+    putCacheClash(root, "module Http\n"
                         "  class Client\n"
                         "    def fetch = Rails.cache.fetch(cache_key)\n"
-                        "    def cache_key = [shop_number.to_s, receive_by]\n"
+                        "    def cache_key = [shop_id.to_s, due_at]\n"
                         "  end\n"
                         "end\n");
     forgetLang();
@@ -213,11 +213,11 @@ LangSpot httpSpot(const QString &root, const char *path, int line)
 
 void checkDefDrift(const QString &root)
 {
-    CHECK(putFile(root, "app/services/time_slots/http.rb",
-                  "module TimeSlots\n"
+    CHECK(putFile(root, "app/services/http/http.rb",
+                  "module Http\n"
                   "  class Client\n"
                   "    def call\n"
-                  "      http.get('/slots')\n"
+                  "      http.get('/items')\n"
                   "    end\n"
                   "    def other\n"
                   "      1\n"
@@ -229,7 +229,7 @@ void checkDefDrift(const QString &root)
                   "end\n"));
     forgetLang();
     warmLang(root);
-    const LangSpot spot = httpSpot(root, "app/services/time_slots/http.rb", 6);
+    const LangSpot spot = httpSpot(root, "app/services/http/http.rb", 6);
     CHECK(!lookupDef(spot).found());
     CHECK(lookupUse(spot).line == 4);
     CHECK(lookupUse(spot).signature.contains(QLatin1String("http.get")));
@@ -237,19 +237,19 @@ void checkDefDrift(const QString &root)
 
 void putStringClash(const QString &root)
 {
-    QFile::remove(QDir(root).filePath(QLatin1String("app/services/time_slots/http.rb")));
-    CHECK(putFile(root, "app/services/time_slots/client.rb",
-                  "module TimeSlots\n"
+    QFile::remove(QDir(root).filePath(QLatin1String("app/services/http/http.rb")));
+    CHECK(putFile(root, "app/services/http/client.rb",
+                  "module Http\n"
                   "  class Client\n"
                   "    def call\n"
-                  "      http.get('/slots')\n"
+                  "      http.get('/items')\n"
                   "    end\n"
                   "    def http\n"
                   "      HTTP\n"
                   "    end\n"
                   "  end\n"
                   "end\n"));
-    CHECK(putFile(root, "lib/telemetry/instrumentation/aws_sdk/handler.rb",
+    CHECK(putFile(root, "lib/aws_sdk/handler.rb",
                   "module Aws::Client\n"
                   "  def call\n"
                   "    { 'http.response.status_code' => context.http_response.status_code }\n"
@@ -262,7 +262,7 @@ void checkStringNotUse(const QString &root)
     putStringClash(root);
     forgetLang();
     warmLang(root);
-    const LangSpot spot = httpSpot(root, "app/services/time_slots/client.rb", 6);
+    const LangSpot spot = httpSpot(root, "app/services/http/client.rb", 6);
     CHECK(!lookupDef(spot).found());
     const LangDef use = lookupUse(spot);
     CHECK(use.path == spot.path && use.signature.contains(QLatin1String("http.get")));
@@ -270,7 +270,7 @@ void checkStringNotUse(const QString &root)
 
 void putFailureClash(const QString &root, bool localCall)
 {
-    const char *client = localCall ? "module TimeSlots\n"
+    const char *client = localCall ? "module Http\n"
                                      "  class Client\n"
                                      "    def call\n"
                                      "      failure(errors)\n"
@@ -280,16 +280,16 @@ void putFailureClash(const QString &root, bool localCall)
                                      "    end\n"
                                      "  end\n"
                                      "end\n"
-                                   : "module TimeSlots\n"
+                                   : "module Http\n"
                                      "  class Client\n"
                                      "    def failure(errors)\n"
                                      "      { ok: false, errors: errors }\n"
                                      "    end\n"
                                      "  end\n"
                                      "end\n";
-    CHECK(putFile(root, "app/services/time_slots/client.rb", client));
-    CHECK(putFile(root, "app/services/online_activity/complete.rb",
-                  "module OnlineActivity\n"
+    CHECK(putFile(root, "app/services/http/client.rb", client));
+    CHECK(putFile(root, "app/services/activity/complete.rb",
+                  "module Activity\n"
                   "  module Http\n"
                   "    class Client\n"
                   "    end\n"
@@ -306,7 +306,7 @@ LangSpot failureSpot(const QString &root, int line)
 {
     LangSpot spot;
     spot.root = root;
-    spot.path = QLatin1String("app/services/time_slots/client.rb");
+    spot.path = QLatin1String("app/services/http/client.rb");
     spot.name = QLatin1String("failure");
     spot.line = line;
     spot.onDef = true;

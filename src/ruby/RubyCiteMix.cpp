@@ -84,7 +84,7 @@ bool rubyForeignCall(const QString &line, const QString &name, const QString &ow
 }
 
 // Mixin hook: bare call in a mixed-in module that also defines this method, such as
-// Caching::Base calling cache_init_params for a class that prepends it.
+// Cache::Base calling cache_params for a class that prepends it.
 bool rubyHookUse(const QString &root, const LangDef &use, const LangDef &def, const QString &name)
 {
     if (name.isEmpty() || name.at(0).isUpper() || def.owner.isEmpty() || !bareCall(use.signature, name))
@@ -118,7 +118,7 @@ LangDef rubyLocalUse(const LangSpot &spot)
     return {};
 }
 
-// Sole method on a module that is include/prepend'd — e.g. Exchangable#order_volume → ask.order_volume.
+// Sole method on a module that is include/prepend'd — e.g. Mixable#volume → ask.volume.
 LangDef rubyMixUse(const QString &root, const QList<LangDef> &uses, const LangDef &def, const QString &name)
 {
     if (name.isEmpty() || name.at(0).isUpper() || def.owner.isEmpty())

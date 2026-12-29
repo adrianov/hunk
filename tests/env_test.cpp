@@ -50,12 +50,12 @@ bool has(const DiffRow &row, SynKind kind, const QString &expect)
 
 void testEnv()
 {
-    const DiffRow row = rowOf("env.example", "MANZANA_URL=http://manzana-api # local");
-    CHECK(has(row, SynKind::Type, "MANZANA_URL"));
-    CHECK(has(row, SynKind::String, "http://manzana-api"));
+    const DiffRow row = rowOf("env.example", "API_URL=http://api # local");
+    CHECK(has(row, SynKind::Type, "API_URL"));
+    CHECK(has(row, SynKind::String, "http://api"));
     CHECK(has(row, SynKind::Comment, "# local"));
-    CHECK(has(rowOf(".env", "# Manzana API"), SynKind::Comment, "# Manzana API"));
-    CHECK(rowOf(".env", "DIXY_API_TOKEN=token").rightSyn.size() == 2);
+    CHECK(has(rowOf(".env", "# API"), SynKind::Comment, "# API"));
+    CHECK(rowOf(".env", "API_TOKEN=token").rightSyn.size() == 2);
 }
 
 void testEnvName()
@@ -69,9 +69,9 @@ void testEnvName()
 void testEnvContent()
 {
     const FileDiff file =
-        docOf("config/secrets.example", {"# keep images", "PRODUCT_IMAGE_RETENTION_HOURS=48", "ENABLE_API_DOCS=1"});
+        docOf("config/secrets.example", {"# keep images", "IMAGE_KEEP_HOURS=48", "ENABLE_API_DOCS=1"});
     CHECK(has(file.rows.at(0), SynKind::Comment, "# keep images"));
-    CHECK(has(file.rows.at(1), SynKind::Type, "PRODUCT_IMAGE_RETENTION_HOURS"));
+    CHECK(has(file.rows.at(1), SynKind::Type, "IMAGE_KEEP_HOURS"));
     CHECK(has(file.rows.at(1), SynKind::String, "48"));
 }
 

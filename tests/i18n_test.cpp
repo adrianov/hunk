@@ -33,7 +33,7 @@ bool writeAt(const QString &path, const QString &text)
 const QString kRu =
     "ru:\n"
     "  errors:\n"
-    "    certificates_check_unavailable_message: Не удалось проверить сертификаты для оплаты. Повторите попытку позже.\n"
+    "    unavailable: Не удалось выполнить запрос. Повторите попытку позже.\n"
     "    quoted: \"Строка с \\\"кавычками\\\"\"\n"
     "    multi: |\n"
     "      Первая строка\n"
@@ -43,7 +43,7 @@ const QString kRu =
 const QString kUi =
     "ru:\n"
     "  errors:\n"
-    "    certificates_check_unavailable_message: переопределённое сообщение\n";
+    "    unavailable: переопределённое сообщение\n";
 
 const QString kEn =
     "en:\n"
@@ -62,12 +62,12 @@ void writeLocales(const QString &root, bool override_)
         writeAt(dir.filePath(QStringLiteral("config/locales/ui.ru.yml")), kUi);
 }
 
-const QString kLine = QStringLiteral("CERTIFICATE = I18n.t('errors.certificates_check_unavailable_message')");
+const QString kLine = QStringLiteral("NOTE = I18n.t('errors.unavailable')");
 
 void testKeyInside()
 {
     const int open = kLine.indexOf(QLatin1Char('\''));
-    const QString key = QStringLiteral("errors.certificates_check_unavailable_message");
+    const QString key = QStringLiteral("errors.unavailable");
     CHECK(i18nKeyAt(kLine, open + 5) == key);
     CHECK(i18nKeyAt(kLine, kLine.lastIndexOf(QLatin1Char('\''))) == key);
 }
@@ -111,9 +111,9 @@ void testKeyMissOther()
 
 void testResolveBase(const QString &root)
 {
-    const I18nDef base = i18nDef(root, QStringLiteral("errors.certificates_check_unavailable_message"));
+    const I18nDef base = i18nDef(root, QStringLiteral("errors.unavailable"));
     CHECK(base.found() && base.path == QLatin1String("config/locales/ru.yml") && base.line == 3);
-    CHECK(base.text == QStringLiteral("Не удалось проверить сертификаты для оплаты. Повторите попытку позже."));
+    CHECK(base.text == QStringLiteral("Не удалось выполнить запрос. Повторите попытку позже."));
 }
 
 void testResolveScalarShapes(const QString &root)
@@ -152,7 +152,7 @@ void testResolveRootMiss(const QString &root)
 
 void testResolveOverride(const QString &root)
 {
-    const I18nDef tip = i18nDef(root, QStringLiteral("errors.certificates_check_unavailable_message"));
+    const I18nDef tip = i18nDef(root, QStringLiteral("errors.unavailable"));
     CHECK(tip.path == QLatin1String("config/locales/ui.ru.yml") && tip.line == 3);
     CHECK(tip.text == QStringLiteral("переопределённое сообщение"));
 }

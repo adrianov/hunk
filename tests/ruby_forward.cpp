@@ -47,7 +47,7 @@ bool putFile(const QString &root, const char *rel, const char *text)
 bool forwardFiles(const QString &root)
 {
     return putFile(root, "app/models/order.rb",
-                   "class Order\n  def cart_items_price = Carts::Items.price(online_order: self)\n"
+                   "class Order\n  def items_price = Carts::Items.price(order: self)\n"
                    "  def bag = items.bag unless packed\nend\n")
         && putFile(root, "app/services/carts/items.rb",
                    "class Carts::Items\n  def self.price(...) = new(...).price\n\n  # Sum of the lines\n"
@@ -82,8 +82,8 @@ void testForwardChain()
     const QString root = dir.path();
     CHECK(forwardFiles(root));
     warmLang(root);
-    const LangDef cart = lookupCall(root, "call.rb", "Order", "cart_items_price");
-    CHECK(cart.signature.contains(QLatin1String("def cart_items_price")));
+    const LangDef cart = lookupCall(root, "call.rb", "Order", "items_price");
+    CHECK(cart.signature.contains(QLatin1String("def items_price")));
     CHECK(bodyHas(cart, "def self.price") && bodyHas(cart, "total") && bodyHas(cart, "items.rb:"));
 }
 
