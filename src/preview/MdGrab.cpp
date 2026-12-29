@@ -3,6 +3,7 @@
 
 #include "MdGrab.hpp"
 
+#include <QPainter>
 #include <QTimer>
 #include <QWebEnginePage>
 #include <QWebEngineView>
@@ -11,6 +12,7 @@ namespace {
 
 constexpr int kShortView = 64;
 constexpr int kTileHigh = 4096;
+constexpr int kMaxTexture = 15000;
 constexpr int kPollMs = 50;
 constexpr int kMaxTries = 40;
 
@@ -23,10 +25,8 @@ QImage pageImage(QWebEngineView *view)
 
 void copyTile(QImage *page, const QImage &tile, int y)
 {
-    const qreal dpr = page->devicePixelRatio();
-    const int top = qRound(y * dpr);
-    for (int row = 0; row < tile.height() && top + row < page->height(); ++row)
-        memcpy(page->scanLine(top + row), tile.constScanLine(row), size_t(qMin(page->bytesPerLine(), tile.bytesPerLine())));
+    QPainter painter(page);
+    painter.drawImage(QPoint(0, y), tile);
 }
 
 } // namespace
@@ -50,14 +50,21 @@ MdGrab::~MdGrab()
     delete m_view;
 }
 
-void MdGrab::grab(const QString &key, const ReadText &text, int leftW, int rightW)
+bool MdGrab::queued(const QString &key) const
 {
     if (m_busy && m_job.key == key)
-        return;
+        return true;
     for (const Job &job : m_jobs) {
         if (job.key == key)
-            return;
+            return true;
     }
+    return false;
+}
+
+void MdGrab::grab(const QString &key, const ReadText &text, int leftW, int rightW)
+{
+    if (queued(key))
+        return;
     m_jobs.enqueue(Job{key, text, leftW, rightW});
     if (!m_busy)
         startNext();
@@ -72,22 +79,24 @@ void MdGrab::cancel()
 
 void MdGrab::startNext()
 {
-    if (m_jobs.isEmpty()) {
-        m_busy = false;
+    m_busy = !m_jobs.isEmpty();
+    if (!m_busy)
         return;
-    }
-    m_busy = true;
     m_job = m_jobs.dequeue();
     m_shot = {};
     m_left = m_job.text.pair || m_job.text.oldOnly;
     loadSide(m_left);
 }
 
+int MdGrab::tileHigh() const
+{
+    const qreal dpr = qMax(qreal(1), m_view->devicePixelRatioF());
+    return qMax(kShortView, qMin(kTileHigh, int(kMaxTexture / dpr)));
+}
+
 int MdGrab::sideWidth() const
 {
-    if (m_job.text.pair)
-        return m_left ? m_job.leftW : m_job.rightW;
-    return qMax(m_job.leftW, m_job.rightW);
+    return m_job.text.pair ? (m_left ? m_job.leftW : m_job.rightW) : qMax(m_job.leftW, m_job.rightW);
 }
 
 const MdSide &MdGrab::sideText() const
@@ -121,12 +130,8 @@ void MdGrab::takeHigh(int high)
 {
     if (!m_busy)
         return;
-    if (high > m_high) {
-        m_high = high;
-        m_stable = 0;
-    } else {
-        ++m_stable;
-    }
+    m_stable = high > m_high ? 0 : m_stable + 1;
+    m_high = qMax(m_high, high);
     ++m_tries;
     if (m_stable >= 2 || m_tries >= kMaxTries)
         resizeShot();
@@ -141,17 +146,49 @@ void MdGrab::startTiles(int high)
     m_page.setDevicePixelRatio(dpr);
     m_page.fill(Qt::white);
     m_tileY = 0;
-    m_view->resize(qMax(1, sideWidth()), kTileHigh);
+    m_view->resize(qMax(1, sideWidth()), tileHigh());
+}
+
+bool MdGrab::fitsShot(int high) const
+{
+    const qreal dpr = qMax(qreal(1), m_view->devicePixelRatioF());
+    return high <= tileHigh() && high * dpr <= kMaxTexture;
 }
 
 void MdGrab::resizeShot()
 {
     const int high = qMax(kShortView, m_high);
-    if (high <= kTileHigh)
+    if (fitsShot(high)) {
         m_view->resize(qMax(1, sideWidth()), high);
-    else
+        m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,0)"));
+    } else {
         startTiles(high);
+    }
     QTimer::singleShot(80, this, [this] { takeShot(); });
+}
+
+void MdGrab::keepTile(int scroll, int viewH)
+{
+    copyTile(&m_page, pageImage(m_view), scroll);
+    if (scroll + viewH >= m_high) {
+        (m_left ? m_shot.left : m_shot.right) = m_page;
+        finishSide();
+        return;
+    }
+    m_tileY = scroll + viewH;
+    takeTile();
+}
+
+void MdGrab::takeTile()
+{
+    const int viewH = qMax(1, m_view->height());
+    const int scroll = qMin(m_tileY, qMax(0, m_high - viewH));
+    m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(scroll), [this, scroll, viewH](const QVariant &) {
+        QTimer::singleShot(60, this, [this, scroll, viewH] {
+            if (m_busy)
+                keepTile(scroll, viewH);
+        });
+    });
 }
 
 void MdGrab::takeShot()
@@ -163,18 +200,7 @@ void MdGrab::takeShot()
         finishSide();
         return;
     }
-    m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(m_tileY), [this](const QVariant &) {
-        QTimer::singleShot(60, this, [this] {
-            copyTile(&m_page, pageImage(m_view), m_tileY);
-            m_tileY += kTileHigh;
-            if (m_tileY >= m_high) {
-                (m_left ? m_shot.left : m_shot.right) = m_page;
-                finishSide();
-                return;
-            }
-            takeShot();
-        });
-    });
+    takeTile();
 }
 
 void MdGrab::finishSide()
@@ -192,6 +218,5 @@ void MdGrab::finishJob()
     const MdShot shot = m_shot;
     emit ready(key, shot);
     startNext();
-    if (!m_busy)
-        m_view->hide();
+    m_view->setVisible(m_busy);
 }

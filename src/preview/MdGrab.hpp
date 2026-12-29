@@ -46,9 +46,14 @@ private:
     void startTiles(int high);
     void resizeShot();
     void takeShot();
+    void takeTile();
+    void keepTile(int scroll, int viewH);
     void finishSide();
     void finishJob();
     int sideWidth() const;
+    bool queued(const QString &key) const;
+    int tileHigh() const;
+    bool fitsShot(int high) const;
     const MdSide &sideText() const;
 
     QWebEngineView *m_view = nullptr;
