@@ -250,6 +250,7 @@ private:
     void takeBlame(QAction *action);
     void toggleBlame(const QString &path);
     void keepWritten(const QStringList &paths);
+    void keepBlame();
     void wireAlign();
     void applyBlame(const QString &path, int token, const BlameSides &blame);
     void armBlame(const QString &path);
@@ -297,8 +298,6 @@ private:
     QHash<QString, QString> m_seen;
     QHash<QString, QString> m_hidden;
     QString m_root;
-    QString m_leftLabel;
-    QString m_rightLabel;
     QStringList m_opened;
     QSet<QString> m_priorOpened;
     QSet<QString> m_fullDirs;

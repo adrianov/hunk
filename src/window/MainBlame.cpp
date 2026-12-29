@@ -64,11 +64,20 @@ void MainWindow::keepWritten(const QStringList &paths)
         QSettings().setValue(QStringLiteral("writtenFiles"), paths);
 }
 
+void MainWindow::keepBlame()
+{
+    if (!m_smoke)
+        QSettings().setValue(QStringLiteral("blameFiles"), QStringList(m_blameWant.begin(), m_blameWant.end()));
+}
+
 void MainWindow::wireAlign()
 {
     connect(m_diff, &DiffCanvas::writtenChanged, this, &MainWindow::keepWritten);
-    if (!m_smoke)
-        m_diff->setWritten(QSettings().value(QStringLiteral("writtenFiles")).toStringList());
+    if (m_smoke)
+        return;
+    m_diff->setWritten(QSettings().value(QStringLiteral("writtenFiles")).toStringList());
+    const QStringList blame = QSettings().value(QStringLiteral("blameFiles")).toStringList();
+    m_blameWant = QSet<QString>(blame.begin(), blame.end());
 }
 
 void MainWindow::toggleBlame(const QString &path)
@@ -79,9 +88,11 @@ void MainWindow::toggleBlame(const QString &path)
         m_blameWant.remove(path);
         ++m_blameToken[path];
         m_diff->clearBlame(path);
+        keepBlame();
         return;
     }
     m_blameWant.insert(path);
+    keepBlame();
     armBlame(path);
 }
 
@@ -92,6 +103,7 @@ void MainWindow::applyBlame(const QString &path, int token, const BlameSides &bl
     if (blame.left.lines.size() <= 1 && blame.right.lines.size() <= 1) {
         m_blameWant.remove(path);
         m_diff->clearBlame(path);
+        keepBlame();
         return;
     }
     m_diff->setBlame(path, blame);
@@ -135,7 +147,6 @@ void MainWindow::forgetGoneBlame()
     for (const QString &path : wanted) {
         if (live.contains(path))
             continue;
-        m_blameWant.remove(path);
         ++m_blameToken[path];
         m_diff->clearBlame(path);
     }
@@ -144,13 +155,15 @@ void MainWindow::forgetGoneBlame()
 void MainWindow::refreshBlame()
 {
     forgetGoneBlame();
-    for (const QString &path : m_blameWant)
-        armBlame(path);
+    const QSet<QString> live = docPaths(m_doc);
+    for (const QString &path : m_blameWant) {
+        if (live.contains(path))
+            armBlame(path);
+    }
 }
 
 void MainWindow::dropBlame()
 {
-    m_blameWant.clear();
     m_blameToken.clear();
     if (m_diff)
         m_diff->clearAllBlame();
