@@ -8,6 +8,7 @@
 #include "MainSeen.hpp"
 #include "MdView.hpp"
 
+#include <QCursor>
 #include <QHash>
 #include <QItemSelectionModel>
 #include <QLineEdit>
@@ -99,6 +100,16 @@ void addFolder(QTreeWidget *tree, const Group &group, const DiffDoc &doc, const 
         addFileItem(folderItem, doc.files.at(fileIndex), fileIndex, seen, tree);
 }
 
+int selectedFiles(const QTreeWidget *tree)
+{
+    int count = 0;
+    for (const QTreeWidgetItem *item : tree->selectedItems()) {
+        if (item->data(0, Qt::UserRole).toInt() >= 0)
+            ++count;
+    }
+    return count;
+}
+
 } // namespace
 
 void MainWindow::loadSeen()
@@ -156,7 +167,7 @@ void MainWindow::selectTreeFile(int file)
         return;
     markSeenFile(file);
     m_navLock = true;
-    const auto keep = m_tree->selectedItems().size() > 1 ? QItemSelectionModel::Current : QItemSelectionModel::ClearAndSelect;
+    const auto keep = selectedFiles(m_tree) > 1 ? QItemSelectionModel::Current : QItemSelectionModel::ClearAndSelect;
     const bool pinned = file == m_treePinFile;
     m_treePinFile = -1;
     for (QTreeWidgetItem *item : m_tree->findItems(QStringLiteral("*"), Qt::MatchWildcard | Qt::MatchRecursive)) {
@@ -169,4 +180,17 @@ void MainWindow::selectTreeFile(int file)
     }
     m_md->track(file, m_doc, m_root);
     m_navLock = false;
+}
+
+// Follow the diff only while one file is selected and the pointer is not on the list.
+void MainWindow::followTreeFile(int file)
+{
+    if (m_navLock || !m_tree)
+        return;
+    const int selected = selectedFiles(m_tree);
+    if (selected > 1)
+        return;
+    if (selected > 0 && m_tree->rect().contains(m_tree->mapFromGlobal(QCursor::pos())))
+        return;
+    selectTreeFile(file);
 }

@@ -144,7 +144,7 @@ void MainWindow::wireTree()
     connect(m_tree, &QTreeWidget::itemClicked, this, &MainWindow::openTreeItem);
     connect(m_tree, &QTreeWidget::customContextMenuRequested, this, &MainWindow::filePathMenu);
     wireTreePin();
-    connect(m_diff, &DiffCanvas::fileScrolled, this, &MainWindow::selectTreeFile);
+    connect(m_diff, &DiffCanvas::fileScrolled, this, &MainWindow::followTreeFile);
     connect(m_diff, &DiffCanvas::commentRequested, this, &MainWindow::commentAt);
     connect(m_diff, &DiffCanvas::reviewRequested, this, &MainWindow::hideReviewed);
     connect(m_diff, &DiffCanvas::openDefinition, this, &MainWindow::openDefinition);

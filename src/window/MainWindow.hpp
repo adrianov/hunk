@@ -232,6 +232,7 @@ private:
     void updateStatus();
     void pushNoteKeys();
     void selectTreeFile(int file);
+    void followTreeFile(int file);
     void filePathMenu(const QPoint &pos);
     QAction *reviewMenuAction(QMenu *menu, const QPoint &pos);
     void armDiscardRev(const GitResult &result);

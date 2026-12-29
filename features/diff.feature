@@ -449,7 +449,8 @@ Feature: Diff view
     And the creator and last editor names line up on the left
     And the created and modified times line up on the right
     And that history stays on the right of the file title
-    And a long author name is shortened to leave room for the file name
+    And the author names stay whole while the header has room for them and the file name
+    And a long author name is shortened when the file name needs that room
     And hovering that history shows "Created by" and "Modified by"
     And those times and names come from the first and last git revision of that file
     And a renamed file keeps the created time and author of the original path
@@ -464,6 +465,9 @@ Feature: Diff view
     Then that file is selected in the file list
     When I scroll and the pointer stays over that file
     Then that file stays selected in the file list
+    When I select more than one file, with Shift or with Command on macOS and Control on Linux
+    And I move the pointer over the diff or scroll the diff
+    Then those files stay selected in the file list
 
   Scenario: Copy text from a diff pane
     Given a diff is on screen

@@ -13,6 +13,7 @@
 namespace {
 
 constexpr int kLifeGap = 8;
+constexpr int kTitleX = 40;
 
 QFont noteFont(const QFont &font)
 {
@@ -78,6 +79,16 @@ int lifeRows(const LifeGrid &grid)
     return lifeSide(grid.createdWho, grid.createdWhen) && lifeSide(grid.editedWho, grid.editedWhen) ? 2 : 1;
 }
 
+int lifeRoom(const QRect &rect, const QFont &font, const FileDiff &file, int statsW, int lifeFull)
+{
+    const int avail = qMax(0, rect.width() - statsW - 16);
+    const int titleNeed = kTitleX + QFontMetrics(font).horizontalAdvance(file.title());
+    const int beside = avail - titleNeed;
+    if (lifeFull <= beside)
+        return beside;
+    return avail - qMin(titleNeed, avail / 2);
+}
+
 int lifeTop(const QRect &rect, const QFontMetrics &metrics, int rows)
 {
     return rect.top() + (rect.height() - rows * metrics.height()) / 2 + metrics.ascent();
@@ -124,8 +135,8 @@ int drawLife(QPainter &painter, const QRect &rect, const QFont &font, const File
     const QFont timeFont = noteFont(font);
     const QFontMetrics metrics(timeFont);
     LifeGrid grid = lifeGrid(metrics, file);
-    // Leave room for the file name. The header tooltip keeps the full author names.
-    const int room = rect.width() / 2;
+    // Keep the full author names while the file name still fits beside them.
+    const int room = lifeRoom(rect, font, file, statsW, gridWidth(grid));
     grid.whoW = qBound(0, room - grid.whenW - kLifeGap, grid.whoW);
     const int width = gridWidth(grid);
     if (width <= 0 || width > room)
