@@ -10,6 +10,10 @@ void MainWindow::wireTreePin()
 {
     // A user scroll is no longer the reload's own placement, so the pin stops suppressing auto-scrolls.
     connect(m_tree->verticalScrollBar(), &QScrollBar::valueChanged, this, [this] { m_treePinFile = -1; });
+    connect(m_tree, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem *current) {
+        if (!m_navLock)
+            openTreeItem(current);
+    });
 }
 
 namespace {

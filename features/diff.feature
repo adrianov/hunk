@@ -113,6 +113,8 @@ Feature: Diff view
     And that total stays visible while the file list scrolls
     When I select a folder in the file list
     Then the diff scrolls to the first file under that folder
+    When I move through the file list with the up and down arrow keys
+    Then the diff shows the file on the current row
 
   Scenario: Copy a file path from the list
     Given a diff of "src/app.rb"
