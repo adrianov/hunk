@@ -82,11 +82,15 @@ void drawLifeRow(QPainter &painter, int x, int baseline, const QFontMetrics &met
     const QString clock = created ? grid.createdClock : grid.editedClock;
     if (!lifeSide(who, day))
         return;
-    painter.drawText(x, baseline, metrics.elidedText(who, Qt::ElideRight, grid.whoW));
+    painter.drawText(x, baseline, metrics.horizontalAdvance(who) <= grid.whoW
+                                      ? who
+                                      : metrics.elidedText(who, Qt::ElideRight, grid.whoW));
     const int right = x + width;
     painter.drawText(right - metrics.horizontalAdvance(clock), baseline, clock);
-    const int gap = grid.clockW > 0 ? metrics.horizontalAdvance(QLatin1Char(' ')) : 0;
-    painter.drawText(right - grid.clockW - gap - metrics.horizontalAdvance(day), baseline, day);
+    painter.drawText(right - grid.clockW
+                         - (grid.clockW > 0 ? metrics.horizontalAdvance(QLatin1Char(' ')) : 0)
+                         - metrics.horizontalAdvance(day),
+                     baseline, day);
 }
 
 int lifeRows(const LifeGrid &grid)

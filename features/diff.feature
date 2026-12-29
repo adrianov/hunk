@@ -614,9 +614,9 @@ Feature: Diff view
 
   Scenario: A Ruby call colors the method and its names
     Given a diff of "lib/app.rb"
-    When a line adds "amount = ask_rate.zero?"
+    When a line adds "amount = rate.zero?"
     Then "zero?" is colored as a method
-    And "amount" and "ask_rate" are colored as variables
+    And "amount" and "rate" are colored as variables
 
   Scenario: A TOML file colors keys, tables, and values
     Given a diff of "Cargo.toml"
@@ -1055,6 +1055,7 @@ Feature: Diff view
   Scenario: A markdown file can be read rendered
     Given a diff of "README.md"
     Then Source and Rendered sit on that file's title, beside its added and removed counts
+    And that title shows who created the file and who last modified it, with the same dates and clocks
     And a ".cursorrules" file offers the same switch
     And that title is the only heading for the file
     When I choose Rendered

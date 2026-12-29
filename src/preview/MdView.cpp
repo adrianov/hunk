@@ -85,6 +85,7 @@ void MdView::apply()
     const bool md = file && markdownFile(*file);
     m_bar->setVisible(md);
     if (md) {
+        setBarFile(*file);
         showTitle(*file);
         setMarkTip(file->markTip());
     }

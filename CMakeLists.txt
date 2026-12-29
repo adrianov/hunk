@@ -265,6 +265,7 @@ add_executable(hunk
   src/diff/DiffLoosePaint.cpp
   src/preview/MdView.cpp
   src/preview/MdChrome.cpp
+  src/preview/MdBar.cpp
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
   src/preview/PicLoad.cpp
