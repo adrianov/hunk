@@ -152,6 +152,7 @@ Feature: Diff view
     When I hover a blame line
     Then the popup header matches the file header
     And the author's name and email line up on the left
+    And long names and email addresses wrap without clipping when I move between commits
     And the commit time and short hash line up on the right
     And the full commit message appears below the header
     And that commit message is formatted as Markdown
@@ -160,6 +161,7 @@ Feature: Diff view
     And the subject and headings stand out in semibold
     And inline code uses a fixed-width font
     And a long message scrolls inside the popup
+    And wrapped lines stay clear of the scrollbar when I hover another long message
     And the message is inset from the left and right of that area
     And in the dark theme the heading is lighter than the message and not white
     And in the light theme the heading background is darker than the window
