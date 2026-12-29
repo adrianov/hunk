@@ -1059,8 +1059,13 @@ Feature: Diff view
     And that title shows who created the file and who last modified it, with the same dates and clocks
     And a ".cursorrules" file offers the same switch
     And that title is the only heading for the file
+    And that title stays in the scroll and separates the file from the previous file
     When I choose Rendered
-    Then that file is shown as a GitHub document
+    Then that file is shown as a GitHub document in the same file panel
+    And the whole rendered document is shown
+    And another Markdown file in the same diff stays as source
+    And that title still separates the rendered file from the previous file
+    And the main scroll moves through that rendered document the same way it moves through a source file
     And headings, tables, and code blocks are styled
     And a "mermaid" code block is drawn as its diagram
     And both sides are shown when the file changed on each side
@@ -1069,7 +1074,6 @@ Feature: Diff view
     And inside a code block only the changed lines are tinted, blank ones included
     And neighbouring changed blocks share one full-width band with a colored left edge
     And that rendered file stays in the main scroll, with the other files
-    And the main scrollbar moves through that document
     When I choose Source
     Then the diff of that file is on screen again
 
