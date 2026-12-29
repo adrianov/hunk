@@ -58,7 +58,7 @@ void logSmoke(MainWindow &window, QPlainTextEdit *editor, DiffCanvas *canvas, co
 bool commentsMatch(MainWindow &window, QPlainTextEdit *editor, DiffCanvas *canvas)
 {
     const QString clip = QGuiApplication::clipboard()->text();
-    if (clip.contains(QStringLiteral("src/app.cpp:")) && clip.contains(QStringLiteral("Check this.")))
+    if (clip.contains(QStringLiteral("## `")) && clip.contains(QStringLiteral("Check this.")))
         return true;
     logSmoke(window, editor, canvas, clip);
     return false;
