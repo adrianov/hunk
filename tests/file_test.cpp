@@ -221,6 +221,54 @@ void testGoneBinary()
     CHECK(gone.files.size() == 1 && gone.files.at(0).removed && !gone.files.at(0).singlePane());
 }
 
+void checkSpacedBinary(const QString &text, const QString &name, bool added, bool removed)
+{
+    const DiffDoc doc = parseDiff(text);
+    CHECK(doc.files.size() == 1 && doc.files.at(0).path() == name);
+    CHECK(doc.files.at(0).title() == name && doc.files.at(0).binary);
+    CHECK(doc.files.at(0).added == added && doc.files.at(0).removed == removed);
+}
+
+void testSpacedBinary()
+{
+    checkSpacedBinary(QStringLiteral("diff --git clip one.bin clip one.bin\n"
+                                     "deleted file mode 100644\n"
+                                     "Binary files clip one.bin and /dev/null differ\n"),
+                      QStringLiteral("clip one.bin"), false, true);
+    checkSpacedBinary(QStringLiteral("diff --git clip one.bin clip one.bin\n"
+                                     "new file mode 100644\n"
+                                     "Binary files /dev/null and clip one.bin differ\n"),
+                      QStringLiteral("clip one.bin"), true, false);
+    checkSpacedBinary(QStringLiteral("diff --git clip one.bin clip one.bin\n"
+                                     "Binary files clip one.bin and clip one.bin differ\n"),
+                      QStringLiteral("clip one.bin"), false, false);
+}
+
+void testSpacedFolder()
+{
+    checkSpacedBinary(QStringLiteral("diff --git my dir/clip one.bin my dir/clip one.bin\n"
+                                     "deleted file mode 100644\n"
+                                     "Binary files my dir/clip one.bin and /dev/null differ\n"),
+                      QStringLiteral("my dir/clip one.bin"), false, true);
+}
+
+void testSpacedMode()
+{
+    const DiffDoc mode = parseDiff(QStringLiteral("diff --git note one.txt note one.txt\n"
+                                                  "old mode 100644\n"
+                                                  "new mode 100755\n"));
+    CHECK(mode.files.size() == 1 && mode.files.at(0).path() == QLatin1String("note one.txt"));
+}
+
+void testSpacedRename()
+{
+    const DiffDoc renamed = parseDiff(QStringLiteral("diff --git clip one.bin clip two.bin\n"
+                                                     "similarity index 100%\n"
+                                                     "rename from clip one.bin\n"
+                                                     "rename to clip two.bin\n"));
+    CHECK(renamed.files.size() == 1 && renamed.files.at(0).title() == QStringLiteral("clip one.bin → clip two.bin"));
+}
+
 void testUnifiedDiff(const FileDiff &file)
 {
     const QString text = unifiedDiff(file);
@@ -253,6 +301,10 @@ int newBinaryTests()
     testNewBinary();
     testBareBinary();
     testGoneBinary();
+    testSpacedBinary();
+    testSpacedFolder();
+    testSpacedMode();
+    testSpacedRename();
     return g_fails;
 }
 

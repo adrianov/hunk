@@ -30,6 +30,7 @@ QString dedent(const QString &text);
 // Comment body ready for Markdown: marks gone, extra blank lines collapsed.
 QString noteText(const QString &comment);
 int readPath(const QString &text, int index, QString *path);
+bool sameGitPath(const QString &line, QString *path);
 QString pathAfter(const QString &line);
 void wordDiff(const QString &left, const QString &right, QList<WordSpan> *leftSpans, QList<WordSpan> *rightSpans);
 

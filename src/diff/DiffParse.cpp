@@ -21,6 +21,12 @@ void countChanges(FileDiff &file)
 
 void assignPaths(ParseCursor &cur, const QString &line)
 {
+    QString path;
+    if (sameGitPath(line, &path)) {
+        cur.file.oldPath = path;
+        cur.file.newPath = path;
+        return;
+    }
     QString oldPath;
     QString newPath;
     readPath(line, readPath(line, 11, &oldPath), &newPath);

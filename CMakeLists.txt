@@ -74,6 +74,7 @@ add_library(hunk_core STATIC
   src/diff/DiffLife.cpp
   src/diff/DiffText.cpp
   src/diff/DiffParse.cpp
+  src/diff/DiffGit.cpp
   src/diff/DiffGap.cpp
   src/diff/DiffPath.cpp
   src/diff/Dedent.cpp
