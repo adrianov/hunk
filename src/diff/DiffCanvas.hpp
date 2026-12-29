@@ -213,6 +213,7 @@ private:
     void paintSearch(QPainter &painter, int cellX, int cellW, int top, int height, const QString &text,
                      const QList<Piece> &pieces, int margin);
     void relayoutBlame();
+    void measureBlame();
     void applyBlameWidth(const QString &path, bool spanChanged);
     int sideMargin(const QString &path) const;
     int blameWidth(const QString &path) const;
@@ -424,6 +425,8 @@ private:
     int m_labelH = 24;
     int m_digitW = 8;
     int m_gutterW = 56;
+    QFont m_blameFont;
+    int m_blameDateW = 0;
     int m_blameW = 0;
     QHash<QString, BlameSides> m_blame;
     QSet<QString> m_blameWait;

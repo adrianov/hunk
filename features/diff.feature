@@ -151,6 +151,7 @@ Feature: Diff view
     Then both gutters show each line's date and author
     And a line from today says "Today"
     And a line from yesterday says "Yesterday"
+    And dates and author names line up in separate columns in both gutters
     And the same commit has the same colored background and stripe in both gutters
     And the color fills the blame column even when the code wraps
     And neighboring commits have different colors even in a file with many commits

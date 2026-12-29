@@ -3,7 +3,6 @@
 
 #include "GitBlame.hpp"
 
-#include <QDateTime>
 #include <QHash>
 
 bool isWorkHash(QStringView hash)
@@ -117,15 +116,4 @@ BlameFile parseBlame(const QString &porcelain)
     }
     finishNewest(&file);
     return file;
-}
-
-QString blameWhen(qint64 time)
-{
-    const QDate day = QDateTime::fromSecsSinceEpoch(time).date();
-    const QDate today = QDate::currentDate();
-    if (day == today)
-        return QStringLiteral("Today");
-    if (day == today.addDays(-1))
-        return QStringLiteral("Yesterday");
-    return day.toString(QStringLiteral("dd.MM.yy"));
 }

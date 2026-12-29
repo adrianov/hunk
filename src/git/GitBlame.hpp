@@ -16,7 +16,7 @@ struct BlameLine {
     QString mail;
     QString summary;
     qint64 time = 0;
-    QString label;
+    QString date;
     bool newest = false;
     int tone = 0;
 };
@@ -42,6 +42,5 @@ BlameSides loadBlameSides(const QString &root, const QString &leftRev, const QSt
 BlameFile parseBlame(const QString &porcelain);
 // Git uses an all-zero object ID for uncommitted lines, regardless of ID length.
 bool isWorkHash(QStringView hash);
-QString blameLabel(const BlameLine &line, bool newest);
 // Both panes share commit colors, but each marks its own newest commit.
 void fillBlameLabels(BlameSides &sides);

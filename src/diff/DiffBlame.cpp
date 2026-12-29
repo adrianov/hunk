@@ -28,31 +28,19 @@ void paintBlameBand(QPainter &painter, QRect band, int tone)
     painter.fillRect(band, color);
 }
 
-void paintBlameLabel(QPainter &painter, const QFont &font, const QRect &rect, const BlameLine &line)
+void paintBlameLabel(QPainter &painter, QRect rect, int dateWidth, const BlameLine &line)
 {
-    painter.setFont(font);
+    constexpr int align = Qt::AlignLeft | Qt::AlignAbsolute | Qt::AlignVCenter;
     painter.setPen(kText);
-    // Keep the date and the newest-commit marker when a long name is shortened.
-    const QFontMetrics metrics(font);
-    QString label = metrics.elidedText(line.label, Qt::ElideRight, rect.width());
-    if (line.newest && label != line.label) {
-        const QString mark = QStringLiteral(" *");
-        label = metrics.elidedText(line.label, Qt::ElideRight, rect.width() - metrics.horizontalAdvance(mark)) + mark;
-    }
-    painter.drawText(rect, Qt::AlignLeft | Qt::AlignVCenter, label);
+    painter.drawText(rect, align, line.date);
+    rect.setLeft(rect.left() + dateWidth);
+    const QFontMetrics metrics = painter.fontMetrics();
+    const QString mark = line.newest ? QStringLiteral(" *") : QString();
+    const int room = rect.width() - metrics.horizontalAdvance(mark);
+    painter.drawText(rect, align, metrics.elidedText(line.author, Qt::ElideRight, room) + mark);
 }
 
 } // namespace
-
-int DiffCanvas::blameWidth(const QString &path) const
-{
-    return m_blame.contains(path) ? m_blameW : 0;
-}
-
-int DiffCanvas::sideMargin(const QString &path) const
-{
-    return gutterWidth(path) + blameWidth(path);
-}
 
 const BlameLine *DiffCanvas::blameAt(const QString &path, int number, bool oldSide) const
 {
@@ -181,7 +169,8 @@ void DiffCanvas::paintBlame(QPainter &painter, int cellX, int top, int height, i
         return;
     const int left = cellX + gutterAt(file);
     paintBlameBand(painter, {left, top, m_blameW, height}, line->tone);
-    paintBlameLabel(painter, font(), QRect(left + 8, top, m_blameW - 12, m_rowH), *line);
+    painter.setFont(m_blameFont);
+    paintBlameLabel(painter, {left + 8, top, m_blameW - 12, m_rowH}, m_blameDateW, *line);
 }
 
 QAction *DiffCanvas::addBlameAction(QMenu *menu, const QString &path)

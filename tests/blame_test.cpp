@@ -82,14 +82,7 @@ void checkNewest(const BlameFile &file)
 {
     CHECK(file.newest == QLatin1String("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
     CHECK(file.lines.at(1).newest);
-    CHECK(file.lines.at(1).label.contains(QLatin1String("JaneDoe *")));
-}
-
-void checkOlder(const BlameFile &file)
-{
     CHECK(!file.lines.at(3).newest);
-    CHECK(file.lines.at(3).label.contains(QLatin1String("JohnDoe")));
-    CHECK(!file.lines.at(3).label.contains(QLatin1Char('*')));
 }
 
 BlameSides interleaved()
@@ -154,9 +147,17 @@ BlameLine datedLine(int offset)
     return line;
 }
 
-void checkToday()
+void checkColumns()
 {
-    CHECK(blameLabel(datedLine(0), false).startsWith(QLatin1String("Today ")));
+    BlameSides sides;
+    sides.left.lines = {{}, datedLine(0), datedLine(-1), datedLine(-2)};
+    fillBlameLabels(sides);
+    const auto &lines = sides.left.lines;
+    CHECK(lines[1].date == QLatin1String("Today"));
+    CHECK(lines[2].date == QLatin1String("Yesterday"));
+    CHECK(lines[3].date == QDate::currentDate().addDays(-2).toString(QStringLiteral("dd.MM.yy")));
+    for (int i = 1; i <= 3; ++i)
+        CHECK(lines[i].author == QLatin1String("JaneDoe"));
 }
 
 void checkHeader(const BlamePopup &popup)
@@ -253,11 +254,6 @@ void checkHeaderFit()
     line.author = QStringLiteral("Short");
     popup.present(line, {20, 20});
     CHECK(popup.height() == compact);
-}
-
-void checkYesterday()
-{
-    CHECK(blameLabel(datedLine(-1), false).startsWith(QLatin1String("Yesterday ")));
 }
 
 void checkUncommittedLine()
@@ -429,13 +425,11 @@ void parseSample()
     checkAuthors(file);
     checkMail(file);
     checkNewest(file);
-    checkOlder(file);
     checkTones(file);
     checkSummary(file);
     checkUncommittedLine();
     checkExternalFile();
-    checkToday();
-    checkYesterday();
+    checkColumns();
     checkSpaceBlame();
     checkMoveBlame();
     checkLongBlame();

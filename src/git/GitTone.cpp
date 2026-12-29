@@ -3,6 +3,7 @@
 
 #include "GitBlame.hpp"
 
+#include <QDateTime>
 #include <QHash>
 #include <QSet>
 
@@ -54,13 +55,23 @@ QSet<int> takenTones(const QSet<QString> &near, const QHash<QString, int> &tone)
     return used;
 }
 
-void labelFile(BlameFile &file, const QHash<QString, int> &tones)
+QString blameWhen(qint64 time, QDate today)
+{
+    const QDate day = QDateTime::fromSecsSinceEpoch(time).date();
+    if (day == today)
+        return QStringLiteral("Today");
+    if (day == today.addDays(-1))
+        return QStringLiteral("Yesterday");
+    return day.toString(QStringLiteral("dd.MM.yy"));
+}
+
+void labelFile(BlameFile &file, const QHash<QString, int> &tones, QDate today)
 {
     for (BlameLine &line : file.lines) {
         if (line.hash.isEmpty())
             continue;
         line.newest = line.hash == file.newest;
-        line.date = blameWhen(line.time);
+        line.date = blameWhen(line.time, today);
         line.tone = tones.value(line.hash);
     }
 }
@@ -86,6 +97,7 @@ void fillBlameLabels(BlameSides &sides)
         tones.insert(hash, tone);
         next = (tone + 1) % kWorkTone;
     }
-    labelFile(sides.left, tones);
-    labelFile(sides.right, tones);
+    const QDate today = QDate::currentDate();
+    labelFile(sides.left, tones, today);
+    labelFile(sides.right, tones, today);
 }
