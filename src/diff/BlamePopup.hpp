@@ -34,5 +34,6 @@ private:
     QLabel *m_mail = nullptr;
     QLabel *m_commit = nullptr;
     QFrame *m_rule = nullptr;
+    QFrame *m_body = nullptr;
     QTextBrowser *m_text = nullptr;
 };

@@ -11,7 +11,6 @@
 #include <QFontInfo>
 #include <QGuiApplication>
 #include <QLabel>
-#include <QPalette>
 #include <QScreen>
 #include <QTextBrowser>
 #include <QVBoxLayout>
@@ -21,12 +20,11 @@ namespace {
 constexpr int kTipW = 480;
 constexpr int kChromeH = 88;
 
-void tipStyle(QFrame *frame)
+void tipStyle(QFrame *frame, QFrame *body)
 {
-    QPalette pal = frame->palette();
-    pal.setColor(QPalette::Window, kBg);
-    frame->setPalette(pal);
-    frame->setStyleSheet(QStringLiteral("BlamePopup { background: %1; border: 1px solid %2; }").arg(kBg.name(), kLine.name()));
+    const QColor &head = kBg.lightness() < 128 ? kBg : kHeaderBg;
+    frame->setStyleSheet(QStringLiteral("BlamePopup { background: %1; border: 1px solid %2; }").arg(head.name(), kLine.name()));
+    body->setStyleSheet(QStringLiteral("background: %1;").arg(kEmpty.name()));
 }
 
 QLabel *tipLabel(QWidget *parent, const QColor &color)
@@ -34,7 +32,7 @@ QLabel *tipLabel(QWidget *parent, const QColor &color)
     auto *label = new QLabel(parent);
     label->setWordWrap(true);
     label->setTextFormat(Qt::PlainText);
-    label->setStyleSheet(QStringLiteral("color: %1; background: transparent;").arg(color.name()));
+    label->setStyleSheet(QStringLiteral("color: %1; background: transparent; padding: 0 12px;").arg(color.name()));
     return label;
 }
 
@@ -88,15 +86,21 @@ void tipFonts(QLabel *head, QLabel *commit, const QFont &font)
     commit->setFont(mono);
 }
 
-void stackTip(QVBoxLayout *layout, QLabel *head, QLabel *mail, QLabel *commit, QFrame *rule, QTextBrowser *text)
+QFrame *stackTip(QWidget *parent, QLabel *head, QLabel *mail, QLabel *commit, QFrame *rule, QTextBrowser *text)
 {
-    layout->setContentsMargins(12, 10, 12, 10);
+    auto *body = new QFrame(parent);
+    auto *inner = new QVBoxLayout(body);
+    inner->setContentsMargins(12, 8, 12, 10);
+    inner->addWidget(text);
+    auto *layout = new QVBoxLayout(parent);
+    layout->setContentsMargins(0, 10, 0, 0);
     layout->setSpacing(4);
     layout->addWidget(head);
     layout->addWidget(mail);
     layout->addWidget(commit);
     layout->addWidget(rule);
-    layout->addWidget(text);
+    layout->addWidget(body);
+    return body;
 }
 
 } // namespace
@@ -106,19 +110,18 @@ BlamePopup::BlamePopup(QWidget *parent)
 {
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_ShowWithoutActivating);
-    setAutoFillBackground(true);
     m_head = tipLabel(this, kText);
     m_mail = tipLabel(this, kMuted);
     m_commit = tipLabel(this, kMuted);
     tipFonts(m_head, m_commit, font());
     m_rule = blameRule(this);
     m_text = blameBrowser(this);
-    stackTip(new QVBoxLayout(this), m_head, m_mail, m_commit, m_rule, m_text);
+    m_body = stackTip(this, m_head, m_mail, m_commit, m_rule, m_text);
 }
 
 void BlamePopup::present(const BlameLine &line, const QPoint &global)
 {
-    tipStyle(this);
+    tipStyle(this, m_body);
     m_head->setText(line.head);
     m_mail->setText(line.mail);
     m_mail->setVisible(!line.mail.isEmpty());
@@ -132,6 +135,7 @@ void BlamePopup::present(const BlameLine &line, const QPoint &global)
 void BlamePopup::fitMessage(const QString &message, const QPoint &global)
 {
     showBlameMarkdown(m_text, m_rule, message, kTipW, blameMaxH(global));
+    m_body->setVisible(!message.isEmpty());
     adjustSize();
 }
 

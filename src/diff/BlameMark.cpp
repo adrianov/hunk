@@ -44,34 +44,6 @@ QString blameCss(const QFont &font)
              QFontDatabase::systemFont(QFontDatabase::FixedFont).family(), kMuted.name());
 }
 
-void fillMarkdown(QTextBrowser *text, const QString &message)
-{
-    const QString css = blameCss(text->font());
-    text->document()->setDefaultStyleSheet(css);
-    text->setMarkdown(message);
-    QString html = text->document()->toHtml();
-    html.remove(QRegularExpression(QStringLiteral(" style=\"[^\"]*\"")));
-    text->document()->setDefaultStyleSheet(css);
-    text->document()->setDocumentMargin(0);
-    text->setHtml(html);
-    showLinkUrls(text->document());
-}
-
-int messageHigh(QTextBrowser *text, int wide)
-{
-    text->document()->setTextWidth(wide);
-    return qCeil(text->document()->size().height());
-}
-
-void fitBlameText(QTextBrowser *text, int wide, int high)
-{
-    int textH = messageHigh(text, wide);
-    if (textH > high)
-        textH = messageHigh(text, wide - text->verticalScrollBar()->sizeHint().width());
-    text->setFixedSize(wide, qMin(textH, high));
-    text->verticalScrollBar()->setValue(0);
-}
-
 struct LinkBit {
     int end = 0;
     QString href;
@@ -109,11 +81,39 @@ void showLinkUrls(QTextDocument *doc)
     }
 }
 
+void fillMarkdown(QTextBrowser *text, const QString &message)
+{
+    const QString css = blameCss(text->font());
+    text->document()->setDefaultStyleSheet(css);
+    text->setMarkdown(message);
+    QString html = text->document()->toHtml();
+    html.remove(QRegularExpression(QStringLiteral(" style=\"[^\"]*\"")));
+    text->document()->setDefaultStyleSheet(css);
+    text->document()->setDocumentMargin(0);
+    text->setHtml(html);
+    showLinkUrls(text->document());
+}
+
+int messageHigh(QTextBrowser *text, int wide)
+{
+    text->document()->setTextWidth(wide);
+    return qCeil(text->document()->size().height());
+}
+
+void fitBlameText(QTextBrowser *text, int wide, int high)
+{
+    int textH = messageHigh(text, wide);
+    if (textH > high)
+        textH = messageHigh(text, wide - text->verticalScrollBar()->sizeHint().width());
+    text->setFixedSize(wide, qMin(textH, high));
+    text->verticalScrollBar()->setValue(0);
+}
+
 void paintBlameBody(QTextBrowser *text, QFrame *rule)
 {
-    text->setStyleSheet(QStringLiteral("QTextBrowser { background: %1; border: none; }").arg(kBg.name()));
+    text->setStyleSheet(QStringLiteral("QTextBrowser { background: %1; border: none; }").arg(kEmpty.name()));
     QPalette pal = text->viewport()->palette();
-    pal.setColor(QPalette::Base, kBg);
+    pal.setColor(QPalette::Base, kEmpty);
     text->viewport()->setPalette(pal);
     rule->setStyleSheet(QStringLiteral("background: %1; border: none;").arg(kLine.name()));
 }
