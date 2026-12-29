@@ -16,6 +16,18 @@ int fileMaxLine(const FileDiff &file)
     return maxLine;
 }
 
+int widestBlameDate(const QFontMetrics &metrics, const QHash<QString, BlameSides> &blame)
+{
+    int width = 0;
+    for (const BlameSides &sides : blame) {
+        for (const BlameLine &line : sides.left.lines)
+            width = qMax(width, metrics.horizontalAdvance(line.date));
+        for (const BlameLine &line : sides.right.lines)
+            width = qMax(width, metrics.horizontalAdvance(line.date));
+    }
+    return width;
+}
+
 } // namespace
 
 // Two digits up to line 99, then one more digit at 100, 1000, and so on.
@@ -45,14 +57,13 @@ void DiffCanvas::measureGutters()
     }
 }
 
-// Both panes use the same author start, even for relative dates.
+// Both panes share one date column, sized to the dates on screen.
 void DiffCanvas::measureBlame()
 {
     m_blameFont = font();
     m_blameFont.setFeature(QFont::Tag("tnum"), 1);
     const QFontMetrics metrics(m_blameFont);
-    m_blameDateW = qMax(metrics.horizontalAdvance(QStringLiteral("Yesterday")),
-                        metrics.horizontalAdvance(QStringLiteral("00.00.00"))) + 8;
+    m_blameDateW = widestBlameDate(metrics, m_blame) + metrics.horizontalAdvance(QLatin1Char(' '));
     m_blameW = m_blameDateW + metrics.horizontalAdvance(QStringLiteral("00000000 *")) + 12;
 }
 

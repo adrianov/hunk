@@ -95,14 +95,11 @@ void DiffCanvas::setBlame(const QString &path, const BlameSides &blame)
     if (path.isEmpty())
         return;
     m_blameWait.remove(path);
-    const bool had = m_blame.contains(path);
     BlameSides ready = blame;
     fillBlameLabels(ready);
     m_blame.insert(path, ready);
-    if (had)
-        viewport()->update();
-    else
-        applyBlameWidth(path, m_blame.size() == 1);
+    measureBlame();
+    applyBlameWidth(path, true);
 }
 
 void DiffCanvas::clearBlame(const QString &path)
@@ -111,7 +108,8 @@ void DiffCanvas::clearBlame(const QString &path)
     if (!m_blame.remove(path))
         return;
     stopBlameTip();
-    applyBlameWidth(path, m_blame.isEmpty());
+    measureBlame();
+    applyBlameWidth(path, true);
 }
 
 void DiffCanvas::clearAllBlame()
@@ -121,6 +119,7 @@ void DiffCanvas::clearAllBlame()
     if (m_blame.isEmpty())
         return;
     m_blame.clear();
+    measureBlame();
     relayoutBlame();
 }
 
