@@ -151,6 +151,7 @@ Feature: Diff view
     And other files keep the normal margin
     When I hover a blame line
     Then the tip shows the full date, author, email, and commit description
+    And the tip includes the commit body when the commit has one
     When a later commit only changes spaces on a line
     Then that line's blame still shows the earlier commit
     When a later commit only moves lines within the file or from another file
