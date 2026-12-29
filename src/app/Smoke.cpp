@@ -22,7 +22,7 @@ namespace {
 void clickGutter(DiffCanvas *canvas)
 {
     canvas->setScrollTop(0);
-    const QPoint pos(canvas->viewport()->width() / 2 + 10, 56);
+    const QPoint pos(8, 56);
     QMouseEvent press(QEvent::MouseButtonPress, QPointF(pos), QPointF(canvas->viewport()->mapToGlobal(pos)),
                       Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
     QApplication::sendEvent(canvas->viewport(), &press);
