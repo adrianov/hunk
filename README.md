@@ -30,7 +30,7 @@ Select a file to see the old version on the left and the new version on the righ
 
 - **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
 - **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.
-- **Check the history.** Choose “Show Git Blame” to see who last changed each line and when. A later edit that only changes spaces, or only moves lines, stays with the earlier commit. Hover over the author to read the full commit message.
+- **Check the history.** Choose “Show Git Blame” to see who last changed each line and when. A later edit that only changes spaces, or only moves lines, stays with the earlier commit. Hover over the author to open the full commit message.
 - **Preview the result.** Switch Markdown from “Source” to “Rendered” to compare formatted text, tables, and Mermaid diagrams. Changed images appear side by side. A picture wider than the pane is fitted smoothly, and can be opened at full size by a click or “Show Full Size”. A picture that already fits keeps the plain pointer. A binary file shows its type and size.
 - **Track your progress.** Click the checkmark beside a file or select several files and choose “Mark as Reviewed”. Reviewed files stay hidden until they change. When they return, Hunk highlights what changed since your review.
 
@@ -70,7 +70,7 @@ Hover over a name to preview its definition. **Command-click** on macOS or **Con
 | An RSpec helper or shared example | The block that defines it |
 | A Ruby name in an ERB, Slim, or Jbuilder template | The Ruby definition |
 | A Rails partial name | The partial’s template |
-| A key in `.env` or another environment file | The Ruby line that reads it with `ENV.fetch` or `ENV[]` |
+| A key in `.env` or another environment file | The Ruby line that reads it with `ENV.fetch` or `ENV[]`, or the whole `case` when that read is a `when` line |
 | An `I18n.t` key | The translation in the locale file (hover to preview the message) |
 | A Ruby `require` or `require_relative` path | The referenced file in the repository |
 | A VCR cassette name in a spec | The recorded cassette file |

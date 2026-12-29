@@ -150,8 +150,10 @@ Feature: Diff view
     And the newest commit's lines end with "*"
     And other files keep the normal margin
     When I hover a blame line
-    Then the tip shows the full date, author, email, and commit description
-    And the tip includes the commit body when the commit has one
+    Then a popup shows the full date, author, email, and commit description
+    And the popup includes the commit body when the commit has one
+    And a long message scrolls inside the popup
+    And the popup stays open while the pointer is on it
     When a later commit only changes spaces on a line
     Then that line's blame still shows the earlier commit
     When a later commit only moves lines within the file or from another file
@@ -613,6 +615,7 @@ Feature: Diff view
     And "env.rb" and "env.d.ts" keep their language coloring
     When I hover a key that the app reads with ENV.fetch or ENV[]
     Then a popup shows that read line
+    And when that read is a "when ... then" line, the popup shows the whole case through end
     And Command-click, or Control-click on Linux, opens that line
 
   Scenario: Hover a C++ name
@@ -687,6 +690,7 @@ Feature: Diff view
     Given a diff of a Ruby file
     When I hover a call to a method
     Then a popup shows the file and line where that method is defined
+    And the window stays usable while that definition is looked up
     And a call on an object built with new, including one whose arguments span lines, opens that method
     And the same holds for &.call and for .call on the next line
     And a definition in this file is labeled "Same file" and the line
@@ -700,6 +704,7 @@ Feature: Diff view
     And that call is in the application when one exists, not a spec
     And the popup does not show that method's own body, even when the diff line and the worktree line disagree
     And a multi-line .call( shows every argument through the closing parenthesis
+    And a call on a "when ... then" line shows the whole case through end
     When I hover a call before its method is written
     And that def is added and the diff reloads
     Then hovering or Command-clicking the call opens that method
