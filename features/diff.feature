@@ -198,6 +198,14 @@ Feature: Diff view
     And in the light theme the heading background is darker than the window
     And a shorter message shrinks the popup to that text
     And the popup stays open while the pointer is on it
+    When I open the context menu on that popup
+    Then I can choose "Copy Revision"
+    And I can choose "Copy Revision and Description"
+    When I choose "Copy Revision"
+    Then the clipboard contains that commit hash
+    When I open the context menu on that popup again
+    And I choose "Copy Revision and Description"
+    Then the clipboard contains that hash and the commit message
     When a later commit only changes spaces on a line
     Then that line's blame still shows the earlier commit
     When a later commit only moves lines within the file or from another file
