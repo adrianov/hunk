@@ -21,7 +21,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/git/GitBlame.cpp` / `GitBlame.hpp` / `GitBlameLoad.cpp` — parse `git blame --porcelain -w -M -C` into per-line author, email, date, full commit message, and newest commit; load each side at that comparison's revision, ignoring whitespace-only edits and moved lines, including a new file git cannot blame
 - `src/git/GitTone.cpp` — blame labels and shared commit colors across both panes, keeping neighboring commits distinct
 - `src/window/MainDiscard.cpp` — Discard Changes on a selected file, restoring the old side of the comparison; Revert Selection writes the chosen text
-- `src/window/MainRevert.cpp` — after that write, paint the file in place or drop it when it matches the left side, then reload the stamp and diff text in the background so a quiet reload does not run
+- `src/window/MainRevert.cpp` — after that write, paint the file in place or drop it when it matches the left side; in Full Project that file stays listed as itself. Then reload the stamp and diff text in the background so a quiet reload does not run
 - `src/window/MainDir.cpp` — open or close all files under a folder; lists and reads those files in the background (coalesced on watch like repository search hits). Cache stays until a new listing arrives; unchanged mtimes skip a re-read
 - `src/window/MainTree.cpp` — folder tree, a repository search when the changeset has no match, and a Shift or Command selection that stays while the diff scrolls
 - `src/window/MainTreePin.cpp` — tree pin: each row's diff path, the current file's spot and selection restored across list rebuilds, and arrow-key moves that open the current file and hold a quiet reload
@@ -104,7 +104,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/git/GitRange.cpp` — merge-request range
 - `src/git/GitLast.cpp` — last commit against its first parent
 - `src/git/GitToday.cpp` — commits since local midnight and the worktree, with Base as that tip minus those commits, such as origin/main~4, or the branch this work sits on when nothing landed today; on main or master, open prefers a dirty worktree, then those commits, then the last commit
-- `src/git/GitProject.cpp` — Full Project: every tracked and untracked worktree file, with uncommitted changes against HEAD
+- `src/git/GitProject.cpp` — Full Project: every tracked and untracked worktree file, with uncommitted changes against HEAD; a reload reuses plain files whose worktree mtime is unchanged
 - `src/git/GitPoint.cpp` / `GitFork.cpp` — branching point: the branch this work was cut from (even when that tip has moved), or `branch^` / `branch~N` against main
 - `src/review/ReviewStore.cpp` / `ReviewStore.hpp` / `ReviewSync.cpp` — comments in QSettings, and keeping them when lines move
 - `src/review/ReviewShift.cpp` / `ReviewShift.hpp` / `ReviewSpan.cpp` / `ReviewMatch.hpp` — moved comment line or span

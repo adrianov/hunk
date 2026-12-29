@@ -96,6 +96,8 @@ Feature: Diff view
     And an unchanged file is shown in one pane
     And a file with uncommitted changes is shown against HEAD
     And Base and Branch are disabled
+    And Discard Changes is not offered for an unchanged file
+    And reverting a file so it matches HEAD leaves that file in the list
     And "Full Project" is still selected the next time hunk opens on a branch other than main or master
 
   Scenario: Main or master opens on today's work
