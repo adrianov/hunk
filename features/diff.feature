@@ -99,6 +99,11 @@ Feature: Diff view
     And Discard Changes is not offered for an unchanged file
     And reverting a file so it matches HEAD leaves that file in the list
     And "Full Project" is still selected the next time hunk opens on a branch other than main or master
+    When I type in Search in files
+    Then the list shows only files whose content matches
+    And the diff shows only those files
+    When I type in Filter files
+    Then the list and the diff show only files whose name and content match
 
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master
@@ -678,7 +683,7 @@ Feature: Diff view
     And the value is colored as a string
     And the comment is colored as a comment
     And ".env", ".env.production", "app.env", and other KEY=value files are colored the same way
-    And a shell script or other non-assignment file stays uncolored
+    And a shell script is colored as shell, not as an env file
     And "env.rb" and "env.d.ts" keep their language coloring
     When I hover a key that the app reads with ENV.fetch or ENV[]
     Then a popup shows that read line
@@ -724,6 +729,16 @@ Feature: Diff view
     When I hover a module name from mod
     Then a popup shows that module file
     And Command-click, or Control-click on Linux, opens a Rust definition the same way it opens a method
+
+  Scenario: A shell script without an extension is colored
+    Given a diff of "bin/deploy"
+    And that file starts with "#!/bin/bash"
+    When a line adds "if [ -n $NUM_LINES ]; then"
+    Then "if" and "then" are colored as keywords
+    And "$NUM_LINES" is colored as a variable
+    And a "# note" line is colored as a comment
+    And a ".sh" file is colored the same way
+    And a file that starts with "#!/usr/bin/env ruby" stays uncolored as shell
 
   Scenario: A CMake file colors commands and variables
     Given a diff of "CMakeLists.txt"

@@ -29,7 +29,7 @@ In **“Merge Request”** mode, Hunk suggests a base. Use **Base** and **Branch
 
 Scan the added and removed line counts on the right of the file list. Select a file to compare the base on the left with the branch on the right. Hunk highlights changed words and folds long stretches of unchanged code. A changed function or Markdown section stays open. Click a fold to see more context. As you save edits, Hunk refreshes the diff without losing your place.
 
-- **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
+- **Find related code.** Filter files by name or search their contents. If nothing in the diff matches, Hunk searches the rest of the repository. In “Full Project”, that filter or search also keeps only the matching files in the diff. To search for a phrase in the diff, select it and choose “Find Selected Text in Files”.
 - **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.
 - **Check the history.** Choose “Show Git Blame” to see the date and author of each line’s last change in aligned columns sized to the dates shown. That choice stays on for the file the next time Hunk opens. Each commit keeps its color across both panes. Amber marks uncommitted lines. Edits that only change spaces or move lines stay with the earlier commit. Hover over the author to see their name and email on the left, with the commit time and short hash on the right. The full Markdown message scrolls below that header. Named links show the address they open.
 - **See who changed a file.** The file title shows who created the file and when, and under that who last modified it and when. Names line up on the left, dates and clocks line up separately on the right, and that block stays on the right of the title. When the same person created and last modified the file, the name appears only on the first line. Hovering it shows "Created by" and "Modified by". Those times follow the file across a rename. An uncommitted edit shows as the last modification.
@@ -119,7 +119,7 @@ Hunk also highlights these languages and file formats:
 | Markdown | `.md`, `.markdown`, `.mdc`, `.cursorrules` |
 | PHP | `.php` |
 | Python | `.py`, `.pyi`, `.pyw` |
-| Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Makefile` |
+| Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Makefile`, and a file whose first line is a shell shebang |
 | SQL | `.sql` |
 | Swift | `.swift` |
 | TOML | `.toml`, `Cargo.toml`, `Cargo.lock` |
