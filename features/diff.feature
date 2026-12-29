@@ -1055,7 +1055,7 @@ Feature: Diff view
 
   Scenario: A markdown file can be read rendered
     Given a diff of "README.md"
-    Then Source and Rendered sit on that file's title, beside its added and removed counts
+    Then Source and Rendered sit on that file's title as one segmented control, beside its added and removed counts
     And that title shows who created the file and who last modified it, with the same dates and clocks
     And a ".cursorrules" file offers the same switch
     And that title is the only heading for the file

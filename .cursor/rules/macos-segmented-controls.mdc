@@ -1,0 +1,31 @@
+---
+description: macOS segmented controls for closely related view choices
+alwaysApply: true
+---
+
+# Segmented controls
+
+A choice among closely related views, such as Source and Rendered, is one
+segmented control (Apple HIG).
+
+## Do
+
+- Draw one grouped control, not separate buttons
+- Give every segment the same width
+- Use a noun or noun phrase with title-style capitalization
+- Use text in every segment, or an image in every segment
+- Show which segment is selected
+- Give each segment a tooltip when the app uses tooltips
+
+## Do not
+
+- Mix a selected segment with a separate outlined button
+- Make one segment wider only because its label is longer
+- Use a segmented control for unrelated actions
+
+## Examples
+
+| Use | Avoid |
+| --- | --- |
+| One Source \| Rendered control | Two pills of different widths |
+| Source | Show source |
