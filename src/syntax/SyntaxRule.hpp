@@ -53,6 +53,7 @@ struct Scan {
     bool code = false;
     bool remark = false; // open <%# … %> across lines
     char quote = 0;
+    Lang embed = Lang::None; // open <script>/<style> region: Js or Css
 };
 
 Rule ruleFor(Lang lang);
@@ -82,7 +83,12 @@ int eatBrace(const QString &text, int index, const Rule &rule, QList<SynSpan> *o
 int eatBlock(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatLine(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatHash(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
-int eatTag(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+Lang embedOpen(const QString &text, int index, int end);
+int embedBody(const QString &text, int from, const Rule &rule, Scan *scan, QList<SynSpan> *out);
+void colorAttrs(const QString &text, int from, int stop, QList<SynSpan> *out);
+int eatTag(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
+int eatEntity(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+int resumeEmbed(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int resumeBlock(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int resumeString(const QString &text, Scan *scan, QList<SynSpan> *out);
 int eatMarkdown(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);

@@ -117,7 +117,7 @@ Hunk also highlights these languages and file formats:
 | Elixir | `.ex`, `.exs` |
 | Gherkin | `.feature` |
 | Go | `.go` |
-| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in`, `.xcscheme`, `.xcworkspacedata`, `.entitlements`, `.xib`, `.storyboard` |
+| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in`, `.xcscheme`, `.xcworkspacedata`, `.entitlements`, `.xib`, `.storyboard` — a tag colors its name, brackets, attribute names, and attribute values separately, and `&amp;` entities as numbers; inside `.html`, `.vue`, and `.erb` files a `<script>` body colors as JavaScript and a `<style>` body as CSS |
 | Old-style plist strings | `.strings` |
 | Java | `.java` |
 | JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |

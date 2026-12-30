@@ -402,8 +402,8 @@ void testRepoType(const QString &root)
 
 void testRepoLocal(const QString &root)
 {
-    const QStringList scan = repoScan(root);
-    const LangDef gt = hitAt(root, "src/syntax/SyntaxScan.cpp", scan, "return gt", "gt");
+    const QStringList scan = linesFor(root, QStringLiteral("src/syntax/SyntaxHtml.cpp"));
+    const LangDef gt = hitAt(root, "src/syntax/SyntaxHtml.cpp", scan, "return gt", "gt");
     CHECK(gt.line == lineOf(scan, QLatin1String("const int gt")));
 }
 

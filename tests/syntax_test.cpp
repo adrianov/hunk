@@ -372,9 +372,27 @@ int manTests();
 int emphTests();
 int envTests();
 int erbTests();
+int embedTests();
+int tagTests();
 int tomlTests();
 int pbxTests();
 int stringsTests();
+
+// The single-row checks that need no suite file.
+void miscSuites()
+{
+    testApos();
+    testRename();
+    testLongLine();
+}
+
+// The plain single-line formats that share no suite file.
+void plainSuites()
+{
+    testScriptSuffix();
+    testAlloy();
+    testScm();
+}
 
 // Every suite in its documented order; each returns its own failure count.
 void runSuites()
@@ -382,14 +400,12 @@ void runSuites()
     g_fails += mdTests();
     g_fails += manTests();
     g_fails += emphTests();
-    testApos();
+    miscSuites();
     g_fails += envTests();
-    testRename();
-    testLongLine();
-    testScriptSuffix();
-    testAlloy();
-    testScm();
+    plainSuites();
     g_fails += erbTests();
+    g_fails += embedTests();
+    g_fails += tagTests();
     g_fails += tomlTests();
     g_fails += pbxTests();
     g_fails += stringsTests();

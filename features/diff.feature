@@ -836,6 +836,36 @@ Feature: Diff view
     When a line adds "<button title="Hello"/>"
     Then "<button" is colored as a keyword
 
+  Scenario: A tag colors its attributes and entities
+    Given a diff of "index.html"
+    When a line adds "<div class=\"card\" data-x=\"1\" disabled>"
+    Then "<div" is colored as a keyword
+    And "class" is colored as a type
+    And "\"card\"" is colored as a string
+    And "data-x" is colored as a type
+    And "\"1\"" is colored as a string
+    And "disabled" is colored as a type
+    When a line adds "fish &amp; chips"
+    Then "&amp;" is colored as a number
+
+  Scenario: A script body colors as JavaScript and a style body as CSS
+    Given a diff of "index.html"
+    When a line adds "<script type=\"module\">"
+    Then "<script type=\"module\">" is colored as a keyword
+    When a line adds "const tank = { w: 34 };"
+    Then "const" is colored as a keyword
+    And "tank" is colored as a variable
+    And "34" is colored as a number
+    When a line adds "</script>"
+    Then "</script>" is colored as a keyword
+    When a line adds "<style>"
+    Then "<style>" is colored as a keyword
+    When a line adds "body { color: #fff; }"
+    Then "body" is colored as a variable
+    And "#fff" is colored as a number
+    When a line adds "</style>"
+    Then "</style>" is colored as a keyword
+
   Scenario: A strings file colors quoted keys values and comments
     Given a diff of "de.lproj/Localizable.strings"
     When a line adds ""Menu" = "Menü";"

@@ -66,6 +66,8 @@ int nextMark(const QString &text, int index, const Rule &rule, Scan *scan, QList
 
 int resumeLine(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
+    if (scan->embed != Lang::None)
+        return resumeEmbed(text, rule, scan, out);
     if (scan->code)
         return resumeErb(text, rule, scan, out);
     if (scan->block)
