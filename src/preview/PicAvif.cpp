@@ -36,6 +36,35 @@ QImage decodeAvif(avifDecoder *decoder, const QByteArray &bytes)
 
 } // namespace
 
+namespace {
+
+bool avifBrand(const QByteArray &brand)
+{
+    return brand == "avif" || brand == "avis";
+}
+
+int ftypEnd(const QByteArray &bytes)
+{
+    const int box = (uchar(bytes.at(0)) << 24) | (uchar(bytes.at(1)) << 16) | (uchar(bytes.at(2)) << 8)
+        | uchar(bytes.at(3));
+    return box >= 16 ? qMin(bytes.size(), box) : 0;
+}
+
+} // namespace
+
+bool avifBytes(const QByteArray &bytes)
+{
+    if (bytes.size() < 16 || bytes.mid(4, 4) != "ftyp")
+        return false;
+    if (avifBrand(bytes.mid(8, 4)))
+        return true;
+    for (int at = 16; at + 4 <= ftypEnd(bytes); at += 4) {
+        if (avifBrand(bytes.mid(at, 4)))
+            return true;
+    }
+    return false;
+}
+
 QImage readAvif(const QByteArray &bytes)
 {
     if (bytes.isEmpty())

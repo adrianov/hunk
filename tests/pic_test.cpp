@@ -76,6 +76,12 @@ void testFitPair()
     CHECK(picBandHeight(pics, 50, 100) == 25);
 }
 
+void testFit()
+{
+    testFitNew();
+    testFitPair();
+}
+
 void testFullSize()
 {
     CHECK(picFullSize(onePic(200, 100)) == QSize(200, 100));
@@ -134,10 +140,13 @@ QString sizedText(const QString &dims, qint64 bytes)
     return dims + QStringLiteral("  ") + QLocale::system().formattedDataSize(bytes);
 }
 
+void testByteInfo();
+
 void testInfo()
 {
     CHECK(picInfo(onePic(200, 100)) == QStringLiteral("200×100"));
     CHECK(picInfo(pairPic()) == QStringLiteral("200×100 → 200×80"));
+    testByteInfo();
 }
 
 void testByteInfo()
@@ -204,8 +213,6 @@ void testReadJpeg(const QString &root)
     CHECK(raw.right.size() == QSize(2, 2));
 }
 
-void testDrawnPics(const QString &root);
-
 void testBrokenJpeg(const QString &root)
 {
     const QByteArray broken = QByteArray::fromHex(
@@ -215,7 +222,6 @@ void testBrokenJpeg(const QString &root)
     const PicRaw raw = quietPics(root);
     CHECK(raw.right.isNull() && raw.rightBytes == broken.size());
     CHECK(!jpegWarned());
-    testDrawnPics(root);
 }
 
 QByteArray webpBytes()
@@ -233,6 +239,13 @@ QByteArray avifBytes()
         "000200000002000000107069786900000000030808080000000c6176314381000c0000000013636f6c726e636c780002000200"
         "02000000001769706d61000000000000000100010401028304000000286d6461740a0900000000067ffcc02032131000c00000"
         "028000020352ede717f4f345a620");
+}
+
+QByteArray mif1AvifBytes()
+{
+    QByteArray bytes = avifBytes();
+    bytes.replace(8, 4, "mif1");
+    return bytes;
 }
 
 QByteArray svgBytes(const QByteArray &head)
@@ -274,6 +287,7 @@ void testDrawnReads(const QString &root)
 {
     testReadPic(root, QStringLiteral("shot.webp"), webpBytes(), QSize(2, 2));
     testReadPic(root, QStringLiteral("shot.avif"), avifBytes(), QSize(2, 2));
+    testReadPic(root, QStringLiteral("brand.avif"), mif1AvifBytes(), QSize(2, 2));
     testReadPic(root, QStringLiteral("wide.svg"),
                 svgBytes("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'"), QSize(400, 200));
 }
@@ -298,19 +312,18 @@ void testDrawnPics(const QString &root)
 int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
-    testFitNew();
-    testFitPair();
+    testFit();
     testFullSize();
     testSmoothFit();
     testZoomOne();
     testZoomPair();
     testZoomOld();
     testInfo();
-    testByteInfo();
     QTemporaryDir dir;
     CHECK(dir.isValid());
     testReadJpeg(dir.path());
     testBrokenJpeg(dir.path());
+    testDrawnPics(dir.path());
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
 }

@@ -37,6 +37,12 @@ QSize svgRaster(QSize size)
 
 } // namespace
 
+bool svgBytes(const QByteArray &bytes)
+{
+    const QByteArray head = bytes.left(2048).trimmed();
+    return head.contains("<svg") || head.contains("<SVG");
+}
+
 QImage readSvg(const QByteArray &bytes)
 {
     QSvgRenderer svg(bytes);

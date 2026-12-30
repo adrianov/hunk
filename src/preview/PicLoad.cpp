@@ -44,25 +44,6 @@ bool knownImage(const QString &ext)
     return false;
 }
 
-bool webpBytes(const QByteArray &bytes)
-{
-    return bytes.size() >= 12 && bytes.startsWith("RIFF") && bytes.mid(8, 4) == "WEBP";
-}
-
-bool avifBytes(const QByteArray &bytes)
-{
-    if (bytes.size() < 12 || bytes.mid(4, 4) != "ftyp")
-        return false;
-    const QByteArray brand = bytes.mid(8, 4);
-    return brand == "avif" || brand == "avis";
-}
-
-bool svgBytes(const QByteArray &bytes)
-{
-    const QByteArray head = bytes.left(2048).trimmed();
-    return head.contains("<svg") || head.contains("<SVG");
-}
-
 QByteArray diskBytes(const QString &root, const QString &path)
 {
     QFile file(QDir(root).filePath(path));

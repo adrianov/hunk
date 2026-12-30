@@ -16,6 +16,11 @@ QImage takeRgba(uint8_t *rgba, int width, int height)
 
 } // namespace
 
+bool webpBytes(const QByteArray &bytes)
+{
+    return bytes.size() >= 12 && bytes.startsWith("RIFF") && bytes.mid(8, 4) == "WEBP";
+}
+
 QImage readWebp(const QByteArray &bytes)
 {
     int width = 0;
