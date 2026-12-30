@@ -92,7 +92,7 @@ QStringList projectFiles(const QString &root)
     return paths;
 }
 
-void addProjectFiles(GitResult *result, const QList<FileDiff> &prior)
+void addProjectFiles(GitResult *result, const QList<FileDiff> &prior, const GitProgress &report)
 {
     if (!result || result->root.isEmpty())
         return;
@@ -100,7 +100,10 @@ void addProjectFiles(GitResult *result, const QList<FileDiff> &prior)
     QSet<QString> have;
     for (const FileDiff &file : result->doc.files)
         have.insert(file.path());
-    for (const QString &path : projectFiles(result->root)) {
+    const QStringList candidates = projectFiles(result->root);
+    if (report)
+        report(QStringLiteral("Listing project files…"));
+    for (const QString &path : candidates) {
         if (have.contains(path))
             continue;
         have.insert(path);
@@ -129,12 +132,15 @@ QStringList dirWalk(const QString &root)
     return paths;
 }
 
-void addDirFiles(GitResult *result, const QList<FileDiff> &prior)
+void addDirFiles(GitResult *result, const QList<FileDiff> &prior, const GitProgress &report)
 {
     if (!result || result->root.isEmpty())
         return;
     const QHash<QString, FileDiff> priors = plainPrior(prior);
-    for (const QString &path : dirWalk(result->root)) {
+    const QStringList paths = dirWalk(result->root);
+    if (report)
+        report(QStringLiteral("Reading files… %1").arg(paths.size()));
+    for (const QString &path : paths) {
         const FileDiff file = takePlain(priors, result->root, path);
         if (!file.path().isEmpty())
             result->doc.files.append(file);
@@ -143,12 +149,12 @@ void addDirFiles(GitResult *result, const QList<FileDiff> &prior)
 
 // A directory without git: browse its files straight from disk, like Project
 // mode without the diff.
-void fillDir(GitResult *result, const QString &startPath, const QList<FileDiff> &prior)
+void fillDir(GitResult *result, const QString &startPath, const QList<FileDiff> &prior, const GitProgress &report)
 {
     result->mode = DiffMode::Project;
     result->error.clear();
     result->root = QDir::cleanPath(startPath);
     result->rightLabel = QStringLiteral("Files");
     result->title = QFileInfo(result->root).fileName();
-    addDirFiles(result, prior);
+    addDirFiles(result, prior, report);
 }

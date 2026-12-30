@@ -51,6 +51,14 @@ QString stampKey(DiffMode mode, const QString &baseRef, const QString &headRef, 
 // Paths changed in `status`, plus untracked `fresh` unless `staged` is the index side.
 QStringList dirtyPaths(const QString &status, const QStringList &fresh, bool staged);
 QString followedHead(const GitResult &result, const QString &headRef, bool follow);
+// The whole load pipeline: repository, refs, then the diff for one mode, with
+// stage texts reported through `report` while it runs.
+GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRef, const QString &headRef,
+                  const QString &previous, bool quiet, bool listIgnored, bool follow, bool pick,
+                  const QList<FileDiff> &prior, const GitProgress &report);
+// Resolves the start path to a git worktree, or to a plain directory when there is no git.
+bool openRepo(GitResult &result, const QString &startPath, bool listIgnored, QString *headShort,
+              const GitProgress &report);
 bool reuseDiff(GitResult &result, DiffMode mode, const QString &baseRef, const QString &headRef, const QString &previous,
                bool quiet, bool follow, const GitFacts *facts = nullptr);
 void addUntracked(GitResult *result);
@@ -72,12 +80,13 @@ void fillProject(GitResult &result, const QString &headShort, QStringList *args)
 QStringList projectFiles(const QString &root);
 // Append worktree files that the uncommitted diff does not already list.
 // Reuses `prior` plain entries whose worktree mtime is unchanged.
-void addProjectFiles(GitResult *result, const QList<FileDiff> &prior = {});
+void addProjectFiles(GitResult *result, const QList<FileDiff> &prior = {}, const GitProgress &report = {});
 // Fill the document with the files of a directory that has no git.
-void addDirFiles(GitResult *result, const QList<FileDiff> &prior = {});
+void addDirFiles(GitResult *result, const QList<FileDiff> &prior = {}, const GitProgress &report = {});
 // A directory without git: browse its files straight from disk, like Project
 // mode without the diff.
-void fillDir(GitResult *result, const QString &startPath, const QList<FileDiff> &prior = {});
+void fillDir(GitResult *result, const QString &startPath, const QList<FileDiff> &prior = {},
+             const GitProgress &report = {});
 // On main or master, when opening: a dirty worktree, then commits since local midnight, then the last commit.
 DiffMode settleMode(const QString &branch, DiffMode mode, bool pick, const QString &root);
 void fillDocGaps(DiffDoc *doc, const GitResult &result);

@@ -115,6 +115,7 @@ private:
     void reload(bool keepScroll);
     void reloadQuiet();
     void askLoad(bool keepScroll, bool quiet);
+    void showLoadProgress(const QString &text);
     void startLoad(const QString &path);
     void scheduleWatch(int msec = 400);
     void finishWatch();

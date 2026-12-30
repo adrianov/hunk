@@ -93,6 +93,14 @@ void MainWindow::reload(bool keepScroll)
     askLoad(keepScroll, false);
 }
 
+// Loading stages replace the plain Loading text; the loader filters quiet and
+// superseded loads, so whatever arrives here is worth showing.
+void MainWindow::showLoadProgress(const QString &text)
+{
+    m_repoLabel->setText(text);
+    statusBar()->showMessage(text);
+}
+
 void MainWindow::reloadQuiet()
 {
     if (m_smoke || !m_seenLoad)

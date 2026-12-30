@@ -384,6 +384,8 @@ set(HUNK_VIEW
   src/diff/DiffSyntax.cpp
   src/diff/DiffClip.cpp
   src/diff/DiffColors.cpp
+  src/git/GitLoad.cpp
+  src/git/GitOpen.cpp
   src/git/GitRepo.cpp
   src/git/GitRename.cpp
   src/git/GitBlob.cpp
@@ -533,6 +535,8 @@ add_executable(hunk
   src/diff/DiffSyntax.cpp
   src/diff/DiffClip.cpp
   src/diff/DiffColors.cpp
+  src/git/GitLoad.cpp
+  src/git/GitOpen.cpp
   src/git/GitRepo.cpp
   src/git/GitRename.cpp
   src/git/GitBlob.cpp

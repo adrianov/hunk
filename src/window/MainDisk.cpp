@@ -3,6 +3,8 @@
 
 #include "MainWindow.hpp"
 
+#include "GitRepo.hpp"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -85,6 +87,8 @@ void MainWindow::wireDisk()
 {
     connect(&m_disk, &QFileSystemWatcher::directoryChanged, this, &MainWindow::noteDisk);
     connect(&m_disk, &QFileSystemWatcher::fileChanged, this, &MainWindow::noteDisk);
+    // Loading stages ride along with the one-time wiring, next to the ready hook.
+    connect(m_git, &GitRepo::progress, this, &MainWindow::showLoadProgress);
 }
 
 void MainWindow::clearDisk()

@@ -5,9 +5,13 @@
 
 #include "DiffDoc.hpp"
 
+#include <QMetaObject>
 #include <QObject>
 #include <QString>
 #include <QStringList>
+
+#include <atomic>
+#include <functional>
 
 // What to ask git for.
 enum class DiffMode { MergeRequest, Uncommitted, Staged, LastCommit, Today, Project };
@@ -44,7 +48,10 @@ struct GitResult {
     bool unchanged = false;
 };
 
-// Runs git on a background thread and emits `ready` on the GUI thread.
+// Loading progress reported from the loader thread, one stage text at a time.
+using GitProgress = std::function<void(const QString &)>;
+
+// Runs git on a background thread and emits `ready` and `progress` on the GUI thread.
 class GitRepo : public QObject {
     Q_OBJECT
 public:
@@ -55,7 +62,8 @@ public:
 
 signals:
     void ready(const GitResult &result);
+    void progress(const QString &text);
 
 private:
-    int generation = 0;
+    std::atomic<int> generation {0};
 };
