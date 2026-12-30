@@ -4,10 +4,12 @@
 #include "LangDef.hpp"
 #include "LangTune.hpp"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QThreadPool>
 
 namespace {
 
@@ -88,6 +90,42 @@ void testRubyMiss(const QString &root)
     CHECK(cpp.path == QLatin1String("app.cpp") && cpp.signature.contains(QLatin1String("void counter")));
 }
 
+LangSpot greetSpot(const QString &root, int line, bool onDef)
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QStringLiteral("app.rb");
+    spot.name = QStringLiteral("greet");
+    spot.line = line;
+    spot.onDef = onDef;
+    return spot;
+}
+
+void startFast(const QString &root)
+{
+    langAsync(QCoreApplication::instance());
+    forgetLang();
+    warmLang(root);
+}
+
+void stopFast()
+{
+    QThreadPool::globalInstance()->waitForDone();
+    langAsync(nullptr);
+    forgetLang();
+}
+
+void testFastHere()
+{
+    QTemporaryDir dir;
+    const QString root = dir.path();
+    writeAt(QDir(root).filePath(QStringLiteral("app.rb")), QStringLiteral("def greet\n  1\nend\ngreet\n"));
+    startFast(root);
+    CHECK(lookupDef(greetSpot(root, 4, false)).line == 1);
+    CHECK(lookupUse(greetSpot(root, 1, true)).line == 4);
+    stopFast();
+}
+
 void testMemoize()
 {
     QTemporaryDir dir;
@@ -154,6 +192,7 @@ int rubyTests()
     CHECK(dir.isValid());
     writeSample(dir.path());
     rubySample(dir.path());
+    testFastHere();
     testMemoize();
     return g_fails + rubyPickTests() + rubyForwardTests() + rubyUseTests();
 }

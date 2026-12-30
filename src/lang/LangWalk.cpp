@@ -123,6 +123,18 @@ void langNotePaths(const QString &root, const QStringList &paths, const QStringL
     }
 }
 
+// Notes one file from the worktree, or from the previous revision when `old` is set.
+void langNoteFile(const QString &root, const QString &path, bool old, const QStringList &names,
+                  QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses)
+{
+    const LangTune *tune = langTune(langFor(path));
+    if (!tune || !tune->note || root.isEmpty() || path.isEmpty())
+        return;
+    const QString rev = old ? langRev() : QString();
+    const QString text = rev.isEmpty() ? readFile(QDir(root).filePath(path)) : revText(root, rev, path);
+    noteText(text, path, names, tune, out, uses);
+}
+
 void langWalk(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out,
              QHash<QString, QList<LangDef>> *uses)
 {

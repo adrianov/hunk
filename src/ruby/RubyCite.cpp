@@ -87,12 +87,27 @@ LangDef pathMine(const QList<LangDef> &hits, const QString &path)
     return found;
 }
 
+QList<LangDef> citeHits(const LangSpot &spot)
+{
+    const LangTune *tune = langTune(langFor(spot.path));
+    if (!tune)
+        return {};
+    if (langReadyFor(spot.root, spot.name, spot.old))
+        return langHitsFor(spot, tune->lang);
+    return langHereHits(spot, tune->lang);
+}
+
+QList<LangDef> citeUses(const LangSpot &spot)
+{
+    return langReadyFor(spot.root, spot.name, spot.old) ? langUsesFor(spot) : langHereUses(spot);
+}
+
 LangDef mineAt(const LangSpot &spot)
 {
     const LangTune *tune = langTune(langFor(spot.path));
-    if (!tune || !tune->use || !langSought(spot.root, spot.name))
+    if (!tune || !tune->use)
         return {};
-    const QList<LangDef> hits = langHitsFor(spot, tune->lang);
+    const QList<LangDef> hits = citeHits(spot);
     if (const LangDef mine = defHere(hits, spot); canCite(mine))
         return mine;
     return spot.onDef ? pathMine(hits, spot.path) : LangDef();
@@ -154,7 +169,9 @@ LangDef rubyLookupUse(const LangSpot &spot)
         return {};
     if (spot.name == QLatin1String("initialize"))
         return initUse(spot, mine);
-    const QList<LangDef> uses = langUsesFor(spot);
+    const QList<LangDef> uses = citeUses(spot);
     const LangDef use = bestUse(spot.root, uses, mine, spot.name, false);
-    return use.found() ? use : rubyMixUse(spot.root, uses, mine, spot.name);
+    if (use.found() || langReadyFor(spot.root, spot.name, spot.old))
+        return use.found() ? use : rubyMixUse(spot.root, uses, mine, spot.name);
+    return use;
 }

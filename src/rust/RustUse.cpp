@@ -154,10 +154,9 @@ void rustUses(const QStringList &lines, const QString &path, const QStringList &
 
 LangDef rustUse(const LangSpot &spot)
 {
-    if (!langSought(spot.root, spot.name))
-        return {};
-    const LangDef mine = defHere(langHitsFor(spot, Lang::Rust), spot);
+    const bool sought = langReadyFor(spot.root, spot.name, spot.old);
+    const LangDef mine = defHere(sought ? langHitsFor(spot, Lang::Rust) : langHereHits(spot, Lang::Rust), spot);
     if (!mine.found())
         return {};
-    return langPick(otherUses(langUsesFor(spot), mine), spot.path);
+    return langPick(otherUses(sought ? langUsesFor(spot) : langHereUses(spot), mine), spot.path);
 }

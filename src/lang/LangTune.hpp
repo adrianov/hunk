@@ -85,14 +85,22 @@ void langKeepHint(const QString &root, const QHash<QString, QList<LangDef>> &fou
 QStringList langNameHits(const QString &root, const QStringList &names);
 void langNotePaths(const QString &root, const QStringList &paths, const QStringList &names,
                    QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses);
+// Notes one file from the worktree, or from the previous revision when `old` is set.
+void langNoteFile(const QString &root, const QString &path, bool old, const QStringList &names,
+                  QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses);
+QList<LangDef> langHereHits(const LangSpot &spot, Lang lang);
+QList<LangDef> langHereUses(const LangSpot &spot);
+void langDropHere();
 void langDropFiles();
 // Names missing from the worktree, or a left-pane hover, read from `rev` (a commit, HEAD, or other tree-ish).
 void langWalkRev(const QString &root, const QString &rev, const QStringList &names, QHash<QString, QList<LangDef>> *out,
                  QHash<QString, QList<LangDef>> *uses);
 // File text at `rev` for each path that contains one of `names`.
 QHash<QString, QString> revTexts(const QString &root, const QString &rev, const QStringList &names);
-// Worktree paths that contain one of `names`. False when git cannot search `root`.
+// Worktree paths that contain one of `names`. False when neither ripgrep nor git can search `root`.
 bool workHits(const QString &root, const QStringList &names, QStringList *paths);
+// Runs the bundled ripgrep in `root`. False when that binary is missing or the search fails.
+bool rgHits(const QString &root, const QStringList &args, QStringList *paths);
 // Runs git in `root`. `input` is written to stdin when it is not empty. Returns the exit code, or -1 when git cannot start or finish.
 int gitBytes(const QString &root, const QStringList &args, const QByteArray &input, QByteArray *out);
 void langAddGrep(QStringList *args, const QString &name);

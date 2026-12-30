@@ -31,6 +31,7 @@ void dropNames()
     g_pending.clear();
     langDropOld();
     langDropFiles();
+    langDropHere();
     g_walking = false;
     langReset(++g_ticket);
     g_done.wakeAll();

@@ -46,12 +46,32 @@ bool goneUse(const QString &root, const QString &name)
     return uses.isEmpty() || uses.constFirst().prior;
 }
 
-LangDef pickDef(const LangTune *tune, const LangSpot &spot)
+LangDef pickHits(const LangTune *tune, const LangSpot &spot, const QList<LangDef> &hits)
 {
-    const QList<LangDef> hits = langHitsFor(spot, tune->lang);
     if (hereDef(hits, spot))
         return {};
     return tune->choose ? tune->choose(hits, spot) : langPick(hits, spot.path);
+}
+
+LangDef pickDef(const LangTune *tune, const LangSpot &spot)
+{
+    return pickHits(tune, spot, langHitsFor(spot, tune->lang));
+}
+
+LangDef pickHere(const LangTune *tune, const LangSpot &spot)
+{
+    LangDef def = pickHits(tune, spot, langHereHits(spot, tune->lang));
+    if (def.found() && spot.old)
+        def.old = true;
+    return def;
+}
+
+LangDef readyDef(const LangTune *tune, const LangSpot &spot)
+{
+    const LangDef indexed = pickDef(tune, spot);
+    if (indexed.found() || langReadyFor(spot.root, spot.name, spot.old))
+        return indexed;
+    return pickHere(tune, spot);
 }
 
 } // namespace
@@ -101,7 +121,7 @@ LangDef lookupDef(const LangSpot &spot)
     if (tune->extra && tune->extra(spot, &extra))
         return sideHit(showDef(tune, spot, extra), spot,
                        goneName(spot.root, spot.name, tune->lang) && goneUse(spot.root, spot.name));
-    return sideHit(showDef(tune, spot, pickDef(tune, spot)), spot, goneName(spot.root, spot.name, tune->lang));
+    return sideHit(showDef(tune, spot, readyDef(tune, spot)), spot, goneName(spot.root, spot.name, tune->lang));
 }
 
 LangDef rubyLookupUse(const LangSpot &spot);
@@ -115,5 +135,7 @@ LangDef lookupUse(const LangSpot &spot)
         use = cppUse(spot);
     else
         use = rubyShownUse(rubyLookupUse(spot));
+    if (use.found() && spot.old && !langOldSpot(spot))
+        use.old = true;
     return sideHit(use, spot, goneUse(spot.root, spot.name));
 }

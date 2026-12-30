@@ -55,7 +55,7 @@ bool DiffCanvas::seekBusy(const QString &name) const
 void DiffCanvas::afterSeek(const QString &name)
 {
     m_seeking.remove(name);
-    if (m_defWait && seekName(m_defSpot) == name && !m_defTimer.isActive())
+    if (seekName(m_defSpot) == name && !m_defTimer.isActive())
         showDef();
     finishJump();
 }
@@ -84,7 +84,7 @@ bool DiffCanvas::awaitSeek()
         return false;
     m_defWait = true;
     seek(name);
-    return !lookupDef(m_defSpot).found();
+    return !lookupDef(m_defSpot).found() && !lookupUse(m_defSpot).found();
 }
 
 void DiffCanvas::setRoot(const QString &root)
