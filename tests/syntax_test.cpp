@@ -374,6 +374,7 @@ int envTests();
 int erbTests();
 int tomlTests();
 int pbxTests();
+int stringsTests();
 
 // Every suite in its documented order; each returns its own failure count.
 void runSuites()
@@ -391,6 +392,7 @@ void runSuites()
     g_fails += erbTests();
     g_fails += tomlTests();
     g_fails += pbxTests();
+    g_fails += stringsTests();
 }
 
 int main(int argc, char **argv)

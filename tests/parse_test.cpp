@@ -158,6 +158,7 @@ int cppNavTests();
 int rustNavTests();
 int swiftNavTests();
 int revertTests();
+int nibTests();
 int findTests();
 
 int navTests()
@@ -174,17 +175,11 @@ int diffTests()
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
-    testParse();
-    g_fails += diffTests();
-    g_fails += reviewTests();
-    g_fails += shiftTests();
-    g_fails += rubyAndPriorTests();
-    g_fails += rubyViewTests();
-    g_fails += rubyGroupTests();
-    g_fails += navTests();
-    g_fails += revertTests();
-    g_fails += findTests();
-    g_fails += i18nTests();
     Q_UNUSED(app);
+    testParse();
+    int (*const suites[])() = {diffTests, reviewTests, shiftTests, rubyAndPriorTests, rubyViewTests, rubyGroupTests,
+                               navTests, nibTests, revertTests, findTests, i18nTests};
+    for (int (*suite)() : suites)
+        g_fails += suite();
     return g_fails == 0 ? 0 : 1;
 }

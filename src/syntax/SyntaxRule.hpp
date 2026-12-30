@@ -7,7 +7,8 @@
 
 enum class Lang {
     None, Ruby, Py, Js, Cpp, Rust, Go, Java, Kotlin, Swift, Shell, Css, Html, Json, Yaml, Sql, Php, Lua, Elixir,
-    Markdown, Env, Erb, Slim, Cmake, Gherkin, Toml, Man, Desktop, GemLock, GitIgnore, CodeOwners, Alloy, Scm, Pbxproj
+    Markdown, Env, Erb, Slim, Cmake, Gherkin, Toml, Man, Desktop, GemLock, GitIgnore, CodeOwners, Alloy, Scm, Pbxproj,
+    Strings
 };
 
 enum RuleFlag : unsigned {
@@ -34,7 +35,8 @@ enum RuleFlag : unsigned {
     GitIgnore = 1048576,
     CodeOwners = 2097152,
     Scm = 4194304,
-    Pbx = 8388608
+    Pbx = 8388608,
+    Strings = 16777216
 };
 
 struct Rule {

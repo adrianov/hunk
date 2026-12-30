@@ -116,6 +116,7 @@ const Ext kExts[] = {
     {"css", Lang::Css}, {"scss", Lang::Css}, {"sass", Lang::Css},
     {"html", Lang::Html}, {"htm", Lang::Html}, {"xml", Lang::Html}, {"svg", Lang::Html}, {"vue", Lang::Html},
     {"plist", Lang::Html}, {"xcworkspacedata", Lang::Html}, {"xcscheme", Lang::Html}, {"entitlements", Lang::Html},
+    {"xib", Lang::Html}, {"storyboard", Lang::Html},
     {"desktop", Lang::Desktop},
     {"erb", Lang::Erb}, {"app", Lang::Erb}, {"slim", Lang::Slim},
     {"json", Lang::Json}, {"pbxproj", Lang::Pbxproj}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
@@ -124,7 +125,7 @@ const Ext kExts[] = {
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"mdc", Lang::Markdown}, {"cursorrules", Lang::Markdown},
     {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env},
     {"gitignore", Lang::GitIgnore}, {"dockerignore", Lang::GitIgnore}, {"alloy", Lang::Alloy},
-    {"scm", Lang::Scm},
+    {"scm", Lang::Scm}, {"strings", Lang::Strings},
 };
 
 QString baseName(const QString &path)
@@ -203,6 +204,8 @@ Rule dataRule(Lang lang)
         return {";", nullptr, nullptr, nullptr, Scm};
     case Lang::Pbxproj:
         return {"//", "/*", "*/", kPbx, Pbx};
+    case Lang::Strings:
+        return {"//", "/*", "*/", nullptr, Strings};
     default:
         return {};
     }

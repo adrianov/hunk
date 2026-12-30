@@ -3,6 +3,7 @@
 
 #include "DiffCanvas.hpp"
 
+#include "BinCaption.hpp"
 #include "BinRead.hpp"
 #include "DiffColors.hpp"
 #include "PicRead.hpp"

@@ -4,6 +4,7 @@
 #include "BinRead.hpp"
 
 #include "GitText.hpp"
+#include "NibRead.hpp"
 #include "PicRead.hpp"
 
 #include <magic.h>
@@ -135,6 +136,8 @@ BinSide readSide(const QString &root, const QString &rev, const QString &path)
     BinSide side;
     const QByteArray head = sideHead(root, rev, path, &side.bytes);
     side.kind = magicKind(head);
+    if (head.startsWith(QByteArrayLiteral("bplist0")))
+        side.note = nibNote(head);
     return side;
 }
 
@@ -157,27 +160,3 @@ BinSides readBins(const FileDiff &file, const QString &root, const QString &left
     return bins;
 }
 
-QString binSize(qint64 bytes)
-{
-    if (bytes < 0)
-        return {};
-    return QLocale::system().formattedDataSize(bytes);
-}
-
-QString binCaption(const BinSide &side)
-{
-    const QString size = binSize(side.bytes);
-    const QString kind = side.kind.isEmpty() ? QStringLiteral("Binary file") : side.kind;
-    return size.isEmpty() ? kind : kind + QStringLiteral("  ") + size;
-}
-
-QString binInfo(const BinSides &bins)
-{
-    const QString left = binSize(bins.left.bytes);
-    const QString right = binSize(bins.right.bytes);
-    if (left.isEmpty())
-        return right;
-    if (right.isEmpty() || left == right)
-        return left;
-    return left + QStringLiteral(" → ") + right;
-}

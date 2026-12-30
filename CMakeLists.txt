@@ -332,6 +332,11 @@ set(HUNK_VIEW
   src/preview/PicZoom.cpp
   src/preview/PicFull.cpp
   src/preview/BinRead.cpp
+  src/preview/BinCaption.cpp
+  src/preview/NibFile.cpp
+  src/preview/NibDict.cpp
+  src/preview/NibNote.cpp
+  src/preview/NibTree.cpp
   src/preview/BinBand.cpp
   src/preview/MdHtml.cpp
   src/preview/ManHtml.cpp
@@ -471,6 +476,11 @@ add_executable(hunk
   src/preview/PicZoom.cpp
   src/preview/PicFull.cpp
   src/preview/BinRead.cpp
+  src/preview/BinCaption.cpp
+  src/preview/NibFile.cpp
+  src/preview/NibDict.cpp
+  src/preview/NibNote.cpp
+  src/preview/NibTree.cpp
   src/preview/BinBand.cpp
   src/preview/MdHtml.cpp
   src/preview/MdMark.cpp
@@ -680,6 +690,11 @@ add_executable(hunk_test
   tests/i18n_test.cpp
   tests/rust_nav.cpp
   tests/swift_nav.cpp
+  tests/nib_test.cpp
+  src/preview/NibFile.cpp
+  src/preview/NibDict.cpp
+  src/preview/NibNote.cpp
+  src/preview/NibTree.cpp
   src/review/ReviewStore.cpp
   src/review/ReviewSync.cpp
   src/review/ReviewShift.cpp
@@ -688,7 +703,7 @@ add_executable(hunk_test
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/man_test.cpp tests/emph_test.cpp tests/env_test.cpp
-  tests/erb_test.cpp tests/toml_test.cpp tests/pbx_test.cpp src/preview/ManHtml.cpp)
+  tests/erb_test.cpp tests/toml_test.cpp tests/pbx_test.cpp tests/strings_test.cpp src/preview/ManHtml.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 add_dependencies(hunk_syntax hunk_mandoc)
 add_custom_command(TARGET hunk_syntax POST_BUILD
@@ -701,7 +716,8 @@ add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/P
   src/diff/DiffColors.cpp)
 target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif)
 
-add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicJpeg.cpp
+add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/BinCaption.cpp
+  src/preview/NibFile.cpp src/preview/NibDict.cpp src/preview/NibNote.cpp src/preview/NibTree.cpp src/preview/PicJpeg.cpp
   src/preview/PicWebp.cpp src/preview/PicAvif.cpp src/preview/PicSvg.cpp src/preview/PicLoad.cpp
   src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif)

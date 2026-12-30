@@ -804,6 +804,20 @@ Feature: Diff view
     Then ""identity"" is colored as a keyword
     And ""cocoaimagehashing"" is colored as a string
 
+  Scenario: An XIB colors as XML
+    Given a diff of "macosx/Base.lproj/MainMenu.xib"
+    When a line adds "<button title="Hello"/>"
+    Then "<button" is colored as a keyword
+
+  Scenario: A strings file colors quoted keys values and comments
+    Given a diff of "de.lproj/Localizable.strings"
+    When a line adds ""Menu" = "Menü";"
+    Then ""Menu"" is colored as a string
+    And ""Menü"" is colored as a string
+    And a "/* view title */" line is colored as a comment
+    And a "// TODO rename" line is colored as a comment
+    And an unquoted "key = value;" line colors nothing
+
   Scenario: An Xcode project colors its ids and keys
     Given a diff of "AIImageStudio.xcodeproj/project.pbxproj"
     When a line adds "B10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001; };"
@@ -1306,6 +1320,7 @@ Feature: Diff view
     And a new picture uses one pane
     And a changed binary file shows each side's type and size
     And a minified JavaScript or CSS file shows its opening comment, then its type and size
+    And a compiled Interface Builder nib shows its owner class, the views of each window, and the outlet connections
     And an unchanged picture opened beside the diff uses one pane
     And a picture wider than the pane shows a zoom-in pointer
     When I click the picture

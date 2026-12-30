@@ -1,6 +1,7 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
+#include "BinCaption.hpp"
 #include "BinRead.hpp"
 
 #include <QCoreApplication>
