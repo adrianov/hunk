@@ -8,13 +8,6 @@
 
 namespace {
 
-bool identName(const QString &name)
-{
-    QString word;
-    int next = 0;
-    return rubyWord(name, 0, &word, &next) && next == name.size();
-}
-
 bool actionDecl(const QString &signature)
 {
     QString word;
@@ -46,7 +39,7 @@ bool actionDeclLine(const QString &line, QString *name)
     RubyArg arg;
     if (!rubyWord(line, rubySkip(line, 0), &word, &next) || !rubyActionWord(word))
         return false;
-    if (rubyTake(line, next, &arg) != RubyKind::Found || !identName(arg.name))
+    if (rubyTake(line, next, &arg) != RubyKind::Found || !rubyIdentName(arg.name))
         return false;
     *name = arg.name;
     return true;

@@ -18,6 +18,8 @@ bool rubyNameHit(const QString &line, int at, const QString &name);
 bool rubyEndLine(const QString &line);
 int rubyIndent(const QString &line);
 bool rubyWord(const QString &line, int at, QString *word, int *next);
+// True when `name` is one Ruby word and nothing else.
+bool rubyIdentName(const QString &name);
 QString rubyReceiver(const QString &text, int start);
 QString rubyNewRecv(const QString &root, const QString &path, int line, int column, const QString &text,
                     bool old = false);

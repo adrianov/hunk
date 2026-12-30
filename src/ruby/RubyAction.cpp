@@ -17,13 +17,6 @@ bool keyEdge(const QString &text, int at, int n)
     return left && (end >= text.size() || !rubyWordChar(text.at(end)));
 }
 
-bool identName(const QString &name)
-{
-    QString word;
-    int next = 0;
-    return rubyWord(name, 0, &word, &next) && next == name.size();
-}
-
 bool colonAt(const QString &text, int key, int n)
 {
     const int at = rubySkip(text, key + n);
@@ -44,7 +37,7 @@ bool quotedAt(const QString &text, int at)
 bool takeName(const QString &text, int at, int column, bool quoted, QString *name)
 {
     RubyArg arg;
-    if (at < 0 || rubyTake(text, at, &arg) != RubyKind::Found || !identName(arg.name))
+    if (at < 0 || rubyTake(text, at, &arg) != RubyKind::Found || !rubyIdentName(arg.name))
         return false;
     if (column < arg.start || column >= arg.end || (quoted && !quotedAt(text, at)))
         return false;

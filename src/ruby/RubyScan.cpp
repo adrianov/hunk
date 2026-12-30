@@ -115,6 +115,13 @@ bool rubyWord(const QString &line, int at, QString *word, int *next)
     return true;
 }
 
+bool rubyIdentName(const QString &name)
+{
+    QString word;
+    int next = 0;
+    return rubyWord(name, 0, &word, &next) && next == name.size();
+}
+
 bool rubyDefName(const QString &line, QString *name)
 {
     const int at = defAt(line);
