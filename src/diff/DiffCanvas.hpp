@@ -437,7 +437,7 @@ private:
     bool inGutter(int file, int x, bool *oldSide) const;
     int pointFile() const;
     void emitVisibleFile();
-    void scrollToAnchor(const QString &path, int offset);
+    void scrollToAnchor(const QString &path, int offset, int fallback = -1);
     int fileAt(int y) const;
     int renderedHigh(int file);
     QString mdKey(int file) const;

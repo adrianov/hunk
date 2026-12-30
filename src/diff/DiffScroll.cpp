@@ -122,13 +122,21 @@ QString DiffCanvas::visiblePath(int *bandTop) const
     return m_doc.files.at(m_lastFile).path();
 }
 
-void DiffCanvas::scrollToAnchor(const QString &path, int offset)
+void DiffCanvas::scrollToAnchor(const QString &path, int offset, int fallback)
 {
     if (path.isEmpty())
         return;
-    const int file = fileNamed(m_doc, path);
-    if (file < 0)
-        return;
+    int file = fileNamed(m_doc, path);
+    if (file < 0) {
+        // The anchored file is gone (moved to trash, renamed or deleted outside):
+        // land on the file that took its place instead of the top of the list.
+        // An empty doc or a missing band falls through the loop without scrolling.
+        if (fallback < 0)
+            return;
+        file = qBound(0, fallback, m_doc.files.size() - 1);
+        offset = 0;
+        m_lastFile = -1;
+    }
     for (const Band &band : m_bands) {
         if (band.file == file) {
             verticalScrollBar()->setValue(band.y + offset);

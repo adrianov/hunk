@@ -110,9 +110,12 @@ void DiffCanvas::setDoc(const DiffDoc &doc, const QSet<int> &skip, const QString
     m_laying = true;
     m_uiClock.invalidate();
     holdPaint(true);
+    // Where the anchor sat before the swap: if the file vanished (trash, external
+    // delete or rename) the file that took its place is the one to land on.
+    const int anchorFallback = fileNamed(m_doc, anchor);
     applyDoc(doc, skip);
     layBands();
-    scrollToAnchor(anchor, anchorOffset);
+    scrollToAnchor(anchor, anchorOffset, anchorFallback);
     holdPaint(false);
     m_laying = false;
     if (takeWait())

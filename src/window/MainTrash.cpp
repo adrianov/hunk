@@ -45,10 +45,17 @@ int trashListed(const QString &listed, const QString &root)
 void MainWindow::takeTrash(const QString &path)
 {
     const int failed = trashListed(path, m_root);
-    if (failed > 0)
+    if (failed > 0) {
         statusBar()->showMessage(tr("Could not move %1 file(s) to the trash.").arg(failed));
-    else
-        reloadFresh();
+        return;
+    }
+    // Quiet anchored reload: the visible file stays put, and one moved away hands
+    // its place to the neighbour instead of dropping the view on the list top.
+    if (m_loading) {
+        m_watchAgain = true;
+        return;
+    }
+    askLoad(true, true);
 }
 
 // "Move to Trash" belongs on file rows only; folder rows and hits carry no file.
