@@ -10,6 +10,8 @@
 #include <QTreeWidget>
 
 bool treeRowShown(const QTreeWidgetItem *item);
+QString revealName();
+void revealListed(const QString &listed, const QString &root);
 
 namespace {
 
@@ -84,6 +86,7 @@ void addCopyActions(QMenu *menu)
 {
     nameAction(menu->addAction(QStringLiteral("Copy Relative Path")), "copyPath");
     nameAction(menu->addAction(QStringLiteral("Copy Full Path")), "copyFull");
+    nameAction(menu->addAction(revealName()), "reveal");
 }
 
 } // namespace
@@ -97,6 +100,8 @@ void MainWindow::takePathAction(QAction *picked, const QString &path, const QStr
         return;
     if (picked->objectName() == QLatin1String("dirToggle"))
         toggleDirFiles(folder);
+    else if (picked->objectName() == QLatin1String("reveal"))
+        revealListed(path, m_root);
     else if (picked->objectName() == QLatin1String("discard"))
         takeDiscard(picked);
     else if (picked->objectName() == QLatin1String("blame"))
