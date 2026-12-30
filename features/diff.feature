@@ -1237,7 +1237,7 @@ Feature: Diff view
     And a changed picture shows the old and new images side by side
     And a new picture uses one pane
     And a changed binary file shows each side's type and size
-    And a minified JavaScript file shows its opening comment, then its type and size
+    And a minified JavaScript or CSS file shows its opening comment, then its type and size
     And an unchanged picture opened beside the diff uses one pane
     And a picture wider than the pane shows a zoom-in pointer
     When I click the picture
@@ -1254,7 +1254,8 @@ Feature: Diff view
     And a picture that already fits the pane keeps the plain pointer
     And a click on that picture leaves it fitted
     And the pane menu on that picture has no "Show Full Size"
-    And the same holds for png, jpg, and gif
+    And the same holds for png, jpg, gif, webp, and avif
+    And an svg file is shown as a picture, scaled to a readable size when the drawing is small
     And a picture that cannot be read shows "No picture"
 
   Scenario: A rendered file that leaves the diff returns to the source

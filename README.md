@@ -21,7 +21,7 @@ Drop a Git repository folder onto Hunk or choose **“Open”**. Pick a mode in 
 | “Staged” | Only what you’ve staged for the next commit. |
 | “Last Commit” | The latest commit compared with its first parent. |
 | “Today's Changes” | Commits on the current branch since local midnight, plus uncommitted changes. |
-| “Full Project” | Every tracked and untracked file in the worktree. Uncommitted changes are shown against `HEAD`. |
+| “Full Project” | Every tracked and untracked file in the worktree. Uncommitted changes are shown against `HEAD`. File bodies are read as those files come into view. |
 
 In **“Merge Request”** mode, Hunk suggests a base. Use **Base** and **Branch** to compare other branches without checking them out. The status bar flags merge conflicts with the target.
 
@@ -33,7 +33,7 @@ Scan the added and removed line counts on the right of the file list. Select a f
 - **Read a file in order.** Right-click a pane and choose “Show File as Written” to remove the blank rows that align the two versions. Choose “Align Changes” to restore them.
 - **Check the history.** Choose “Show Git Blame” to see the date and author of each line’s last change in aligned columns sized to the dates shown. A binary file or picture shows the commit that last changed that file. That choice stays on for the file the next time Hunk opens. Each commit keeps its color across both panes. Amber marks uncommitted lines. Edits that only change spaces or move lines stay with the earlier commit. Hover over the author to see their name and email on the left, with the commit time and short hash on the right. The full Markdown message scrolls below that header. Named links show the address they open. Right-click that popup to choose “Copy Revision” or “Copy Revision and Description”.
 - **See who changed a file.** The file title shows who created the file and when, and under that who last modified it and when. Names line up on the left, dates and clocks line up separately on the right, and that block stays on the right of the title. When the same person created and last modified the file, the name appears only on the first line. Hovering it shows "Created by" and "Modified by", with each author's email. Those times follow the file across a rename. An uncommitted edit shows as the last modification.
-- **Preview the result.** Switch a Markdown file from “Source” to “Rendered” to compare formatted text, tables, and Mermaid diagrams. That choice belongs to that file. The rendered document is drawn in that file panel and scrolls with the other files, and its title separates it from the previous file. Changed images appear side by side. The heading shows each picture’s width, height, and file size. A picture wider than the pane is fitted smoothly, and can be opened at full size by a click or “Show Full Size”. A picture that already fits keeps the plain pointer. A picture that cannot be read shows “No picture”. A binary file shows its type and size. A minified JavaScript file keeps its opening comment, then shows its type and size.
+- **Preview the result.** Switch a Markdown file from “Source” to “Rendered” to compare formatted text, tables, and Mermaid diagrams. That choice belongs to that file. The rendered document is drawn in that file panel and scrolls with the other files, and its title separates it from the previous file. A png, jpg, gif, webp, avif, or svg file is shown as a picture. Changed images appear side by side. The heading shows each picture’s width, height, and file size. A small svg is drawn at a readable size. A picture wider than the pane is fitted smoothly, and can be opened at full size by a click or “Show Full Size”. A picture that already fits keeps the plain pointer. A picture that cannot be read shows “No picture”. A binary file shows its type and size. A minified JavaScript or CSS file keeps its opening comment, then shows its type and size.
 - **Track your progress.** Click the checkmark beside a file or select several files and choose “Mark as Reviewed”. Reviewed files stay hidden until they change. When they return, Hunk highlights what changed since your review.
 
 ### Undo changes
@@ -133,7 +133,7 @@ Hunk also highlights these languages and file formats:
 
 ## Build from source
 
-You need Git, CMake 3.21 or later, a C++20 compiler, and Qt 6.9 or later with Widgets, SVG, Concurrent, and WebEngine Widgets. The first configure and build download dependencies, including libmagic.
+You need Git, CMake 3.22 or later, a C++20 compiler, Meson, Ninja, and Qt 6.9 or later with Widgets, SVG, Concurrent, and WebEngine Widgets. The first configure and build download dependencies, including libmagic, libwebp, libavif, and dav1d.
 
 From the Hunk source directory, configure the build for your platform.
 
@@ -145,8 +145,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --pre
 
 **Linux:** install Qt separately and use the build tools for your distribution:
 
-- Debian or Ubuntu: `sudo apt install build-essential cmake git`
-- Fedora: `sudo dnf install gcc-c++ cmake git`
+- Debian or Ubuntu: `sudo apt install build-essential cmake git meson ninja-build`
+- Fedora: `sudo dnf install gcc-c++ cmake git meson ninja-build`
 
 Replace the example path with your Qt installation directory:
 
@@ -157,7 +157,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/Qt/6
 On either platform, build, run the tests, and open a repository:
 
 ```sh
-cmake --build build --parallel
+cmake --build build --parallel 8
 ctest --test-dir build --output-on-failure
 ./build/hunk /path/to/repo
 ```
