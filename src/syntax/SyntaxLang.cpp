@@ -120,7 +120,7 @@ const Ext kExts[] = {
     {"toml", Lang::Toml},
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"mdc", Lang::Markdown}, {"cursorrules", Lang::Markdown},
-    {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env},
+    {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env}, {"gitignore", Lang::GitIgnore},
 };
 
 QString baseName(const QString &path)
@@ -179,6 +179,8 @@ Rule dataRule(Lang lang)
         return {"#", nullptr, nullptr, nullptr, Desktop};
     case Lang::GemLock:
         return {"#", nullptr, nullptr, kLock, Marks | GemLock};
+    case Lang::GitIgnore:
+        return {"#", nullptr, nullptr, nullptr, GitIgnore};
     default:
         return {};
     }

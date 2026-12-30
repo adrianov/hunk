@@ -15,13 +15,20 @@ int eatTpl(const QString &text, int index, const Rule &rule, Scan *scan, QList<S
 }
 
 // The per-language eaters: their flags decide which ones answer.
+int eatFile(const QString &text, int index, const Rule &rule, QList<SynSpan> *out)
+{
+    if (const int next = eatLock(text, index, rule, out); next != index)
+        return next;
+    return eatIgnore(text, index, rule, out);
+}
+
 int eatLang(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
     if (const int next = eatMan(text, index, rule, out); next != index)
         return next;
     if (const int next = eatDesktop(text, index, rule, out); next != index)
         return next;
-    if (const int next = eatLock(text, index, rule, out); next != index)
+    if (const int next = eatFile(text, index, rule, out); next != index)
         return next;
     if (const int next = eatToml(text, index, rule, out); next != index)
         return next;

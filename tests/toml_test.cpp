@@ -201,6 +201,16 @@ void testGemLock()
     testGemLockSymbol();
 }
 
+void testGitIgnore()
+{
+    CHECK(has(rowOf(".gitignore", "# note"), SynKind::Comment, "# note"));
+    CHECK(has(rowOf(".gitignore", "/tmp/*"), SynKind::String, "/tmp/*"));
+    const DiffRow keep = rowOf(".gitignore", "!/tmp/.keep");
+    CHECK(has(keep, SynKind::Keyword, "!"));
+    CHECK(has(keep, SynKind::String, "/tmp/.keep"));
+    CHECK(has(rowOf(".gitignore", "\\#keep"), SynKind::String, "\\#keep"));
+}
+
 } // namespace
 
 int tomlTests()
@@ -218,5 +228,6 @@ int tomlTests()
     testDesktopEntry();
     testDesktopSpace();
     testGemLock();
+    testGitIgnore();
     return g_fails;
 }
