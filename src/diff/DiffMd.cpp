@@ -142,6 +142,8 @@ void DiffCanvas::showLiveMd(const Band &band)
 
 void DiffCanvas::placeMdViews()
 {
+    if (m_mdScrolling)
+        return;
     if (const Band *band = readyMd())
         showLiveMd(*band);
 }
