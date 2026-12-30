@@ -67,7 +67,7 @@ FetchContent_Declare(cmark_gfm
   GIT_TAG 0.29.0.gfm.13
   GIT_SHALLOW TRUE
   PATCH_COMMAND sed -i.bak "/ext_scanners\\.re/d" extensions/CMakeLists.txt
-  COMMAND sed -i.bak "/cmake_minimum_required(VERSION 3\\.[0-4][^0-9]/s/VERSION 3\\.[0-4]/VERSION 3.5/" CMakeLists.txt
+  COMMAND sed -i.bak "/cmake_minimum_required(VERSION 3\\.[0-9][^0-9]/s/VERSION 3\\.[0-9]/VERSION 3.10/" CMakeLists.txt
 )
 FetchContent_MakeAvailable(cmark_gfm)
 
@@ -98,6 +98,10 @@ set(AVIF_CODEC_DAV1D LOCAL CACHE STRING "" FORCE)
 set(AVIF_BUILD_APPS OFF CACHE BOOL "" FORCE)
 set(AVIF_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(AVIF_LIBYUV OFF CACHE STRING "" FORCE)
+# Populate without adding, so LocalDav1d.cmake can be patched before add_subdirectory.
+if(POLICY CMP0169)
+  cmake_policy(SET CMP0169 OLD)
+endif()
 FetchContent_Declare(hunk_avif
   URL https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.2.tar.gz
   URL_HASH SHA256=2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d
