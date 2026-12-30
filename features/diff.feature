@@ -131,6 +131,8 @@ Feature: Diff view
     And a picture target, like [[Pasted image 20260413094647.png]], opens that picture
     When I click that link
     Then that note opens in Hunk
+    When I command-click a link to a web page in a Markdown file
+    Then that page opens in the browser
 
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master

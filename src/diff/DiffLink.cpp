@@ -110,13 +110,27 @@ QStringList linkTargets(Lang lang, const QString &doc, const QString &text, cons
         + vcrCassettes(doc, text, column, word);
 }
 
+// Whether the markdown target opens in the browser instead of the diff.
+bool linkScheme(const QString &target)
+{
+    const QUrl url(target);
+    return url.scheme() == QLatin1String("http") || url.scheme() == QLatin1String("https")
+        || url.scheme() == QLatin1String("mailto");
+}
+
 // One row's target: the markdown link, require, require_relative, Rails partial,
-// VCR cassette, or path under the pointer, then a wiki link in markdown.
+// VCR cassette, or path under the pointer, then a wiki link in markdown. An
+// external markdown link returns its URL, which opens in the browser.
 QString rowLink(const QString &root, const QString &doc, const QString &text, const QList<SynSpan> &syn, int column)
 {
-    if (const QString rel = firstFile(root, doc, linkTargets(langFor(doc), doc, text, syn, column)); !rel.isEmpty())
+    const QStringList targets = linkTargets(langFor(doc), doc, text, syn, column);
+    if (const QString rel = firstFile(root, doc, targets); !rel.isEmpty())
         return rel;
-    return langFor(doc) == Lang::Markdown ? wikiResolve(root, doc, wikiTarget(text, column)) : QString();
+    if (langFor(doc) != Lang::Markdown)
+        return {};
+    if (linkScheme(targets.value(0)))
+        return targets.value(0);
+    return wikiResolve(root, doc, wikiTarget(text, column));
 }
 
 } // namespace

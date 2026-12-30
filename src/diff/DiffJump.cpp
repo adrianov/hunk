@@ -6,8 +6,10 @@
 #include "LangTune.hpp"
 
 #include <QCursor>
+#include <QDesktopServices>
 #include <QGuiApplication>
 #include <QScrollBar>
+#include <QUrl>
 
 bool DiffCanvas::jumpMod(Qt::KeyboardModifiers mods) const
 {
@@ -134,6 +136,10 @@ bool DiffCanvas::openSpot(const LangSpot &spot)
 bool DiffCanvas::openMark(const TextMark &hit)
 {
     if (const QString link = linkPath(hit); !link.isEmpty()) {
+        if (const QUrl url(link); !url.scheme().isEmpty()) {
+            QDesktopServices::openUrl(url);
+            return true;
+        }
         emit openDefinition(link, 1, false);
         return true;
     }

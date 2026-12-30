@@ -87,6 +87,7 @@ Hover over a name to preview its definition. The comment above it is shown as Ma
 | A C++ function, type, or variable definition | A use of that name |
 | A Rust `mod` name | The module file |
 | A local Markdown link or a file path in code | The linked file in the repository |
+| A Markdown link to a web page, like a GitHub issue | That page in the browser |
 | An Obsidian wiki link, like [[Note Name]] | The linked note or picture in the folder: beside the file, at the root, or anywhere under it |
 
 A name on the left pane opens the previous version of that definition or call, on the left. If a definition exists only in the previous version, Hunk labels it `(previous)` and opens it on the left.
