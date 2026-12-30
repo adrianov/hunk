@@ -1199,6 +1199,7 @@ Feature: Diff view
     And the file filter and content search have distinct icons
     And the toolbar and the file header share a background color
     And tooltips use the window background and the normal text color
+    And in the light theme, keywords, strings, comments, numbers, types, methods, and names use strong colors that stay readable on the code background and on changed lines
 
   Scenario: Text sizes follow the theme
     Given a diff is on screen

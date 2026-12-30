@@ -68,9 +68,9 @@ const HexSlot kHex[] = {
     {&kText, "#dee4ee", "#202938"},      {&kMuted, "#a1adbf", "#58667b"},    {&kFile, "#93c5fd", "#205da8"},
     {&kAccent, "#659dff", "#2563cf"},    {&kAddFg, "#60d69c", "#117343"},    {&kDelFg, "#ff858d", "#bb3045"},
     {&kEmpty, "#13161b", "#f1f4f8"},     {&kLine, "#383e4a", "#d8dee8"},     {&kNote, "#d3a5ff", "#9039ac"},
-    {&kSynComment, "#92a890", "#48704c"}, {&kSynString, "#efb08e", "#983c24"}, {&kSynNumber, "#b4d8a1", "#116e56"},
-    {&kSynKeyword, "#86b7ff", "#2755ae"}, {&kSynType, "#6bd5c2", "#086d79"},  {&kSynMethod, "#ead69d", "#795710"},
-    {&kSynVariable, "#b8d9ff", "#354b88"},
+    {&kSynComment, "#92a890", "#006600"}, {&kSynString, "#efb08e", "#a31515"}, {&kSynNumber, "#b4d8a1", "#075e4c"},
+    {&kSynKeyword, "#86b7ff", "#0000ff"}, {&kSynType, "#6bd5c2", "#1a5c70"},  {&kSynMethod, "#ead69d", "#6b5220"},
+    {&kSynVariable, "#b8d9ff", "#001080"},
 };
 
 void paintHex(bool dark)
