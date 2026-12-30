@@ -164,6 +164,7 @@ void MainWindow::wireNotes()
     connect(m_cleanup, &QCheckBox::toggled, this, [this](bool on) {
         if (!m_smoke)
             QSettings().setValue(QStringLiteral("autoCleanup"), on);
+        readyNotes();
         m_store->sync(m_doc, on);
     });
 }

@@ -83,6 +83,15 @@ void MainWindow::showLoadError(const GitResult &result)
     emit loaded(false);
 }
 
+void MainWindow::readyNotes()
+{
+    for (const ReviewNote &note : m_store->notes()) {
+        const int index = fileNamed(m_doc, note.path);
+        if (index >= 0)
+            loadPending(&m_doc.files[index], m_root);
+    }
+}
+
 void MainWindow::showLoadedDiff(const GitResult &result)
 {
     m_title = result.title;
@@ -95,6 +104,7 @@ void MainWindow::showLoadedDiff(const GitResult &result)
     refreshLang(result.leftRev);
     m_bodies.clear();
     applySeen(&m_doc, m_seen);
+    readyNotes();
     m_store->sync(m_doc, m_cleanup->isChecked());
     rebuildTree();
     showDiff(result, m_quiet ? m_diff->scrollTop() : m_scrollKeep);

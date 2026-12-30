@@ -14,6 +14,7 @@
 #include <algorithm>
 
 bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QString> *cache);
+void loadSearchBodies(DiffDoc *doc, const QString &root, const QString &search);
 bool matchesQuery(const FileDiff &file, const QString &query);
 
 namespace {
@@ -167,6 +168,7 @@ bool MainWindow::projectSearch()
     const QString search = m_search->text().trimmed();
     const bool byName = search.isEmpty();
     const QString query = byName ? m_filter->text().trimmed() : search;
+    loadSearchBodies(&m_doc, m_root, search);
     if (query.isEmpty() || changesetMatch(m_doc, query, m_hidden, m_changeset, &m_bodies, byName)) {
         dropHits();
         return false;

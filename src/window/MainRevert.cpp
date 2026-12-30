@@ -53,6 +53,7 @@ void MainWindow::paintReverted(int file, FileDiff next)
     m_doc.files[file] = one.files.constFirst();
     applySeen(&m_doc, m_seen);
     m_diff->setFile(file, m_doc.files.at(file));
+    readyNotes();
     m_store->sync(m_doc, m_cleanup->isChecked());
     rebuildTree();
     pushNoteKeys();
@@ -65,6 +66,7 @@ void MainWindow::dropReverted(int file)
 {
     m_doc.files.removeAt(file);
     applySeen(&m_doc, m_seen);
+    readyNotes();
     m_store->sync(m_doc, m_cleanup->isChecked());
     rebuildTree();
     m_diff->dropFile(file);

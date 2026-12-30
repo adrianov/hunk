@@ -46,12 +46,21 @@ void MainWindow::armFeed()
     });
 }
 
+void loadSearchBodies(DiffDoc *doc, const QString &root, const QString &search)
+{
+    if (search.isEmpty())
+        return;
+    for (FileDiff &file : doc->files)
+        loadPending(&file, root);
+}
+
 // Full Project keeps the diff on the same files as the list while a filter or search is active.
 QSet<int> MainWindow::feedSkip()
 {
     QSet<int> skip = hiddenIndexes(m_doc, m_hidden);
     const QString query = m_filter->text().trimmed();
     const QString search = m_search->text().trimmed();
+    loadSearchBodies(&m_doc, m_root, search);
     if (projectQuery(m_mode, query, search))
         skipMisses(&skip, m_doc, query, search, &m_bodies);
     for (int index = 0; index < m_doc.files.size(); ++index) {

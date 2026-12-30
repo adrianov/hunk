@@ -121,6 +121,7 @@ void MainWindow::finishClose(int listed)
     if (m_doc.files.isEmpty())
         m_diff->setMessage(emptyDiff());
     showListed(listed);
+    readyNotes();
     m_store->sync(m_doc, m_cleanup->isChecked());
     updateStatus();
 }
@@ -153,6 +154,7 @@ void MainWindow::openHit(const QString &path)
         showPlain();
     else if (fileHidden(m_doc.files.at(file), m_hidden))
         revealReviewed(file);
+    loadPending(&m_doc.files[file], m_root);
     bool oldSide = false;
     const int row = matchRow(m_doc.files.at(file), m_search->text().trimmed(), &oldSide);
     if (row >= 0)
@@ -164,6 +166,7 @@ void MainWindow::openHit(const QString &path)
 
 void MainWindow::showAt(int file, int line, bool prior)
 {
+    loadPending(&m_doc.files[file], m_root);
     bool oldSide = false;
     const int row = rowForLine(m_doc.files.at(file), line, &oldSide, prior);
     if (row >= 0)

@@ -40,13 +40,29 @@ QHash<QString, FileDiff> plainPrior(const QList<FileDiff> &prior)
     return files;
 }
 
+FileDiff stubPlain(const QString &root, const QString &path)
+{
+    FileDiff file;
+    file.oldPath = path;
+    file.newPath = path;
+    file.plain = true;
+    file.pending = true;
+    const QFileInfo info(QDir(root).filePath(path));
+    file.modified = info.lastModified().toMSecsSinceEpoch();
+    file.guessRows = qBound(1, int(info.size() / 48), 2000);
+    return file;
+}
+
 FileDiff takePlain(const QHash<QString, FileDiff> &priors, const QString &root, const QString &path)
 {
     const auto found = priors.constFind(path);
     if (found != priors.cend() && sameStamp(root, *found))
         return *found;
-    FileDiff file;
-    return loadWorkFile(root, path, &file) ? file : FileDiff();
+    if (pictureFile(path)) {
+        FileDiff file;
+        return loadWorkFile(root, path, &file) ? file : FileDiff();
+    }
+    return stubPlain(root, path);
 }
 
 } // namespace

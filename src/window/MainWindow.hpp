@@ -151,6 +151,7 @@ private:
     void applyBases(const GitResult &result);
     void showLoadError(const GitResult &result);
     void showLoadedDiff(const GitResult &result);
+    void readyNotes();
     void showDiff(const GitResult &result, int scroll);
     QString emptyDiff() const;
     void showLoadedTitle();
