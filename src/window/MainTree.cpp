@@ -39,16 +39,12 @@ void addFile(QList<Group> *groups, QHash<QString, int> *index, int fileIndex, co
     (*groups)[index->value(folder)].files.push_back(fileIndex);
 }
 
-QList<Group> collectGroups(const DiffDoc &doc, const QHash<QString, QString> &hidden)
+QList<Group> collectGroups(const DiffDoc &doc)
 {
     QList<Group> groups;
     QHash<QString, int> index;
-    for (int fileIndex : listedOrder(doc)) {
-        const FileDiff &file = doc.files.at(fileIndex);
-        if (fileHidden(file, hidden))
-            continue;
-        addFile(&groups, &index, fileIndex, file.folder());
-    }
+    for (int fileIndex : listedOrder(doc))
+        addFile(&groups, &index, fileIndex, doc.files.at(fileIndex).folder());
     return groups;
 }
 
@@ -163,7 +159,7 @@ void MainWindow::fillTree(bool project)
 
 void MainWindow::fillGroups()
 {
-    for (const Group &group : collectGroups(m_doc, m_hidden))
+    for (const Group &group : collectGroups(m_doc))
         addFolder(m_tree, group, m_doc, m_seen);
 }
 

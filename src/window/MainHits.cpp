@@ -115,11 +115,17 @@ bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QStr
 
 void MainWindow::addHits()
 {
-    QList<HitGroup> groups;
-    collectHits(&groups, m_hits, m_filter->text().trimmed(), m_kept);
     QHash<QString, int> index;
     for (int file = 0; file < m_doc.files.size(); ++file)
         index.insert(m_doc.files.at(file).path(), file);
+    QStringList shown;
+    for (const QString &path : m_hits) {
+        const int file = index.value(path, -1);
+        if (file < 0 || !fileHidden(m_doc.files.at(file), m_hidden))
+            shown.append(path);
+    }
+    QList<HitGroup> groups;
+    collectHits(&groups, shown, m_filter->text().trimmed(), m_kept);
     for (const HitGroup &group : groups)
         addHitFolder(m_tree, group, index);
 }

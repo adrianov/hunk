@@ -98,8 +98,17 @@ void MainWindow::applyHidden()
 {
     if (!m_smoke && !m_root.isEmpty())
         writeHidden(m_root, m_hidden);
-    rebuildTree();
-    m_diff->setSkipped(feedSkip());
+    const bool hits = projectSearch();
+    if (hits || m_hitsTree) {
+        rebuildTree();
+    } else {
+        m_listQuery.clear();
+        m_listSearch.clear();
+        m_navLock = true;
+        applyListFilter();
+        m_navLock = false;
+        m_diff->setSkipped(feedSkip());
+    }
     updateStatus();
 }
 

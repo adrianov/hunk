@@ -27,6 +27,8 @@ QString itemPath(const QTreeWidgetItem *item, const DiffDoc &doc)
 
 void collectPicked(QStringList *paths, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
+    if (item->isHidden())
+        return;
     if (item->isSelected()) {
         const QString path = itemPath(item, doc);
         if (!path.isEmpty())

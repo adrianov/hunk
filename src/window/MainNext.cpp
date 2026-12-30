@@ -11,6 +11,8 @@
 
 #include <algorithm>
 
+bool treeRowShown(const QTreeWidgetItem *item);
+
 namespace {
 
 QList<int> treeFiles(QTreeWidget *tree)
@@ -18,7 +20,7 @@ QList<int> treeFiles(QTreeWidget *tree)
     QList<int> files;
     for (QTreeWidgetItem *item : tree->findItems(QStringLiteral("*"), Qt::MatchWildcard | Qt::MatchRecursive)) {
         const int index = item->data(0, Qt::UserRole).toInt();
-        if (index >= 0)
+        if (index >= 0 && treeRowShown(item))
             files.append(index);
     }
     return files;
@@ -62,6 +64,21 @@ QString keptFrom(const QStringList &paths, const QSet<QString> &gone, int start,
 }
 
 } // namespace
+
+int MainWindow::firstShownFile(const QTreeWidgetItem *item) const
+{
+    if (!item || !treeRowShown(item))
+        return -1;
+    const int index = item->data(0, Qt::UserRole).toInt();
+    if (index >= 0)
+        return index;
+    for (int child = 0; child < item->childCount(); ++child) {
+        const int found = firstShownFile(item->child(child));
+        if (found >= 0)
+            return found;
+    }
+    return -1;
+}
 
 int MainWindow::nextListed(int file) const
 {
@@ -140,6 +157,8 @@ void addReviewPath(QStringList *paths, bool *openedOnly, const QTreeWidgetItem *
 
 void collectReview(QStringList *paths, bool *openedOnly, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
+    if (item->isHidden())
+        return;
     if (item->isSelected())
         addReviewPath(paths, openedOnly, item, doc);
     for (int index = 0; index < item->childCount(); ++index)

@@ -5,6 +5,7 @@
 
 #include "DiffCanvas.hpp"
 #include "GitRepo.hpp"
+#include "MainSeen.hpp"
 
 #include <QComboBox>
 #include <QHash>
@@ -26,32 +27,40 @@ bool narrowsList(const QString &prevQuery, const QString &prevSearch, const QStr
 }
 
 bool fileListed(const FileDiff &file, const QString &query, const QString &search, QHash<QString, QString> *cache,
-                const QSet<QString> &kept)
+                const QSet<QString> &kept, const QHash<QString, QString> &hidden)
 {
+    if (fileHidden(file, hidden))
+        return false;
     return kept.contains(file.path()) || (matchesQuery(file, query) && bodyMatches(file, search, cache));
 }
 
 bool showChild(QTreeWidgetItem *item, const DiffDoc &doc, const QString &query, const QString &search,
-               QHash<QString, QString> *cache, const QSet<QString> &kept, bool onlyVisible)
+               QHash<QString, QString> *cache, const QSet<QString> &kept, const QHash<QString, QString> &hidden,
+               bool onlyVisible)
 {
     if (onlyVisible && item->isHidden())
         return false;
     const int index = item->data(0, Qt::UserRole).toInt();
     const bool show = index >= 0 && index < doc.files.size()
-        && fileListed(doc.files.at(index), query, search, cache, kept);
+        && fileListed(doc.files.at(index), query, search, cache, kept, hidden);
     item->setHidden(!show);
+    if (!show)
+        item->setSelected(false);
     return show;
 }
 
 void showFolder(QTreeWidgetItem *folder, const DiffDoc &doc, const QString &query, const QString &search,
-                QHash<QString, QString> *cache, const QSet<QString> &kept, bool onlyVisible)
+                QHash<QString, QString> *cache, const QSet<QString> &kept, const QHash<QString, QString> &hidden,
+                bool onlyVisible)
 {
     if (onlyVisible && folder->isHidden())
         return;
     bool any = false;
     for (int child = 0; child < folder->childCount(); ++child)
-        any = showChild(folder->child(child), doc, query, search, cache, kept, onlyVisible) || any;
+        any = showChild(folder->child(child), doc, query, search, cache, kept, hidden, onlyVisible) || any;
     folder->setHidden(!any);
+    if (!any)
+        folder->setSelected(false);
 }
 
 } // namespace
@@ -68,7 +77,7 @@ void MainWindow::applyListFilter()
     const bool onlyVisible = narrowsList(m_listQuery, m_listSearch, query, search);
     m_tree->setUpdatesEnabled(false);
     for (int row = 0; row < m_tree->topLevelItemCount(); ++row)
-        showFolder(m_tree->topLevelItem(row), m_doc, query, search, &m_bodies, m_kept, onlyVisible);
+        showFolder(m_tree->topLevelItem(row), m_doc, query, search, &m_bodies, m_kept, m_hidden, onlyVisible);
     m_tree->setUpdatesEnabled(true);
     m_listQuery = query;
     m_listSearch = search;
@@ -118,7 +127,7 @@ void MainWindow::keepShown(int file)
     const QString search = m_search->text().trimmed();
     const FileDiff &diff = m_doc.files.at(file);
     if ((query.isEmpty() && search.isEmpty())
-        || (fileListed(diff, query, search, &m_bodies, {}) && !m_hitsTree))
+        || (fileListed(diff, query, search, &m_bodies, {}, m_hidden) && !m_hitsTree))
         return;
     m_kept.insert(diff.path());
     revealKept(diff.path());

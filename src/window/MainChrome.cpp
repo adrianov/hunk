@@ -98,32 +98,13 @@ void MainWindow::buildReviews()
     addAbout(view);
 }
 
-namespace {
-
-int firstFileIndex(const QTreeWidgetItem *item)
-{
-    if (!item)
-        return -1;
-    const int index = item->data(0, Qt::UserRole).toInt();
-    if (index >= 0)
-        return index;
-    for (int child = 0; child < item->childCount(); ++child) {
-        const int found = firstFileIndex(item->child(child));
-        if (found >= 0)
-            return found;
-    }
-    return -1;
-}
-
-} // namespace
-
 void MainWindow::openTreeItem(QTreeWidgetItem *item)
 {
     if (const QString path = hitPath(item); !path.isEmpty()) {
         openHit(path);
         return;
     }
-    const int index = firstFileIndex(item);
+    const int index = firstShownFile(item);
     if (index < 0)
         return;
     markSeenFile(index);

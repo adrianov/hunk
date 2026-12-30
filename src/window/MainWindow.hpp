@@ -212,6 +212,7 @@ private:
     void closeOpened(int file);
     void finishClose(int listed);
     void noteReviewed(const FileDiff &diff);
+    int firstShownFile(const QTreeWidgetItem *item) const;
     int nextListed(int file) const;
     QString stayListed(const QSet<QString> &gone) const;
     void showListed(int file);

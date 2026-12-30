@@ -41,6 +41,8 @@ void takeFilePaths(DiscardPick *pick, const FileDiff &file)
 
 void collectDiscard(DiscardPick *pick, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
+    if (item->isHidden())
+        return;
     if (item->isSelected()) {
         const int file = item->data(0, Qt::UserRole).toInt();
         if (file >= 0 && file < doc.files.size())

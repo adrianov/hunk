@@ -15,6 +15,8 @@ namespace {
 
 void addFileIndex(QList<int> *files, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
+    if (item->isHidden())
+        return;
     const int file = item->data(0, Qt::UserRole).toInt();
     if (file >= 0 && file < doc.files.size() && !files->contains(file))
         files->append(file);
@@ -24,6 +26,8 @@ void addFileIndex(QList<int> *files, const QTreeWidgetItem *item, const DiffDoc 
 
 void collectMenuFiles(QList<int> *files, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
+    if (item->isHidden())
+        return;
     if (item->isSelected())
         addFileIndex(files, item, doc);
     for (int index = 0; index < item->childCount(); ++index)
