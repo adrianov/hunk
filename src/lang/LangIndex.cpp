@@ -3,15 +3,12 @@
 
 #include "LangTune.hpp"
 
-#include <QFileInfo>
 #include <QHash>
 #include <QMetaObject>
 #include <QMutex>
 #include <QPointer>
 #include <QSet>
 #include <QWaitCondition>
-
-#include <limits>
 
 namespace {
 
@@ -33,6 +30,7 @@ void dropNames()
     g_sought.clear();
     g_pending.clear();
     langDropOld();
+    langDropFiles();
     g_walking = false;
     langReset(++g_ticket);
     g_done.wakeAll();
@@ -82,26 +80,18 @@ bool storePending(const QString &root, int ticket, const QStringList &names,
     return true;
 }
 
-QStringList folderParts(const QString &path)
-{
-    const QString folder = QFileInfo(path).path();
-    if (folder.isEmpty() || folder == QLatin1String("."))
-        return {};
-    return folder.split(QLatin1Char('/'), Qt::SkipEmptyParts);
-}
-
-// Longer shared folder wins; among those, fewer extra folders on the definition.
-int nearScore(const QString &from, const QString &to)
-{
-    const QStringList here = folderParts(from);
-    const QStringList there = folderParts(to);
-    int shared = 0;
-    while (shared < here.size() && shared < there.size() && here.at(shared) == there.at(shared))
-        ++shared;
-    return shared * 1000 - (there.size() - shared);
-}
-
 } // namespace
+
+void langKeepHint(const QString &root, const QHash<QString, QList<LangDef>> &found)
+{
+    const QMutexLocker lock(&g_mutex);
+    if (g_cached != root)
+        return;
+    for (auto it = found.cbegin(); it != found.cend(); ++it) {
+        if (!it.value().isEmpty() && g_names.value(it.key()).isEmpty())
+            g_names.insert(it.key(), it.value());
+    }
+}
 
 bool langBusy()
 {
@@ -253,6 +243,10 @@ void langDrain(const QString &root, int ticket)
             langReady();
             return;
         }
+        QHash<QString, QList<LangDef>> hint;
+        langHint(root, names, &hint);
+        langKeepHint(root, hint);
+        langReady();
         QHash<QString, QList<LangDef>> found;
         QHash<QString, QList<LangDef>> uses;
         langWalk(root, names, &found, &uses);
@@ -263,30 +257,4 @@ void langDrain(const QString &root, int ticket)
             return;
         }
     }
-}
-
-LangDef langPick(const QList<LangDef> &defs, const QString &path)
-{
-    if (defs.isEmpty())
-        return {};
-    if (defs.size() == 1)
-        return defs.constFirst();
-    LangDef best;
-    int bestScore = std::numeric_limits<int>::min();
-    int ties = 0;
-    for (const LangDef &def : defs) {
-        if (def.path == path)
-            return def;
-        const int score = nearScore(path, def.path);
-        if (score < bestScore)
-            continue;
-        if (score == bestScore) {
-            ++ties;
-            continue;
-        }
-        best = def;
-        bestScore = score;
-        ties = 1;
-    }
-    return ties == 1 ? best : LangDef();
 }

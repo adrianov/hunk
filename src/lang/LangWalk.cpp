@@ -5,7 +5,6 @@
 
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
 
 namespace {
 
@@ -25,15 +24,6 @@ QStringList textLines(const QString &text)
             line.chop(1);
     }
     return lines;
-}
-
-bool skipDir(const QString &name)
-{
-    for (const char *const *item = langSkipDirs(); *item; ++item) {
-        if (name == QLatin1String(*item))
-            return true;
-    }
-    return false;
 }
 
 bool wordChar(QChar ch)
@@ -121,36 +111,32 @@ void noteText(const QString &text, const QString &path, const QStringList &names
     appendNamed(hit, local, uses);
 }
 
-void noteFile(const QString &root, const QString &full, const QStringList &names, const LangTune *tune,
-              QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses)
-{
-    noteText(readFile(full), QDir(root).relativeFilePath(full), names, tune, out, uses);
-}
+} // namespace
 
-void walkFiles(const QString &root, const QString &dir, const QStringList &names, QHash<QString, QList<LangDef>> *out,
-               QHash<QString, QList<LangDef>> *uses, int depth)
+void langNotePaths(const QString &root, const QStringList &paths, const QStringList &names,
+                   QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses)
 {
-    if (depth > 24)
-        return;
-    const QDir folder(dir);
-    for (const QFileInfo &info : folder.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot)) {
-        if (info.isDir()) {
-            if (!skipDir(info.fileName()))
-                walkFiles(root, info.filePath(), names, out, uses, depth + 1);
-            continue;
-        }
-        const LangTune *tune = langTune(langFor(info.fileName()));
+    for (const QString &path : paths) {
+        const LangTune *tune = langTune(langFor(path));
         if (tune && tune->note)
-            noteFile(root, info.filePath(), names, tune, out, uses);
+            noteText(readFile(QDir(root).filePath(path)), path, names, tune, out, uses);
     }
 }
-
-} // namespace
 
 void langWalk(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out,
              QHash<QString, QList<LangDef>> *uses)
 {
-    walkFiles(root, root, names, out, uses, 0);
+    QStringList named = langNameHits(root, names);
+    QStringList paths;
+    if (workHits(root, names, &paths)) {
+        for (const QString &path : paths) {
+            if (!named.contains(path))
+                named.append(path);
+        }
+        langNotePaths(root, named, names, out, uses);
+        return;
+    }
+    langNotePaths(root, langTreeFiles(root), names, out, uses);
 }
 
 void langWalkRev(const QString &root, const QString &rev, const QStringList &names, QHash<QString, QList<LangDef>> *out,

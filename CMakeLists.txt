@@ -117,9 +117,12 @@ add_library(hunk_core STATIC
   src/lang/LangDef.cpp
   src/lang/LangTune.cpp
   src/lang/LangIndex.cpp
+  src/lang/LangPick.cpp
   src/lang/LangAsync.cpp
   src/lang/LangOld.cpp
   src/lang/LangWalk.cpp
+  src/lang/LangHint.cpp
+  src/lang/LangGrep.cpp
   src/lang/LangRev.cpp
   src/lang/EnvTune.cpp
   src/lang/I18nYaml.cpp

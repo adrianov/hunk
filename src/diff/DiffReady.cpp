@@ -86,7 +86,7 @@ void DiffCanvas::showDef()
     if (awaitSeek())
         return;
     const LangDef def = defOrUse(m_defSpot);
-    if (langBusy()) {
+    if (langBusy() && !def.found()) {
         m_defWait = true;
         return;
     }

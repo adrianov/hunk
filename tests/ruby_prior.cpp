@@ -8,6 +8,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QTemporaryDir>
 
@@ -195,6 +196,120 @@ void testPriorReader()
     forgetLang();
 }
 
+bool putAt(const QString &root, const char *rel, const char *text)
+{
+    const QString path = QDir(root).filePath(QLatin1String(rel));
+    QDir().mkpath(QFileInfo(path).path());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(text) >= 0;
+}
+
+LangDef lookupAt(const QString &root, const char *path, const char *name, const char *receiver = "")
+{
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String(path);
+    spot.name = QLatin1String(name);
+    spot.receiver = QLatin1String(receiver);
+    return lookupDef(spot);
+}
+
+bool startRepo(const QTemporaryDir &dir)
+{
+    return dir.isValid() && gitUser(dir.path());
+}
+
+bool commitAll(const QString &root)
+{
+    return git(root, {QStringLiteral("add"), QStringLiteral(".")})
+        && git(root, {QStringLiteral("commit"), QStringLiteral("-m"), QStringLiteral("add")});
+}
+
+void checkAt(const LangDef &def, const char *path, int line)
+{
+    CHECK(def.path == QLatin1String(path) && def.line == line);
+}
+
+void testGrepClass()
+{
+    QTemporaryDir dir;
+    CHECK(startRepo(dir) && putAt(dir.path(), "app/admin/widgets/panel_widgets.rb", "Admin.register Widgets::PanelWidget\n")
+          && putAt(dir.path(), "app/models/widgets/panel_widget.rb", "class Widgets::PanelWidget\nend\n")
+          && commitAll(dir.path()));
+    warmLang(dir.path());
+    checkAt(lookupAt(dir.path(), "app/admin/widgets/panel_widgets.rb", "Widgets::PanelWidget"),
+            "app/models/widgets/panel_widget.rb", 1);
+    forgetLang();
+}
+
+void testGrepNested()
+{
+    QTemporaryDir dir;
+    CHECK(startRepo(dir) && putAt(dir.path(), "app/use.rb", "Widgets::PanelWidget.new\n")
+          && putAt(dir.path(), "app/models/widgets/panel_widget.rb", "module Widgets\n  class PanelWidget\n  end\nend\n")
+          && commitAll(dir.path()));
+    warmLang(dir.path());
+    checkAt(lookupAt(dir.path(), "app/use.rb", "Widgets::PanelWidget"), "app/models/widgets/panel_widget.rb", 2);
+    forgetLang();
+}
+
+bool seedUntracked(const QString &root)
+{
+    return putAt(root, "keep.rb", "class Keep\nend\n") && commitAll(root)
+        && putAt(root, "app/models/fresh.rb", "class Fresh\n  def ping\n  end\nend\n")
+        && putAt(root, "app/use.rb", "Fresh.new.ping\n");
+}
+
+void testGrepUntracked()
+{
+    QTemporaryDir dir;
+    CHECK(startRepo(dir) && seedUntracked(dir.path()));
+    warmLang(dir.path());
+    checkAt(lookupAt(dir.path(), "app/use.rb", "Fresh"), "app/models/fresh.rb", 1);
+    checkAt(lookupAt(dir.path(), "app/use.rb", "ping"), "app/models/fresh.rb", 2);
+    forgetLang();
+}
+
+void testGrepPack()
+{
+    QTemporaryDir dir;
+    CHECK(startRepo(dir) && putAt(dir.path(), "app/use.rb", "Widgets::PanelWidget.new\n")
+          && putAt(dir.path(), "packs/widgets/app/models/widgets/panel_widget.rb", "class Widgets::PanelWidget\nend\n")
+          && commitAll(dir.path()));
+    warmLang(dir.path());
+    checkAt(lookupAt(dir.path(), "app/use.rb", "Widgets::PanelWidget"),
+            "packs/widgets/app/models/widgets/panel_widget.rb", 1);
+    forgetLang();
+}
+
+bool seedDefine(const QString &root)
+{
+    return putAt(root, "app/models/order.rb", "class Order\n  include Certs\nend\n")
+        && putAt(root, "app/models/concerns/certs.rb",
+                 "module Certs\n  NAMES = %w[cards].freeze\n  included do\n"
+                 "    NAMES.each do |item|\n      define_method(\"add_#{item.singularize}\") do\n"
+                 "        1\n      end\n    end\n  end\nend\n")
+        && putAt(root, "app/use.rb", "Order.new.add_card\n") && commitAll(root);
+}
+
+void checkDefine(const QString &root)
+{
+    const LangDef def = lookupAt(root, "app/use.rb", "add_card", "Order");
+    CHECK(def.path == QLatin1String("app/models/concerns/certs.rb")
+          && def.signature.contains(QLatin1String("define_method")));
+}
+
+void testGrepDefine()
+{
+    QTemporaryDir dir;
+    CHECK(startRepo(dir) && seedDefine(dir.path()));
+    warmLang(dir.path());
+    checkDefine(dir.path());
+    forgetLang();
+}
+
 } // namespace
 
 int rubyTests();
@@ -206,6 +321,11 @@ int rubyPriorTests()
     testPriorRow();
     testPriorUse();
     testPriorReader();
+    testGrepClass();
+    testGrepNested();
+    testGrepUntracked();
+    testGrepPack();
+    testGrepDefine();
     return g_fails;
 }
 

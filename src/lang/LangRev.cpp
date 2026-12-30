@@ -37,38 +37,13 @@ bool gitWait(QProcess *process, const QByteArray &input)
     return false;
 }
 
-int gitBytes(const QString &root, const QStringList &args, const QByteArray &input, QByteArray *out)
-{
-    QProcess process;
-    gitEnv(&process);
-    gitArgs(&process, root, args);
-    if (!gitWait(&process, input) || process.exitStatus() != QProcess::NormalExit)
-        return -1;
-    *out = process.readAllStandardOutput();
-    return process.exitCode();
-}
-
-void addGrep(QStringList *args, const QString &name)
-{
-    *args << QStringLiteral("-e") << name;
-    const QString stem = langPredStem(name);
-    if (!stem.isEmpty())
-        *args << QStringLiteral("-e") << stem;
-}
-
 QStringList grepArgs(const QString &rev, const QStringList &names)
 {
     QStringList args = QStringLiteral("grep -I -F -w -l -z").split(QLatin1Char(' '));
     for (const QString &name : names)
-        addGrep(&args, name);
+        langAddGrep(&args, name);
     args << rev << QStringLiteral("--") << QStringLiteral(".");
     return args;
-}
-
-void addSkip(QStringList *args)
-{
-    for (const char *const *item = langSkipDirs(); *item; ++item)
-        args->append(QStringLiteral(":(exclude,glob)**/") + QLatin1String(*item) + QStringLiteral("/**"));
 }
 
 QStringList grepPaths(const QByteArray &raw, const QString &rev)
@@ -156,7 +131,7 @@ QHash<QString, QString> revTexts(const QString &root, const QString &rev, const 
     if (!sought.contains(QLatin1String("define_method")))
         sought.append(QStringLiteral("define_method"));
     QStringList args = grepArgs(rev, sought);
-    addSkip(&args);
+    langAddSkip(&args);
     if (gitBytes(root, args, {}, &raw) != 0)
         return {};
     const QStringList paths = grepPaths(raw, rev);
@@ -166,4 +141,15 @@ QHash<QString, QString> revTexts(const QString &root, const QString &rev, const 
 QString revText(const QString &root, const QString &rev, const QString &path)
 {
     return readBlobs(root, rev, {path}).value(path);
+}
+
+int gitBytes(const QString &root, const QStringList &args, const QByteArray &input, QByteArray *out)
+{
+    QProcess process;
+    gitEnv(&process);
+    gitArgs(&process, root, args);
+    if (!gitWait(&process, input) || process.exitStatus() != QProcess::NormalExit)
+        return -1;
+    *out = process.readAllStandardOutput();
+    return process.exitCode();
 }

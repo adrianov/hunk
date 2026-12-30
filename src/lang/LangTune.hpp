@@ -6,6 +6,7 @@
 #include "LangDef.hpp"
 #include "SyntaxRule.hpp"
 
+#include <QByteArray>
 #include <QHash>
 #include <QStringList>
 
@@ -32,8 +33,9 @@ const LangTune *langTune(Lang lang);
 bool tuneKind(const LangTune *tune, SynKind kind);
 QString langSeek(const QString &root, const QString &path, int line, const QString &name, bool old = false);
 void langReset(int ticket);
-// Folder names the worktree walk and the previous-revision walk both skip, at any depth.
+// Folder names the worktree grep, the fallback walk, and the previous-revision grep skip, at any depth.
 const char *const *langSkipDirs();
+bool langSkipDir(const QString &name);
 // Stem of a predicate name such as active?; empty when `name` is not that form.
 QString langPredStem(const QString &name);
 
@@ -76,10 +78,26 @@ bool langCached(const QString &root);
 LangDef langPick(const QList<LangDef> &defs, const QString &path);
 void langWalk(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out,
              QHash<QString, QList<LangDef>> *uses);
+// Definitions from files whose names match a constant, before the repository grep finishes.
+void langHint(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out);
+void langKeepHint(const QString &root, const QHash<QString, QList<LangDef>> &found);
+// Worktree files whose names match a constant, best path first.
+QStringList langNameHits(const QString &root, const QStringList &names);
+void langNotePaths(const QString &root, const QStringList &paths, const QStringList &names,
+                   QHash<QString, QList<LangDef>> *out, QHash<QString, QList<LangDef>> *uses);
+void langDropFiles();
 // Names missing from the worktree, or a left-pane hover, read from `rev` (a commit, HEAD, or other tree-ish).
 void langWalkRev(const QString &root, const QString &rev, const QStringList &names, QHash<QString, QList<LangDef>> *out,
                  QHash<QString, QList<LangDef>> *uses);
 // File text at `rev` for each path that contains one of `names`.
 QHash<QString, QString> revTexts(const QString &root, const QString &rev, const QStringList &names);
+// Worktree paths that contain one of `names`. False when git cannot search `root`.
+bool workHits(const QString &root, const QStringList &names, QStringList *paths);
+// Runs git in `root`. `input` is written to stdin when it is not empty. Returns the exit code, or -1 when git cannot start or finish.
+int gitBytes(const QString &root, const QStringList &args, const QByteArray &input, QByteArray *out);
+void langAddGrep(QStringList *args, const QString &name);
+void langAddSkip(QStringList *args);
+// Cached worktree paths, from git ls-files or a directory walk when git cannot list the root.
+QStringList langTreeFiles(const QString &root);
 // One file at `rev`, or empty when git cannot read it.
 QString revText(const QString &root, const QString &rev, const QString &path);

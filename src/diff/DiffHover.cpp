@@ -84,7 +84,7 @@ bool DiffCanvas::awaitSeek()
         return false;
     m_defWait = true;
     seek(name);
-    return true;
+    return !lookupDef(m_defSpot).found();
 }
 
 void DiffCanvas::setRoot(const QString &root)

@@ -26,6 +26,21 @@ const char *const *langSkipDirs()
     return names;
 }
 
+bool langSkipDir(const QString &name)
+{
+    for (const char *const *item = langSkipDirs(); *item; ++item) {
+        if (name == QLatin1String(*item))
+            return true;
+    }
+    return false;
+}
+
+void langAddSkip(QStringList *args)
+{
+    for (const char *const *item = langSkipDirs(); *item; ++item)
+        args->append(QStringLiteral(":(exclude,glob)**/") + QLatin1String(*item) + QStringLiteral("/**"));
+}
+
 QString langPredStem(const QString &name)
 {
     return name.size() > 1 && name.endsWith(QLatin1Char('?')) ? name.chopped(1) : QString();
