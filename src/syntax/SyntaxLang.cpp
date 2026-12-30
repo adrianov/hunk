@@ -103,7 +103,7 @@ struct Ext {
 };
 
 const Ext kExts[] = {
-    {"rb", Lang::Ruby}, {"rake", Lang::Ruby}, {"ru", Lang::Ruby}, {"gemspec", Lang::Ruby},
+    {"rb", Lang::Ruby}, {"arb", Lang::Ruby}, {"rake", Lang::Ruby}, {"ru", Lang::Ruby}, {"gemspec", Lang::Ruby},
     {"gemfile", Lang::Ruby}, {"rakefile", Lang::Ruby}, {"brewfile", Lang::Ruby}, {"vagrantfile", Lang::Ruby},
     {"jbuilder", Lang::Ruby},
     {"py", Lang::Py}, {"pyi", Lang::Py}, {"pyw", Lang::Py},

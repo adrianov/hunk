@@ -202,6 +202,8 @@ add_library(hunk_core STATIC
   src/ruby/RubyProc.cpp
   src/ruby/RubyReturn.cpp
   src/ruby/RubyQuote.cpp
+  src/ruby/RubyAction.cpp
+  src/ruby/RubyActDef.cpp
   src/ruby/RubyFollow.cpp
   src/ruby/RubyForward.cpp
   src/ruby/RubyOwner.cpp

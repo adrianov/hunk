@@ -87,6 +87,8 @@ QString hoverName(const QString &root, const QString &path, int line, int column
 {
     if (name.isEmpty())
         name = rubyClassQuote(text, column);
+    if (name.isEmpty())
+        name = rubyActionQuote(root, path, line, column, text, old);
     const QString assoc = rubyAssocClass(text, column, name, assocSig(root, path, line, text, old));
     return assoc.isEmpty() ? name : assoc;
 }

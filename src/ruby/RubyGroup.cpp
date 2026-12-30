@@ -176,4 +176,5 @@ void rubyGroupNote(const QStringList &lines, const QString &path, QHash<QString,
     noteSharedGroups(lines, path, out);
     noteParamsGroups(lines, path, out);
     noteLetGroups(lines, path, out);
+    noteActions(lines, path, out);
 }

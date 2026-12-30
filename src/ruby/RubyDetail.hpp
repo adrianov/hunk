@@ -101,6 +101,13 @@ QString rubyInflect(const QString &word, const QString &how);
 QStringList rubyEachWords(const QStringList &lines, int line, QString *var);
 // class_name: 'User' under the column, or empty.
 QString rubyClassQuote(const QString &text, int column);
+// Quoted `action: 'create'` under the column, when that line is a form or URL helper.
+QString rubyActionQuote(const QString &root, const QString &path, int line, int column, const QString &text,
+                        bool old = false);
+bool rubyActionWord(const QString &word);
+void noteActions(const QStringList &lines, const QString &path, QHash<QString, QList<LangDef>> *out);
+LangDef rubyActionPick(const QList<LangDef> &hits, const QString &path);
+bool rubyActionExtra(const LangSpot &spot, LangDef *out);
 // belongs_to :user under the column opens User. `signature` is the continued declaration.
 QString rubyAssocClass(const QString &text, int column, const QString &name, const QString &signature = {});
 // belongs_to :user is User, has_many :orders is Order, unless class_name says otherwise.
