@@ -305,6 +305,8 @@ set(HUNK_VIEW
   src/preview/BinBand.cpp
   src/preview/MdHtml.cpp
   src/preview/ManHtml.cpp
+  src/preview/ManDoc.cpp
+  src/preview/ManText.cpp
   src/preview/MdMark.cpp
   src/diff/DiffScroll.cpp
   src/diff/DiffInput.cpp
@@ -535,7 +537,7 @@ add_executable(hunk_test
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/man_test.cpp tests/emph_test.cpp tests/env_test.cpp
-  tests/erb_test.cpp tests/toml_test.cpp src/preview/ManHtml.cpp)
+  tests/erb_test.cpp tests/toml_test.cpp src/preview/ManHtml.cpp src/preview/ManDoc.cpp src/preview/ManText.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/preview/PicJpeg.cpp

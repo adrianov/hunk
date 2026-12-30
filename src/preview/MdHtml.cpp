@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "MdHtml.hpp"
+#include "ManHtml.hpp"
 
 #include <cmark-gfm-core-extensions.h>
 #include <cmark-gfm-extension_api.h>
@@ -145,5 +146,6 @@ void showMarkdown(QWebEngineView *view, const MdSide &side, const QString &dir, 
 {
     const QString base = dir.endsWith(QLatin1Char('/')) ? dir : dir + QLatin1Char('/');
     view->page()->setBackgroundColor(dark ? QColor(0x0d, 0x11, 0x17) : QColor(Qt::white));
-    view->setHtml(pageFor(gfmBody(side.text), changeMarks(side), dark), QUrl::fromLocalFile(base));
+    const QString body = side.man ? manHtml(side.text) : gfmBody(side.text);
+    view->setHtml(pageFor(body, changeMarks(side), dark), QUrl::fromLocalFile(base));
 }

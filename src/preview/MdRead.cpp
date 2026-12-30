@@ -19,6 +19,7 @@ MdSide sideDoc(const FileDiff &file, bool left, bool pair)
 {
     MdSide side;
     side.added = !left;
+    side.man = manFile(file);
     QStringList lines;
     for (const DiffRow &row : file.rows) {
         if ((left ? row.leftNum : row.rightNum) <= 0)
@@ -43,6 +44,18 @@ bool markdownFile(const FileDiff &file)
     if (file.binary)
         return false;
     return langFor(file.path()) == Lang::Markdown || langFor(file.oldPath) == Lang::Markdown;
+}
+
+bool manFile(const FileDiff &file)
+{
+    if (file.binary)
+        return false;
+    return langFor(file.path()) == Lang::Man || langFor(file.oldPath) == Lang::Man;
+}
+
+bool previewFile(const FileDiff &file)
+{
+    return markdownFile(file) || manFile(file);
 }
 
 ReadText readFile(const FileDiff &file, const QString &root)

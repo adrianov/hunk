@@ -24,7 +24,7 @@ int imageHigh(const QImage &image)
 
 bool DiffCanvas::renderedFile(int file) const
 {
-    return file >= 0 && file < m_doc.files.size() && markdownFile(m_doc.files.at(file))
+    return file >= 0 && file < m_doc.files.size() && previewFile(m_doc.files.at(file))
         && m_rendered.contains(m_doc.files.at(file).path());
 }
 

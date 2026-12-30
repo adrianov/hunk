@@ -40,7 +40,7 @@ void paintHeaderBar(QPainter &painter, const QRect &rect, const QFont &font)
 int DiffCanvas::paintTrail(QPainter &painter, const QRect &rect, const QFont &font, const FileDiff &file,
                            const QString &note, int baseline, bool rendered) const
 {
-    const int modes = markdownFile(file) ? modesWidth(font) : 0;
+    const int modes = previewFile(file) ? modesWidth(font) : 0;
     int used = 12 + modes + paintCounts(painter, rect.adjusted(0, 0, -12 - modes, 0), file.adds, file.dels);
     used += drawLife(painter, rect, font, file, used);
     const QString size = fitNote(font, rect, note, used, kTitleX);

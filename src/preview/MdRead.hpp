@@ -13,6 +13,8 @@ class QWebEngineView;
 class QWidget;
 
 bool markdownFile(const FileDiff &file);
+bool manFile(const FileDiff &file);
+bool previewFile(const FileDiff &file);
 
 struct ReadText {
     QString dir;

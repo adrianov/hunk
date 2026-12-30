@@ -13,6 +13,7 @@ struct MdSide {
     QString text;
     QList<int> marks;
     bool added = false;
+    bool man = false;
 };
 
 // GitHub Flavored Markdown, drawn with GitHub's stylesheet.

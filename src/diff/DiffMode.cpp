@@ -60,7 +60,7 @@ QRect DiffCanvas::modeRect(const QRect &header, const QFont &font, bool rendered
 void DiffCanvas::paintHeaderModes(QPainter &painter, const QRect &rect, const QFont &font, const FileDiff &file,
                                   bool on) const
 {
-    if (!markdownFile(file))
+    if (!previewFile(file))
         return;
     const QRect source = modeRect(rect, font, false);
     const QRect rendered = modeRect(rect, font, true);
