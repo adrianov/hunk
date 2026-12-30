@@ -79,6 +79,7 @@ void MainWindow::dropOpened()
     m_dirFiles.clear();
     m_opened.clear();
     m_priorOpened.clear();
+    m_kept.clear();
     m_fullDirs.clear();
 }
 

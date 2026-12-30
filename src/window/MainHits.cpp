@@ -55,11 +55,11 @@ void addGrouped(QList<HitGroup> *groups, QHash<QString, int> *index, const QStri
     (*groups)[index->value(folder)].paths.append(path);
 }
 
-void collectHits(QList<HitGroup> *groups, const QStringList &hits, const QString &filter)
+void collectHits(QList<HitGroup> *groups, const QStringList &hits, const QString &filter, const QSet<QString> &kept)
 {
     QHash<QString, int> index;
     for (const QString &path : hits) {
-        if (filter.isEmpty() || path.contains(filter, Qt::CaseInsensitive))
+        if (filter.isEmpty() || kept.contains(path) || path.contains(filter, Qt::CaseInsensitive))
             addGrouped(groups, &index, path);
     }
     std::sort(groups->begin(), groups->end(), rootFirst);
@@ -131,7 +131,8 @@ bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QStr
 void MainWindow::addHits()
 {
     QList<HitGroup> groups;
-    collectHits(&groups, listedHits(m_hits, m_doc, m_search->text().trimmed(), &m_bodies), m_filter->text().trimmed());
+    collectHits(&groups, listedHits(m_hits, m_doc, m_search->text().trimmed(), &m_bodies), m_filter->text().trimmed(),
+                m_kept);
     for (const HitGroup &group : groups)
         addHitFolder(m_tree, group, m_doc);
 }

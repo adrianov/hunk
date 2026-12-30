@@ -188,5 +188,6 @@ void MainWindow::openDefinition(const QString &path, int line, bool prior)
         showPlain();
     else if (fileHidden(m_doc.files.at(file), m_hidden))
         revealReviewed(file);
+    keepShown(file);
     showAt(file, line, prior);
 }

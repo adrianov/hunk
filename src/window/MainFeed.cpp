@@ -54,5 +54,10 @@ QSet<int> MainWindow::feedSkip()
     const QString search = m_search->text().trimmed();
     if (projectQuery(m_mode, query, search))
         skipMisses(&skip, m_doc, query, search, &m_bodies);
+    for (int index = 0; index < m_doc.files.size(); ++index) {
+        const FileDiff &file = m_doc.files.at(index);
+        if (m_kept.contains(file.path()) && !fileHidden(file, m_hidden))
+            skip.remove(index);
+    }
     return skip;
 }

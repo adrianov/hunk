@@ -177,6 +177,8 @@ private:
     int priorIndex(const QString &path);
     void showPlain();
     void showAt(int file, int line, bool prior);
+    void keepShown(int file);
+    void revealKept(const QString &path);
     void prepareRepoLabel();
     void showRepoPath();
     void tintRepoLabel();
@@ -306,6 +308,7 @@ private:
     QString m_root;
     QStringList m_opened;
     QSet<QString> m_priorOpened;
+    QSet<QString> m_kept;
     QSet<QString> m_fullDirs;
     QHash<QString, QList<FileDiff>> m_dirFiles;
     int m_dirGen = 0;
