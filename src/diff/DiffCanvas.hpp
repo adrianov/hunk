@@ -282,6 +282,7 @@ private:
     bool releaseSplit(QMouseEvent *mouse);
     bool evenSplit(QMouseEvent *mouse);
     bool blameBand(const Band *band) const;
+    int blameBase(const Band *band, int x) const;
     bool onBlameEdge(const Band *band, int x) const;
     bool onEdge(const Band *band, int x) const;
     bool grabBlame(const Band *band, int x);

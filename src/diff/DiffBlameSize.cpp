@@ -19,6 +19,12 @@ bool DiffCanvas::blameBand(const Band *band) const
     return band->kind == Band::Row || band->kind == Band::Note || band->kind == Band::Pad;
 }
 
+int DiffCanvas::blameBase(const Band *band, int x) const
+{
+    bool left = false;
+    return sideOrigin(m_doc.files.at(band->file).singlePane(), x, &left) + gutterAt(band->file);
+}
+
 bool DiffCanvas::onBlameEdge(const Band *band, int x) const
 {
     if (!blameBand(band))
@@ -26,9 +32,7 @@ bool DiffCanvas::onBlameEdge(const Band *band, int x) const
     const FileDiff &file = m_doc.files.at(band->file);
     if (blameWidth(file.path()) <= 0)
         return false;
-    bool left = false;
-    const int edge = sideOrigin(file.singlePane(), x, &left) + gutterAt(band->file) + m_blameW;
-    return qAbs(x - edge) <= kBlameGrab;
+    return qAbs(x - blameBase(band, x) - m_blameW) <= kBlameGrab;
 }
 
 bool DiffCanvas::onEdge(const Band *band, int x) const
@@ -40,8 +44,7 @@ bool DiffCanvas::grabBlame(const Band *band, int x)
 {
     if (!onBlameEdge(band, x))
         return false;
-    bool left = false;
-    m_blameBase = sideOrigin(m_doc.files.at(band->file).singlePane(), x, &left) + gutterAt(band->file);
+    m_blameBase = blameBase(band, x);
     m_blameDx = m_blameBase + m_blameW - x;
     m_dragBlame = true;
     m_sizing = true;
@@ -49,6 +52,7 @@ bool DiffCanvas::grabBlame(const Band *band, int x)
     stopBlameTip();
     viewport()->grabMouse();
     viewport()->setCursor(Qt::SplitHCursor);
+    viewport()->update();
     return true;
 }
 
