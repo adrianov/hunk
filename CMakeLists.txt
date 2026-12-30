@@ -418,20 +418,42 @@ add_executable(hunk
   src/review/ReviewShift.cpp
   src/review/ReviewSpan.cpp
 )
-target_include_directories(hunk PRIVATE
+add_library(hunk_magic_use INTERFACE)
+target_include_directories(hunk_magic_use INTERFACE ${HUNK_MAGIC_INCLUDE})
+target_link_libraries(hunk_magic_use INTERFACE ${HUNK_MAGIC_LINK})
+
+function(hunk_need_magic target)
+  target_link_libraries(${target} PRIVATE hunk_magic_use)
+  add_dependencies(${target} hunk_libmagic)
+endfunction()
+
+function(hunk_copy_magic target)
+  add_custom_command(TARGET ${target} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:${target}>/magic.mgc)
+endfunction()
+
+add_library(hunk_ui INTERFACE)
+target_include_directories(hunk_ui INTERFACE
   ${cmark_gfm_SOURCE_DIR}/src
   ${cmark_gfm_BINARY_DIR}/src
   ${cmark_gfm_SOURCE_DIR}/extensions
-  ${HUNK_MAGIC_INCLUDE}
 )
-target_compile_definitions(hunk PRIVATE CMARK_GFM_STATIC_DEFINE CMARK_GFM_EXTENSIONS_STATIC_DEFINE)
-target_link_libraries(hunk PRIVATE
+target_compile_definitions(hunk_ui INTERFACE
+  CMARK_GFM_STATIC_DEFINE
+  CMARK_GFM_EXTENSIONS_STATIC_DEFINE
+  HUNK_VERSION="${PROJECT_VERSION}"
+)
+target_link_libraries(hunk_ui INTERFACE
   hunk_core Qt6::Widgets Qt6::Concurrent Qt6::Svg Qt6::WebEngineWidgets qlementine
   libcmark-gfm-extensions_static libcmark-gfm_static webp avif
-  ${HUNK_MAGIC_LINK}
+  hunk_magic_use
 )
+if(APPLE)
+  target_link_libraries(hunk_ui INTERFACE "-framework AppKit")
+endif()
+
+target_link_libraries(hunk PRIVATE hunk_ui)
 add_dependencies(hunk hunk_libmagic)
-target_compile_definitions(hunk PRIVATE HUNK_VERSION="${PROJECT_VERSION}")
 
 set_source_files_properties(icons/hunk.png PROPERTIES QT_RESOURCE_ALIAS hunk.png)
 qt_add_resources(hunk hunk_icons PREFIX "/icons" FILES icons/hunk.png)
@@ -455,7 +477,6 @@ if(APPLE)
   configure_file(icons/Info.plist.in ${CMAKE_BINARY_DIR}/Info.plist @ONLY)
   target_sources(hunk PRIVATE src/app/MacIcon.mm icons/hunk.icns)
   set_source_files_properties(icons/hunk.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-  target_link_libraries(hunk PRIVATE "-framework AppKit")
   set_target_properties(hunk PROPERTIES
     MACOSX_BUNDLE TRUE
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_BINARY_DIR}/Info.plist
@@ -542,12 +563,9 @@ target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif)
 add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicJpeg.cpp
   src/preview/PicWebp.cpp src/preview/PicAvif.cpp src/preview/PicSvg.cpp src/preview/PicLoad.cpp
   src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
-target_include_directories(hunk_bin PRIVATE ${HUNK_MAGIC_INCLUDE})
-target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif ${HUNK_MAGIC_LINK})
-add_dependencies(hunk_bin hunk_libmagic)
-add_custom_command(TARGET hunk_bin POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk_bin>/magic.mgc
-)
+target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif)
+hunk_need_magic(hunk_bin)
+hunk_copy_magic(hunk_bin)
 
 add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
@@ -562,26 +580,9 @@ target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Widgets)
 get_target_property(HUNK_UI_SOURCES hunk SOURCES)
 list(FILTER HUNK_UI_SOURCES EXCLUDE REGEX "(^|/)src/app/(main|Smoke)\\.cpp$")
 add_executable(hunk_size tests/blame_size.cpp ${HUNK_UI_SOURCES})
-target_include_directories(hunk_size PRIVATE
-  ${cmark_gfm_SOURCE_DIR}/src
-  ${cmark_gfm_BINARY_DIR}/src
-  ${cmark_gfm_SOURCE_DIR}/extensions
-  ${HUNK_MAGIC_INCLUDE}
-)
-target_compile_definitions(hunk_size PRIVATE CMARK_GFM_STATIC_DEFINE CMARK_GFM_EXTENSIONS_STATIC_DEFINE
-  HUNK_VERSION="${PROJECT_VERSION}")
-target_link_libraries(hunk_size PRIVATE
-  hunk_core Qt6::Widgets Qt6::Concurrent Qt6::Svg Qt6::WebEngineWidgets qlementine
-  libcmark-gfm-extensions_static libcmark-gfm_static webp avif
-  ${HUNK_MAGIC_LINK}
-)
+target_link_libraries(hunk_size PRIVATE hunk_ui)
 add_dependencies(hunk_size hunk_libmagic)
-add_custom_command(TARGET hunk_size POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk_size>/magic.mgc
-)
-if(APPLE)
-  target_link_libraries(hunk_size PRIVATE "-framework AppKit")
-endif()
+hunk_copy_magic(hunk_size)
 
 add_executable(hunk_life tests/life_test.cpp src/git/GitLife.cpp src/git/GitLifeWalk.cpp src/git/GitDirty.cpp
   src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
