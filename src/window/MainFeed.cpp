@@ -3,6 +3,7 @@
 
 #include "MainWindow.hpp"
 
+#include "DiffCanvas.hpp"
 #include "GitRepo.hpp"
 #include "MainSeen.hpp"
 
@@ -10,6 +11,7 @@
 #include <QHash>
 #include <QLineEdit>
 #include <QSet>
+#include <QTimer>
 
 bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QString> *cache);
 bool matchesQuery(const FileDiff &file, const QString &query);
@@ -31,6 +33,18 @@ void skipMisses(QSet<int> *skip, const DiffDoc &doc, const QString &query, const
 }
 
 } // namespace
+
+void MainWindow::armFeed()
+{
+    m_feed.setSingleShot(true);
+    m_feed.setInterval(80);
+    connect(&m_feed, &QTimer::timeout, this, [this] {
+        if (!m_diff)
+            return;
+        m_diff->setSkipped(feedSkip());
+        m_diff->setSearch(m_search->text().trimmed());
+    });
+}
 
 // Full Project keeps the diff on the same files as the list while a filter or search is active.
 QSet<int> MainWindow::feedSkip()

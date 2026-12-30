@@ -6,6 +6,8 @@
 #include <QScrollBar>
 #include <QTreeWidget>
 
+bool treeRowShown(const QTreeWidgetItem *item);
+
 void MainWindow::wireTreePin()
 {
     // A user scroll is no longer the reload's own placement, so the pin stops suppressing auto-scrolls.
@@ -30,7 +32,7 @@ QTreeWidgetItem *restoreRows(QTreeWidget *tree, const QStringList &keep, const Q
     QTreeWidgetItem *restored = nullptr;
     for (QTreeWidgetItem *item : tree->findItems(QStringLiteral("*"), Qt::MatchWildcard | Qt::MatchRecursive)) {
         const QString path = rowPath(item);
-        if (path.isEmpty())
+        if (path.isEmpty() || !treeRowShown(item))
             continue;
         if (keep.contains(path))
             item->setSelected(true);

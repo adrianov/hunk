@@ -14,7 +14,7 @@
 #include <QStringList>
 #include <QTreeWidget>
 
-bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QString> *cache);
+bool treeRowShown(const QTreeWidgetItem *item);
 
 bool matchesQuery(const FileDiff &file, const QString &query)
 {
@@ -39,14 +39,13 @@ void addFile(QList<Group> *groups, QHash<QString, int> *index, int fileIndex, co
     (*groups)[index->value(folder)].files.push_back(fileIndex);
 }
 
-QList<Group> collectGroups(const DiffDoc &doc, const QString &query, const QString &search,
-                           const QHash<QString, QString> &hidden, QHash<QString, QString> *cache)
+QList<Group> collectGroups(const DiffDoc &doc, const QHash<QString, QString> &hidden)
 {
     QList<Group> groups;
     QHash<QString, int> index;
     for (int fileIndex : listedOrder(doc)) {
         const FileDiff &file = doc.files.at(fileIndex);
-        if (fileHidden(file, hidden) || !matchesQuery(file, query) || !bodyMatches(file, search, cache))
+        if (fileHidden(file, hidden))
             continue;
         addFile(&groups, &index, fileIndex, file.folder());
     }
@@ -130,29 +129,39 @@ void MainWindow::markSeenFile(int file)
     clearSeenMark(m_tree, file);
 }
 
+void MainWindow::resetTree(bool project)
+{
+    m_tree->setProperty("checkHot", 0);
+    m_tree->clear();
+    m_listQuery.clear();
+    m_listSearch.clear();
+    if (project)
+        addHits();
+    else
+        fillGroups();
+    m_tree->expandAll();
+    m_hitsTree = project;
+    if (!project)
+        applyListFilter();
+}
+
 void MainWindow::fillTree(bool project)
 {
+    m_feed.stop();
     m_diff->setSkipped(feedSkip());
     m_diff->setSearch(m_search->text().trimmed());
     const TreePin pin = treePin(project);
     const QStringList keep = selectedTreePaths(project);
     m_treePinFile = -1;
     m_navLock = true;
-    m_tree->setProperty("checkHot", 0);
-    m_tree->clear();
-    if (project)
-        addHits();
-    else
-        fillGroups();
-    m_tree->expandAll();
+    resetTree(project);
     restoreTree(keep, pin, project);
     m_navLock = false;
 }
 
 void MainWindow::fillGroups()
 {
-    for (const Group &group :
-         collectGroups(m_doc, m_filter->text().trimmed(), m_search->text().trimmed(), m_hidden, &m_bodies))
+    for (const Group &group : collectGroups(m_doc, m_hidden))
         addFolder(m_tree, group, m_doc, m_seen);
 }
 
@@ -171,7 +180,7 @@ void MainWindow::selectTreeFile(int file)
     const bool pinned = file == m_treePinFile;
     m_treePinFile = -1;
     for (QTreeWidgetItem *item : m_tree->findItems(QStringLiteral("*"), Qt::MatchWildcard | Qt::MatchRecursive)) {
-        if (item->data(0, Qt::UserRole).toInt() == file) {
+        if (treeRowShown(item) && item->data(0, Qt::UserRole).toInt() == file) {
             m_tree->setCurrentItem(item, 0, keep);
             if (!pinned)
                 m_tree->scrollToItem(item);

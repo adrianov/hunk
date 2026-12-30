@@ -240,6 +240,7 @@ add_executable(hunk
   src/window/MainDiscard.cpp
   src/window/MainRevert.cpp
   src/window/MainTree.cpp
+  src/window/MainList.cpp
   src/window/MainFeed.cpp
   src/window/MainTreePin.cpp
   src/window/MainHits.cpp

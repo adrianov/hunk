@@ -134,8 +134,9 @@ void MainWindow::openTreeItem(QTreeWidgetItem *item)
 
 void MainWindow::wireTree()
 {
-    connect(m_filter, &QLineEdit::textChanged, this, &MainWindow::rebuildTree);
-    connect(m_search, &QLineEdit::textChanged, this, &MainWindow::rebuildTree);
+    armFeed();
+    connect(m_filter, &QLineEdit::textChanged, this, &MainWindow::filterTree);
+    connect(m_search, &QLineEdit::textChanged, this, &MainWindow::filterTree);
     connect(m_unhide, &QPushButton::clicked, this, &MainWindow::unhideReviewed);
     m_tree->viewport()->installEventFilter(this);
     connect(m_tree, &QTreeWidget::itemClicked, this, &MainWindow::openTreeItem);

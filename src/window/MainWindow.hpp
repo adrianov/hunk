@@ -181,8 +181,12 @@ private:
     void showRepoPath();
     void tintRepoLabel();
     void rebuildTree();
+    void filterTree();
     void fillTree(bool project);
+    void resetTree(bool project);
     void fillGroups();
+    void applyListFilter();
+    void armFeed();
     QSet<int> feedSkip();
     void wireTreePin();
     void restoreTree(const QStringList &keep, const TreePin &pin, bool project);
@@ -320,6 +324,10 @@ private:
     QTimer m_watch;
     QTimer m_grep;
     QTimer m_dir;
+    QTimer m_feed;
+    QString m_listQuery;
+    QString m_listSearch;
+    bool m_hitsTree = false;
     std::unique_ptr<GitResult, GitResultDeleter> m_deferred;
     QFileSystemWatcher m_disk;
     QString m_gitDir;
