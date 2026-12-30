@@ -97,10 +97,10 @@ void langWalkRev(const QString &root, const QString &rev, const QStringList &nam
                  QHash<QString, QList<LangDef>> *uses);
 // File text at `rev` for each path that contains one of `names`.
 QHash<QString, QString> revTexts(const QString &root, const QString &rev, const QStringList &names);
-// Worktree paths that contain one of `names`. False when neither ripgrep nor git can search `root`.
+// Worktree paths that contain one of `names`. False when `root` or `names` is empty.
 bool workHits(const QString &root, const QStringList &names, QStringList *paths);
-// Runs the bundled ripgrep in `root`. False when that binary is missing or the search fails.
-bool rgHits(const QString &root, const QStringList &args, QStringList *paths);
+// Worktree files whose text contains one of `needles`. `word` keeps a whole word. `fold` ignores case.
+QStringList langFind(const QString &root, const QStringList &needles, bool word, bool fold);
 // Runs git in `root`. `input` is written to stdin when it is not empty. Returns the exit code, or -1 when git cannot start or finish.
 int gitBytes(const QString &root, const QStringList &args, const QByteArray &input, QByteArray *out);
 void langAddGrep(QStringList *args, const QString &name);

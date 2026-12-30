@@ -20,30 +20,13 @@ QStringList nullPaths(const QString &out)
     return paths;
 }
 
-QStringList gitGrepFiles(const QString &root, const QString &query)
-{
-    const GitCmd found = runGit(root, {QStringLiteral("grep"), QStringLiteral("-I"), QStringLiteral("-i"),
-                                        QStringLiteral("-F"), QStringLiteral("-l"), QStringLiteral("--untracked"),
-                                        QStringLiteral("-e"), query});
-    if (found.code != 0 && found.code != 1)
-        return {};
-    return found.out.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-}
-
 } // namespace
 
 QStringList grepFiles(const QString &root, const QString &query)
 {
     if (root.isEmpty() || query.isEmpty())
         return {};
-    QStringList hits;
-    const QStringList args{QStringLiteral("-l"), QStringLiteral("-0"), QStringLiteral("-F"), QStringLiteral("-i"),
-                           QStringLiteral("--hidden"), QStringLiteral("--no-config"), QStringLiteral("--no-messages"),
-                           QStringLiteral("-g"), QStringLiteral("!.git/**"), QStringLiteral("-e"), query,
-                           QStringLiteral("--"), QStringLiteral(".")};
-    if (rgHits(root, args, &hits))
-        return hits;
-    return gitGrepFiles(root, query);
+    return langFind(root, {query}, false, true);
 }
 
 QStringList nameFiles(const QString &root, const QString &query)

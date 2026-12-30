@@ -10,35 +10,6 @@ set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS Core Concurrent Widgets Svg WebEngineWidgets)
 
-# Bundled ripgrep. The app searches with this binary and falls back to git grep.
-set(HUNK_RG_VER 16.0.0)
-if(APPLE AND CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
-  set(HUNK_RG_TARGET aarch64-apple-darwin)
-  set(HUNK_RG_SHA 5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1)
-elseif(APPLE)
-  set(HUNK_RG_TARGET x86_64-apple-darwin)
-  set(HUNK_RG_SHA aa9183b0e0bfac03c5818895ad18b75001c402d230063898abfe5a58cd413caa)
-elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
-  set(HUNK_RG_TARGET aarch64-unknown-linux-gnu)
-  set(HUNK_RG_SHA 0b0bddcfaf42be1f3c56bf929d70defd1a2d96f2577aecbd7029a3734ddb4740)
-elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
-  set(HUNK_RG_TARGET x86_64-unknown-linux-gnu)
-  set(HUNK_RG_SHA 165451eaf35f977c0bd6cff1fb93e4fcce0ebd87e90a4b5e976507baf50f4a03)
-endif()
-if(HUNK_RG_TARGET)
-  set(HUNK_RG ${CMAKE_BINARY_DIR}/rg-bin/rg)
-  add_custom_command(
-    OUTPUT ${HUNK_RG}
-    COMMAND ${CMAKE_COMMAND}
-      -DURL=https://github.com/BurntSushi/ripgrep/releases/download/${HUNK_RG_VER}/ripgrep-${HUNK_RG_VER}-${HUNK_RG_TARGET}.tar.gz
-      -DSHA256=${HUNK_RG_SHA}
-      -DOUTDIR=${CMAKE_BINARY_DIR}/rg-bin
-      -P ${CMAKE_SOURCE_DIR}/cmake/FetchRg.cmake
-    VERBATIM
-  )
-  add_custom_target(hunk_rg DEPENDS ${HUNK_RG})
-endif()
-
 include(ExternalProject)
 set(HUNK_MAGIC_PREFIX ${CMAKE_BINARY_DIR}/libmagic)
 set(HUNK_MAGIC_INCLUDE ${HUNK_MAGIC_PREFIX}/include)
@@ -494,23 +465,10 @@ if(APPLE)
     COMMAND ${CMAKE_COMMAND} -E rm -f ${CMAKE_BINARY_DIR}/hunk
     COMMAND ${CMAKE_COMMAND} -E create_symlink hunk.app/Contents/MacOS/hunk ${CMAKE_BINARY_DIR}/hunk
   )
-  if(HUNK_RG_TARGET)
-    add_custom_command(TARGET hunk POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_RG} $<TARGET_BUNDLE_DIR:hunk>/Contents/MacOS/rg
-    )
-  endif()
 else()
   add_custom_command(TARGET hunk POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk>/magic.mgc
   )
-  if(HUNK_RG_TARGET)
-    add_custom_command(TARGET hunk POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_RG} $<TARGET_FILE_DIR:hunk>/rg
-    )
-  endif()
-endif()
-if(HUNK_RG_TARGET)
-  add_dependencies(hunk hunk_rg)
 endif()
 
 include(GNUInstallDirs)
@@ -520,14 +478,8 @@ install(TARGETS hunk
 )
 if(APPLE)
   install(FILES ${HUNK_MAGIC_MGC} DESTINATION hunk.app/Contents/Resources)
-  if(HUNK_RG_TARGET)
-    install(PROGRAMS ${HUNK_RG} DESTINATION hunk.app/Contents/MacOS)
-  endif()
 else()
   install(FILES ${HUNK_MAGIC_MGC} DESTINATION ${CMAKE_INSTALL_BINDIR})
-  if(HUNK_RG_TARGET)
-    install(PROGRAMS ${HUNK_RG} DESTINATION ${CMAKE_INSTALL_BINDIR})
-  endif()
 endif()
 if(UNIX AND NOT APPLE)
   install(FILES icons/hunk.desktop DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
@@ -563,6 +515,7 @@ add_executable(hunk_test
   tests/ruby_use.cpp
   tests/ruby_hook.cpp
   tests/ruby_define.cpp
+  tests/find_test.cpp
   tests/env_nav.cpp
   tests/cpp_nav.cpp
   tests/i18n_test.cpp
@@ -573,12 +526,6 @@ add_executable(hunk_test
   src/review/ReviewSpan.cpp
 )
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
-if(HUNK_RG_TARGET)
-  add_dependencies(hunk_test hunk_rg)
-  add_custom_command(TARGET hunk_test POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_RG} $<TARGET_FILE_DIR:hunk_test>/rg
-  )
-endif()
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_test.cpp tests/env_test.cpp
   tests/erb_test.cpp tests/toml_test.cpp)
