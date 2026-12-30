@@ -211,6 +211,12 @@ void testGitIgnore()
     CHECK(has(rowOf(".gitignore", "\\#keep"), SynKind::String, "\\#keep"));
 }
 
+void testDockerIgnore()
+{
+    CHECK(has(rowOf(".dockerignore", "# note"), SynKind::Comment, "# note"));
+    CHECK(has(rowOf(".dockerignore", ".idea/"), SynKind::String, ".idea/"));
+}
+
 } // namespace
 
 int tomlTests()
@@ -229,5 +235,6 @@ int tomlTests()
     testDesktopSpace();
     testGemLock();
     testGitIgnore();
+    testDockerIgnore();
     return g_fails;
 }

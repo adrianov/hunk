@@ -3,7 +3,7 @@
 
 #include "SyntaxRule.hpp"
 
-// A gitignore line: a leading ! is a keyword, and the pattern is a string.
+// A gitignore or dockerignore line: a leading ! is a keyword, and the pattern is a string.
 int eatIgnore(const QString &text, int index, const Rule &rule, QList<SynSpan> *out)
 {
     if ((rule.flags & GitIgnore) == 0 || index != 0 || text.isEmpty())
