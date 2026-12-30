@@ -110,7 +110,6 @@ int DiffCanvas::noteHigh(int fileIndex)
         return binHigh(fileIndex);
     if (!imageFile(file))
         return m_rowH;
-    armPic(fileIndex);
     const QString key = picKey(fileIndex);
     if (!m_picBy.contains(key))
         return m_rowH;
@@ -135,6 +134,7 @@ bool DiffCanvas::paintLoaded(QPainter &painter, const Band &band, const FileDiff
 {
     if (!imageFile(file))
         return false;
+    armPic(band.file);
     const QString key = picKey(band.file);
     if (!m_picBy.contains(key))
         return false;

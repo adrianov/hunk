@@ -467,16 +467,22 @@ void runRepos(const QString &path)
           && discardSource(DiffMode::Today, true, QStringLiteral("abc")) == QLatin1String("abc"));
 }
 
+bool writePng(const QString &root, const QString &name)
+{
+    QFile shot(QDir(root).filePath(name));
+    return shot.open(QIODevice::WriteOnly) && shot.write(QByteArray("\x89PNG\0", 5)) == 5;
+}
+
 bool writeShot(const QString &root)
 {
-    QFile shot(QDir(root).filePath(QStringLiteral("c.png")));
-    return shot.open(QIODevice::WriteOnly) && shot.write(QByteArray("\x89PNG\0", 5)) == 5;
+    return writePng(root, QStringLiteral("c.png"));
 }
 
 bool keepFile(const QString &root)
 {
     return writeAt(QDir(root).filePath(QStringLiteral("keep.txt")), QStringLiteral("same\n"))
-        && run(root, {QStringLiteral("add"), QStringLiteral("keep.txt")})
+        && writePng(root, QStringLiteral("keep.png"))
+        && run(root, {QStringLiteral("add"), QStringLiteral("keep.txt"), QStringLiteral("keep.png")})
         && run(root, {QStringLiteral("commit"), QStringLiteral("-m"), QStringLiteral("keep")});
 }
 
@@ -522,14 +528,28 @@ void checkNamed(const GitResult &result, const QString &path, bool plain, bool a
     CHECK(file.singlePane() == (plain || added));
 }
 
+void checkPendingPic(GitResult *result)
+{
+    const int index = fileNamed(result->doc, QStringLiteral("keep.png"));
+    CHECK(index >= 0);
+    if (index < 0)
+        return;
+    CHECK(result->doc.files.at(index).pending && result->doc.files.at(index).plain);
+    CHECK(!result->doc.files.at(index).binary);
+    CHECK(loadPending(&result->doc.files[index], result->root));
+    CHECK(!result->doc.files.at(index).pending && result->doc.files.at(index).binary);
+}
+
 void checkProjectFiles(const QString &root)
 {
     CHECK(seedProject(root));
-    const GitResult result = loadProject(root);
+    GitResult result = loadProject(root);
     checkNamed(result, QStringLiteral("a.txt"), false, false, false);
     checkNamed(result, QStringLiteral("keep.txt"), true, false, false);
+    CHECK(result.doc.files.at(fileNamed(result.doc, QStringLiteral("keep.txt"))).pending);
     checkNamed(result, QStringLiteral("b.txt"), false, true, false);
     checkNamed(result, QStringLiteral("c.png"), false, true, true);
+    checkPendingPic(&result);
 }
 
 bool matchedHead(const QString &root)

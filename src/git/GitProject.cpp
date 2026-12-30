@@ -58,10 +58,6 @@ FileDiff takePlain(const QHash<QString, FileDiff> &priors, const QString &root, 
     const auto found = priors.constFind(path);
     if (found != priors.cend() && sameStamp(root, *found))
         return *found;
-    if (pictureFile(path)) {
-        FileDiff file;
-        return loadWorkFile(root, path, &file) ? file : FileDiff();
-    }
     return stubPlain(root, path);
 }
 

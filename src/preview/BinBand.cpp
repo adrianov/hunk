@@ -112,7 +112,6 @@ QString DiffCanvas::binNote(int fileIndex)
 int DiffCanvas::binHigh(int fileIndex)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
-    armBin(fileIndex);
     const QString key = picKey(fileIndex);
     if (!m_binBy.contains(key))
         return m_rowH;
@@ -124,6 +123,7 @@ bool DiffCanvas::paintBin(QPainter &painter, const Band &band, const FileDiff &f
 {
     if (!binaryNote(file))
         return false;
+    armBin(band.file);
     const QString key = picKey(band.file);
     if (!m_binBy.contains(key))
         return false;
