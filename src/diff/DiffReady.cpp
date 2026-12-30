@@ -50,8 +50,11 @@ void DiffCanvas::refreshDef()
     if (!viewport()->rect().contains(local))
         return;
     LangSpot spot;
-    if (hoverSpot(local.x(), local.y() + verticalScrollBar()->value(), &spot))
-        m_defSpot = spot;
+    if (!hoverSpot(local.x(), local.y() + verticalScrollBar()->value(), &spot))
+        return;
+    if (!openShown(spot))
+        m_defHit = {};
+    m_defSpot = spot;
 }
 
 void DiffCanvas::indexReady()
@@ -66,10 +69,12 @@ void DiffCanvas::presentDef(const LangDef &def)
 {
     m_defWait = false;
     if (def.found()) {
+        m_defHit = def;
         ensurePopup()->present(def, m_mono, QCursor::pos(), m_defSpot.path);
         followHand();
         return;
     }
+    m_defHit = {};
     if (m_defPopup)
         m_defPopup->hide();
 }

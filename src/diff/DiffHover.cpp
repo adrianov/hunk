@@ -117,6 +117,7 @@ bool DiffCanvas::overDef() const
 void DiffCanvas::clearDef()
 {
     m_defSpot = {};
+    m_defHit = {};
     m_defWait = false;
 }
 
@@ -163,6 +164,7 @@ void DiffCanvas::keepDef(const LangSpot &spot)
     }
     m_defHide.stop();
     m_defSpot = spot;
+    m_defHit = {};
     if (m_defPopup)
         m_defPopup->hide();
     m_defTimer.start();

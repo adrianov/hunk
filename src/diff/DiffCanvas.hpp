@@ -309,6 +309,8 @@ private:
     bool jumpMod(Qt::KeyboardModifiers mods) const;
     void chooseDef(int x, int y);
     bool openSpot(const LangSpot &spot);
+    bool openShown(const LangSpot &spot) const;
+    LangSpot clickSpot(const TextMark &hit) const;
     void holdJump(const LangSpot &spot);
     void finishJump();
     bool mouseEvent(QEvent *event);
@@ -509,6 +511,7 @@ private:
     QTimer m_defTimer;
     QTimer m_defHide;
     LangSpot m_defSpot;
+    LangDef m_defHit;
     QSet<QString> m_seeking;
     bool m_defWait = false;
     QString m_link;

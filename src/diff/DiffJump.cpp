@@ -72,22 +72,37 @@ bool DiffCanvas::deferJump(const LangSpot &spot)
     return true;
 }
 
-void DiffCanvas::chooseDef(int x, int y)
+bool DiffCanvas::openShown(const LangSpot &spot) const
 {
-    const TextMark hit = textAt(x, y);
+    return m_defHit.found() && spot.path == m_defSpot.path && spot.line == m_defSpot.line && spot.name == m_defSpot.name
+        && spot.old == m_defSpot.old;
+}
+
+LangSpot DiffCanvas::clickSpot(const TextMark &hit) const
+{
     int line = 0;
     QString receiver;
     bool onDef = false;
     const QString name =
         hit.code ? methodName(hit.file, hit.row, hit.old, hit.pos, &line, &receiver, &onDef) : QString();
+    if (name.isEmpty() || line <= 0 || m_root.isEmpty())
+        return {};
+    return defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef, hit.old);
+}
+
+void DiffCanvas::chooseDef(int x, int y)
+{
+    const TextMark hit = textAt(x, y);
+    const LangSpot spot = clickSpot(hit);
+    const LangDef shown = openShown(spot) ? m_defHit : LangDef();
     stopDef();
     if (openMark(hit))
         return;
-    if (name.isEmpty() || line <= 0 || m_root.isEmpty())
+    if (shown.found()) {
+        emit openDefinition(shown.path, shown.line, shown.prior || shown.old);
         return;
-    const LangSpot spot =
-        defSpot(m_root, sidePath(m_doc.files.at(hit.file), hit.old), line, hit.pos, name, receiver, onDef, hit.old);
-    if (deferJump(spot))
+    }
+    if (spot.name.isEmpty() || deferJump(spot))
         return;
     openSpot(spot);
 }
