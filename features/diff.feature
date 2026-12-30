@@ -255,6 +255,14 @@ Feature: Diff view
     And the window stays usable while I type
     And adding a letter keeps only files that still match
 
+  Scenario: Open a definition while Filter files is set
+    Given a diff of a Ruby file
+    And Filter files hides the file where a method is defined
+    When I Command-click a call to that method on macOS, or Control-click it on Linux
+    Then the diff shows that file at that line
+    And the list shows that file
+    And Filter files still limits the other files by name
+
   Scenario: Find a file by name when the changeset has no match
     Given a diff is on screen
     When I type in Filter files
@@ -679,6 +687,29 @@ Feature: Diff view
     Then "[dependencies]" is colored as a type
     And "Cargo.lock" colors the same way
 
+  Scenario: A Gemfile.lock colors sections, gems, and versions
+    Given a diff of "Gemfile.lock"
+    When a line adds "GEM"
+    Then "GEM" is colored as a type
+    When a line adds "  remote: https://rubygems.org/"
+    Then "remote" is colored as a keyword
+    And "https://rubygems.org/" is colored as a string
+    When a line adds "    rails (7.1.0)"
+    Then "rails" is colored as a variable
+    And "(7.1.0)" is colored as a string
+    When a line adds "  "rails", version: ">= 7.1""
+    Then ""rails"" is colored as a string
+    And "version" is colored as a keyword
+
+  Scenario: A Sass file colors properties, values, and comments
+    Given a diff of "app.sass"
+    When a line adds "  width: 100% !important"
+    Then "width" is colored as a variable
+    And "100" is colored as a number
+    And "important" is colored as a keyword
+    And a "// note" line is colored as a comment
+    And a ".scss" or ".css" file is colored the same way
+
   Scenario: A JSON key colors as a keyword
     Given a diff of "server.json"
     When a line adds ""port": 8080"
@@ -954,6 +985,7 @@ Feature: Diff view
     And the popup shows the comment above it, the class or module line, and the whole body, using the free screen space and scrolling only when it still does not fit
     And a nested class also shows the module around it
     And a bare short name opens the nested class that ends with it
+    And a nested path that leaves out the outer module opens that class
     And when a top-level class has that same name, the popup shows that class
     When I hover User and another file also reopens class User
     Then the popup shows app/models/user.rb

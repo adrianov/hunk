@@ -63,7 +63,7 @@ Hunk saves comments locally, outside the repository. They follow unchanged lines
 
 ## Navigation
 
-Hover over a name to preview its definition. The comment above it is shown as Markdown, with the comment marks and extra blank lines removed. **Command-click** on macOS or **Control-click** on Linux to open the target in Hunk, even if the file hasn’t changed.
+Hover over a name to preview its definition. The comment above it is shown as Markdown, with the comment marks and extra blank lines removed. **Command-click** on macOS or **Control-click** on Linux to open the target in Hunk, even if the file hasn’t changed. Filter files narrows the list, and that click opens the definition file when the filter hides it.
 
 | In the diff | Opens |
 | --- | --- |
@@ -105,7 +105,7 @@ Hunk also highlights these languages and file formats:
 | Language or format | Files |
 | --- | --- |
 | CMake | `CMakeLists.txt`, `.cmake` |
-| CSS and SCSS | `.css`, `.scss` |
+| CSS, SCSS, and Sass | `.css`, `.scss`, `.sass` |
 | Desktop entries | `.desktop` |
 | Elixir | `.ex`, `.exs` |
 | Gherkin | `.feature` |
@@ -124,6 +124,7 @@ Hunk also highlights these languages and file formats:
 | SQL | `.sql` |
 | Swift | `.swift` |
 | TOML | `.toml`, `Cargo.toml`, `Cargo.lock` |
+| Gemfile.lock | `Gemfile.lock` |
 | YAML | `.yml`, `.yaml` |
 
 ## Build from source
