@@ -26,13 +26,6 @@ QString nestName(const QList<Scope> &stack, const QString &name)
     return stack.constLast().name + QStringLiteral("::") + name;
 }
 
-// Short name for `class Http::Fallback` so bare Fallback still finds it.
-QString typeTail(const QString &full)
-{
-    const int cut = full.lastIndexOf(QLatin1String("::"));
-    return cut >= 0 ? full.mid(cut + 2) : QString();
-}
-
 QString pushScope(const QString &text, int line, const QString &name, QList<Scope> *stack)
 {
     Scope scope;
@@ -62,13 +55,17 @@ void noteOwned(const QStringList &lines, int line, const QString &path, const QS
     (*out)[name].push_back(def);
 }
 
+// Nested `App::Metrics::Sync` is also filed as `Metrics::Sync` and `Sync`.
 void noteType(const QStringList &lines, int line, const QString &path, const QString &full, const QStringList &opens,
               QHash<QString, QList<LangDef>> *out)
 {
     noteOwned(lines, line, path, full, {}, out);
     rubyWrap(&(*out)[full].last(), opens);
-    if (const QString tail = typeTail(full); !tail.isEmpty())
-        (*out)[tail].append((*out)[full].constLast());
+    const LangDef stored = (*out)[full].constLast();
+    for (QString name = full; name.contains(QLatin1String("::"));) {
+        name = name.section(QStringLiteral("::"), 1);
+        (*out)[name].append(stored);
+    }
 }
 
 QString classOwner(const QList<Scope> &stack)

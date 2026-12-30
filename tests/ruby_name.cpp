@@ -178,6 +178,20 @@ void testNestedClass()
     CHECK(nestedClass(root));
 }
 
+void testNestPath()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    const QString root = dir.path();
+    CHECK(putFile(root, "lib/app/metrics/sync.rb",
+                  "module App\n  module Metrics\n    class Sync\n      def self.call\n      end\n    end\n  end\nend\n"));
+    CHECK(putFile(root, "call.rb", "module App\n  Metrics::Sync.call\nend\n"));
+    warmLang(root);
+    const LangDef nest = lookupName(root, "call.rb", "Metrics::Sync");
+    CHECK(nest.path == QLatin1String("lib/app/metrics/sync.rb") && nest.line == 3
+          && nest.signature.contains(QLatin1String("class Sync")));
+}
+
 void testCompactNest()
 {
     QTemporaryDir dir;
@@ -345,6 +359,7 @@ void testRubyClass()
     const LangDef def = lookupName(root, "call.rb", "App::Metrics::Sync");
     CHECK(def.line == 4 && def.comment.contains(QLatin1String("Stages"))
           && def.body.contains(QLatin1String("histogram(:duration)")));
+    CHECK(lookupName(root, "call.rb", "Metrics::Sync").line == 4);
 }
 
 } // namespace
@@ -362,6 +377,7 @@ int rubyNameTests()
     testModel();
     testBareClass();
     testNestedClass();
+    testNestPath();
     testCompactNest();
     testLocal();
     testRubyClass();
