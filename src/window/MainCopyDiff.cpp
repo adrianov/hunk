@@ -11,11 +11,13 @@
 #include <QPoint>
 #include <QTreeWidget>
 
+bool treeRowShown(const QTreeWidgetItem *item);
+
 namespace {
 
 void addFileIndex(QList<int> *files, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
-    if (item->isHidden())
+    if (!treeRowShown(item))
         return;
     const int file = item->data(0, Qt::UserRole).toInt();
     if (file >= 0 && file < doc.files.size() && !files->contains(file))
@@ -26,7 +28,7 @@ void addFileIndex(QList<int> *files, const QTreeWidgetItem *item, const DiffDoc 
 
 void collectMenuFiles(QList<int> *files, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
-    if (item->isHidden())
+    if (!treeRowShown(item))
         return;
     if (item->isSelected())
         addFileIndex(files, item, doc);

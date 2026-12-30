@@ -98,7 +98,7 @@ int selectedFiles(const QTreeWidget *tree)
 {
     int count = 0;
     for (const QTreeWidgetItem *item : tree->selectedItems()) {
-        if (item->data(0, Qt::UserRole).toInt() >= 0)
+        if (treeRowShown(item) && item->data(0, Qt::UserRole).toInt() >= 0)
             ++count;
     }
     return count;

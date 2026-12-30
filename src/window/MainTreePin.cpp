@@ -50,7 +50,7 @@ TreePin MainWindow::treePin(bool project) const
     if (project)
         return {};
     QTreeWidgetItem *item = m_tree ? m_tree->currentItem() : nullptr;
-    if (!item || item->data(0, Qt::UserRole).toInt() < 0 || rowPath(item).isEmpty())
+    if (!treeRowShown(item) || item->data(0, Qt::UserRole).toInt() < 0 || rowPath(item).isEmpty())
         return {};
     return {rowPath(item), m_tree->visualItemRect(item).top()};
 }
@@ -62,7 +62,7 @@ QStringList MainWindow::selectedTreePaths(bool project) const
         return paths;
     for (QTreeWidgetItem *item : m_tree->selectedItems()) {
         const QString path = rowPath(item);
-        if (!path.isEmpty())
+        if (!path.isEmpty() && treeRowShown(item))
             paths.append(path);
     }
     return paths;

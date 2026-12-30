@@ -9,6 +9,8 @@
 #include <QMenu>
 #include <QTreeWidget>
 
+bool treeRowShown(const QTreeWidgetItem *item);
+
 namespace {
 
 QString itemPath(const QTreeWidgetItem *item, const DiffDoc &doc)
@@ -27,7 +29,7 @@ QString itemPath(const QTreeWidgetItem *item, const DiffDoc &doc)
 
 void collectPicked(QStringList *paths, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
-    if (item->isHidden())
+    if (!treeRowShown(item))
         return;
     if (item->isSelected()) {
         const QString path = itemPath(item, doc);

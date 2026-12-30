@@ -14,6 +14,8 @@
 #include <QStatusBar>
 #include <QTreeWidget>
 
+bool treeRowShown(const QTreeWidgetItem *item);
+
 namespace {
 
 void addDiscardPath(QStringList *paths, const QString &path)
@@ -41,7 +43,7 @@ void takeFilePaths(DiscardPick *pick, const FileDiff &file)
 
 void collectDiscard(DiscardPick *pick, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
-    if (item->isHidden())
+    if (!treeRowShown(item))
         return;
     if (item->isSelected()) {
         const int file = item->data(0, Qt::UserRole).toInt();

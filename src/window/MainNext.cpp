@@ -157,7 +157,7 @@ void addReviewPath(QStringList *paths, bool *openedOnly, const QTreeWidgetItem *
 
 void collectReview(QStringList *paths, bool *openedOnly, const QTreeWidgetItem *item, const DiffDoc &doc)
 {
-    if (item->isHidden())
+    if (!treeRowShown(item))
         return;
     if (item->isSelected())
         addReviewPath(paths, openedOnly, item, doc);
