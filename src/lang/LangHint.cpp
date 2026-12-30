@@ -74,11 +74,8 @@ bool sameStem(const QString &stem, const QString &name)
     return stem.compare(name, Qt::CaseInsensitive) == 0;
 }
 
-int nameScore(const QString &path, const QString &name)
+int nameScore(const QString &path, const QString &name, const QString &file)
 {
-    const QString file = hintFile(name);
-    if (file.isEmpty() || skipPath(path))
-        return 0;
     if (path == file || path.endsWith(QLatin1Char('/') + file))
         return 3;
     const QString stem = fileStem(path);
@@ -86,6 +83,17 @@ int nameScore(const QString &path, const QString &name)
     if (sameStem(stem, tail) || sameStem(stem, name.section(QStringLiteral("::"), -1)))
         return 2;
     return stem.startsWith(tail + QLatin1Char('_'), Qt::CaseInsensitive) ? 1 : 0;
+}
+
+QList<QPair<QString, QString>> hintNames(const QStringList &names)
+{
+    QList<QPair<QString, QString>> hints;
+    for (const QString &name : names) {
+        const QString file = hintFile(name);
+        if (!file.isEmpty())
+            hints.append({name, file});
+    }
+    return hints;
 }
 
 void walkNames(const QString &root, const QString &dir, QStringList *paths, int depth)
@@ -148,11 +156,16 @@ void langDropFiles()
 
 QStringList langNameHits(const QString &root, const QStringList &names)
 {
+    const QList<QPair<QString, QString>> hints = hintNames(names);
+    if (hints.isEmpty())
+        return {};
     QList<QPair<int, QString>> ranked;
     for (const QString &path : langTreeFiles(root)) {
+        if (skipPath(path))
+            continue;
         int score = 0;
-        for (const QString &name : names)
-            score = qMax(score, nameScore(path, name));
+        for (const QPair<QString, QString> &hint : hints)
+            score = qMax(score, nameScore(path, hint.first, hint.second));
         if (score > 0)
             ranked.append({score, path});
     }
