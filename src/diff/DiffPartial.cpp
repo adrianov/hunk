@@ -15,7 +15,10 @@ const QString kPartialName = QStringLiteral(R"(_?[\w-]+(?:/[\w-]+)*)");
 bool viewDoc(const QString &doc)
 {
     const Lang lang = langFor(doc);
-    return lang == Lang::Erb || lang == Lang::Slim || doc.endsWith(QLatin1String(".jbuilder"));
+    if (lang == Lang::Erb || lang == Lang::Slim || doc.endsWith(QLatin1String(".jbuilder"))
+        || doc.endsWith(QLatin1String(".arb")))
+        return true;
+    return doc.startsWith(QLatin1String("app/admin/")) && doc.endsWith(QLatin1String(".rb"));
 }
 
 QString quotedName(const QString &text, int column)
@@ -50,10 +53,33 @@ QString viewSuffix(const QString &path)
     return dot < 0 ? QString() : base.mid(dot);
 }
 
+QStringList viewSuffixes(const QString &path)
+{
+    const QString suffix = viewSuffix(path);
+    if (suffix == QLatin1String(".rb"))
+        return {QStringLiteral(".arb"), QStringLiteral(".html.arb"), QStringLiteral(".html.erb"),
+                QStringLiteral(".html.slim"), QStringLiteral(".html.haml")};
+    if (suffix == QLatin1String(".arb"))
+        return {QStringLiteral(".arb"), QStringLiteral(".html.arb")};
+    return suffix.isEmpty() ? QStringList{} : QStringList{suffix};
+}
+
 QString viewsRoot(const QString &doc)
 {
     const int at = doc.lastIndexOf(QLatin1String("views/"));
     return at < 0 ? QStringLiteral("app/views/") : doc.left(at + 6);
+}
+
+QStringList partialPaths(const QString &doc, const QString &word)
+{
+    const bool local = !word.contains(QLatin1Char('/')) && !doc.endsWith(QLatin1String(".rb"));
+    const QString stem = underscored(word);
+    QStringList paths;
+    for (const QString &suffix : viewSuffixes(doc)) {
+        const QString file = stem + suffix;
+        paths.append(local ? file : QLatin1Char('/') + viewsRoot(doc) + file);
+    }
+    return paths;
 }
 
 } // namespace
@@ -63,9 +89,5 @@ QStringList railsPartials(const QString &doc, const QString &text, int column, c
     const QString word = pathWord.isEmpty() ? quotedName(text, column) : pathWord;
     if (!viewDoc(doc) || !partialWord(word))
         return {};
-    const QString suffix = viewSuffix(doc);
-    const QString file = underscored(word) + suffix;
-    if (!word.contains(QLatin1Char('/')))
-        return {file};
-    return {QLatin1Char('/') + viewsRoot(doc) + file};
+    return partialPaths(doc, word);
 }

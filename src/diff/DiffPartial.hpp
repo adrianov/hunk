@@ -6,5 +6,5 @@
 #include <QString>
 #include <QStringList>
 
-// Rails partial files for the name under the column, such as shared/item in a view.
+// Rails partial files for the name under the column, such as shared/item in a view or an admin render.
 QStringList railsPartials(const QString &doc, const QString &text, int column, const QString &pathWord);

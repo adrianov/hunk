@@ -245,12 +245,22 @@ void testPartialLocal()
               .isEmpty());
 }
 
+void testPartialAdmin()
+{
+    const QString line = QStringLiteral("render partial: 'admin/users/form'");
+    CHECK(railsPartials(QStringLiteral("app/admin/users.rb"), line, 18, QStringLiteral("admin/users/form"))
+              .contains(QStringLiteral("/app/views/admin/users/_form.arb")));
+    CHECK(railsPartials(QStringLiteral("app/views/admin/users/_form.arb"), line, 18, QStringLiteral("admin/users/form"))
+              .contains(QStringLiteral("/app/views/admin/users/_form.arb")));
+}
+
 void testPlain()
 {
     CHECK(firstRow("notes.md", "def not code").rightSyn.isEmpty());
     testJbuilder();
     testPartial();
     testPartialLocal();
+    testPartialAdmin();
     testYamlCassette();
     testCassette();
     testCassetteLocal();
