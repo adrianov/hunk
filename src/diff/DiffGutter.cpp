@@ -134,17 +134,19 @@ int DiffCanvas::gutterAt(int file) const
     return m_gutterW;
 }
 
-int DiffCanvas::gutterWidth(const QString &path) const
-{
-    return gutterAt(fileNamed(m_doc, path));
-}
-
 int DiffCanvas::blameWidth(const QString &path) const
 {
     return m_blame.contains(path) ? m_blameW : 0;
 }
 
+int DiffCanvas::sideMargin(int file) const
+{
+    if (file < 0 || file >= m_doc.files.size())
+        return gutterAt(file);
+    return gutterAt(file) + blameWidth(m_doc.files.at(file).path());
+}
+
 int DiffCanvas::sideMargin(const QString &path) const
 {
-    return gutterWidth(path) + blameWidth(path);
+    return sideMargin(fileNamed(m_doc, path));
 }

@@ -123,7 +123,7 @@ bool gitNames(const QString &root, QStringList *paths)
         return false;
     for (const QByteArray &part : raw.split('\0')) {
         const QString path = QString::fromUtf8(part);
-        if (!path.isEmpty() && !path.endsWith(QLatin1Char('/')) && !skipPath(path))
+        if (!path.isEmpty() && !path.endsWith(QLatin1Char('/')))
             paths->append(path);
     }
     return true;
@@ -131,7 +131,7 @@ bool gitNames(const QString &root, QStringList *paths)
 
 } // namespace
 
-QStringList langTreeFiles(const QString &root)
+QStringList langAllFiles(const QString &root)
 {
     {
         const QMutexLocker lock(&g_mutex);
@@ -145,6 +145,13 @@ QStringList langTreeFiles(const QString &root)
     g_root = root;
     g_files = files;
     return g_files;
+}
+
+QStringList langTreeFiles(const QString &root)
+{
+    QStringList files = langAllFiles(root);
+    files.removeIf([](const QString &path) { return skipPath(path); });
+    return files;
 }
 
 void langDropFiles()

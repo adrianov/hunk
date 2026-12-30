@@ -74,5 +74,7 @@ int findTests()
     writeTree(dir.path());
     forgetLang();
     checkFind(dir.path());
+    checkHas(langFindFiles(dir.path(), {QStringLiteral("vendor/skip.rb")}, {QStringLiteral("USER")}, false, true),
+             "vendor/skip.rb", true);
     return g_fails;
 }

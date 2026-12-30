@@ -101,11 +101,15 @@ QHash<QString, QString> revTexts(const QString &root, const QString &rev, const 
 bool workHits(const QString &root, const QStringList &names, QStringList *paths);
 // Worktree files whose text contains one of `needles`. `word` keeps a whole word. `fold` ignores case.
 QStringList langFind(const QString &root, const QStringList &needles, bool word, bool fold);
+// Same scan over the given worktree paths.
+QStringList langFindFiles(const QString &root, const QStringList &files, const QStringList &needles, bool word, bool fold);
 // Runs git in `root`. `input` is written to stdin when it is not empty. Returns the exit code, or -1 when git cannot start or finish.
 int gitBytes(const QString &root, const QStringList &args, const QByteArray &input, QByteArray *out);
 void langAddGrep(QStringList *args, const QString &name);
 void langAddSkip(QStringList *args);
 // Cached worktree paths, from git ls-files or a directory walk when git cannot list the root.
 QStringList langTreeFiles(const QString &root);
+// Same listing, including the hover skip folders. Dropped with the rest of the language cache.
+QStringList langAllFiles(const QString &root);
 // One file at `rev`, or empty when git cannot read it.
 QString revText(const QString &root, const QString &rev, const QString &path);

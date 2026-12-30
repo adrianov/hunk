@@ -123,6 +123,7 @@ const Ext kExts[] = {
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"mdc", Lang::Markdown}, {"cursorrules", Lang::Markdown},
     {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env},
     {"gitignore", Lang::GitIgnore}, {"dockerignore", Lang::GitIgnore}, {"alloy", Lang::Alloy},
+    {"scm", Lang::Scm},
 };
 
 QString baseName(const QString &path)
@@ -187,6 +188,8 @@ Rule dataRule(Lang lang)
         return {"#", nullptr, nullptr, nullptr, CodeOwners};
     case Lang::Alloy:
         return {"//", "/*", "*/", kAlloy, 0};
+    case Lang::Scm:
+        return {";", nullptr, nullptr, nullptr, Scm};
     default:
         return {};
     }

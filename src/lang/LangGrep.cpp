@@ -154,12 +154,11 @@ void langAddGrep(QStringList *args, const QString &name)
         addPat(args, name.mid(cut + 2));
 }
 
-QStringList langFind(const QString &root, const QStringList &needles, bool word, bool fold)
+QStringList langFindFiles(const QString &root, const QStringList &files, const QStringList &needles, bool word, bool fold)
 {
     const QList<QByteArray> bytes = needleBytes(needles);
-    if (root.isEmpty() || bytes.isEmpty())
+    if (root.isEmpty() || files.isEmpty() || bytes.isEmpty())
         return {};
-    const QStringList files = langTreeFiles(root);
     QVector<char> hit(files.size(), 0);
     scanFiles(root, files, bytes, word, fold, &hit);
     QStringList paths;
@@ -168,6 +167,11 @@ QStringList langFind(const QString &root, const QStringList &needles, bool word,
             paths.append(files.at(i));
     }
     return paths;
+}
+
+QStringList langFind(const QString &root, const QStringList &needles, bool word, bool fold)
+{
+    return langFindFiles(root, langTreeFiles(root), needles, word, fold);
 }
 
 bool workHits(const QString &root, const QStringList &names, QStringList *paths)

@@ -316,6 +316,18 @@ void testScriptSuffix()
     CHECK(rightHas(firstRow("Makefile.ci", "lint:"), SynKind::Variable, "lint"));
 }
 
+void testScm()
+{
+    CHECK(rightHas(firstRow("queries/highlights.scm", "; Function calls"), SynKind::Comment, "; Function calls"));
+    const DiffRow row = firstRow("queries/highlights.scm", "(identifier) @function.method");
+    CHECK(rightHas(row, SynKind::Variable, "identifier"));
+    CHECK(rightHas(row, SynKind::Type, "@function.method"));
+    const DiffRow pred = firstRow("queries/highlights.scm", "(#is-not? local)");
+    CHECK(rightHas(pred, SynKind::Keyword, "#is-not?"));
+    CHECK(rightHas(pred, SynKind::Variable, "local"));
+    CHECK(rightHas(firstRow("queries/highlights.scm", "  \"alias\""), SynKind::String, "\"alias\""));
+}
+
 void testAlloy()
 {
     CHECK(rightHas(firstRow("config.alloy", "// note"), SynKind::Comment, "// note"));
@@ -356,6 +368,7 @@ void testRename()
 } // namespace
 
 int mdTests();
+int manTests();
 int emphTests();
 int envTests();
 int erbTests();
@@ -365,6 +378,7 @@ int tomlTests();
 void runSuites()
 {
     g_fails += mdTests();
+    g_fails += manTests();
     g_fails += emphTests();
     testApos();
     g_fails += envTests();
@@ -372,6 +386,7 @@ void runSuites()
     testLongLine();
     testScriptSuffix();
     testAlloy();
+    testScm();
     g_fails += erbTests();
     g_fails += tomlTests();
 }

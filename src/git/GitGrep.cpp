@@ -26,19 +26,15 @@ QStringList grepFiles(const QString &root, const QString &query)
 {
     if (root.isEmpty() || query.isEmpty())
         return {};
-    return langFind(root, {query}, false, true);
+    return langFindFiles(root, langAllFiles(root), {query}, false, true);
 }
 
 QStringList nameFiles(const QString &root, const QString &query)
 {
     if (root.isEmpty() || query.isEmpty())
         return {};
-    const GitCmd listed = runGit(root, {QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("--cached"),
-                                        QStringLiteral("--others"), QStringLiteral("--exclude-standard")});
-    if (listed.code != 0)
-        return {};
     QStringList paths;
-    for (const QString &path : nullPaths(listed.out)) {
+    for (const QString &path : langAllFiles(root)) {
         if (path.contains(query, Qt::CaseInsensitive))
             paths.append(path);
     }

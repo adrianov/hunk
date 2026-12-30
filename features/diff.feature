@@ -95,6 +95,7 @@ Feature: Diff view
     Then the list includes every tracked and untracked file
     And the window stays usable while those files open
     And a file's lines are laid out when that file is shown
+    And showing a long file keeps the window usable
     And a picture is read when that file is shown
     And an unchanged file is shown in one pane
     And a file with uncommitted changes is shown against HEAD
@@ -105,8 +106,9 @@ Feature: Diff view
     When I open the context menu on a folder in the file list
     Then "Show All Files in the Directory" is not offered
     When I type in Search in files
-    Then the list shows only files whose content matches
+    Then the list shows files from the repository whose content matches
     And the diff shows only those files
+    And Filter files still limits that list by name
     When I type in Filter files
     Then the list and the diff show only files whose name and content match
     And the window stays usable while I type
@@ -627,6 +629,10 @@ Feature: Diff view
     And the code starts just after that column
     Given a file with 100 or more lines
     Then that file's line numbers use a wider column
+    Given a file with 1000 or more lines
+    Then every digit of those line numbers is visible in the gutter
+    Given "Full Project" shows a file with 1000 or more lines
+    Then that file's line numbers still fit the gutter after the file is read
 
   Scenario: A long line wraps inside the pane
     Given a changed line longer than the pane
@@ -749,6 +755,18 @@ Feature: Diff view
     And "@user" and "@org/team" are colored as variables
     And "docs@example.com" is colored as a variable
     And an inline "# note" is colored as a comment
+
+  Scenario: A query file colors comments, captures, and predicates
+    Given a diff of "queries/highlights.scm"
+    When a line adds "; Function calls"
+    Then "; Function calls" is colored as a comment
+    When a line adds "(identifier) @function.method"
+    Then "identifier" is colored as a variable
+    And "@function.method" is colored as a type
+    When a line adds "(#is-not? local)"
+    Then "#is-not?" is colored as a keyword
+    When a line adds "\"alias\""
+    Then "\"alias\"" is colored as a string
 
   Scenario: An Alloy file colors comments, names, and strings
     Given a diff of "config.alloy"
@@ -1244,6 +1262,21 @@ Feature: Diff view
     And inside a code block only the changed lines are tinted, blank ones included
     And neighbouring changed blocks share one full-width band with a colored left edge
     And that rendered file stays in the main scroll, with the other files
+    And I can select text in that rendered page and copy it from the context menu
+    When I choose Source
+    Then the diff of that file is on screen again
+
+  Scenario: A man page can be read rendered
+    Given a diff of "man/ls.1"
+    Then Source and Rendered sit on that file's title as one segmented control, beside its added and removed counts
+    When I choose Rendered
+    Then that file is shown as a man page in the same file panel
+    And section headings, bold names, and italic arguments are styled
+    And a blank line starts a new paragraph
+    And each option in an indented list stays its own entry
+    And a bullet in the source is shown as a bullet
+    And both sides are shown when the file changed on each side
+    And I can select text in that rendered page and copy it from the context menu
     When I choose Source
     Then the diff of that file is on screen again
 

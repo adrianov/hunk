@@ -52,7 +52,7 @@ QRect DiffCanvas::titleHeader(int viewY, const QRect &check) const
 
 bool DiffCanvas::pressMode(int file, const QRect &header, int x, int viewY)
 {
-    if (!markdownFile(m_doc.files.at(file)))
+    if (!previewFile(m_doc.files.at(file)))
         return false;
     const int mode = modeAt(header, x, viewY);
     if (mode < 0)
@@ -100,8 +100,8 @@ bool DiffCanvas::hoverTitle(int x, int viewY)
 
 void DiffCanvas::showTitleTip(int file, bool onCheck, int mode)
 {
-    const bool markdown = markdownFile(m_doc.files.at(file));
-    const bool onMode = markdown && mode >= 0;
+    const bool preview = previewFile(m_doc.files.at(file));
+    const bool onMode = preview && mode >= 0;
     QString tip = m_doc.files.at(file).lifeTip();
     if (onCheck)
         tip = m_doc.files.at(file).markTip();

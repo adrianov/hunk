@@ -149,6 +149,7 @@ void DiffCanvas::resizeEvent(QResizeEvent *event)
     QAbstractScrollArea::resizeEvent(event);
     placePicZoom();
     updateScroll();
+    placeMdViews();
     viewport()->update();
     const int blameWas = m_blameW;
     measureBlame();

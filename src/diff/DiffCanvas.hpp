@@ -24,6 +24,7 @@
 #include <QVector>
 
 class BlamePopup;
+class MdView;
 class PicZoom;
 class QAction;
 class QContextMenuEvent;
@@ -126,7 +127,6 @@ private:
     void measureGutters();
     int gutterPixels(int maxLine) const;
     int gutterAt(int file) const;
-    int gutterWidth(const QString &path) const;
     void prepareWidth();
     int clampSplit(int viewW, int x) const;
     int pairSplit(int viewW) const;
@@ -194,10 +194,10 @@ private:
     void showHidden(int file, int first, int last);
     void revealRow(int file, int row);
     void ensureRow(int fileIndex, int rowIndex, bool single);
-    void wrapRow(DiffRow *row, bool single, const QString &path);
+    void wrapRow(DiffRow *row, bool single, int file);
     bool rowReady(int fileIndex, const DiffRow &row) const;
-    int guessHigh(const DiffRow &row, bool single, const QString &path) const;
-    int guessSide(const DiffRow &row, bool old, const QString &path) const;
+    int guessHigh(const DiffRow &row, bool single, int file) const;
+    int guessSide(const DiffRow &row, bool old, int file) const;
     int rowHeight(const DiffRow &row, bool single) const;
     int sideHigh(const DiffRow &row, bool old) const;
     int shownHigh(const Band &band) const;
@@ -244,6 +244,7 @@ private:
     void measureBlame();
     int clampBlame(int width) const;
     void applyBlameWidth(const QString &path, bool spanChanged);
+    int sideMargin(int file) const;
     int sideMargin(const QString &path) const;
     int blameWidth(const QString &path) const;
     const BlameLine *blameAt(const QString &path, int number, bool oldSide) const;
@@ -441,6 +442,17 @@ private:
     QString mdKey(int file) const;
     void armWrap();
     void armMarkdown();
+    void armMdViews();
+    void hideMdViews();
+    const Band *liveMd() const;
+    const Band *readyMd();
+    void showLiveMd(const Band &band);
+    void placeMdSide(MdView *view, const QRect &box, const QString &key, const MdSide &side, const QString &dir, int pageY);
+    void showOneMd(const FileDiff &file, const ReadText &text, const QString &key, int clipTop, int high, int viewW,
+                   int pageY);
+    void showPairMd(const ReadText &text, const QString &key, int clipTop, int high, int split, int viewW, int pageY);
+    void placeMdViews();
+    bool mdWheel(QObject *watched, QEvent *event);
     bool needMd(int file, const QString &key) const;
     void armMd(int file);
     void takeMd(const QString &key, const MdShot &shot);
@@ -477,8 +489,11 @@ private:
     QSet<int> m_skip;
     QSet<QString> m_rendered;
     QHash<QString, MdShot> m_mdBy;
+    QHash<QString, ReadText> m_mdTextBy;
     QSet<QString> m_mdWait;
     MdGrab *m_mdGrab = nullptr;
+    MdView *m_mdLeft = nullptr;
+    MdView *m_mdRight = nullptr;
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;
     QVector<int> m_gutterOf;

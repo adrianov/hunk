@@ -27,20 +27,20 @@ bool DiffCanvas::rowReady(int fileIndex, const DiffRow &row) const
     return m_wrapW.value(fileIndex) == m_viewW && (!row.leftPiece.isEmpty() || !row.rightPiece.isEmpty());
 }
 
-int DiffCanvas::guessHigh(const DiffRow &row, bool single, const QString &path) const
+int DiffCanvas::guessHigh(const DiffRow &row, bool single, int file) const
 {
     const int width = m_viewW > 0 ? m_viewW : qMax(1, viewport()->width());
     const int pane = single ? width : pairSplit(width);
-    const int chars = qMax(1, paneText(pane, sideMargin(path)) / qMax(1, m_digitW));
+    const int chars = qMax(1, paneText(pane, sideMargin(file)) / qMax(1, m_digitW));
     const int right = guessLines(shownLine(row.rightText), chars);
     const int lines = single ? right : qMax(guessLines(shownLine(row.leftText), chars), right);
     return lines * m_rowH;
 }
 
-int DiffCanvas::guessSide(const DiffRow &row, bool old, const QString &path) const
+int DiffCanvas::guessSide(const DiffRow &row, bool old, int file) const
 {
     const int width = m_viewW > 0 ? m_viewW : qMax(1, viewport()->width());
-    const int chars = qMax(1, paneText(pairSplit(width), sideMargin(path)) / qMax(1, m_digitW));
+    const int chars = qMax(1, paneText(pairSplit(width), sideMargin(file)) / qMax(1, m_digitW));
     return guessLines(shownLine(old ? row.leftText : row.rightText), chars) * m_rowH;
 }
 
