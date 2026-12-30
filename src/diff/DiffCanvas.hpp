@@ -36,6 +36,7 @@ enum class SideStyle { Empty, Plain, Add, Del };
 
 // Side-by-side diff. Both panes stay on screen; long lines wrap inside the pane.
 // Drag the line between the panes to give one side more room. Double-click it to split them evenly.
+// Drag the right edge of a blame column to change its width. Double-click it to restore the default.
 class DiffCanvas : public QAbstractScrollArea {
     Q_OBJECT
 public:
@@ -58,6 +59,8 @@ public:
     void awaitBlame(const QString &path);
     void clearBlame(const QString &path);
     void clearAllBlame();
+    void setBlameWidth(int width);
+    int blameWidthSet() const { return m_blameUser; }
     void showFile(int file);
     void showRow(int file, int row, bool oldSide);
     int scrollTop() const;
@@ -87,6 +90,7 @@ signals:
     void revertRequested(int file, const QList<RevertPick> &picks);
     void searchRequested(const QString &text);
     void blameRequested(const QString &path);
+    void blameWidthChanged(int width);
     void writtenChanged(const QStringList &paths);
 
 protected:
@@ -238,6 +242,7 @@ private:
                      const QList<Piece> &pieces, int margin);
     void relayoutBlame();
     void measureBlame();
+    int clampBlame(int width) const;
     void applyBlameWidth(const QString &path, bool spanChanged);
     int sideMargin(const QString &path) const;
     int blameWidth(const QString &path) const;
@@ -276,6 +281,18 @@ private:
     void commitSplit();
     bool releaseSplit(QMouseEvent *mouse);
     bool evenSplit(QMouseEvent *mouse);
+    bool blameBand(const Band *band) const;
+    bool onBlameEdge(const Band *band, int x) const;
+    bool onEdge(const Band *band, int x) const;
+    bool grabBlame(const Band *band, int x);
+    bool grabEdge(const Band *band, int x);
+    bool dragBlame(int x, QMouseEvent *mouse);
+    bool dragEdge(int x, QMouseEvent *mouse);
+    void moveBlame(int x);
+    void commitBlame();
+    bool releaseBlame(QMouseEvent *mouse);
+    bool releaseEdge(QMouseEvent *mouse);
+    bool evenBlame(QMouseEvent *mouse);
     void chooseRow(const Band &band, int x);
     void hoverRow(const Band *band);
     void hoverCursor(const Band *band, int x);
@@ -473,6 +490,11 @@ private:
     QFont m_blameFont;
     int m_blameDateW = 0;
     int m_blameW = 0;
+    int m_blameUser = 0;
+    int m_blameLaid = -1;
+    bool m_dragBlame = false;
+    int m_blameDx = 0;
+    int m_blameBase = 0;
     QHash<QString, BlameSides> m_blame;
     QHash<QString, int> m_blameDateOf;
     QSet<QString> m_blameWait;
@@ -483,6 +505,7 @@ private:
     double m_split = 0.5;
     int m_splitW = -1;
     bool m_dragSplit = false;
+    bool m_sizing = false;
     int m_splitDx = 0;
     QTimer m_wrapTimer;
     QElapsedTimer m_uiClock;

@@ -57,7 +57,7 @@ void DiffCanvas::pressAt(QMouseEvent *mouse, int x, int y)
         return;
     }
     const Band *band = paneBand(x, y);
-    if (pressPic(band) || !band || openFold(band, x) || grabSplit(band, x) || band->kind != Band::Row)
+    if (!band || openFold(band, x) || grabEdge(band, x) || pressPic(band) || band->kind != Band::Row)
         return;
     pressRow(*band, x, y, mouse);
 }
@@ -76,7 +76,7 @@ void DiffCanvas::clearHover()
     m_checkFile = -1;
     m_headTip = false;
     setToolTip(QString());
-    if (!m_dragSplit)
+    if (!m_sizing)
         viewport()->unsetCursor();
     viewport()->update();
     dropTips();
@@ -104,7 +104,7 @@ void DiffCanvas::hoverCursor(const Band *band, int x)
     const bool gutter = file >= 0 && inGutter(file, x, nullptr);
     const bool fold = band && band->kind == Band::Fold;
     Qt::CursorShape shape = Qt::ArrowCursor;
-    if (onSplit(band, x))
+    if (onEdge(band, x))
         shape = Qt::SplitHCursor;
     else if (gutter || fold)
         shape = Qt::PointingHandCursor;
@@ -133,7 +133,7 @@ void DiffCanvas::onMove(QMouseEvent *mouse)
     m_busyClock.start();
     const int x = int(mouse->position().x());
     const int y = int(mouse->position().y()) + verticalScrollBar()->value();
-    if (dragSplit(x, mouse))
+    if (dragEdge(x, mouse))
         return;
     if (m_dragText && mouse->buttons().testFlag(Qt::LeftButton)) {
         moveDrag(x, y);
@@ -151,7 +151,7 @@ bool DiffCanvas::mouseEvent(QEvent *event)
         onPress(mouse);
         return true;
     case QEvent::MouseButtonRelease:
-        if (!releaseSplit(mouse))
+        if (!releaseEdge(mouse))
             endText(mouse);
         return true;
     case QEvent::MouseButtonDblClick:

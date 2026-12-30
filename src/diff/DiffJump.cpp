@@ -47,7 +47,7 @@ void DiffCanvas::followHand()
 
 void DiffCanvas::placeCursor()
 {
-    if (m_dragText || m_dragSplit)
+    if (m_dragText || m_sizing)
         return;
     const QPoint local = viewport()->mapFromGlobal(QCursor::pos());
     if (!viewport()->rect().contains(local))

@@ -382,6 +382,7 @@ add_executable(hunk
   src/diff/DiffLayout.cpp
   src/diff/DiffSide.cpp
   src/diff/DiffBlame.cpp
+  src/diff/DiffBlameSize.cpp
   src/diff/DiffI18n.cpp
   src/diff/DiffSyntax.cpp
   src/diff/DiffClip.cpp
@@ -558,6 +559,30 @@ add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitB
   src/diff/BlameMark.cpp src/diff/BlamePopup.cpp src/diff/BlameCopy.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Widgets)
 
+get_target_property(HUNK_UI_SOURCES hunk SOURCES)
+list(FILTER HUNK_UI_SOURCES EXCLUDE REGEX "(^|/)src/app/(main|Smoke)\\.cpp$")
+add_executable(hunk_size tests/blame_size.cpp ${HUNK_UI_SOURCES})
+target_include_directories(hunk_size PRIVATE
+  ${cmark_gfm_SOURCE_DIR}/src
+  ${cmark_gfm_BINARY_DIR}/src
+  ${cmark_gfm_SOURCE_DIR}/extensions
+  ${HUNK_MAGIC_INCLUDE}
+)
+target_compile_definitions(hunk_size PRIVATE CMARK_GFM_STATIC_DEFINE CMARK_GFM_EXTENSIONS_STATIC_DEFINE
+  HUNK_VERSION="${PROJECT_VERSION}")
+target_link_libraries(hunk_size PRIVATE
+  hunk_core Qt6::Widgets Qt6::Concurrent Qt6::Svg Qt6::WebEngineWidgets qlementine
+  libcmark-gfm-extensions_static libcmark-gfm_static webp avif
+  ${HUNK_MAGIC_LINK}
+)
+add_dependencies(hunk_size hunk_libmagic)
+add_custom_command(TARGET hunk_size POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk_size>/magic.mgc
+)
+if(APPLE)
+  target_link_libraries(hunk_size PRIVATE "-framework AppKit")
+endif()
+
 add_executable(hunk_life tests/life_test.cpp src/git/GitLife.cpp src/git/GitLifeWalk.cpp src/git/GitDirty.cpp
   src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_link_libraries(hunk_life PRIVATE hunk_core Qt6::Core)
@@ -576,6 +601,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk_bin PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_fork PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_blame PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(hunk_size PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_life PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_day PRIVATE -Wall -Wextra -Wpedantic)
 endif()
@@ -587,6 +613,7 @@ add_test(NAME pic COMMAND hunk_pic)
 add_test(NAME bin COMMAND hunk_bin)
 add_test(NAME fork COMMAND hunk_fork)
 add_test(NAME blame COMMAND hunk_blame)
+add_test(NAME blame_size COMMAND hunk_size)
 add_test(NAME life COMMAND hunk_life)
 add_test(NAME day COMMAND hunk_day)
 

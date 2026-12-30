@@ -260,6 +260,8 @@ private:
     void toggleBlame(const QString &path);
     void keepWritten(const QStringList &paths);
     void keepBlame();
+    void keepBlameWidth(int width);
+    void loadBlameWidth();
     void wireAlign();
     void applyBlame(const QString &path, int token, const BlameSides &blame);
     void armBlame(const QString &path);

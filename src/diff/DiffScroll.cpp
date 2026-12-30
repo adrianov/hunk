@@ -150,7 +150,9 @@ void DiffCanvas::resizeEvent(QResizeEvent *event)
     placePicZoom();
     updateScroll();
     viewport()->update();
-    if (qMax(1, viewport()->width()) != m_viewW && !m_doc.files.isEmpty())
+    const int blameWas = m_blameW;
+    measureBlame();
+    if ((qMax(1, viewport()->width()) != m_viewW || m_blameW != blameWas) && !m_doc.files.isEmpty())
         m_wrapTimer.start();
 }
 

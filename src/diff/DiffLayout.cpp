@@ -71,6 +71,7 @@ void DiffCanvas::prepareWidth()
     dropPieces();
     m_viewW = width;
     m_splitW = pairSplit(width);
+    m_blameLaid = m_blame.isEmpty() ? 0 : m_blameW;
 }
 
 void DiffCanvas::publishLayout()

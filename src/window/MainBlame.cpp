@@ -71,6 +71,18 @@ void MainWindow::keepBlame()
         QSettings().setValue(QStringLiteral("blameFiles"), QStringList(m_blameWant.begin(), m_blameWant.end()));
 }
 
+void MainWindow::keepBlameWidth(int width)
+{
+    if (!m_smoke)
+        QSettings().setValue(QStringLiteral("blameWidth"), width);
+}
+
+void MainWindow::loadBlameWidth()
+{
+    m_diff->setBlameWidth(QSettings().value(QStringLiteral("blameWidth"), 0).toInt());
+    connect(m_diff, &DiffCanvas::blameWidthChanged, this, &MainWindow::keepBlameWidth);
+}
+
 void MainWindow::wireAlign()
 {
     connect(m_diff, &DiffCanvas::writtenChanged, this, &MainWindow::keepWritten);
@@ -79,6 +91,7 @@ void MainWindow::wireAlign()
     m_diff->setWritten(QSettings().value(QStringLiteral("writtenFiles")).toStringList());
     const QStringList blame = QSettings().value(QStringLiteral("blameFiles")).toStringList();
     m_blameWant = QSet<QString>(blame.begin(), blame.end());
+    loadBlameWidth();
 }
 
 void MainWindow::toggleBlame(const QString &path)

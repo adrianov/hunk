@@ -86,6 +86,10 @@ bool DiffCanvas::hoverPic(const Band *band, int x)
 
 void DiffCanvas::hoverNote(const Band *band, int x)
 {
+    if (onBlameEdge(band, x)) {
+        dropBlameTip();
+        return;
+    }
     hoverPic(band, x);
     hoverBlame(band, x);
 }

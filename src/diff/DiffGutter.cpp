@@ -94,7 +94,35 @@ void DiffCanvas::measureBlame()
     const QFontMetrics metrics(m_blameFont);
     fillBlameDates(metrics, m_blame, m_blameDateOf);
     m_blameDateW = widestBlameDate(m_blameDateOf) + metrics.horizontalAdvance(QLatin1Char(' '));
-    m_blameW = m_blameDateW + metrics.horizontalAdvance(QStringLiteral("00000000 *")) + 12;
+    const int autoW = m_blameDateW + metrics.horizontalAdvance(QStringLiteral("00000000 *")) + 12;
+    m_blameW = clampBlame(m_blameUser > 0 ? m_blameUser : autoW);
+}
+
+int DiffCanvas::clampBlame(int width) const
+{
+    const int minW = m_blameDateW + 12;
+    const int viewW = qMax(1, viewport()->width());
+    int pane = viewW;
+    for (const FileDiff &file : m_doc.files) {
+        if (file.singlePane())
+            continue;
+        const int split = pairSplit(viewW);
+        pane = qMin(split, viewW - split);
+        break;
+    }
+    return qBound(minW, width, qMax(minW, pane - m_gutterW - 24));
+}
+
+void DiffCanvas::setBlameWidth(int width)
+{
+    const int next = qMax(0, width);
+    if (next == m_blameUser)
+        return;
+    m_blameUser = next;
+    const int before = m_blameW;
+    measureBlame();
+    if (m_blameW != before && !m_blame.isEmpty())
+        relayoutBlame();
 }
 
 int DiffCanvas::gutterAt(int file) const

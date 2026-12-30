@@ -15,7 +15,8 @@ constexpr int kSplitGrab = 5;
 bool DiffCanvas::layoutStale() const
 {
     const int width = qMax(1, viewport()->width());
-    return width != m_viewW || pairSplit(width) != m_splitW;
+    const int blame = m_blame.isEmpty() ? 0 : m_blameW;
+    return width != m_viewW || pairSplit(width) != m_splitW || blame != m_blameLaid;
 }
 
 int DiffCanvas::sideOrigin(bool single, int x, bool *left) const
@@ -55,6 +56,7 @@ bool DiffCanvas::grabSplit(const Band *band, int x)
         return false;
     m_splitDx = pairSplit(qMax(1, viewport()->width())) - x;
     m_dragSplit = true;
+    m_sizing = true;
     m_hoverFile = m_hoverRow = -1;
     viewport()->grabMouse();
     viewport()->setCursor(Qt::SplitHCursor);
@@ -101,6 +103,7 @@ bool DiffCanvas::releaseSplit(QMouseEvent *mouse)
     if (!m_dragSplit || mouse->button() != Qt::LeftButton)
         return false;
     m_dragSplit = false;
+    m_sizing = false;
     viewport()->releaseMouse();
     commitSplit();
     hoverMouse(mouse);
@@ -111,7 +114,7 @@ bool DiffCanvas::evenSplit(QMouseEvent *mouse)
 {
     const int y = int(mouse->position().y()) + verticalScrollBar()->value();
     if (!onSplit(bandAt(y), int(mouse->position().x())))
-        return false;
+        return evenBlame(mouse);
     m_split = 0.5;
     commitSplit();
     hoverMouse(mouse);
