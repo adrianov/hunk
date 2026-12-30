@@ -1162,7 +1162,8 @@ Feature: Diff view
     When I Command-click that path on macOS, or Control-click it on Linux
     Then the diff shows "app/views/shared/_item.json.jbuilder" from its first line
     And a name with no slash opens the matching partial beside that file
-    And the same click in an ERB or Slim template opens that partial
+    And the same click in an ERB, Slim, or Arbre template opens that partial
+    And the same click on a "render partial:" name in an admin file opens that partial
     And a missing partial keeps the text cursor
 
   Scenario: A YAML cassette colors as YAML
