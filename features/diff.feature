@@ -94,6 +94,7 @@ Feature: Diff view
     When I choose "Full Project"
     Then the list includes every tracked and untracked file
     And the window stays usable while those files open
+    And a file's lines are laid out when that file is shown
     And an unchanged file is shown in one pane
     And a file with uncommitted changes is shown against HEAD
     And Base and Branch are disabled
@@ -107,6 +108,7 @@ Feature: Diff view
     And the diff shows only those files
     When I type in Filter files
     Then the list and the diff show only files whose name and content match
+    And the window stays usable while I type
 
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master
@@ -250,6 +252,8 @@ Feature: Diff view
     Given a diff is on screen
     When I type in Filter files
     Then the list shows only files whose name matches
+    And the window stays usable while I type
+    And adding a letter keeps only files that still match
 
   Scenario: Find a file by name when the changeset has no match
     Given a diff is on screen
@@ -484,6 +488,7 @@ Feature: Diff view
     When I scroll inside that file
     Then its name stays at the top of the diff
     And the file name stands out from the folder path
+    And the next file's header pushes that name up as it reaches the top
 
   Scenario: The file header shows git created and modified history
     Given a diff is on screen
@@ -1155,7 +1160,7 @@ Feature: Diff view
     And a changed picture shows the old and new images side by side
     And a new picture uses one pane
     And a changed binary file shows each side's type and size
-    And a minified JavaScript file shows its type and size
+    And a minified JavaScript file shows its opening comment, then its type and size
     And an unchanged picture opened beside the diff uses one pane
     And a picture wider than the pane shows a zoom-in pointer
     When I click the picture
