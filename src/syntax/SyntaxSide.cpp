@@ -26,6 +26,16 @@ int eatFile(const QString &text, int index, const Rule &rule, QList<SynSpan> *ou
     return eatScm(text, index, rule, out);
 }
 
+// The data-format eaters: TOML, JSON, and Xcode project files.
+int eatData(const QString &text, int index, const Rule &rule, QList<SynSpan> *out)
+{
+    if (const int next = eatToml(text, index, rule, out); next != index)
+        return next;
+    if (const int next = eatJson(text, index, rule, out); next != index)
+        return next;
+    return eatPbx(text, index, rule, out);
+}
+
 int eatLang(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
     if (const int next = eatMan(text, index, rule, out); next != index)
@@ -34,9 +44,7 @@ int eatLang(const QString &text, int index, const Rule &rule, Scan *scan, QList<
         return next;
     if (const int next = eatFile(text, index, rule, out); next != index)
         return next;
-    if (const int next = eatToml(text, index, rule, out); next != index)
-        return next;
-    if (const int next = eatJson(text, index, rule, out); next != index)
+    if (const int next = eatData(text, index, rule, out); next != index)
         return next;
     if (const int next = eatTpl(text, index, rule, scan, out); next != index)
         return next;

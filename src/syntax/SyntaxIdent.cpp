@@ -51,7 +51,7 @@ bool methodAt(const QString &text, int start, int end)
 // Markup and data languages keep their names plain; only their listed words color.
 bool plainWords(const Rule &rule)
 {
-    return (rule.flags & (Html | Md | Cmake | Gherkin | Toml | Man)) != 0;
+    return (rule.flags & (Html | Md | Cmake | Gherkin | Toml | Man | Pbx)) != 0;
 }
 
 // A name after def, a dot, or before "(" is a method. Other names are variables.

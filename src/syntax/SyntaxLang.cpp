@@ -115,9 +115,9 @@ const Ext kExts[] = {
     {"sh", Lang::Shell}, {"bash", Lang::Shell}, {"zsh", Lang::Shell}, {"dockerfile", Lang::Shell}, {"makefile", Lang::Shell},
     {"css", Lang::Css}, {"scss", Lang::Css}, {"sass", Lang::Css},
     {"html", Lang::Html}, {"htm", Lang::Html}, {"xml", Lang::Html}, {"svg", Lang::Html}, {"vue", Lang::Html},
-    {"plist", Lang::Html}, {"desktop", Lang::Desktop},
+    {"plist", Lang::Html}, {"xcworkspacedata", Lang::Html}, {"xcscheme", Lang::Html}, {"desktop", Lang::Desktop},
     {"erb", Lang::Erb}, {"app", Lang::Erb}, {"slim", Lang::Slim},
-    {"json", Lang::Json}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
+    {"json", Lang::Json}, {"pbxproj", Lang::Pbxproj}, {"yml", Lang::Yaml}, {"yaml", Lang::Yaml},
     {"toml", Lang::Toml},
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"mdc", Lang::Markdown}, {"cursorrules", Lang::Markdown},
@@ -137,6 +137,16 @@ QString extOf(const QString &base)
     const int dot = base.lastIndexOf(QLatin1Char('.'));
     return dot < 0 ? base : base.mid(dot + 1);
 }
+
+// Xcode object types such as PBXBuildFile and XCConfigurationList color as keywords.
+const char *const kPbx[] = {
+    "PBXAggregateTarget", "PBXBuildFile", "PBXBuildRule", "PBXContainerItemProxy", "PBXCopyFilesBuildPhase",
+    "PBXFileReference", "PBXFileSystemSynchronizedBuildFileExceptionSet", "PBXFileSystemSynchronizedRootGroup",
+    "PBXFrameworksBuildPhase", "PBXGroup", "PBXHeadersBuildPhase", "PBXLegacyTarget", "PBXNativeTarget",
+    "PBXProject", "PBXReferenceProxy", "PBXResourcesBuildPhase", "PBXShellScriptBuildPhase",
+    "PBXSourcesBuildPhase", "PBXTargetDependency", "PBXVariantGroup", "XCBuildConfiguration",
+    "XCConfigurationList", "XCRemoteSwiftPackageReference", "XCSwiftPackageProductDependency", "XCVersionGroup",
+    nullptr};
 
 Rule scriptRule(Lang lang)
 {
@@ -190,6 +200,8 @@ Rule dataRule(Lang lang)
         return {"//", "/*", "*/", kAlloy, 0};
     case Lang::Scm:
         return {";", nullptr, nullptr, nullptr, Scm};
+    case Lang::Pbxproj:
+        return {"//", "/*", "*/", kPbx, Pbx};
     default:
         return {};
     }
@@ -244,6 +256,8 @@ Lang fileLang(const QString &named)
         return Lang::Cmake;
     if (named == QLatin1String("cargo.lock"))
         return Lang::Toml;
+    if (named == QLatin1String("package.resolved"))
+        return Lang::Json;
     if (named == QLatin1String("gemfile.lock"))
         return Lang::GemLock;
     if (named == QLatin1String("codeowners"))

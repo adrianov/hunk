@@ -795,6 +795,21 @@ Feature: Diff view
     When a line adds "<key>CFBundleName</key>"
     Then "<key>" is colored as a keyword
     And a ".plist.in" template is colored the same way
+    And a ".xcscheme" scheme and a ".xcworkspacedata" workspace are colored the same way
+
+  Scenario: A Package.resolved file colors as JSON
+    Given a diff of "project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+    When a line adds ""identity" : "cocoaimagehashing""
+    Then ""identity"" is colored as a keyword
+    And ""cocoaimagehashing"" is colored as a string
+
+  Scenario: An Xcode project colors its ids and keys
+    Given a diff of "AIImageStudio.xcodeproj/project.pbxproj"
+    When a line adds "B10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001; };"
+    Then "B10000000000000000000001" is colored as a number
+    And "isa" is colored as a keyword
+    And "PBXBuildFile" is colored as a keyword
+    And "App.swift in Sources" is colored as a comment
 
   Scenario: A desktop entry colors its keys and values
     Given a diff of "app.desktop"

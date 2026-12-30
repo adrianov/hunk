@@ -168,6 +168,7 @@ add_library(hunk_core STATIC
   src/syntax/SyntaxToml.cpp
   src/syntax/SyntaxJson.cpp
   src/syntax/SyntaxScm.cpp
+  src/syntax/SyntaxPbx.cpp
   src/syntax/SyntaxMan.cpp
   src/syntax/SyntaxDesktop.cpp
   src/syntax/SyntaxLock.cpp
@@ -681,7 +682,7 @@ add_executable(hunk_test
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/man_test.cpp tests/emph_test.cpp tests/env_test.cpp
-  tests/erb_test.cpp tests/toml_test.cpp src/preview/ManHtml.cpp)
+  tests/erb_test.cpp tests/toml_test.cpp tests/pbx_test.cpp src/preview/ManHtml.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 add_dependencies(hunk_syntax hunk_mandoc)
 add_custom_command(TARGET hunk_syntax POST_BUILD

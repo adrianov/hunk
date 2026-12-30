@@ -112,10 +112,10 @@ Hunk also highlights these languages and file formats:
 | Elixir | `.ex`, `.exs` |
 | Gherkin | `.feature` |
 | Go | `.go` |
-| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in` |
+| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in`, `.xcscheme`, `.xcworkspacedata` |
 | Java | `.java` |
 | JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |
-| JSON | `.json` |
+| JSON | `.json`, `Package.resolved` |
 | Kotlin | `.kt`, `.kts` |
 | Lua | `.lua` |
 | Man pages | `.1` through `.8` |
@@ -131,6 +131,7 @@ Hunk also highlights these languages and file formats:
 | CODEOWNERS | `CODEOWNERS` |
 | Alloy | `.alloy` |
 | Scheme and tree-sitter queries | `.scm` |
+| Xcode project | `project.pbxproj` |
 | YAML | `.yml`, `.yaml` |
 
 ## Build from source
