@@ -15,5 +15,5 @@ class QPainter;
 int noteWidth(const QFont &font, const QString &when);
 QString fitNote(const QFont &font, const QRect &rect, const QString &when, int statsW, int titleX);
 void drawNote(QPainter &painter, const QRect &rect, int baseline, const QFont &font, const QString &when, int statsW);
-// Two-line created/modified block: names on the left, dates and clocks on the right, kept left of the add/remove counts.
+// Created and modified history on the file header. One line when those times match, otherwise two.
 int drawLife(QPainter &painter, const QRect &rect, const QFont &font, const FileDiff &file, int statsW);

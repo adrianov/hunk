@@ -44,6 +44,8 @@ void fillLifeText(LifeGrid &grid, const FileDiff &file)
     grid.createdWho = file.createdBy;
     grid.createdDay = lifeDay(file.createdAt);
     grid.createdClock = lifeClock(file.createdAt);
+    if (file.createdAt == file.editedAt)
+        return;
     grid.editedWho = file.editedBy == file.createdBy ? QString() : file.editedBy;
     grid.editedDay = lifeDay(file.editedAt);
     grid.editedClock = lifeClock(file.editedAt);
