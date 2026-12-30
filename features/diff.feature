@@ -657,6 +657,17 @@ Feature: Diff view
     Then a popup shows that helper, such as one under app/helpers, even when a decorator also defines it
     And Command-click, or Control-click on Linux, opens that definition
 
+  Scenario: Open a form action
+    Given a diff of "app/views/users/new.html.erb"
+    And a line reads "form_for" with "action: 'create'"
+    When I hover "create"
+    Then a popup shows that action, such as a controller "def create" or a "collection_action"
+    And Command-click, or Control-click on Linux, opens that action
+    And the same holds for "action: :create"
+    And a "link_to" or "redirect_to" with that action name opens it too
+    And an Arbre form with that action name opens it too
+    And a permission hash such as "action: 'read'" stays quiet
+
   Scenario: Ruby inside a Slim template
     Given a diff of "app/views/body.html.slim"
     When a line adds "= currency_format(volume)"
@@ -952,7 +963,7 @@ Feature: Diff view
     And "private def", "public def", and "protected def" open the same way
     And a line such as "use def things" does not
     And a field of that name on another class does not
-    And a method name inside a quoted string, or a longer name that only shares a prefix, does not
+    And a method name inside a quoted string, or a longer name that only shares a prefix, does not, unless that string is a form `action:` name
     And result.failure in another module that only shares a short class name does not
     And for initialize that call is .new on the class
 

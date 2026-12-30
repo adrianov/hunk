@@ -73,6 +73,7 @@ Hover over a name to preview its definition. The comment above it is shown as Ma
 | A Rails association, boolean field, or database column | The declaration or the column in the schema; a boolean predicate such as `active?` opens that field |
 | An RSpec helper or shared example | The block that defines it |
 | A Ruby name in an ERB, Slim, or Jbuilder template | The Ruby definition |
+| A form `action:` name | That controller `def` or admin action |
 | A Rails partial name | The partial’s template |
 | A key in `.env` or another environment file | The Ruby line that reads it with `ENV.fetch` or `ENV[]`, or the whole `case` when that read is a `when` line |
 | An `I18n.t` key | The translation in the locale file (hover to preview the message) |
@@ -92,7 +93,7 @@ These files support syntax highlighting, hover previews, and jumps to related co
 
 | Language | Files |
 | --- | --- |
-| Ruby, Rails, and RSpec | `.rb`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Rakefile`, `Brewfile`, `Vagrantfile`, `config.ru` |
+| Ruby, Rails, and RSpec | `.rb`, `.arb`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Rakefile`, `Brewfile`, `Vagrantfile`, `config.ru` |
 | ERB | `.erb`, `.app` |
 | Jbuilder | `.jbuilder`, `.json.jbuilder` |
 | Slim | `.slim` |
