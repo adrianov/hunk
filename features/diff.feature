@@ -719,6 +719,7 @@ Feature: Diff view
     When a line adds "!/tmp/.keep"
     Then "!" is colored as a keyword
     And "/tmp/.keep" is colored as a string
+    And a ".dockerignore" file is colored the same way
 
   Scenario: A JSON key colors as a keyword
     Given a diff of "server.json"
