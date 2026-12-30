@@ -27,7 +27,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/window/MainList.cpp` — a name filter or content search hides rows in the file tree, and adding a letter only rechecks the files still shown. A file opened by navigation stays listed even when that filter would hide it
 - `src/window/MainFeed.cpp` — in Full Project, a name filter or content search keeps only the matching files in the diff, after a short pause so typing stays usable. A file opened by navigation stays in the diff even when that filter would skip it
 - `src/window/MainTreePin.cpp` — tree pin: each row's diff path, the current file's spot and selection restored across list rebuilds, and arrow-key moves that open the current file and hold a quiet reload
-- `src/window/MainHits.cpp` — repository files listed when a name filter or content search misses the changeset
+- `src/window/MainHits.cpp` — repository files listed when a name filter or content search misses the changeset; Full Project content search uses that search so unread files stay unread
 - `src/window/MainHide.cpp` — hide a reviewed file until it changes, show it again, or close a file that is not in the changeset
 - `src/window/MainNext.cpp` — after that check, select the next file in the list, and Mark as Reviewed on the file-list menu
 - `src/window/MainSeen.cpp` / `MainSeen.hpp` / `MainHeat.cpp` — files and lines changed since review, and files hidden until they change
