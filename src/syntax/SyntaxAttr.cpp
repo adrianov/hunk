@@ -5,20 +5,6 @@
 
 namespace {
 
-bool nameChar(QChar ch)
-{
-    return ch.isLetterOrNumber() || ch == QLatin1Char('-') || ch == QLatin1Char('_')
-        || ch == QLatin1Char(':') || ch == QLatin1Char('.');
-}
-
-int nameEnd(const QString &text, int at)
-{
-    int cursor = at;
-    while (cursor < text.size() && nameChar(text.at(cursor)))
-        ++cursor;
-    return cursor;
-}
-
 int skipSpaces(const QString &text, int at, int stop)
 {
     while (at < stop && text.at(at).isSpace())
@@ -75,7 +61,7 @@ void colorAttrs(const QString &text, int from, int stop, QList<SynSpan> *out)
     while (index < stop) {
         const QChar ch = text.at(index);
         const int start = ch == QLatin1Char('@') || ch == QLatin1Char(':') ? index + 1 : index;
-        const int end = nameEnd(text, start);
+        const int end = tagNameEnd(text, start);
         if (!ch.isLetter() && end == start) {
             ++index;
             continue;

@@ -5,12 +5,6 @@
 
 namespace {
 
-int htmlTagEnd(const QString &text, int index)
-{
-    const int gt = text.indexOf(QLatin1Char('>'), index + 1);
-    return gt < 0 ? text.size() : gt + 1;
-}
-
 // The tag name starts past </, <!, and <?; <?xml declarations parse like tags with attributes.
 int nameStart(const QString &text, int index, int stop)
 {
@@ -18,20 +12,6 @@ int nameStart(const QString &text, int index, int stop)
     if (cursor < stop
         && (text.at(cursor) == QLatin1Char('/') || text.at(cursor) == QLatin1Char('!')
             || text.at(cursor) == QLatin1Char('?')))
-        ++cursor;
-    return cursor;
-}
-
-bool nameChar(QChar ch)
-{
-    return ch.isLetterOrNumber() || ch == QLatin1Char('-') || ch == QLatin1Char('_')
-        || ch == QLatin1Char(':') || ch == QLatin1Char('.');
-}
-
-int nameEnd(const QString &text, int at)
-{
-    int cursor = at;
-    while (cursor < text.size() && nameChar(text.at(cursor)))
         ++cursor;
     return cursor;
 }
@@ -49,7 +29,7 @@ int tagName(const QString &text, int index, int gt)
     const int start = nameStart(text, index, gt);
     if (start >= gt || !text.at(start).isLetter())
         return -1;
-    const int name = nameEnd(text, start);
+    const int name = tagNameEnd(text, start);
     return name > start ? name : -1;
 }
 

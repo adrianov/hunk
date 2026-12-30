@@ -68,6 +68,28 @@ bool envFile(const QString &base);
 bool shellContent(const FileDiff &file, bool left);
 
 void addSpan(QList<SynSpan> *out, int start, int end, SynKind kind);
+
+// A tag ends past the next '>', at the line end when it never closes.
+inline int htmlTagEnd(const QString &text, int index)
+{
+    const int gt = text.indexOf(QLatin1Char('>'), index + 1);
+    return gt < 0 ? text.size() : gt + 1;
+}
+
+inline bool tagNameChar(QChar ch)
+{
+    return ch.isLetterOrNumber() || ch == QLatin1Char('-') || ch == QLatin1Char('_')
+        || ch == QLatin1Char(':') || ch == QLatin1Char('.');
+}
+
+inline int tagNameEnd(const QString &text, int at)
+{
+    int cursor = at;
+    while (cursor < text.size() && tagNameChar(text.at(cursor)))
+        ++cursor;
+    return cursor;
+}
+
 bool wordChar(QChar ch, const Rule &rule);
 int takeToken(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatString(const QString &text, int index, QList<SynSpan> *out);
