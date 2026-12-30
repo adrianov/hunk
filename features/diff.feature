@@ -133,6 +133,12 @@ Feature: Diff view
     Then that note opens in Hunk
     When I command-click a link to a web page in a Markdown file
     Then that page opens in the browser
+    When a note embeds a picture with ![[Island.png]]
+    Then the rendered page draws that picture inline
+
+  Scenario: Right-click a file in the file panel
+    When I right-click a file in the file panel
+    Then the menu offers to reveal the file in the Finder with a copy of each path
 
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master

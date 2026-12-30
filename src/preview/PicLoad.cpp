@@ -111,6 +111,11 @@ void takeSide(QImage *image, qint64 *bytes, const QByteArray &data)
 
 } // namespace
 
+bool imageKnown(const QString &path)
+{
+    return knownImage(imageKind(path));
+}
+
 bool imageFile(const FileDiff &file)
 {
     return knownImage(imageKind(file.path())) || knownImage(imageKind(file.oldPath));

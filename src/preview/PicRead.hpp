@@ -16,6 +16,9 @@ class QPainter;
 // A png, jpg, gif, webp, avif, svg, or other picture the app can read.
 bool imageFile(const FileDiff &file);
 
+// The same check for a bare path, like a wiki embed target.
+bool imageKnown(const QString &path);
+
 struct PicSides {
     QPixmap left;
     QPixmap right;

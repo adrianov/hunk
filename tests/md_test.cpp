@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "DiffWiki.hpp"
+#include "MdEmbeds.hpp"
 #include "Syntax.hpp"
 
 #include <QDebug>
@@ -9,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QTemporaryDir>
+#include <QUrl>
 
 namespace {
 
@@ -117,6 +119,9 @@ void seedVault(const QString &root)
     putFile(root, "Island.md", "Isle\n");
     putFile(root, "Island.png", "png");
     putFile(root, "stack/notes/Anywhere.md", "Far\n");
+    putFile(root, "stack/notes/Anywhere.png", "png");
+    putFile(root, "notes/Beside.png", "png");
+    putFile(root, "Notes/Not An Image.md", "Text\n");
 }
 
 void testWikiTargetHit()
@@ -177,6 +182,75 @@ void testWikiVault()
     testWikiResolveWalk(root);
 }
 
+// The embed URL: the picture relative to the note, escaped like embedSrc.
+QString embedUrl(const QString &root, const QString &dir, const QString &rel)
+{
+    QString url;
+    const QString path = QDir(dir).relativeFilePath(QDir(root).filePath(rel));
+    for (const QChar ch : path) {
+        if (ch == QLatin1Char(' '))
+            url += QStringLiteral("%20");
+        else if (ch == QLatin1Char('('))
+            url += QStringLiteral("%28");
+        else if (ch == QLatin1Char(')'))
+            url += QStringLiteral("%29");
+        else if (ch == QLatin1Char('"'))
+            url += QStringLiteral("%22");
+        else
+            url += ch;
+    }
+    return url;
+}
+
+void testEmbedPlain(const QStringList &lines)
+{
+    CHECK(lines.size() == 5);
+    CHECK(lines.at(2) == QLatin1String("note ![[Road Map]] stays"));
+    CHECK(lines.at(3) == QLatin1String("lost ![[Missing.png]] stays"));
+}
+
+void testEmbedBeside(const QStringList &lines, const QString &root, const QString &dir)
+{
+    const QString url = embedUrl(root, dir, "notes/Beside.png");
+    CHECK(lines.at(0) == QStringLiteral("intro ![Beside.png](") + url + ") tail");
+}
+
+void testEmbedVault(const QStringList &lines, const QString &root, const QString &dir)
+{
+    const QString small = embedUrl(root, dir, "stack/notes/Anywhere.png");
+    CHECK(lines.at(1) == QStringLiteral("pic ![Anywhere.png|small](") + small + ") here");
+    CHECK(lines.at(4) == QStringLiteral("deep ![stack/notes/Anywhere.png](") + small + ") too");
+}
+
+void testEmbedMan(const QString &root, const QString &doc, const QString &dir)
+{
+    MdSide man;
+    man.man = true;
+    man.text = QStringLiteral("embed ![[Beside.png]] here");
+    inlineEmbeds(&man, root, doc, dir);
+    CHECK(man.text == QLatin1String("embed ![[Beside.png]] here"));
+}
+
+void testEmbeds(const QString &root)
+{
+    const QString doc = QStringLiteral("notes/Today.md");
+    const QString dir = QDir(root).filePath(QStringLiteral("notes"));
+    MdSide side;
+    side.text = QStringLiteral("intro ![[Beside.png]] tail\n"
+                               "pic ![[Anywhere.png|small]] here\n"
+                               "note ![[Road Map]] stays\n"
+                               "lost ![[Missing.png]] stays\n"
+                               "deep ![[stack/notes/Anywhere.png]] too");
+    side.marks = {2, 4};
+    inlineEmbeds(&side, root, doc, dir);
+    const QStringList lines = side.text.split(QLatin1Char('\n'));
+    testEmbedPlain(lines);
+    testEmbedBeside(lines, root, dir);
+    testEmbedVault(lines, root, dir);
+    CHECK(side.marks == QList<int>({2, 4}));
+    testEmbedMan(root, doc, dir);
+}
+
 } // namespace
 
 int mdTests()
@@ -192,5 +266,9 @@ int mdTests()
     testWikiTargetMiss();
     testWikiTargetStrips();
     testWikiVault();
+    QTemporaryDir embedDir;
+    const QString embedRoot = embedDir.path();
+    seedVault(embedRoot);
+    testEmbeds(embedRoot);
     return g_fails;
 }

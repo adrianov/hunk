@@ -4,6 +4,7 @@
 #include "MdRead.hpp"
 
 #include "DiffColors.hpp"
+#include "MdEmbeds.hpp"
 #include "MdHtml.hpp"
 #include "SyntaxRule.hpp"
 
@@ -66,6 +67,8 @@ ReadText readFile(const FileDiff &file, const QString &root)
     text.pair = !file.removed && !file.singlePane();
     text.left = sideDoc(file, true, text.pair);
     text.right = sideDoc(file, false, text.pair);
+    inlineEmbeds(&text.left, root, file.oldPath.isEmpty() ? file.path() : file.oldPath, text.dir);
+    inlineEmbeds(&text.right, root, file.path(), text.dir);
     return text;
 }
 

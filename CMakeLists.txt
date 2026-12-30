@@ -320,6 +320,7 @@ set(HUNK_VIEW
   src/preview/MdGrab.cpp
   src/preview/MdView.cpp
   src/preview/MdPaint.cpp
+  src/preview/MdEmbeds.cpp
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
   src/preview/PicInfo.cpp
@@ -425,6 +426,7 @@ add_executable(hunk
   src/window/MainFilePane.cpp
   src/window/MainDir.cpp
   src/window/MainPathMenu.cpp
+  src/window/MainReveal.cpp
   src/window/MainCopyDiff.cpp
   src/window/MainBlame.cpp
   src/window/MainLife.cpp
@@ -465,6 +467,7 @@ add_executable(hunk
   src/preview/MdGrab.cpp
   src/preview/MdView.cpp
   src/preview/MdPaint.cpp
+  src/preview/MdEmbeds.cpp
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
   src/preview/PicInfo.cpp
@@ -706,7 +709,7 @@ target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/man_test.cpp tests/emph_test.cpp tests/env_test.cpp
   tests/erb_test.cpp tests/toml_test.cpp tests/pbx_test.cpp tests/strings_test.cpp
-  src/diff/DiffWiki.cpp src/preview/ManHtml.cpp)
+  src/diff/DiffWiki.cpp src/preview/ManHtml.cpp src/preview/MdEmbeds.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 add_dependencies(hunk_syntax hunk_mandoc)
 add_custom_command(TARGET hunk_syntax POST_BUILD
