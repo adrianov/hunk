@@ -513,9 +513,9 @@ Feature: Diff view
     And the author names stay whole while the header has room for them and the file name
     And a name that fits that space is shown in full
     And a long author name is shortened when the file name needs that room
-    And hovering that history shows "Created by" and "Modified by"
-    And those times and names come from the first and last git revision of that file
-    And a renamed file keeps the created time and author of the original path
+    And hovering that history shows "Created by" and "Modified by", each with that person's email
+    And those times, names, and emails come from the first and last git revision of that file
+    And a renamed file keeps the created time, author, and email of the original path
     And a file with uncommitted edits shows that edit as the last modification, by the current git user
     And a file that is not in git yet shows the time on disk
     And a deleted file shows the history of the revision that still has it
@@ -1241,6 +1241,7 @@ Feature: Diff view
     And a click on that picture leaves it fitted
     And the pane menu on that picture has no "Show Full Size"
     And the same holds for png, jpg, and gif
+    And a picture that cannot be read shows "No picture"
 
   Scenario: A rendered file that leaves the diff returns to the source
     Given I am reading "README.md" rendered
