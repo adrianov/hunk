@@ -300,6 +300,17 @@ void testLongLine()
     CHECK(row.rightSyn.last().end <= 4000);
 }
 
+void testCssSass()
+{
+    const DiffRow row = firstRow("app.sass", "  width: 100% !important");
+    CHECK(rightHas(row, SynKind::Variable, "width"));
+    CHECK(rightHas(row, SynKind::Number, "100"));
+    CHECK(rightHas(row, SynKind::Keyword, "important"));
+    CHECK(rightHas(firstRow("app.sass", "// note"), SynKind::Comment, "// note"));
+    CHECK(rightHas(firstRow("app.scss", "// note"), SynKind::Comment, "// note"));
+    CHECK(rightHas(firstRow("app.css", "color: #fff"), SynKind::Number, "#fff"));
+}
+
 void testRename()
 {
     FileDiff file;
@@ -353,6 +364,7 @@ int main(int argc, char **argv)
     testShellShebang();
     testShellNote();
     testShellSkip();
+    testCssSass();
     runSuites();
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
