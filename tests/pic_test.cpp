@@ -204,6 +204,8 @@ void testReadJpeg(const QString &root)
     CHECK(raw.right.size() == QSize(2, 2));
 }
 
+void testDrawnPics(const QString &root);
+
 void testBrokenJpeg(const QString &root)
 {
     const QByteArray broken = QByteArray::fromHex(
@@ -213,6 +215,82 @@ void testBrokenJpeg(const QString &root)
     const PicRaw raw = quietPics(root);
     CHECK(raw.right.isNull() && raw.rightBytes == broken.size());
     CHECK(!jpegWarned());
+    testDrawnPics(root);
+}
+
+QByteArray webpBytes()
+{
+    return QByteArray::fromHex("5249464622000000574542505650384c160000002f014000000fb0fff31ff31f15140208808226a2ffe1");
+}
+
+QByteArray avifBytes()
+{
+    return QByteArray::fromHex(
+        "00000020667479706176696600000000617669666d6966316d6961664d413142000000f96d657461000000000000002f68646c72"
+        "0000000000000000706963740000000000000000000000005069637475726548616e646c6572000000000e7069746d00000000"
+        "00010000001e696c6f63000000004400000100010000000100000121000000200000002869696e660000000000010000001a69"
+        "6e6665020000000001000061763031436f6c6f72000000006a697072700000004b6970636f0000001469737065000000000000"
+        "000200000002000000107069786900000000030808080000000c6176314381000c0000000013636f6c726e636c780002000200"
+        "02000000001769706d61000000000000000100010401028304000000286d6461740a0900000000067ffcc02032131000c00000"
+        "028000020352ede717f4f345a620");
+}
+
+QByteArray svgBytes(const QByteArray &head)
+{
+    return head + "><rect width='100%' height='100%' fill='red'/></svg>";
+}
+
+void testKind(const QString &path)
+{
+    FileDiff file;
+    file.newPath = path;
+    CHECK(imageFile(file));
+}
+
+void testReadPic(const QString &root, const QString &path, const QByteArray &bytes, const QSize &size)
+{
+    CHECK(putFile(root, path, bytes));
+    const PicRaw raw = readPics(addedPic(path), root, QString(), QString());
+    CHECK(!raw.right.isNull());
+    CHECK(raw.right.size() == size);
+}
+
+void testSvgSize(const QString &root, const QString &path, const QByteArray &bytes, int longer)
+{
+    CHECK(putFile(root, path, bytes));
+    const PicRaw raw = readPics(addedPic(path), root, QString(), QString());
+    CHECK(!raw.right.isNull());
+    CHECK(qMax(raw.right.width(), raw.right.height()) == longer);
+}
+
+void testDrawnKinds()
+{
+    testKind(QStringLiteral("shot.webp"));
+    testKind(QStringLiteral("shot.avif"));
+    testKind(QStringLiteral("icon.svg"));
+}
+
+void testDrawnReads(const QString &root)
+{
+    testReadPic(root, QStringLiteral("shot.webp"), webpBytes(), QSize(2, 2));
+    testReadPic(root, QStringLiteral("shot.avif"), avifBytes(), QSize(2, 2));
+    testReadPic(root, QStringLiteral("wide.svg"),
+                svgBytes("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'"), QSize(400, 200));
+}
+
+void testDrawnSvgs(const QString &root)
+{
+    testSvgSize(root, QStringLiteral("icon.svg"),
+                svgBytes("<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'"), 256);
+    testSvgSize(root, QStringLiteral("box.svg"),
+                svgBytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'"), 256);
+}
+
+void testDrawnPics(const QString &root)
+{
+    testDrawnKinds();
+    testDrawnReads(root);
+    testDrawnSvgs(root);
 }
 
 } // namespace

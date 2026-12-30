@@ -554,16 +554,22 @@ void checkProjectRestore(const QString &root)
     CHECK(matchedHead(root) && listedPlain(root));
 }
 
-QString keepText(const GitResult &result)
+QString keepText(GitResult *result)
 {
-    const int index = fileNamed(result.doc, QStringLiteral("keep.txt"));
-    return index >= 0 ? result.doc.files.at(index).rows.value(0).rightText : QString();
+    const int index = fileNamed(result->doc, QStringLiteral("keep.txt"));
+    if (index < 0)
+        return {};
+    loadPending(&result->doc.files[index], result->root);
+    return result->doc.files.at(index).rows.value(0).rightText;
 }
 
 void markKeep(GitResult *result)
 {
     const int same = fileNamed(result->doc, QStringLiteral("keep.txt"));
-    if (same < 0 || result->doc.files.at(same).rows.isEmpty())
+    if (same < 0)
+        return;
+    loadPending(&result->doc.files[same], result->root);
+    if (result->doc.files.at(same).rows.isEmpty())
         return;
     result->doc.files[same].rows[0].rightText = QStringLiteral("cached");
     result->doc.files[same].rows[0].leftText = QStringLiteral("cached");
@@ -581,9 +587,11 @@ void checkProjectReuse(const QString &root)
 {
     GitResult first = loadProject(root);
     markKeep(&first);
-    CHECK(keepText(reuseProject(root, first.doc.files)) == QLatin1String("cached"));
+    GitResult cached = reuseProject(root, first.doc.files);
+    CHECK(keepText(&cached) == QLatin1String("cached"));
     CHECK(writeAt(QDir(root).filePath(QStringLiteral("keep.txt")), QStringLiteral("changed\n")));
-    CHECK(keepText(reuseProject(root, first.doc.files)) == QLatin1String("changed"));
+    GitResult changed = reuseProject(root, first.doc.files);
+    CHECK(keepText(&changed) == QLatin1String("changed"));
 }
 
 void checkPackedFile(const QString &root, const QString &path, bool packed, int rows)
@@ -597,8 +605,18 @@ void checkPackedFile(const QString &root, const QString &path, bool packed, int 
 
 bool writePackedJs(const QString &root)
 {
-    return writeAt(QDir(root).filePath(QStringLiteral("packed.js")), QString(200, QLatin1Char('x')) + QLatin1Char('\n'))
-        && writeAt(QDir(root).filePath(QStringLiteral("plain.js")), QStringLiteral("var n = 1;\n"));
+    const QDir dir(root);
+    const QString packed = QString(200, QLatin1Char('x')) + QLatin1Char('\n');
+    return writeAt(dir.filePath(QStringLiteral("packed.js")), packed)
+        && writeAt(dir.filePath(QStringLiteral("plain.js")), QStringLiteral("var n = 1;\n"));
+}
+
+bool writePackedCss(const QString &root)
+{
+    const QDir dir(root);
+    const QString packed = QString(200, QLatin1Char('x')) + QLatin1Char('\n');
+    return writeAt(dir.filePath(QStringLiteral("packed.css")), packed)
+        && writeAt(dir.filePath(QStringLiteral("plain.css")), QStringLiteral("a { color: red; }\n"));
 }
 
 bool writeBannerJs(const QString &root)
@@ -610,10 +628,13 @@ bool writeBannerJs(const QString &root)
 void checkPackedLoad(const QString &root)
 {
     CHECK(writePackedJs(root));
+    CHECK(writePackedCss(root));
     CHECK(writeBannerJs(root));
     checkPackedFile(root, QStringLiteral("packed.js"), true, 0);
     checkPackedFile(root, QStringLiteral("plain.js"), false, 1);
     checkPackedFile(root, QStringLiteral("banner.js"), true, 1);
+    checkPackedFile(root, QStringLiteral("packed.css"), true, 0);
+    checkPackedFile(root, QStringLiteral("plain.css"), false, 1);
 }
 
 void checkPackedFresh(const QString &root)

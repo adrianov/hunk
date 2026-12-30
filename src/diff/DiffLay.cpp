@@ -75,7 +75,7 @@ namespace {
 
 bool noteOnly(const FileDiff &file)
 {
-    return !file.packed && (file.binary || file.rows.isEmpty());
+    return !file.pending && (imageFile(file) || (!file.packed && (file.binary || file.rows.isEmpty())));
 }
 
 } // namespace
@@ -138,13 +138,16 @@ void DiffCanvas::layBands()
 
 int DiffCanvas::holdHigh(const FileDiff &file) const
 {
-    const int rows = qMax(1, file.rows.size()) * m_rowH;
+    const int rows = qMax(1, file.pending ? file.guessRows : file.rows.size()) * m_rowH;
     return file.packed ? rows + m_rowH : rows;
 }
 
 void DiffCanvas::ensureFile(int file)
 {
-    if (fileLaid(file) || file < 0 || file >= m_laid.size())
+    if (file < 0 || file >= m_laid.size())
+        return;
+    loadPending(&m_doc.files[file], m_root);
+    if (fileLaid(file))
         return;
     m_laid[file] = 1;
     relayoutFile(file);

@@ -4,6 +4,7 @@
 #include "PicRead.hpp"
 
 #include "GitText.hpp"
+#include "PicCode.hpp"
 #include "PicJpeg.hpp"
 
 #include <QDir>
@@ -12,6 +13,7 @@
 #include <QImage>
 #include <QImageReader>
 #include <QProcess>
+#include <QSet>
 
 namespace {
 
@@ -29,11 +31,36 @@ bool knownImage(const QString &ext)
 {
     if (ext.isEmpty())
         return false;
+    static const QSet<QString> drawn{QStringLiteral("png"),  QStringLiteral("jpg"),  QStringLiteral("jpeg"),
+                                     QStringLiteral("gif"),  QStringLiteral("webp"), QStringLiteral("bmp"),
+                                     QStringLiteral("tif"),  QStringLiteral("tiff"), QStringLiteral("svg"),
+                                     QStringLiteral("avif")};
+    if (drawn.contains(ext))
+        return true;
     const QList<QByteArray> formats = QImageReader::supportedImageFormats();
     for (const QByteArray &fmt : formats)
         if (ext == QString::fromLatin1(fmt).toLower())
             return true;
     return false;
+}
+
+bool webpBytes(const QByteArray &bytes)
+{
+    return bytes.size() >= 12 && bytes.startsWith("RIFF") && bytes.mid(8, 4) == "WEBP";
+}
+
+bool avifBytes(const QByteArray &bytes)
+{
+    if (bytes.size() < 12 || bytes.mid(4, 4) != "ftyp")
+        return false;
+    const QByteArray brand = bytes.mid(8, 4);
+    return brand == "avif" || brand == "avis";
+}
+
+bool svgBytes(const QByteArray &bytes)
+{
+    const QByteArray head = bytes.left(2048).trimmed();
+    return head.contains("<svg") || head.contains("<SVG");
 }
 
 QByteArray diskBytes(const QString &root, const QString &path)
@@ -77,6 +104,12 @@ QImage loadImage(const QByteArray &bytes)
 {
     if (bytes.isEmpty() || !jpegReady(bytes))
         return {};
+    if (webpBytes(bytes))
+        return readWebp(bytes);
+    if (avifBytes(bytes))
+        return readAvif(bytes);
+    if (svgBytes(bytes))
+        return readSvg(bytes);
     QImage image;
     image.loadFromData(bytes);
     return image;

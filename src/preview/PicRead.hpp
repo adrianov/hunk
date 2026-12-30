@@ -13,7 +13,7 @@
 
 class QPainter;
 
-// A png, jpg, gif, webp, or other picture Qt can read.
+// A png, jpg, gif, webp, avif, svg, or other picture the app can read.
 bool imageFile(const FileDiff &file);
 
 struct PicSides {

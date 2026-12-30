@@ -84,8 +84,11 @@ struct FileDiff {
     bool plain = false;
     // Syntax colors are filled the first time a row of this file is shown.
     bool colored = false;
-    // Minified JavaScript: the opening comment stays, and the packed body is shown as type and size.
+    // Minified JavaScript or CSS: the opening comment stays, and the packed body is shown as type and size.
     bool packed = false;
+    // Full Project lists the path first and reads the body when the file is shown.
+    bool pending = false;
+    int guessRows = 0;
     int adds = 0;
     int dels = 0;
     qint64 modified = 0;
@@ -160,12 +163,16 @@ void seedModified(DiffDoc *doc, const QString &root);
 void seedModified(FileDiff *file, const QString &root);
 // Both sides of `path`, unchanged. Line numbers match the file.
 FileDiff unchangedFile(const QString &path, const QStringList &lines);
-// Keep a minified file's opening comment and mark the packed body.
+// Keep a minified JavaScript or CSS file's opening comment and mark the packed body.
 void packJs(FileDiff *file);
-// Worktree file as itself: text rows, or a picture, binary, or minified JavaScript.
+// Worktree file as itself: text rows, or a picture, binary, or minified JavaScript or CSS.
 bool loadWorkFile(const QString &root, const QString &path, FileDiff *file);
 // Same as `loadWorkFile`, marked opened so the check closes it.
 bool loadPlain(const QString &root, const QString &path, FileDiff *file);
+// Read a Full Project stub. Leaves a loaded file unchanged.
+bool loadPending(FileDiff *file, const QString &root);
+// Picture files the diff draws instead of source rows.
+bool pictureFile(const QString &path);
 int fileNamed(const DiffDoc &doc, const QString &path);
 // Row for `line`. `prior` prefers the old side, where a removed definition still sits.
 int rowForLine(const FileDiff &file, int line, bool *oldSide, bool prior = false);

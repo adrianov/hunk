@@ -67,15 +67,22 @@ void testCaption()
     CHECK(binCaption(BinSide{}) == QLatin1String("Binary file"));
 }
 
+void testPicNote(const QString &path)
+{
+    FileDiff pic;
+    pic.newPath = path;
+    pic.added = true;
+    pic.binary = true;
+    CHECK(!binaryNote(pic));
+}
+
 void testNote()
 {
     FileDiff blob = addedBin(QStringLiteral("blob.bin"));
     CHECK(binaryNote(blob) && blob.singlePane());
-    FileDiff pic;
-    pic.newPath = QStringLiteral("shot.png");
-    pic.added = true;
-    pic.binary = true;
-    CHECK(!binaryNote(pic));
+    testPicNote(QStringLiteral("shot.png"));
+    testPicNote(QStringLiteral("shot.webp"));
+    testPicNote(QStringLiteral("shot.avif"));
 }
 
 } // namespace

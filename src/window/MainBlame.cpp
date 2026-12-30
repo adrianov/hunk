@@ -5,6 +5,7 @@
 
 #include "DiffCanvas.hpp"
 #include "GitBlame.hpp"
+#include "PicRead.hpp"
 
 #include <QFutureWatcher>
 #include <QMenu>
@@ -117,6 +118,7 @@ void MainWindow::armBlame(const QString &path)
     const int index = fileNamed(m_doc, path);
     if (index < 0)
         return;
+    loadPending(&m_doc.files[index], m_root);
     startBlame(path, m_doc.files.at(index));
 }
 
@@ -128,7 +130,7 @@ void MainWindow::startBlame(const QString &path, const FileDiff &file)
     const QString rightRev = m_rightRev;
     const QString oldPath = file.oldPath;
     const QString newPath = file.newPath;
-    const bool binary = file.binary;
+    const bool binary = file.binary || imageFile(file);
     auto *watcher = new QFutureWatcher<BlameSides>(this);
     connect(watcher, &QFutureWatcher<BlameSides>::finished, this, [this, watcher, token, path]() {
         applyBlame(path, token, watcher->result());

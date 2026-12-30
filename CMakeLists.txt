@@ -1,7 +1,7 @@
 # Copyright © 2026 Peter Adrianov
 # SPDX-License-Identifier: MIT
 
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.22)
 project(hunk VERSION 0.8.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -22,7 +22,7 @@ ExternalProject_Add(hunk_libmagic
   PREFIX ${CMAKE_BINARY_DIR}/libmagic-build
   INSTALL_DIR ${HUNK_MAGIC_PREFIX}
   CONFIGURE_COMMAND <SOURCE_DIR>/configure --disable-shared --enable-static --disable-dependency-tracking --prefix=<INSTALL_DIR>
-  BUILD_COMMAND $(MAKE)
+  BUILD_COMMAND $(MAKE) -j8
   INSTALL_COMMAND $(MAKE) install
   BUILD_BYPRODUCTS ${HUNK_MAGIC_LIB} ${HUNK_MAGIC_INCLUDE}/magic.h ${HUNK_MAGIC_MGC}
 )
@@ -70,6 +70,51 @@ FetchContent_Declare(cmark_gfm
   COMMAND sed -i.bak "/cmake_minimum_required(VERSION 3\\.[0-4][^0-9]/s/VERSION 3\\.[0-4]/VERSION 3.5/" CMakeLists.txt
 )
 FetchContent_MakeAvailable(cmark_gfm)
+
+set(BUILD_SHARED_LIBS_WAS ${BUILD_SHARED_LIBS})
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(WEBP_BUILD_ANIM_UTILS OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_CWEBP OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_DWEBP OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_GIF2WEBP OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_IMG2WEBP OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_VWEBP OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_WEBPINFO OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_LIBWEBPMUX OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_WEBPMUX OFF CACHE BOOL "" FORCE)
+set(WEBP_BUILD_EXTRAS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(hunk_webp
+  URL https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
+  URL_HASH SHA256=e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+FetchContent_MakeAvailable(hunk_webp)
+
+find_program(HUNK_MESON meson REQUIRED)
+find_program(HUNK_NINJA ninja REQUIRED)
+set(AVIF_CODEC_AOM OFF CACHE STRING "" FORCE)
+set(AVIF_CODEC_DAV1D LOCAL CACHE STRING "" FORCE)
+set(AVIF_BUILD_APPS OFF CACHE BOOL "" FORCE)
+set(AVIF_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(AVIF_LIBYUV OFF CACHE STRING "" FORCE)
+FetchContent_Declare(hunk_avif
+  URL https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.2.tar.gz
+  URL_HASH SHA256=2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+FetchContent_GetProperties(hunk_avif)
+if(NOT hunk_avif_POPULATED)
+  FetchContent_Populate(hunk_avif)
+endif()
+file(READ ${hunk_avif_SOURCE_DIR}/cmake/Modules/LocalDav1d.cmake HUNK_DAV1D_CMAKE)
+if(NOT HUNK_DAV1D_CMAKE MATCHES "-C <BINARY_DIR> -j 8")
+  string(REPLACE "-C <BINARY_DIR>" "-C <BINARY_DIR> -j 8" HUNK_DAV1D_CMAKE "${HUNK_DAV1D_CMAKE}")
+endif()
+string(REPLACE "-Denable_asm=true" "-Denable_asm=false" HUNK_DAV1D_CMAKE "${HUNK_DAV1D_CMAKE}")
+file(WRITE ${hunk_avif_SOURCE_DIR}/cmake/Modules/LocalDav1d.cmake "${HUNK_DAV1D_CMAKE}")
+add_subdirectory(${hunk_avif_SOURCE_DIR} ${hunk_avif_BINARY_DIR})
+set(BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS_WAS} CACHE BOOL "" FORCE)
 set(CMAKE_AUTOMOC ON)
 
 add_library(hunk_core STATIC
@@ -289,6 +334,9 @@ add_executable(hunk
   src/preview/PicRead.cpp
   src/preview/PicInfo.cpp
   src/preview/PicJpeg.cpp
+  src/preview/PicWebp.cpp
+  src/preview/PicAvif.cpp
+  src/preview/PicSvg.cpp
   src/preview/PicLoad.cpp
   src/preview/PicBand.cpp
   src/preview/PicZoom.cpp
@@ -375,8 +423,8 @@ target_include_directories(hunk PRIVATE
 )
 target_compile_definitions(hunk PRIVATE CMARK_GFM_STATIC_DEFINE CMARK_GFM_EXTENSIONS_STATIC_DEFINE)
 target_link_libraries(hunk PRIVATE
-  hunk_core Qt6::Widgets Qt6::Concurrent Qt6::WebEngineWidgets qlementine
-  libcmark-gfm-extensions_static libcmark-gfm_static
+  hunk_core Qt6::Widgets Qt6::Concurrent Qt6::Svg Qt6::WebEngineWidgets qlementine
+  libcmark-gfm-extensions_static libcmark-gfm_static webp avif
   ${HUNK_MAGIC_LINK}
 )
 add_dependencies(hunk hunk_libmagic)
@@ -482,14 +530,16 @@ add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_te
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/preview/PicJpeg.cpp
+  src/preview/PicWebp.cpp src/preview/PicAvif.cpp src/preview/PicSvg.cpp
   src/preview/PicLoad.cpp src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
   src/diff/DiffColors.cpp)
-target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui)
+target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif)
 
-add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicJpeg.cpp src/preview/PicLoad.cpp
+add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicJpeg.cpp
+  src/preview/PicWebp.cpp src/preview/PicAvif.cpp src/preview/PicSvg.cpp src/preview/PicLoad.cpp
   src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
 target_include_directories(hunk_bin PRIVATE ${HUNK_MAGIC_INCLUDE})
-target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui ${HUNK_MAGIC_LINK})
+target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif ${HUNK_MAGIC_LINK})
 add_dependencies(hunk_bin hunk_libmagic)
 add_custom_command(TARGET hunk_bin POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk_bin>/magic.mgc

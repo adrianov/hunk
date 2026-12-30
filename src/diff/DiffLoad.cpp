@@ -21,10 +21,11 @@ QStringList plainLines(const QByteArray &bytes)
     return lines;
 }
 
-bool jsPath(const QString &path)
+bool packedPath(const QString &path)
 {
     const QString suffix = QFileInfo(path).suffix().toLower();
-    return suffix == QLatin1String("js") || suffix == QLatin1String("mjs") || suffix == QLatin1String("cjs");
+    return suffix == QLatin1String("js") || suffix == QLatin1String("mjs") || suffix == QLatin1String("cjs")
+        || suffix == QLatin1String("css");
 }
 
 bool packedMeasure(qint64 chars, int lines, int maxLine)
@@ -80,9 +81,10 @@ int bannerRows(const QList<DiffRow> &rows)
 
 bool picturePath(const QString &path)
 {
-    static const QSet<QString> kinds{QStringLiteral("png"),  QStringLiteral("jpg"), QStringLiteral("jpeg"),
+    static const QSet<QString> kinds{QStringLiteral("png"),  QStringLiteral("jpg"),  QStringLiteral("jpeg"),
                                      QStringLiteral("gif"),  QStringLiteral("webp"), QStringLiteral("bmp"),
-                                     QStringLiteral("tif"),  QStringLiteral("tiff")};
+                                     QStringLiteral("tif"),  QStringLiteral("tiff"), QStringLiteral("avif"),
+                                     QStringLiteral("svg")};
     return kinds.contains(QFileInfo(path).suffix().toLower());
 }
 
@@ -121,7 +123,7 @@ bool loadWorkFile(const QString &root, const QString &path, FileDiff *file)
     const QString disk = QDir(root).filePath(path);
     if (!QFileInfo(disk).isFile())
         return false;
-    if (picturePath(path)) {
+    if (pictureFile(path)) {
         *file = binaryFile(path);
         seedModified(file, root);
         return true;
@@ -142,9 +144,32 @@ bool loadPlain(const QString &root, const QString &path, FileDiff *file)
     return true;
 }
 
+bool pictureFile(const QString &path)
+{
+    return picturePath(path);
+}
+
+bool loadPending(FileDiff *file, const QString &root)
+{
+    if (!file || !file->pending)
+        return file != nullptr;
+    FileDiff loaded;
+    if (!loadWorkFile(root, file->path(), &loaded))
+        return false;
+    loaded.opened = file->opened;
+    loaded.createdBy = file->createdBy;
+    loaded.createdMail = file->createdMail;
+    loaded.createdAt = file->createdAt;
+    loaded.editedBy = file->editedBy;
+    loaded.editedMail = file->editedMail;
+    loaded.editedAt = file->editedAt;
+    *file = loaded;
+    return true;
+}
+
 void packJs(FileDiff *file)
 {
-    if (!file || file->binary || file->packed || !jsPath(file->path()) || !packedRows(*file))
+    if (!file || file->binary || file->packed || !packedPath(file->path()) || !packedRows(*file))
         return;
     file->rows = file->rows.mid(0, bannerRows(file->rows));
     file->binary = true;
