@@ -7,7 +7,7 @@
 
 enum class Lang {
     None, Ruby, Py, Js, Cpp, Rust, Go, Java, Kotlin, Swift, Shell, Css, Html, Json, Yaml, Sql, Php, Lua, Elixir,
-    Markdown, Env, Erb, Slim, Cmake, Gherkin, Toml, Man, Desktop, GemLock, GitIgnore, CodeOwners, Alloy
+    Markdown, Env, Erb, Slim, Cmake, Gherkin, Toml, Man, Desktop, GemLock, GitIgnore, CodeOwners, Alloy, Scm
 };
 
 enum RuleFlag : unsigned {
@@ -32,7 +32,8 @@ enum RuleFlag : unsigned {
     Desktop = 262144,
     GemLock = 524288,
     GitIgnore = 1048576,
-    CodeOwners = 2097152
+    CodeOwners = 2097152,
+    Scm = 4194304
 };
 
 struct Rule {
@@ -90,6 +91,7 @@ int resumeErb(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> 
 int eatSlim(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatToml(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatJson(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
+int eatScm(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatMan(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatDesktop(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
 int eatLock(const QString &text, int index, const Rule &rule, QList<SynSpan> *out);
