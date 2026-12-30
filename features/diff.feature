@@ -710,6 +710,16 @@ Feature: Diff view
     And a "// note" line is colored as a comment
     And a ".scss" or ".css" file is colored the same way
 
+  Scenario: A gitignore file colors comments, patterns, and negated rules
+    Given a diff of ".gitignore"
+    When a line adds "# note"
+    Then "# note" is colored as a comment
+    When a line adds "/tmp/*"
+    Then "/tmp/*" is colored as a string
+    When a line adds "!/tmp/.keep"
+    Then "!" is colored as a keyword
+    And "/tmp/.keep" is colored as a string
+
   Scenario: A JSON key colors as a keyword
     Given a diff of "server.json"
     When a line adds ""port": 8080"

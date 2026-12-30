@@ -125,6 +125,7 @@ Hunk also highlights these languages and file formats:
 | Swift | `.swift` |
 | TOML | `.toml`, `Cargo.toml`, `Cargo.lock` |
 | Gemfile.lock | `Gemfile.lock` |
+| Git ignore | `.gitignore` |
 | YAML | `.yml`, `.yaml` |
 
 ## Build from source
