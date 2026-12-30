@@ -1027,6 +1027,7 @@ Feature: Diff view
     And a column of that name on another table does not
     When I Command-click that name on macOS, or Control-click it on Linux
     Then the diff shows that file at that line, even when it has no added or removed lines
+    And Command-click, or Control-click on Linux, opens the definition the popup already shows
     When I Command-click the class name on its class or module line on macOS, or Control-click it on Linux
     Then the diff shows a file that uses that class, at that line
 
