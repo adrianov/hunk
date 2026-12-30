@@ -14,7 +14,6 @@
 #include <algorithm>
 
 bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QString> *cache);
-void loadSearchBodies(DiffDoc *doc, const QString &root, const QString &search);
 bool matchesQuery(const FileDiff &file, const QString &query);
 
 namespace {
@@ -68,17 +67,16 @@ void collectHits(QList<HitGroup> *groups, const QStringList &hits, const QString
         std::sort(group.paths.begin(), group.paths.end(), nameBefore);
 }
 
-void addHitFile(QTreeWidgetItem *folder, const QString &path, const DiffDoc &doc)
+void addHitFile(QTreeWidgetItem *folder, const QString &path, const QHash<QString, int> &index)
 {
     const int slash = path.lastIndexOf(QLatin1Char('/'));
     auto *item = new QTreeWidgetItem(folder, {slash < 0 ? path : path.mid(slash + 1)});
-    const int index = fileNamed(doc, path);
-    item->setData(0, Qt::UserRole, index >= 0 ? index : -2);
+    item->setData(0, Qt::UserRole, index.value(path, -2));
     item->setData(0, Qt::UserRole + 3, path);
     item->setToolTip(0, path);
 }
 
-void addHitFolder(QTreeWidget *tree, const HitGroup &group, const DiffDoc &doc)
+void addHitFolder(QTreeWidget *tree, const HitGroup &group, const QHash<QString, int> &index)
 {
     const QString name = group.folder.isEmpty() ? QStringLiteral("(root)") : group.folder;
     auto *folder = new QTreeWidgetItem(tree, {name});
@@ -86,21 +84,7 @@ void addHitFolder(QTreeWidget *tree, const HitGroup &group, const DiffDoc &doc)
     folder->setForeground(0, kMuted);
     folder->setToolTip(0, group.folder);
     for (const QString &path : group.paths)
-        addHitFile(folder, path, doc);
-}
-
-QStringList listedHits(const QStringList &hits, const DiffDoc &doc, const QString &search, QHash<QString, QString> *cache)
-{
-    QSet<QString> seen(hits.cbegin(), hits.cend());
-    QStringList paths = hits;
-    for (const FileDiff &file : doc.files) {
-        const QString path = file.path();
-        if (seen.contains(path) || !bodyMatches(file, search, cache))
-            continue;
-        seen.insert(path);
-        paths.append(path);
-    }
-    return paths;
+        addHitFile(folder, path, index);
 }
 
 bool changesetMatch(const DiffDoc &doc, const QString &query, const QHash<QString, QString> &hidden,
@@ -132,10 +116,12 @@ bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QStr
 void MainWindow::addHits()
 {
     QList<HitGroup> groups;
-    collectHits(&groups, listedHits(m_hits, m_doc, m_search->text().trimmed(), &m_bodies), m_filter->text().trimmed(),
-                m_kept);
+    collectHits(&groups, m_hits, m_filter->text().trimmed(), m_kept);
+    QHash<QString, int> index;
+    for (int file = 0; file < m_doc.files.size(); ++file)
+        index.insert(m_doc.files.at(file).path(), file);
     for (const HitGroup &group : groups)
-        addHitFolder(m_tree, group, m_doc);
+        addHitFolder(m_tree, group, index);
 }
 
 void MainWindow::dropHits()
@@ -168,7 +154,6 @@ bool MainWindow::projectSearch()
     const QString search = m_search->text().trimmed();
     const bool byName = search.isEmpty();
     const QString query = byName ? m_filter->text().trimmed() : search;
-    loadSearchBodies(&m_doc, m_root, search);
     if (query.isEmpty() || changesetMatch(m_doc, query, m_hidden, m_changeset, &m_bodies, byName)) {
         dropHits();
         return false;

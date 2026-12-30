@@ -32,6 +32,27 @@ void skipMisses(QSet<int> *skip, const DiffDoc &doc, const QString &query, const
     }
 }
 
+void skipSearch(QSet<int> *skip, const DiffDoc &doc, const QString &query, const QStringList &hits)
+{
+    const QSet<QString> found(hits.cbegin(), hits.cend());
+    for (int index = 0; index < doc.files.size(); ++index) {
+        const FileDiff &file = doc.files.at(index);
+        if (!matchesQuery(file, query) || !found.contains(file.path()))
+            skip->insert(index);
+    }
+}
+
+void skipProject(QSet<int> *skip, const QComboBox *mode, const DiffDoc &doc, const QString &query, const QString &search,
+                 const QStringList &hits, QHash<QString, QString> *bodies)
+{
+    if (!projectQuery(mode, query, search))
+        return;
+    if (search.isEmpty())
+        skipMisses(skip, doc, query, search, bodies);
+    else
+        skipSearch(skip, doc, query, hits);
+}
+
 } // namespace
 
 void MainWindow::armFeed()
@@ -46,23 +67,13 @@ void MainWindow::armFeed()
     });
 }
 
-void loadSearchBodies(DiffDoc *doc, const QString &root, const QString &search)
-{
-    if (search.isEmpty())
-        return;
-    for (FileDiff &file : doc->files)
-        loadPending(&file, root);
-}
-
 // Full Project keeps the diff on the same files as the list while a filter or search is active.
 QSet<int> MainWindow::feedSkip()
 {
     QSet<int> skip = hiddenIndexes(m_doc, m_hidden);
     const QString query = m_filter->text().trimmed();
     const QString search = m_search->text().trimmed();
-    loadSearchBodies(&m_doc, m_root, search);
-    if (projectQuery(m_mode, query, search))
-        skipMisses(&skip, m_doc, query, search, &m_bodies);
+    skipProject(&skip, m_mode, m_doc, query, search, m_hits, &m_bodies);
     for (int index = 0; index < m_doc.files.size(); ++index) {
         const FileDiff &file = m_doc.files.at(index);
         if (m_kept.contains(file.path()) && !fileHidden(file, m_hidden))

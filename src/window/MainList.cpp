@@ -4,7 +4,9 @@
 #include "MainWindow.hpp"
 
 #include "DiffCanvas.hpp"
+#include "GitRepo.hpp"
 
+#include <QComboBox>
 #include <QHash>
 #include <QLineEdit>
 #include <QSet>
@@ -13,7 +15,6 @@
 bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QString> *cache);
 bool matchesQuery(const FileDiff &file, const QString &query);
 bool treeRowShown(const QTreeWidgetItem *item);
-void loadSearchBodies(DiffDoc *doc, const QString &root, const QString &search);
 
 namespace {
 
@@ -64,7 +65,6 @@ void MainWindow::applyListFilter()
 {
     const QString query = m_filter->text().trimmed();
     const QString search = m_search->text().trimmed();
-    loadSearchBodies(&m_doc, m_root, search);
     const bool onlyVisible = narrowsList(m_listQuery, m_listSearch, query, search);
     m_tree->setUpdatesEnabled(false);
     for (int row = 0; row < m_tree->topLevelItemCount(); ++row)
@@ -77,6 +77,13 @@ void MainWindow::applyListFilter()
 void MainWindow::filterTree()
 {
     m_kept.clear();
+    const QString search = m_search->text().trimmed();
+    if (m_mode->currentIndex() == int(DiffMode::Project) && !search.isEmpty()) {
+        if (m_hitsQuery != search || m_hitsRoot != m_root || m_hitsName)
+            armHits(search, false);
+        fillTree(true);
+        return;
+    }
     const bool hits = projectSearch();
     if (hits || m_hitsTree) {
         fillTree(hits);
