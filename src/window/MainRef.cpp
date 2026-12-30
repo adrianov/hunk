@@ -137,7 +137,7 @@ namespace {
 QStringList modeLabels()
 {
     return {QStringLiteral("Merge Request"), QStringLiteral("Uncommitted"), QStringLiteral("Staged"),
-            QStringLiteral("Last Commit"), QStringLiteral("Today's Changes"), QStringLiteral("Full Project")};
+            QStringLiteral("Last Commit"), QStringLiteral("Today"), QStringLiteral("Full Project")};
 }
 
 QStringList modeTips()
