@@ -4,6 +4,7 @@
 #include "DiffCanvas.hpp"
 
 #include <QCoreApplication>
+#include <QScrollBar>
 
 void DiffCanvas::holdPaint(bool on)
 {
@@ -50,12 +51,73 @@ void DiffCanvas::applyDoc(const DiffDoc &doc, const QSet<int> &skip)
     m_skip = skip;
     m_open = QVector<QSet<int>>(m_doc.files.size());
     m_wrapW = QVector<int>(m_doc.files.size(), -1);
+    m_laid = QVector<char>(m_doc.files.size(), 0);
     m_viewW = -1;
     colorDoc();
     m_selFile = m_selRow = m_hoverFile = m_hoverRow = m_checkFile = m_lastFile = -1;
     clearMark();
     stopDef();
     hidePicZoom();
+}
+
+bool DiffCanvas::fileLaid(int file) const
+{
+    return file >= 0 && file < m_laid.size() && m_laid.at(file);
+}
+
+void DiffCanvas::addNoteBand(int fileIndex, int high, int *y)
+{
+    m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, high});
+    *y += high;
+}
+
+namespace {
+
+bool noteOnly(const FileDiff &file)
+{
+    return !file.packed && (file.binary || file.rows.isEmpty());
+}
+
+} // namespace
+
+void DiffCanvas::holdFile(int fileIndex, int *y)
+{
+    const int high = holdHigh(m_doc.files.at(fileIndex));
+    m_bands.push_back(Band{Band::Hold, fileIndex, -1, *y, high});
+    *y += high;
+}
+
+void DiffCanvas::layFileRows(int fileIndex, int *y)
+{
+    const FileDiff &file = m_doc.files.at(fileIndex);
+    if (!file.rows.isEmpty())
+        addRowBands(fileIndex, y);
+    if (file.packed)
+        addNoteBand(fileIndex, noteHigh(fileIndex), y);
+}
+
+void DiffCanvas::addFileBody(int fileIndex, int *y)
+{
+    if (renderedFile(fileIndex)) {
+        addNoteBand(fileIndex, renderedHigh(fileIndex), y);
+        return;
+    }
+    if (noteOnly(m_doc.files.at(fileIndex))) {
+        addNoteBand(fileIndex, noteHigh(fileIndex), y);
+        return;
+    }
+    if (!fileLaid(fileIndex))
+        holdFile(fileIndex, y);
+    else
+        layFileRows(fileIndex, y);
+}
+
+void DiffCanvas::addFileBands(int fileIndex, int *y)
+{
+    m_bands.push_back(Band{Band::Header, fileIndex, -1, *y, m_headerH});
+    *y += m_headerH;
+    addFileBody(fileIndex, y);
+    *y += 16;
 }
 
 void DiffCanvas::layBands()
@@ -71,4 +133,41 @@ void DiffCanvas::layBands()
         keepUi();
     }
     m_docH = y + 12;
+    layShown();
+}
+
+int DiffCanvas::holdHigh(const FileDiff &file) const
+{
+    const int rows = qMax(1, file.rows.size()) * m_rowH;
+    return file.packed ? rows + m_rowH : rows;
+}
+
+void DiffCanvas::ensureFile(int file)
+{
+    if (fileLaid(file) || file < 0 || file >= m_laid.size())
+        return;
+    m_laid[file] = 1;
+    relayoutFile(file);
+}
+
+bool DiffCanvas::bandNear(const Band &band, int top, int bottom) const
+{
+    return band.y <= bottom && band.y + band.h >= top;
+}
+
+void DiffCanvas::layShown()
+{
+    const int scrollY = verticalScrollBar()->value();
+    const int viewH = qMax(1, viewport()->height());
+    const int top = qMax(0, scrollY - viewH);
+    const int bottom = scrollY + viewH * 2;
+    QList<int> need;
+    for (const Band &band : m_bands) {
+        if (band.kind == Band::Hold && bandNear(band, top, bottom))
+            need.append(band.file);
+    }
+    for (int file : need)
+        ensureFile(file);
+    if (!need.isEmpty())
+        updateScroll();
 }

@@ -96,6 +96,8 @@ void DiffCanvas::paintBand(QPainter &painter, const Band &band)
         paintFold(painter, band, viewW);
     else if (band.kind == Band::Pad)
         paintPad(painter, band, viewW);
+    else if (band.kind == Band::Hold)
+        painter.fillRect(0, band.y, viewW, band.h, kBg);
     else
         paintRow(painter, band, file, viewW);
 }
@@ -125,8 +127,8 @@ void DiffCanvas::paintSticky(QPainter &painter, int scrollY, const QRegion &dirt
         return;
     QFont headerFont = font();
     headerFont.setBold(true);
-    paintFileHeader(painter, QRect(0, 0, viewport()->width(), m_headerH), m_doc.files.at(file), file, headerFont,
-                    file == m_checkFile);
+    paintFileHeader(painter, QRect(0, stickyTop(scrollY), viewport()->width(), m_headerH), m_doc.files.at(file), file,
+                    headerFont, file == m_checkFile);
 }
 
 void DiffCanvas::paintDoc(QPainter &painter, const QRegion &dirty)

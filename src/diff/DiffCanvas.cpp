@@ -182,25 +182,6 @@ void DiffCanvas::armMarkdown()
     connect(m_mdGrab, &MdGrab::ready, this, &DiffCanvas::takeMd);
 }
 
-void DiffCanvas::addFileBands(int fileIndex, int *y)
-{
-    const FileDiff &file = m_doc.files.at(fileIndex);
-    m_bands.push_back(Band{Band::Header, fileIndex, -1, *y, m_headerH});
-    *y += m_headerH;
-    if (renderedFile(fileIndex)) {
-        const int high = renderedHigh(fileIndex);
-        m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, high});
-        *y += high;
-    } else if (file.binary || file.rows.isEmpty()) {
-        const int high = noteHigh(fileIndex);
-        m_bands.push_back(Band{Band::Note, fileIndex, -1, *y, high});
-        *y += high;
-    } else {
-        addRowBands(fileIndex, y);
-    }
-    *y += 16;
-}
-
 void DiffCanvas::rebuild()
 {
     if (m_laying) {

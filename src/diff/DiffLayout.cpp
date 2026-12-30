@@ -200,6 +200,7 @@ void DiffCanvas::dropFile(int file)
     m_open.removeAt(file);
     m_wrapW.removeAt(file);
     m_gutterOf.removeAt(file);
+    m_laid.removeAt(file);
     shiftDropped(file);
     clearMark();
     rebuild();

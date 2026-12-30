@@ -84,6 +84,7 @@ void DiffCanvas::paintContents(const QRegion &dirty)
 {
     if (paintNotice())
         return;
+    layShown();
     wrapPaint();
     syncBits(dirty.isEmpty() ? QRegion(viewport()->rect()) : dirty);
     QPainter painter(viewport());

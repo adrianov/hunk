@@ -10,7 +10,10 @@
 
 bool DiffCanvas::stickyZone(int viewY, int scrollY) const
 {
-    return headerStuck(scrollY) && viewY >= 0 && viewY < m_headerH;
+    if (!headerStuck(scrollY))
+        return false;
+    const int top = stickyTop(scrollY);
+    return viewY >= qMax(0, top) && viewY < top + m_headerH;
 }
 
 int DiffCanvas::stuckTitle(int scrollY, QRect *check) const
@@ -18,7 +21,7 @@ int DiffCanvas::stuckTitle(int scrollY, QRect *check) const
     const int file = fileAt(scrollY);
     if (file < 0)
         return -1;
-    *check = titleCheck(QRect(0, 0, viewport()->width(), m_headerH));
+    *check = titleCheck(QRect(0, stickyTop(scrollY), viewport()->width(), m_headerH));
     return file;
 }
 
@@ -41,8 +44,9 @@ int DiffCanvas::titleFile(int viewY, QRect *check) const
 
 QRect DiffCanvas::titleHeader(int viewY, const QRect &check) const
 {
-    if (stickyZone(viewY, verticalScrollBar()->value()))
-        return QRect(0, 0, viewport()->width(), m_headerH);
+    const int scrollY = verticalScrollBar()->value();
+    if (stickyZone(viewY, scrollY))
+        return QRect(0, stickyTop(scrollY), viewport()->width(), m_headerH);
     return QRect(0, check.top() - (m_headerH - check.height()) / 2, viewport()->width(), m_headerH);
 }
 

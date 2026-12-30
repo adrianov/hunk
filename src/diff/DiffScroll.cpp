@@ -44,6 +44,7 @@ void DiffCanvas::keepBars()
 void DiffCanvas::showFile(int file)
 {
     hidePicZoom();
+    ensureFile(file);
     for (const Band &band : m_bands) {
         if (band.file == file) {
             verticalScrollBar()->setValue(band.y);
@@ -57,6 +58,7 @@ void DiffCanvas::showRow(int file, int row, bool oldSide)
     m_selFile = file;
     m_selRow = row;
     m_selOld = oldSide;
+    ensureFile(file);
     revealRow(file, row);
     for (const Band &band : m_bands) {
         if (band.kind == Band::Row && bandHere(band, file, row, oldSide)) {
@@ -170,6 +172,31 @@ bool DiffCanvas::headerStuck(int scrollY) const
             headerY = band.y;
     }
     return headerY >= 0 && headerY < scrollY;
+}
+
+int DiffCanvas::nextHeaderY(int file) const
+{
+    bool after = false;
+    for (const Band &band : m_bands) {
+        if (band.kind != Band::Header)
+            continue;
+        if (after)
+            return band.y;
+        if (band.file == file)
+            after = true;
+    }
+    return -1;
+}
+
+int DiffCanvas::stickyTop(int scrollY) const
+{
+    if (!headerStuck(scrollY))
+        return 0;
+    const int next = nextHeaderY(fileAt(scrollY));
+    if (next < 0)
+        return 0;
+    const int viewY = next - scrollY;
+    return viewY < m_headerH ? viewY - m_headerH : 0;
 }
 
 int DiffCanvas::pointFile() const

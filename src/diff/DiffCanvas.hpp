@@ -99,7 +99,7 @@ protected:
 
 private:
     struct Band {
-        enum Kind { Header, Row, Note, Fold, Pad };
+        enum Kind { Header, Row, Note, Fold, Pad, Hold };
         Kind kind = Row;
         int file = -1;
         int row = -1;
@@ -135,6 +135,9 @@ private:
     bool takeWait();
     void applyDoc(const DiffDoc &doc, const QSet<int> &skip);
     void layBands();
+    void layShown();
+    void ensureFile(int file);
+    int holdHigh(const FileDiff &file) const;
     void rebuild();
     void relayoutFile(int fileIndex);
     int fileBands(int fileIndex, int *end) const;
@@ -142,6 +145,12 @@ private:
     void publishLayout();
     void applyNotePaths(const QSet<QString> &keys);
     void addFileBands(int fileIndex, int *y);
+    void addFileBody(int fileIndex, int *y);
+    void holdFile(int fileIndex, int *y);
+    void layFileRows(int fileIndex, int *y);
+    void addNoteBand(int fileIndex, int high, int *y);
+    bool fileLaid(int file) const;
+    bool bandNear(const Band &band, int top, int bottom) const;
     int noteHigh(int fileIndex);
     int picSplit(const FileDiff &file, int viewW) const;
     QString picKey(int fileIndex) const;
@@ -417,6 +426,8 @@ private:
     void takeMd(const QString &key, const MdShot &shot);
     void shiftDropped(int file);
     bool headerStuck(int scrollY) const;
+    int nextHeaderY(int file) const;
+    int stickyTop(int scrollY) const;
     int modeAt(const QRect &header, int x, int y) const;
     int modesWidth(const QFont &font) const;
     QRect modeRect(const QRect &header, const QFont &font, bool rendered) const;
@@ -451,6 +462,7 @@ private:
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;
     QVector<int> m_gutterOf;
+    QVector<char> m_laid;
     QFont m_mono;
     int m_rowH = 20;
     int m_headerH = 48;

@@ -59,6 +59,7 @@ void DiffCanvas::showHidden(int file, int first, int last)
 
 void DiffCanvas::revealRow(int file, int row)
 {
+    ensureFile(file);
     for (const Band &band : m_bands) {
         if (band.file == file && band.kind == Band::Fold && row >= band.row && row <= band.end) {
             const int first = band.row;

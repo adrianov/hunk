@@ -23,7 +23,7 @@ bool DiffCanvas::pressIgnored(QMouseEvent *mouse) const
 
 bool DiffCanvas::headerPress(QMouseEvent *mouse) const
 {
-    return headerStuck(verticalScrollBar()->value()) && mouse->position().y() < m_headerH;
+    return stickyZone(int(mouse->position().y()), verticalScrollBar()->value());
 }
 
 void DiffCanvas::chooseRow(const Band &band, int x)
