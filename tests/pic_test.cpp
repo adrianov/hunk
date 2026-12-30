@@ -276,6 +276,14 @@ void testSvgSize(const QString &root, const QString &path, const QByteArray &byt
     CHECK(qMax(raw.right.width(), raw.right.height()) == longer);
 }
 
+void testSvgInk(const QString &root, const QString &path, const QByteArray &bytes)
+{
+    CHECK(putFile(root, path, bytes));
+    const PicRaw raw = readPics(addedPic(path), root, QString(), QString());
+    CHECK(!raw.right.isNull());
+    CHECK(qAlpha(raw.right.pixel(0, 0)) > 0);
+}
+
 void testDrawnKinds()
 {
     testKind(QStringLiteral("shot.webp"));
@@ -310,6 +318,7 @@ void testDrawnSvgs(const QString &root)
     testSvgSize(root, QStringLiteral("box.svg"),
                 svgBytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'"), 256);
     testSvgSize(root, QStringLiteral("embed.svg"), embedSvg(), 256);
+    testSvgInk(root, QStringLiteral("embed.svg"), embedSvg());
 }
 
 void testDrawnPics(const QString &root)

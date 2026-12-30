@@ -56,13 +56,25 @@ bool blankImage(const QImage &image)
     return true;
 }
 
+int dataEnd(const QByteArray &bytes, int from)
+{
+    const int single = bytes.indexOf('\'', from);
+    const int twice = bytes.indexOf('"', from);
+    if (single < 0)
+        return twice;
+    if (twice < 0)
+        return single;
+    return qMin(single, twice);
+}
+
 QImage embedImage(const QByteArray &bytes)
 {
-    const int mark = bytes.indexOf("base64,");
-    if (mark < 0 || !bytes.contains("data:image/"))
+    const int data = bytes.indexOf("data:image/");
+    const int mark = data < 0 ? -1 : bytes.indexOf("base64,", data);
+    if (mark < 0)
         return {};
     const int from = mark + 7;
-    const int end = bytes.indexOf('"', from);
+    const int end = dataEnd(bytes, from);
     if (end < 0)
         return {};
     QImage image;
