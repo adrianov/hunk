@@ -71,6 +71,8 @@ void swiftUses(const QStringList &lines, const QString &path, const QStringList 
             LangDef def;
             def.path = path;
             def.line = line;
+            // The popup shows the use line, like the C++, Rust, and Ruby walkers.
+            def.signature = lines.at(line - 1).trimmed();
             (*out)[name].append(def);
         }
     }

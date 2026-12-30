@@ -178,6 +178,8 @@ void testDefUse(const QString &root)
                                          colOf(lines.at(line - 1), QStringLiteral("Store")), "Store"));
     CHECK(use.found());
     CHECK(use.path != QLatin1String("Sources/App.swift") || use.line != line);
+    // The use popup shows the referenced line, not an empty pane.
+    CHECK(use.signature.contains(QLatin1String("Store")));
 }
 
 } // namespace
