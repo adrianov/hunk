@@ -284,23 +284,53 @@ void testPackedJs()
 {
     const DiffDoc doc = parseDiff(packedDiff());
     CHECK(doc.files.size() == 1);
+    CHECK(doc.files.at(0).packed);
     CHECK(doc.files.at(0).binary);
     CHECK(doc.files.at(0).rows.isEmpty());
+    CHECK(!doc.files.at(0).singlePane());
 }
 
 void testReadableJs()
 {
     const DiffDoc doc = parseDiff(QStringLiteral("diff --git app.js app.js\n--- app.js\n+++ app.js\n@@ -1 +1 @@\n"
                                                  "-var n = 1;\n+var n = 2;\n"));
-    CHECK(doc.files.size() == 1 && !doc.files.at(0).binary && doc.files.at(0).rows.size() == 1);
+    CHECK(doc.files.size() == 1 && !doc.files.at(0).binary && !doc.files.at(0).packed && doc.files.at(0).rows.size() == 1);
 }
 
 void testPackedPlain()
 {
     const FileDiff packed = unchangedFile(QStringLiteral("app.js"), {packedLine(QLatin1Char('x'))});
-    CHECK(packed.binary && packed.plain && packed.rows.isEmpty() && packed.singlePane());
+    CHECK(packed.packed && packed.binary && packed.plain && packed.rows.isEmpty() && packed.singlePane());
     const FileDiff ruby = unchangedFile(QStringLiteral("app.rb"), {packedLine(QLatin1Char('x'))});
-    CHECK(!ruby.binary && ruby.rows.size() == 1);
+    CHECK(!ruby.binary && !ruby.packed && ruby.rows.size() == 1);
+}
+
+QString packedBody(QChar fill)
+{
+    return QString(1000, fill);
+}
+
+void testPackedBannerPlain()
+{
+    const FileDiff packed =
+        unchangedFile(QStringLiteral("lib.js"), {QStringLiteral("/*! lib */"), packedBody(QLatin1Char('x'))});
+    CHECK(packed.packed && packed.rows.size() == 1);
+    CHECK(packed.rows.at(0).rightText == QLatin1String("/*! lib */"));
+}
+
+QString bannerDiff()
+{
+    return QStringLiteral("diff --git lib.js lib.js\n--- lib.js\n+++ lib.js\n@@ -1,4 +1,4 @@\n /*!\n  lib\n */\n-")
+        + packedBody(QLatin1Char('x')) + QStringLiteral("\n+") + packedBody(QLatin1Char('y')) + QLatin1Char('\n');
+}
+
+void testPackedBannerDiff()
+{
+    const DiffDoc doc = parseDiff(bannerDiff());
+    CHECK(doc.files.size() == 1);
+    CHECK(doc.files.at(0).packed);
+    CHECK(doc.files.at(0).rows.size() == 3);
+    CHECK(doc.files.at(0).rows.at(2).rightText == QLatin1String("*/"));
 }
 
 FileDiff namedFile(const QString &path)
@@ -362,6 +392,8 @@ int newBinaryTests()
     testPackedJs();
     testReadableJs();
     testPackedPlain();
+    testPackedBannerPlain();
+    testPackedBannerDiff();
     return g_fails;
 }
 

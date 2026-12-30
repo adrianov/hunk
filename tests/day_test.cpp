@@ -586,12 +586,13 @@ void checkProjectReuse(const QString &root)
     CHECK(keepText(reuseProject(root, first.doc.files)) == QLatin1String("changed"));
 }
 
-void checkPackedFile(const QString &root, const QString &path, bool binary)
+void checkPackedFile(const QString &root, const QString &path, bool packed, int rows)
 {
     FileDiff file;
     CHECK(loadWorkFile(root, path, &file));
-    CHECK(file.binary == binary);
-    CHECK(binary ? file.rows.isEmpty() : file.rows.size() == 1);
+    CHECK(file.packed == packed);
+    CHECK(file.binary == packed);
+    CHECK(file.rows.size() == rows);
 }
 
 bool writePackedJs(const QString &root)
@@ -600,11 +601,19 @@ bool writePackedJs(const QString &root)
         && writeAt(QDir(root).filePath(QStringLiteral("plain.js")), QStringLiteral("var n = 1;\n"));
 }
 
+bool writeBannerJs(const QString &root)
+{
+    return writeAt(QDir(root).filePath(QStringLiteral("banner.js")),
+                   QStringLiteral("/*! lib */\n") + QString(1000, QLatin1Char('x')) + QLatin1Char('\n'));
+}
+
 void checkPackedLoad(const QString &root)
 {
     CHECK(writePackedJs(root));
-    checkPackedFile(root, QStringLiteral("packed.js"), true);
-    checkPackedFile(root, QStringLiteral("plain.js"), false);
+    CHECK(writeBannerJs(root));
+    checkPackedFile(root, QStringLiteral("packed.js"), true, 0);
+    checkPackedFile(root, QStringLiteral("plain.js"), false, 1);
+    checkPackedFile(root, QStringLiteral("banner.js"), true, 1);
 }
 
 void checkPackedFresh(const QString &root)
@@ -615,7 +624,7 @@ void checkPackedFresh(const QString &root)
     fresh.untracked = {QStringLiteral("packed.js")};
     addUntracked(&fresh);
     fresh.doc = parseDiff(fresh.diffText);
-    CHECK(fresh.doc.files.size() == 1 && fresh.doc.files.at(0).binary && fresh.doc.files.at(0).added);
+    CHECK(fresh.doc.files.size() == 1 && fresh.doc.files.at(0).packed && fresh.doc.files.at(0).added);
 }
 
 void checkProject(const QString &root)

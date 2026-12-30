@@ -82,6 +82,8 @@ struct FileDiff {
     bool plain = false;
     // Syntax colors are filled the first time a row of this file is shown.
     bool colored = false;
+    // Minified JavaScript: the opening comment stays, and the packed body is shown as type and size.
+    bool packed = false;
     int adds = 0;
     int dels = 0;
     qint64 modified = 0;
@@ -154,11 +156,9 @@ void seedModified(DiffDoc *doc, const QString &root);
 void seedModified(FileDiff *file, const QString &root);
 // Both sides of `path`, unchanged. Line numbers match the file.
 FileDiff unchangedFile(const QString &path, const QStringList &lines);
-// Minified JavaScript: average line length over 110, the same test GitHub uses.
-bool packedJs(const QString &path, const QByteArray &bytes);
-// Turn a minified JavaScript diff into a binary file, with no rows to draw.
+// Keep a minified file's opening comment and mark the packed body.
 void packJs(FileDiff *file);
-// Worktree file as itself: text rows, or a picture, binary, or minified JavaScript with no rows.
+// Worktree file as itself: text rows, or a picture, binary, or minified JavaScript.
 bool loadWorkFile(const QString &root, const QString &path, FileDiff *file);
 // Same as `loadWorkFile`, marked opened so the check closes it.
 bool loadPlain(const QString &root, const QString &path, FileDiff *file);

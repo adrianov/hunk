@@ -120,7 +120,7 @@ bool bodyMatches(const FileDiff &file, const QString &query, QHash<QString, QStr
 {
     if (query.isEmpty())
         return true;
-    if (file.binary)
+    if (file.binary && !file.packed)
         return false;
     auto found = cache->find(file.path());
     if (found == cache->end())
