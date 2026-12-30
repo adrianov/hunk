@@ -81,7 +81,7 @@ void DiffCanvas::addCodeBand(int fileIndex, int rowIndex, bool single, int *y)
 {
     const FileDiff &file = m_doc.files.at(fileIndex);
     const DiffRow &row = file.rows.at(rowIndex);
-    const int height = rowReady(fileIndex, row) ? rowHeight(row, single) : guessHigh(row, single, file.path());
+    const int height = rowReady(fileIndex, row) ? rowHeight(row, single) : guessHigh(row, single, fileIndex);
     m_bands.push_back(Band{Band::Row, fileIndex, rowIndex, *y, height});
     *y += height;
 }

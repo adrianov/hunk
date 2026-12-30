@@ -149,6 +149,7 @@ add_library(hunk_core STATIC
   src/syntax/SyntaxCmake.cpp
   src/syntax/SyntaxToml.cpp
   src/syntax/SyntaxJson.cpp
+  src/syntax/SyntaxScm.cpp
   src/syntax/SyntaxMan.cpp
   src/syntax/SyntaxDesktop.cpp
   src/syntax/SyntaxLock.cpp
@@ -281,50 +282,7 @@ target_include_directories(hunk_core PUBLIC
 )
 target_link_libraries(hunk_core PUBLIC Qt6::Core)
 
-add_executable(hunk
-  src/app/main.cpp
-  src/app/Smoke.cpp
-  src/window/MainWindow.cpp
-  src/window/MainActions.cpp
-  src/window/MainRecent.cpp
-  src/app/BarIcon.cpp
-  src/window/MainChrome.cpp
-  src/window/MainAbout.cpp
-  src/window/MainFilePane.cpp
-  src/window/MainDir.cpp
-  src/window/MainPathMenu.cpp
-  src/window/MainCopyDiff.cpp
-  src/window/MainBlame.cpp
-  src/window/MainLife.cpp
-  src/window/MainDiscard.cpp
-  src/window/MainRevert.cpp
-  src/window/MainTree.cpp
-  src/window/MainList.cpp
-  src/window/MainFeed.cpp
-  src/window/MainTreePin.cpp
-  src/window/MainHits.cpp
-  src/window/MainHide.cpp
-  src/window/MainNext.cpp
-  src/window/MainSeen.cpp
-  src/window/MainFileRow.cpp
-  src/window/MainHeat.cpp
-  src/window/MainNotes.cpp
-  src/window/MainNoteList.cpp
-  src/window/MainNoteKeep.cpp
-  src/window/MainReview.cpp
-  src/window/MainLoad.cpp
-  src/window/MainJump.cpp
-  src/window/MainPath.cpp
-  src/window/MainRef.cpp
-  src/window/MainRefShow.cpp
-  src/window/MainRefFilter.cpp
-  src/window/MainRefCopy.cpp
-  src/window/MainWatch.cpp
-  src/window/MainDisk.cpp
-  src/window/MainDiskWalk.cpp
-  src/window/MainDefer.cpp
-  src/app/Theme.cpp
-  src/window/MainTheme.cpp
+set(HUNK_VIEW
   src/diff/DiffCanvas.cpp
   src/diff/DiffRender.cpp
   src/diff/DiffGutter.cpp
@@ -346,6 +304,7 @@ add_executable(hunk
   src/preview/BinRead.cpp
   src/preview/BinBand.cpp
   src/preview/MdHtml.cpp
+  src/preview/ManHtml.cpp
   src/preview/MdMark.cpp
   src/diff/DiffScroll.cpp
   src/diff/DiffInput.cpp
@@ -397,7 +356,6 @@ add_executable(hunk
   src/git/GitDirty.cpp
   src/git/GitTone.cpp
   src/git/GitCmd.cpp
-  src/git/GitGrep.cpp
   src/git/GitStamp.cpp
   src/git/GitFresh.cpp
   src/git/GitDiscard.cpp
@@ -416,6 +374,54 @@ add_executable(hunk
   src/review/ReviewSync.cpp
   src/review/ReviewShift.cpp
   src/review/ReviewSpan.cpp
+)
+
+add_executable(hunk
+  src/app/main.cpp
+  src/app/Smoke.cpp
+  src/window/MainWindow.cpp
+  src/window/MainActions.cpp
+  src/window/MainRecent.cpp
+  src/app/BarIcon.cpp
+  src/window/MainChrome.cpp
+  src/window/MainAbout.cpp
+  src/window/MainFilePane.cpp
+  src/window/MainDir.cpp
+  src/window/MainPathMenu.cpp
+  src/window/MainCopyDiff.cpp
+  src/window/MainBlame.cpp
+  src/window/MainLife.cpp
+  src/window/MainDiscard.cpp
+  src/window/MainRevert.cpp
+  src/window/MainTree.cpp
+  src/window/MainList.cpp
+  src/window/MainFeed.cpp
+  src/window/MainTreePin.cpp
+  src/window/MainHits.cpp
+  src/window/MainHide.cpp
+  src/window/MainNext.cpp
+  src/window/MainSeen.cpp
+  src/window/MainFileRow.cpp
+  src/window/MainHeat.cpp
+  src/window/MainNotes.cpp
+  src/window/MainNoteList.cpp
+  src/window/MainNoteKeep.cpp
+  src/window/MainReview.cpp
+  src/window/MainLoad.cpp
+  src/window/MainJump.cpp
+  src/window/MainPath.cpp
+  src/window/MainRef.cpp
+  src/window/MainRefShow.cpp
+  src/window/MainRefFilter.cpp
+  src/window/MainRefCopy.cpp
+  src/window/MainWatch.cpp
+  src/window/MainDisk.cpp
+  src/window/MainDiskWalk.cpp
+  src/window/MainDefer.cpp
+  src/app/Theme.cpp
+  src/window/MainTheme.cpp
+  src/git/GitGrep.cpp
+  ${HUNK_VIEW}
 )
 target_include_directories(hunk PRIVATE
   ${cmark_gfm_SOURCE_DIR}/src
@@ -528,8 +534,8 @@ add_executable(hunk_test
 )
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_test.cpp tests/env_test.cpp
-  tests/erb_test.cpp tests/toml_test.cpp)
+add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/man_test.cpp tests/emph_test.cpp tests/env_test.cpp
+  tests/erb_test.cpp tests/toml_test.cpp src/preview/ManHtml.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/preview/PicJpeg.cpp
@@ -558,6 +564,24 @@ add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitB
   src/diff/BlameMark.cpp src/diff/BlamePopup.cpp src/diff/BlameCopy.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Widgets)
 
+add_executable(hunk_gutter tests/gutter_test.cpp ${HUNK_VIEW})
+target_include_directories(hunk_gutter PRIVATE
+  ${cmark_gfm_SOURCE_DIR}/src
+  ${cmark_gfm_BINARY_DIR}/src
+  ${cmark_gfm_SOURCE_DIR}/extensions
+  ${HUNK_MAGIC_INCLUDE}
+)
+target_compile_definitions(hunk_gutter PRIVATE CMARK_GFM_STATIC_DEFINE CMARK_GFM_EXTENSIONS_STATIC_DEFINE)
+target_link_libraries(hunk_gutter PRIVATE
+  hunk_core Qt6::Widgets Qt6::Concurrent Qt6::Svg Qt6::WebEngineWidgets qlementine
+  libcmark-gfm-extensions_static libcmark-gfm_static webp avif
+  ${HUNK_MAGIC_LINK}
+)
+add_dependencies(hunk_gutter hunk_libmagic)
+add_custom_command(TARGET hunk_gutter POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk_gutter>/magic.mgc
+)
+
 add_executable(hunk_life tests/life_test.cpp src/git/GitLife.cpp src/git/GitLifeWalk.cpp src/git/GitDirty.cpp
   src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_link_libraries(hunk_life PRIVATE hunk_core Qt6::Core)
@@ -576,6 +600,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(hunk_bin PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_fork PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_blame PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(hunk_gutter PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_life PRIVATE -Wall -Wextra -Wpedantic)
   target_compile_options(hunk_day PRIVATE -Wall -Wextra -Wpedantic)
 endif()
@@ -587,6 +612,7 @@ add_test(NAME pic COMMAND hunk_pic)
 add_test(NAME bin COMMAND hunk_bin)
 add_test(NAME fork COMMAND hunk_fork)
 add_test(NAME blame COMMAND hunk_blame)
+add_test(NAME gutter COMMAND hunk_gutter)
 add_test(NAME life COMMAND hunk_life)
 add_test(NAME day COMMAND hunk_day)
 

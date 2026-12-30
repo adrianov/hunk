@@ -122,7 +122,6 @@ private:
     void measureGutters();
     int gutterPixels(int maxLine) const;
     int gutterAt(int file) const;
-    int gutterWidth(const QString &path) const;
     void prepareWidth();
     int clampSplit(int viewW, int x) const;
     int pairSplit(int viewW) const;
@@ -190,10 +189,10 @@ private:
     void showHidden(int file, int first, int last);
     void revealRow(int file, int row);
     void ensureRow(int fileIndex, int rowIndex, bool single);
-    void wrapRow(DiffRow *row, bool single, const QString &path);
+    void wrapRow(DiffRow *row, bool single, int file);
     bool rowReady(int fileIndex, const DiffRow &row) const;
-    int guessHigh(const DiffRow &row, bool single, const QString &path) const;
-    int guessSide(const DiffRow &row, bool old, const QString &path) const;
+    int guessHigh(const DiffRow &row, bool single, int file) const;
+    int guessSide(const DiffRow &row, bool old, int file) const;
     int rowHeight(const DiffRow &row, bool single) const;
     int sideHigh(const DiffRow &row, bool old) const;
     int shownHigh(const Band &band) const;
@@ -239,6 +238,7 @@ private:
     void relayoutBlame();
     void measureBlame();
     void applyBlameWidth(const QString &path, bool spanChanged);
+    int sideMargin(int file) const;
     int sideMargin(const QString &path) const;
     int blameWidth(const QString &path) const;
     const BlameLine *blameAt(const QString &path, int number, bool oldSide) const;

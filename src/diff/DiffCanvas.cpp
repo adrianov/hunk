@@ -148,10 +148,10 @@ void DiffCanvas::setSkipped(const QSet<int> &files)
     setScrollTop(y);
 }
 
-void DiffCanvas::wrapRow(DiffRow *row, bool single, const QString &path)
+void DiffCanvas::wrapRow(DiffRow *row, bool single, int file)
 {
     const int width = m_viewW > 0 ? m_viewW : 1;
-    const int margin = sideMargin(path);
+    const int margin = sideMargin(file);
     if (single) {
         row->leftPiece.clear();
         row->rightPiece = sidePieces(row->rightText, row->rightSpans, row->rightSyn, m_mono, paneText(width, margin));

@@ -144,9 +144,13 @@ int DiffCanvas::holdHigh(const FileDiff &file) const
 
 void DiffCanvas::ensureFile(int file)
 {
-    if (file < 0 || file >= m_laid.size())
+    if (file < 0 || file >= m_laid.size() || file >= m_doc.files.size())
         return;
+    const bool unread = m_doc.files.at(file).pending;
     loadPending(&m_doc.files[file], m_root);
+    // Full Project files arrive unread, so size the gutter from the lines that just loaded.
+    if (unread && !m_doc.files.at(file).pending)
+        measureGutters();
     if (fileLaid(file))
         return;
     m_laid[file] = 1;
