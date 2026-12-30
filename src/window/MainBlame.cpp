@@ -13,16 +13,9 @@
 #include <QTreeWidget>
 #include <QtConcurrent>
 
-namespace {
+bool fileMenuHit(const QTreeWidgetItem *hit);
 
-bool fileMenuHit(const QTreeWidgetItem *hit)
-{
-    if (!hit)
-        return false;
-    if (hit->data(0, Qt::UserRole).toInt() >= 0)
-        return true;
-    return !hit->data(0, Qt::UserRole + 3).toString().isEmpty();
-}
+namespace {
 
 QString blamePath(const QTreeWidgetItem *hit, const QString &path)
 {
@@ -44,7 +37,7 @@ QSet<QString> docPaths(const DiffDoc &doc)
 QAction *MainWindow::blameMenuAction(QMenu *menu, const QPoint &pos, const QString &path)
 {
     const QString file = blamePath(m_tree->itemAt(pos), path);
-    if (file.isEmpty() || !m_diff)
+    if (!m_repo || file.isEmpty() || !m_diff)
         return nullptr;
     const bool on = m_blameWant.contains(file);
     QAction *action = menu->addAction(on ? QStringLiteral("Hide Git Blame") : QStringLiteral("Show Git Blame"));
@@ -54,8 +47,9 @@ QAction *MainWindow::blameMenuAction(QMenu *menu, const QPoint &pos, const QStri
 
 void MainWindow::takeBlame(QAction *action)
 {
-    if (!action || !m_diff)
+    if (!action)
         return;
+    // toggleBlame guards m_diff, covering the menu and the canvas signal alike.
     toggleBlame(action->data().toString());
 }
 

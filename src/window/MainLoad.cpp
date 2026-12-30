@@ -72,13 +72,9 @@ void MainWindow::showLoadError(const GitResult &result)
     m_diff->setMessage(result.error);
     m_tree->clear();
     tintRepoLabel();
-    if (result.root.isEmpty()) {
-        m_repoLabel->setToolTip(result.error);
-        m_repoLabel->setText(result.error);
-    } else {
-        m_repoLabel->setToolTip(result.root);
-        m_repoLabel->setText(result.root);
-    }
+    const QString shown = result.root.isEmpty() ? result.error : result.root;
+    m_repoLabel->setToolTip(shown);
+    m_repoLabel->setText(shown);
     statusBar()->showMessage(result.error);
     emit loaded(false);
 }
@@ -94,6 +90,7 @@ void MainWindow::readyNotes()
 
 void MainWindow::showLoadedDiff(const GitResult &result)
 {
+    m_repo = result.repo;
     m_title = result.title;
     m_conflict = result.conflict;
     m_drift = result.drift;

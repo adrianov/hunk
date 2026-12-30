@@ -29,6 +29,9 @@ struct GitResult {
     QString leftRev;
     QString rightRev;
     bool worktree = false;
+    // True once the folder resolved to a git worktree; plain directory browsing
+    // (no git) leaves it off, so repo-only menu items can hide themselves.
+    bool repo = false;
     DiffMode mode = DiffMode::MergeRequest;
     QStringList untracked;
     QString workStatus;

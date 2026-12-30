@@ -277,6 +277,8 @@ private:
     void finishPathMenu(QMenu *menu, const QPoint &pos, const QString &path, const QString &folder);
 
     GitRepo *m_git = nullptr;
+    // False while browsing a plain folder: git-only menu entries (blame) hide.
+    bool m_repo = false;
     ReviewStore *m_store = nullptr;
     DiffCanvas *m_diff = nullptr;
     QTreeWidget *m_tree = nullptr;

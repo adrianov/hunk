@@ -142,6 +142,7 @@ bool openRepo(GitResult &result, const QString &startPath, bool listIgnored, QSt
             fillDir(&result, cwd, {});
         return false;
     }
+    result.repo = true;
     if (listIgnored)
         fillIgnored(result);
     readBranch(result);
