@@ -105,8 +105,9 @@ Feature: Diff view
     When I open the context menu on a folder in the file list
     Then "Show All Files in the Directory" is not offered
     When I type in Search in files
-    Then the list shows only files whose content matches
+    Then the list shows files from the repository whose content matches
     And the diff shows only those files
+    And Filter files still limits that list by name
     When I type in Filter files
     Then the list and the diff show only files whose name and content match
     And the window stays usable while I type
