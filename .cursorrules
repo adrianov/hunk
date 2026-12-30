@@ -97,7 +97,7 @@ Qt 6 side-by-side git diff with review comments copied as `path:line` or `path:f
 - `src/git/GitBlob.cpp` — file text for each side of a diff
 - `src/git/GitLife.cpp` / `GitLife.hpp` / `GitLifeWalk.cpp` / `GitLifeWalk.hpp` — first and last git revision of a file, following renames: author, email, and time when it was created and last modified; one log walk per revision, looking up each changed path in the shown files, cached until a shown file is missing from it; an uncommitted edit uses the worktree time and the current git user; a file with no git history uses the time on disk
 - `src/git/GitCmd.cpp` / `GitDetail.hpp` — git process, base and branch refs
-- `src/git/GitGrep.cpp` — background search for repository files by path name or text, and listing files in a folder
+- `src/git/GitGrep.cpp` — background search for repository files by path name or text from the cached worktree listing, and listing files in a folder
 - `src/git/GitStamp.cpp` — head, worktree status, refs state, one list of untracked paths and their times, resolved base, and ignored directories; a renamed checkout updates the branch field
 - `src/git/GitFresh.cpp` — a new file that is not committed yet, listed with uncommitted changes
 - `src/git/GitDiscard.cpp` — discard-source revision for the current mode, and put selected paths back to it or delete paths it lacks
