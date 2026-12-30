@@ -62,8 +62,10 @@ FileDiff sampleLife()
 {
     FileDiff file;
     file.createdBy = QStringLiteral("Ann");
+    file.createdMail = QStringLiteral("ann@example.com");
     file.createdAt = 1609459200000;
     file.editedBy = QStringLiteral("Bob");
+    file.editedMail = QStringLiteral("bob@example.com");
     file.editedAt = 1609545600000;
     return file;
 }
@@ -71,8 +73,8 @@ FileDiff sampleLife()
 void testLifeText()
 {
     const QString text = sampleLife().lifeText();
-    CHECK(text.contains(QLatin1String("Created by Ann")));
-    CHECK(text.contains(QLatin1String("Modified by Bob")));
+    CHECK(text.contains(QLatin1String("Created by Ann <ann@example.com>")));
+    CHECK(text.contains(QLatin1String("Modified by Bob <bob@example.com>")));
     CHECK(text.indexOf(QLatin1Char('\n')) > 0);
     CHECK(text.indexOf(QLatin1String("Modified by")) > text.indexOf(QLatin1Char('\n')));
 }
@@ -92,7 +94,8 @@ void testLifeTip()
 {
     const QString tip = sampleLife().lifeTip();
     CHECK(tip.contains(QLatin1Char('\n')));
-    CHECK(tip.startsWith(QLatin1String("Created by Ann")));
+    CHECK(tip.startsWith(QLatin1String("Created by Ann <ann@example.com>")));
+    CHECK(tip.contains(QLatin1String("Modified by Bob <bob@example.com>")));
 }
 
 void testLifeWhen()

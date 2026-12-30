@@ -45,12 +45,26 @@ bool initRepo(const QString &root)
         && run(root, {QStringLiteral("config"), QStringLiteral("user.name"), QStringLiteral("Test")});
 }
 
+QString mailOf(const QString &who)
+{
+    return who.toLower() + QStringLiteral("@example.com");
+}
+
+QStringList commitArgs(const QString &who, const QString &when, const QString &message)
+{
+    QStringList args{QStringLiteral("-c"), QStringLiteral("user.name=") + who, QStringLiteral("-c"),
+                     QStringLiteral("user.email=") + mailOf(who), QStringLiteral("commit")};
+    if (!when.isEmpty())
+        args << QStringLiteral("--date") << when;
+    args << QStringLiteral("-m") << message;
+    return args;
+}
+
 bool commitAs(const QString &root, const QString &path, const QString &text, const QString &who, const QString &when,
               const QString &message)
 {
     return writeAt(QDir(root).filePath(path), text) && run(root, {QStringLiteral("add"), path})
-        && run(root, {QStringLiteral("-c"), QStringLiteral("user.name=") + who, QStringLiteral("commit"),
-                      QStringLiteral("--date"), when, QStringLiteral("-m"), message});
+        && run(root, commitArgs(who, when, message));
 }
 
 FileDiff namedFile(const QString &path)
@@ -61,18 +75,38 @@ FileDiff namedFile(const QString &path)
     return file;
 }
 
+FileDiff addedFile(const QString &path)
+{
+    FileDiff file = namedFile(path);
+    file.added = true;
+    return file;
+}
+
+QString lifeStamp(const char *who, const char *mail, const char *when)
+{
+    QString log = QLatin1String(who);
+    log += QChar(0);
+    log += QLatin1String(mail);
+    log += QChar(0);
+    log += QLatin1String(when);
+    log += QLatin1Char('\n');
+    return log;
+}
+
+void checkWho(const FileDiff &file, const char *createdBy, const char *createdMail, const char *editedBy,
+              const char *editedMail)
+{
+    CHECK(file.createdBy == QLatin1String(createdBy) && file.createdMail == QLatin1String(createdMail)
+          && file.editedBy == QLatin1String(editedBy) && file.editedMail == QLatin1String(editedMail));
+}
+
 void checkParse()
 {
-    QString log = QStringLiteral("Bob");
-    log += QChar(0);
-    log += QStringLiteral("200\nAnn");
-    log += QChar(0);
-    log += QStringLiteral("100\n");
-    const FileLife life = parseLife(log);
-    CHECK(life.editedBy == QLatin1String("Bob"));
-    CHECK(life.editedAt == 200000);
-    CHECK(life.createdBy == QLatin1String("Ann"));
-    CHECK(life.createdAt == 100000);
+    const FileLife life = parseLife(lifeStamp("Bob", "bob@example.com", "200")
+                                    + lifeStamp("Ann", "ann@example.com", "100"));
+    CHECK(life.editedBy == QLatin1String("Bob") && life.editedMail == QLatin1String("bob@example.com")
+          && life.editedAt == 200000 && life.createdBy == QLatin1String("Ann")
+          && life.createdMail == QLatin1String("ann@example.com") && life.createdAt == 100000);
 }
 
 bool makeHistory(const QString &root)
@@ -97,17 +131,15 @@ void checkHistory(const QString &root)
 {
     const FileDiff file = loadedLife(root, namedFile(QStringLiteral("a.cpp")), QStringLiteral("HEAD"),
                                      QStringLiteral("HEAD"));
-    CHECK(file.createdBy == QLatin1String("Ann"));
-    CHECK(file.editedBy == QLatin1String("Bob"));
+    checkWho(file, "Ann", "ann@example.com", "Bob", "bob@example.com");
     CHECK(file.createdAt > 0 && file.editedAt > file.createdAt);
 }
 
 bool renameFile(const QString &root)
 {
     return run(root, {QStringLiteral("mv"), QStringLiteral("a.cpp"), QStringLiteral("b.cpp")})
-        && run(root, {QStringLiteral("-c"), QStringLiteral("user.name=Cara"), QStringLiteral("commit"),
-                      QStringLiteral("--date"), QStringLiteral("2022-03-04T05:06:07"), QStringLiteral("-m"),
-                      QStringLiteral("rename a")});
+        && run(root, commitArgs(QStringLiteral("Cara"), QStringLiteral("2022-03-04T05:06:07"),
+                                QStringLiteral("rename a")));
 }
 
 void checkRename(const QString &root)
@@ -117,16 +149,14 @@ void checkRename(const QString &root)
     file.oldPath = QStringLiteral("a.cpp");
     file.newPath = QStringLiteral("b.cpp");
     const FileDiff got = loadedLife(root, file, QStringLiteral("HEAD"), QStringLiteral("HEAD"));
-    CHECK(got.createdBy == QLatin1String("Ann"));
-    CHECK(got.editedBy == QLatin1String("Cara"));
+    checkWho(got, "Ann", "ann@example.com", "Cara", "cara@example.com");
 }
 
 void checkDirty(const QString &root)
 {
     CHECK(writeAt(QDir(root).filePath(QStringLiteral("b.cpp")), QStringLiteral("int x = 3;\n")));
     const FileDiff file = loadedLife(root, namedFile(QStringLiteral("b.cpp")), QStringLiteral("HEAD"), QString());
-    CHECK(file.createdBy == QLatin1String("Ann"));
-    CHECK(file.editedBy == QLatin1String("Test"));
+    checkWho(file, "Ann", "ann@example.com", "Test", "test@example.com");
     CHECK(file.editedAt == file.modified);
 }
 
@@ -135,8 +165,7 @@ void checkStaged(const QString &root)
     CHECK(run(root, {QStringLiteral("add"), QStringLiteral("b.cpp")}));
     const FileDiff file = loadedLife(root, namedFile(QStringLiteral("b.cpp")), QStringLiteral("HEAD"),
                                      QStringLiteral(":"));
-    CHECK(file.createdBy == QLatin1String("Ann"));
-    CHECK(file.editedBy == QLatin1String("Test"));
+    checkWho(file, "Ann", "ann@example.com", "Test", "test@example.com");
     CHECK(file.editedAt == file.modified);
 }
 
@@ -145,49 +174,56 @@ void checkShortRev(const QString &root)
     const QString rev = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--short"), QStringLiteral("HEAD")})
                             .out.trimmed();
     const FileDiff file = loadedLife(root, namedFile(QStringLiteral("b.cpp")), QStringLiteral("HEAD"), rev);
-    CHECK(file.createdBy == QLatin1String("Ann"));
-    CHECK(file.editedBy == QLatin1String("Cara"));
+    checkWho(file, "Ann", "ann@example.com", "Cara", "cara@example.com");
 }
 
 FileDiff livedFile()
 {
     FileDiff file = namedFile(QStringLiteral("b.cpp"));
     file.createdBy = QStringLiteral("Ann");
+    file.createdMail = QStringLiteral("ann@example.com");
     file.createdAt = 1000;
     file.editedBy = QStringLiteral("Bob");
+    file.editedMail = QStringLiteral("bob@example.com");
     file.editedAt = 2000;
     return file;
+}
+
+void seedCopyLife(DiffDoc *from, DiffDoc *into)
+{
+    from->files.append(livedFile());
+    into->files.append(namedFile(QStringLiteral("other.cpp")));
+    into->files.append(namedFile(QStringLiteral("b.cpp")));
 }
 
 void checkCopyLife()
 {
     DiffDoc from;
-    from.files.append(livedFile());
     DiffDoc into;
-    into.files.append(namedFile(QStringLiteral("other.cpp")));
-    into.files.append(namedFile(QStringLiteral("b.cpp")));
+    seedCopyLife(&from, &into);
     copyLife(&into, from);
-    CHECK(into.files.at(0).createdBy.isEmpty() && into.files.at(1).createdBy == QLatin1String("Ann")
-          && into.files.at(1).editedBy == QLatin1String("Bob"));
+    CHECK(into.files.constFirst().createdBy.isEmpty());
+    checkWho(into.files.constLast(), "Ann", "ann@example.com", "Bob", "bob@example.com");
 }
 
 void checkFresh(const QString &root)
 {
     CHECK(writeAt(QDir(root).filePath(QStringLiteral("c.cpp")), QStringLiteral("int y = 1;\n")));
-    FileDiff file = namedFile(QStringLiteral("c.cpp"));
-    file.added = true;
-    const FileDiff got = loadedLife(root, file, QStringLiteral("HEAD"), QString());
-    CHECK(got.createdBy == QLatin1String("Test"));
-    CHECK(got.editedBy == QLatin1String("Test"));
+    const FileDiff got = loadedLife(root, addedFile(QStringLiteral("c.cpp")), QStringLiteral("HEAD"), QString());
+    checkWho(got, "Test", "test@example.com", "Test", "test@example.com");
     CHECK(got.createdAt == got.modified);
+}
+
+bool removePath(const QString &root, const QString &path)
+{
+    return run(root, {QStringLiteral("checkout"), QStringLiteral("--"), path})
+        && run(root, {QStringLiteral("rm"), QStringLiteral("-f"), path});
 }
 
 bool dropFile(const QString &root)
 {
-    return run(root, {QStringLiteral("checkout"), QStringLiteral("--"), QStringLiteral("b.cpp")})
-        && run(root, {QStringLiteral("rm"), QStringLiteral("-f"), QStringLiteral("b.cpp")})
-        && run(root, {QStringLiteral("-c"), QStringLiteral("user.name=Dan"), QStringLiteral("commit"),
-                      QStringLiteral("-m"), QStringLiteral("drop b")});
+    return removePath(root, QStringLiteral("b.cpp"))
+        && run(root, commitArgs(QStringLiteral("Dan"), QString(), QStringLiteral("drop b")));
 }
 
 void checkGone(const QString &root)
@@ -198,8 +234,7 @@ void checkGone(const QString &root)
     file.newPath = QStringLiteral("/dev/null");
     file.removed = true;
     const FileDiff got = loadedLife(root, file, QStringLiteral("HEAD~1"), QStringLiteral("HEAD"));
-    CHECK(got.createdBy == QLatin1String("Ann"));
-    CHECK(got.editedBy == QLatin1String("Cara"));
+    checkWho(got, "Ann", "ann@example.com", "Cara", "cara@example.com");
 }
 
 void checkCases(const QString &root)

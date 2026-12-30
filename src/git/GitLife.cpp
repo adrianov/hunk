@@ -27,26 +27,31 @@ QString userName(const QString &root)
     return runGit(root, {QStringLiteral("config"), QStringLiteral("user.name")}).out.trimmed();
 }
 
-bool priorFile(const FileDiff &file, const QSet<QString> &prior)
+QString userMail(const QString &root)
 {
-    return prior.contains(file.path()) || prior.contains(file.oldPath);
+    return runGit(root, {QStringLiteral("config"), QStringLiteral("user.email")}).out.trimmed();
 }
 
 bool leftLife(const FileDiff &file, const QSet<QString> &prior)
 {
-    return file.removed || priorFile(file, prior);
+    return file.removed || prior.contains(file.path()) || prior.contains(file.oldPath);
 }
 
 QString logPath(const FileDiff &file, bool prior)
 {
-    if ((file.removed || prior) && !file.oldPath.isEmpty() && file.oldPath != QLatin1String("/dev/null"))
+    if (prior && !file.oldPath.isEmpty() && file.oldPath != QLatin1String("/dev/null"))
         return file.oldPath;
     return file.path();
 }
 
+bool liveRev(const QString &rev)
+{
+    return rev.isEmpty() || rev == QLatin1String(":");
+}
+
 bool liveSide(const FileDiff &file, const QString &rightRev, bool prior)
 {
-    return !file.removed && !prior && (rightRev.isEmpty() || rightRev == QLatin1String(":"));
+    return !file.removed && !prior && liveRev(rightRev);
 }
 
 qint64 diskTime(const FileDiff &file, const QString &root)
@@ -57,9 +62,9 @@ qint64 diskTime(const FileDiff &file, const QString &root)
     return info.exists() ? info.lastModified().toMSecsSinceEpoch() : 0;
 }
 
-FileLife diskLife(qint64 when, const QString &who)
+FileLife diskLife(qint64 when, const QString &who, const QString &mail)
 {
-    return {who, when, who, when};
+    return {who, mail, when, who, mail, when};
 }
 
 QHash<QString, QString> histPaths(const QList<FileDiff> &files, const QSet<QString> &prior)
@@ -71,14 +76,15 @@ QHash<QString, QString> histPaths(const QList<FileDiff> &files, const QSet<QStri
 }
 
 FileLife lifeOf(const FileDiff &file, const QHash<QString, FileLife> &walked, const QString &root, const QString &who,
-                const QSet<QString> &dirty, const QString &rightRev, bool prior)
+                const QString &mail, const QSet<QString> &dirty, const QString &rightRev, bool prior)
 {
     FileLife life = walked.value(file.path());
     const qint64 disk = diskTime(file, root);
     if (life.createdAt <= 0)
-        return diskLife(disk, who);
+        return diskLife(disk, who, mail);
     if (liveSide(file, rightRev, prior) && dirty.contains(file.path()) && disk > 0) {
         life.editedBy = who;
+        life.editedMail = mail;
         life.editedAt = disk;
     }
     return life;
@@ -91,9 +97,7 @@ QString walkHead(const QString &rev)
 
 QString walkRight(const QString &rightRev)
 {
-    if (rightRev.isEmpty() || rightRev == QLatin1String(":"))
-        return QStringLiteral("HEAD");
-    return rightRev;
+    return liveRev(rightRev) ? QStringLiteral("HEAD") : rightRev;
 }
 
 QString walkId(const QString &root, const QString &rev)
@@ -141,11 +145,11 @@ void keepWalked(QHash<QString, FileLife> *life, const QHash<QString, QString> &h
 
 void applyLife(DiffDoc *doc, const QString &root, const QString &rightRev, const QSet<QString> &prior,
                const QHash<QString, FileLife> &right, const QHash<QString, FileLife> &left, const QSet<QString> &dirty,
-               const QString &who)
+               const QString &who, const QString &mail)
 {
     for (FileDiff &file : doc->files) {
         const bool old = leftLife(file, prior);
-        storeLife(&file, lifeOf(file, old ? left : right, root, who, dirty, rightRev, old));
+        storeLife(&file, lifeOf(file, old ? left : right, root, who, mail, dirty, rightRev, old));
     }
 }
 
@@ -160,7 +164,7 @@ QStringList freshPaths(const QString &root, const QString &rightRev)
 
 QSet<QString> loadDirty(const QString &root, const QString &rightRev)
 {
-    if (rightRev.isEmpty() || rightRev == QLatin1String(":")) {
+    if (liveRev(rightRev)) {
         const GitCmd status =
             runGit(root, {QStringLiteral("status"), QStringLiteral("--porcelain"), QStringLiteral("-uno")});
         return lifeDirty(status.out, freshPaths(root, rightRev), rightRev == QLatin1String(":"));
@@ -172,10 +176,10 @@ LifeCache fillWalk(const QString &root, const QString &leftRev, const QString &r
                    const QSet<QString> &prior)
 {
     const QHash<QString, QString> hist = histPaths(doc.files, prior);
-    QHash<QString, FileLife> rightWalk = walkLife(root, walkRight(rightRev), hist);
-    QHash<QString, FileLife> leftWalk = walkHead(leftRev) == walkRight(rightRev)
-        ? rightWalk
-        : walkLife(root, walkHead(leftRev), hist);
+    const QString right = walkRight(rightRev);
+    const QString left = walkHead(leftRev);
+    QHash<QString, FileLife> rightWalk = walkLife(root, right, hist);
+    QHash<QString, FileLife> leftWalk = left == right ? rightWalk : walkLife(root, left, hist);
     keepWalked(&rightWalk, hist);
     keepWalked(&leftWalk, hist);
     return LifeCache{cacheKey(root, leftRev, rightRev), rightWalk, leftWalk};
@@ -200,5 +204,6 @@ void fillLife(DiffDoc *doc, const QString &root, const QString &leftRev, const Q
         cache = fillWalk(root, leftRev, rightRev, *doc, prior);
         storeCache(cache);
     }
-    applyLife(doc, root, rightRev, prior, cache.right, cache.left, loadDirty(root, rightRev), userName(root));
+    applyLife(doc, root, rightRev, prior, cache.right, cache.left, loadDirty(root, rightRev), userName(root),
+              userMail(root));
 }

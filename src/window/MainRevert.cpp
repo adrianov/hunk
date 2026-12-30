@@ -46,7 +46,7 @@ void MainWindow::paintReverted(int file, FileDiff next)
 {
     const FileDiff &was = m_doc.files.at(file);
     next.opened = was.opened;
-    storeLife(&next, FileLife{was.createdBy, was.createdAt, was.editedBy, was.editedAt});
+    storeLife(&next, FileLife{was.createdBy, was.createdMail, was.createdAt, was.editedBy, was.editedMail, was.editedAt});
     DiffDoc one;
     one.files.append(next);
     highlightDoc(&one);

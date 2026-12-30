@@ -24,8 +24,10 @@ DiffDoc slimLife(const DiffDoc &doc)
         one.removed = file.removed;
         one.modified = file.modified;
         one.createdBy = file.createdBy;
+        one.createdMail = file.createdMail;
         one.createdAt = file.createdAt;
         one.editedBy = file.editedBy;
+        one.editedMail = file.editedMail;
         one.editedAt = file.editedAt;
         slim.files.append(one);
     }

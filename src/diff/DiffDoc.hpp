@@ -61,11 +61,13 @@ struct DiffRow {
     RowHeat heat = RowHeat::Open;
 };
 
-// First and last git revision of one file: author and author time in milliseconds.
+// First and last git revision of one file: author, email, and author time in milliseconds.
 struct FileLife {
     QString createdBy;
+    QString createdMail;
     qint64 createdAt = 0;
     QString editedBy;
+    QString editedMail;
     qint64 editedAt = 0;
 };
 
@@ -88,8 +90,10 @@ struct FileDiff {
     int dels = 0;
     qint64 modified = 0;
     QString createdBy;
+    QString createdMail;
     qint64 createdAt = 0;
     QString editedBy;
+    QString editedMail;
     qint64 editedAt = 0;
     QList<DiffRow> rows;
 

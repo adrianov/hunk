@@ -37,14 +37,24 @@ QString lifeWhen(qint64 when)
 
 namespace {
 
-QString lifeBit(const QString &label, const QString &who, qint64 when)
+QString lifeWho(const QString &who, const QString &mail)
 {
+    if (who.isEmpty())
+        return mail;
+    if (mail.isEmpty())
+        return who;
+    return who + QStringLiteral(" <") + mail + QLatin1Char('>');
+}
+
+QString lifeBit(const QString &label, const QString &who, const QString &mail, qint64 when)
+{
+    const QString person = lifeWho(who, mail);
     const QString time = lifeWhen(when);
-    if (who.isEmpty() && time.isEmpty())
+    if (person.isEmpty() && time.isEmpty())
         return {};
-    QString text = who.isEmpty() ? label : label + QStringLiteral(" by");
-    if (!who.isEmpty())
-        text += QLatin1Char(' ') + who;
+    QString text = person.isEmpty() ? label : label + QStringLiteral(" by");
+    if (!person.isEmpty())
+        text += QLatin1Char(' ') + person;
     if (!time.isEmpty())
         text += QLatin1Char(' ') + time;
     return text;
@@ -63,8 +73,8 @@ QString joinLife(const QString &created, const QString &edited, const QString &s
 
 QString FileDiff::lifeText() const
 {
-    return joinLife(lifeBit(QStringLiteral("Created"), createdBy, createdAt),
-                    lifeBit(QStringLiteral("Modified"), editedBy, editedAt), QStringLiteral("\n"));
+    return joinLife(lifeBit(QStringLiteral("Created"), createdBy, createdMail, createdAt),
+                    lifeBit(QStringLiteral("Modified"), editedBy, editedMail, editedAt), QStringLiteral("\n"));
 }
 
 QString FileDiff::lifeTip() const
@@ -76,7 +86,8 @@ namespace {
 
 bool hasLife(const FileDiff &file)
 {
-    return file.createdAt > 0 || file.editedAt > 0 || !file.createdBy.isEmpty() || !file.editedBy.isEmpty();
+    return file.createdAt > 0 || file.editedAt > 0 || !file.createdBy.isEmpty() || !file.editedBy.isEmpty()
+        || !file.createdMail.isEmpty() || !file.editedMail.isEmpty();
 }
 
 } // namespace
@@ -86,8 +97,10 @@ void storeLife(FileDiff *file, const FileLife &life)
     if (!file)
         return;
     file->createdBy = life.createdBy;
+    file->createdMail = life.createdMail;
     file->createdAt = life.createdAt;
     file->editedBy = life.editedBy;
+    file->editedMail = life.editedMail;
     file->editedAt = life.editedAt;
 }
 
@@ -98,7 +111,8 @@ void copyLife(DiffDoc *into, const DiffDoc &from)
     QHash<QString, FileLife> byPath;
     for (const FileDiff &file : from.files) {
         if (hasLife(file))
-            byPath.insert(file.path(), FileLife{file.createdBy, file.createdAt, file.editedBy, file.editedAt});
+            byPath.insert(file.path(), FileLife{file.createdBy, file.createdMail, file.createdAt, file.editedBy,
+                                                file.editedMail, file.editedAt});
     }
     for (FileDiff &file : into->files) {
         const auto found = byPath.constFind(file.path());
