@@ -63,7 +63,7 @@ Hunk saves comments locally, outside the repository. They follow unchanged lines
 
 ## Navigation
 
-Hover over a name to preview its definition. The comment above it is shown as Markdown, with the comment marks and extra blank lines removed. **Command-click** on macOS or **Control-click** on Linux to open the target in Hunk, even if the file hasn’t changed. Filter files narrows the list, and that click opens the definition file when the filter hides it.
+Hover over a name to preview its definition. The comment above it is shown as Markdown, with the comment marks and extra blank lines removed. **Command-click** on macOS or **Control-click** on Linux to open the target in Hunk, even if the file hasn’t changed. Filter files narrows the list, and that click opens the definition file when the filter hides it. Hunk first looks for a file whose name matches, then searches file text, and keeps the result in memory until the next refresh. A class whose file matches the name can open before the text search finishes.
 
 | In the diff | Opens |
 | --- | --- |

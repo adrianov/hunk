@@ -875,6 +875,7 @@ Feature: Diff view
     When I hover a call to a method
     Then a popup shows the file and line where that method is defined
     And the window stays usable while that definition is looked up
+    And that lookup searches the repository for the hovered name
     And a call on an object built with new, including one whose arguments span lines, opens that method
     And the same holds for &.call and for .call on the next line
     And a definition in this file is labeled "Same file" and the line
@@ -1013,6 +1014,7 @@ Feature: Diff view
     Given a diff of a Ruby file
     When I hover a class or module name, including one nested in a module
     Then a popup shows the file and line where it is defined
+    And a class whose file matches that name can open before the file text search finishes
     And the popup shows the comment above it, the class or module line, and the whole body, using the free screen space and scrolling only when it still does not fit
     And a nested class also shows the module around it
     And a bare short name opens the nested class that ends with it
