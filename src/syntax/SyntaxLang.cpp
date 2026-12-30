@@ -70,6 +70,7 @@ const char *kSql[] = {
     "set", "table", "true", "union", "update", "values", "where", nullptr};
 const char *kJson[] = {"true", "false", "null", nullptr};
 const char *kToml[] = {"true", "false", nullptr};
+const char *kLock[] = {"in", "nil", "version", "with", nullptr};
 const char *kYaml[] = {"true", "false", "yes", "no", "null", nullptr};
 const char *kCss[] = {"important", nullptr};
 const char *kCmake[] = {
@@ -111,7 +112,7 @@ const Ext kExts[] = {
     {"rs", Lang::Rust}, {"go", Lang::Go}, {"java", Lang::Java}, {"kt", Lang::Kotlin}, {"kts", Lang::Kotlin},
     {"swift", Lang::Swift},
     {"sh", Lang::Shell}, {"bash", Lang::Shell}, {"zsh", Lang::Shell}, {"dockerfile", Lang::Shell}, {"makefile", Lang::Shell},
-    {"css", Lang::Css}, {"scss", Lang::Css},
+    {"css", Lang::Css}, {"scss", Lang::Css}, {"sass", Lang::Css},
     {"html", Lang::Html}, {"htm", Lang::Html}, {"xml", Lang::Html}, {"svg", Lang::Html}, {"vue", Lang::Html},
     {"plist", Lang::Html}, {"desktop", Lang::Desktop},
     {"erb", Lang::Erb}, {"app", Lang::Erb}, {"slim", Lang::Slim},
@@ -176,6 +177,8 @@ Rule dataRule(Lang lang)
         return {".\"", nullptr, nullptr, nullptr, Man};
     case Lang::Desktop:
         return {"#", nullptr, nullptr, nullptr, Desktop};
+    case Lang::GemLock:
+        return {"#", nullptr, nullptr, kLock, Marks | GemLock};
     default:
         return {};
     }
@@ -197,7 +200,7 @@ Rule systemRule(Lang lang)
     case Lang::Swift:
         return {"//", "/*", "*/", kSwift, Caps};
     case Lang::Css:
-        return {nullptr, "/*", "*/", kCss, Css};
+        return {"//", "/*", "*/", kCss, Css};
     case Lang::Html:
         return {nullptr, "<!--", "-->", nullptr, Html};
     case Lang::Erb:
@@ -218,6 +221,17 @@ bool active(const Rule &rule)
     return rule.line || rule.open || rule.words || rule.flags != 0;
 }
 
+Lang fileLang(const QString &named)
+{
+    if (named == QLatin1String("cmakelists.txt"))
+        return Lang::Cmake;
+    if (named == QLatin1String("cargo.lock"))
+        return Lang::Toml;
+    if (named == QLatin1String("gemfile.lock"))
+        return Lang::GemLock;
+    return Lang::None;
+}
+
 } // namespace
 
 Lang langFor(const QString &path)
@@ -230,10 +244,8 @@ Lang langFor(const QString &path)
         if (ext == QLatin1String(item.ext))
             return item.lang;
     }
-    if (named == QLatin1String("cmakelists.txt"))
-        return Lang::Cmake;
-    if (named == QLatin1String("cargo.lock"))
-        return Lang::Toml;
+    if (const Lang lang = fileLang(named); lang != Lang::None)
+        return lang;
     // Man page sections: rrubocop.1, intro.3, setup.8.
     if (ext.size() == 1 && ext.at(0).isDigit())
         return Lang::Man;

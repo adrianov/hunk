@@ -136,6 +136,71 @@ void testDesktopSpace()
     CHECK(has(row, SynKind::String, "Hunk"));
 }
 
+void testGemLockHead()
+{
+    CHECK(has(rowOf("Gemfile.lock", "GEM"), SynKind::Type, "GEM"));
+    CHECK(has(rowOf("Gemfile.lock", "BUNDLED WITH"), SynKind::Type, "BUNDLED WITH"));
+    const DiffRow remote = rowOf("Gemfile.lock", "  remote: https://rubygems.org/");
+    CHECK(has(remote, SynKind::Keyword, "remote"));
+    CHECK(has(remote, SynKind::String, "https://rubygems.org/"));
+}
+
+void testGemLockSpec()
+{
+    const DiffRow gem = rowOf("Gemfile.lock", "    rails (7.1.0)");
+    CHECK(has(gem, SynKind::Variable, "rails"));
+    CHECK(has(gem, SynKind::String, "(7.1.0)"));
+    CHECK(has(rowOf("Gemfile.lock", "  rails (~> 7.1)"), SynKind::String, "(~> 7.1)"));
+    CHECK(has(rowOf("Gemfile.lock", "      rails (= 7.1.0)"), SynKind::Variable, "rails"));
+}
+
+void testGemLockName()
+{
+    CHECK(has(rowOf("Gemfile.lock", "  rails!"), SynKind::Variable, "rails!"));
+    CHECK(has(rowOf("Gemfile.lock", "  x86_64-linux"), SynKind::Variable, "x86_64-linux"));
+    CHECK(has(rowOf("Gemfile.lock", "   2.5.0"), SynKind::Number, "2.5.0"));
+    CHECK(has(rowOf("Gemfile.lock", "# note"), SynKind::Comment, "# note"));
+}
+
+void testGemLockMeta()
+{
+    CHECK(has(rowOf("Gemfile.lock", "CHECKSUMS"), SynKind::Type, "CHECKSUMS"));
+    const DiffRow sum = rowOf("Gemfile.lock", "  rails (7.1.0) sha256=abc");
+    CHECK(has(sum, SynKind::Variable, "rails"));
+    CHECK(has(sum, SynKind::String, "sha256=abc"));
+    const DiffRow ruby = rowOf("Gemfile.lock", "   ruby 3.3.0p0");
+    CHECK(has(ruby, SynKind::Variable, "ruby"));
+    CHECK(has(ruby, SynKind::String, "3.3.0p0"));
+    CHECK(has(rowOf("Gemfile.lock", "  3.4"), SynKind::Number, "3.4"));
+}
+
+void testGemLockOverride()
+{
+    const DiffRow row = rowOf("Gemfile.lock", "  \"rails\", version: \">= 7.1\"");
+    CHECK(has(row, SynKind::String, "\"rails\""));
+    CHECK(has(row, SynKind::Keyword, "version"));
+    CHECK(has(row, SynKind::String, "\">= 7.1\""));
+}
+
+void testGemLockSymbol()
+{
+    const DiffRow all = rowOf("Gemfile.lock", "  :all, version: :ignore_upper");
+    CHECK(has(all, SynKind::Type, ":all"));
+    CHECK(has(all, SynKind::Keyword, "version"));
+    CHECK(has(all, SynKind::Type, ":ignore_upper"));
+    CHECK(has(rowOf("Gemfile.lock", "  \"rails\", version: nil"), SynKind::Keyword, "nil"));
+}
+
+void testGemLock()
+{
+    testGemLockHead();
+    testGemLockSpec();
+    testGemLockName();
+    testGemLockMeta();
+    testGemLockOverride();
+    testGemLockSymbol();
+}
+
 } // namespace
 
 int tomlTests()
@@ -152,5 +217,6 @@ int tomlTests()
     testPlistTag();
     testDesktopEntry();
     testDesktopSpace();
+    testGemLock();
     return g_fails;
 }

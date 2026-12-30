@@ -21,6 +21,8 @@ int eatLang(const QString &text, int index, const Rule &rule, Scan *scan, QList<
         return next;
     if (const int next = eatDesktop(text, index, rule, out); next != index)
         return next;
+    if (const int next = eatLock(text, index, rule, out); next != index)
+        return next;
     if (const int next = eatToml(text, index, rule, out); next != index)
         return next;
     if (const int next = eatJson(text, index, rule, out); next != index)

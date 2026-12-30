@@ -102,6 +102,7 @@ add_library(hunk_core STATIC
   src/syntax/SyntaxJson.cpp
   src/syntax/SyntaxMan.cpp
   src/syntax/SyntaxDesktop.cpp
+  src/syntax/SyntaxLock.cpp
   src/syntax/SyntaxEnvFile.cpp
   src/syntax/SyntaxShell.cpp
   src/syntax/SyntaxIdent.cpp
