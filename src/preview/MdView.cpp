@@ -18,11 +18,18 @@ MdView::MdView(QWidget *parent)
     });
 }
 
+MdView::~MdView()
+{
+    // The page's pending JavaScript callbacks fire while it is destroyed and
+    // would otherwise re-enter flushScroll and bind a fresh page on this view.
+    m_dying = true;
+}
+
 // One scrollTo in flight: the page always runs the newest position queued while
 // the last one ran, so fast wheel bursts never pile up and lag behind the feed.
 void MdView::flushScroll()
 {
-    if (m_scrollInFlight || !m_loaded)
+    if (m_dying || m_scrollInFlight || !m_loaded)
         return;
     m_scrollInFlight = true;
     const int y = m_pending;

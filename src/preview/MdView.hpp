@@ -12,6 +12,7 @@
 class MdView : public QWebEngineView {
 public:
     explicit MdView(QWidget *parent = nullptr);
+    ~MdView() override;
 
     void showSide(const QString &key, const MdSide &side, const QString &dir, bool dark);
     void scrollPage(int y);
@@ -24,4 +25,7 @@ private:
     int m_pending = 0;
     bool m_scrollInFlight = false;
     bool m_loaded = false;
+    // Set before the page dies: its pending JavaScript callbacks fire during
+    // teardown and must not touch this view again.
+    bool m_dying = false;
 };
