@@ -550,6 +550,7 @@ private:
     int m_hoverRow = -1;
     QTimer m_defTimer;
     QTimer m_defHide;
+    QTimer m_mdIdle;
     LangSpot m_defSpot;
     LangDef m_defHit;
     QSet<QString> m_seeking;

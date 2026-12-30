@@ -85,14 +85,17 @@ void DiffCanvas::placeMdSide(MdView *view, const QRect &box, const QString &key,
                              int pageY)
 {
     if (box.height() <= 0 || box.width() <= 0) {
+        view->revealOnScroll(false);
         view->hide();
         return;
     }
     view->setGeometry(box);
     view->showSide(key, side, dir, kBg.lightness() < 128);
+    // Show only once the async scrollTo has landed: the canvas snapshot beneath
+    // already sits at the right offset, so a reveal before that would flash a
+    // stale slice for a frame.
+    view->revealOnScroll(true);
     view->scrollPage(pageY);
-    view->show();
-    view->raise();
 }
 
 void DiffCanvas::showOneMd(const FileDiff &file, const ReadText &text, const QString &key, int clipTop, int high, int viewW,
@@ -100,6 +103,7 @@ void DiffCanvas::showOneMd(const FileDiff &file, const ReadText &text, const QSt
 {
     placeMdSide(m_mdLeft, QRect(0, clipTop, viewW, high), key + QLatin1String("/one"),
                 file.removed ? text.left : text.right, text.dir, pageY);
+    m_mdRight->revealOnScroll(false);
     m_mdRight->hide();
 }
 

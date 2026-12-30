@@ -14,7 +14,9 @@ constexpr int kShortView = 64;
 constexpr int kTileHigh = 4096;
 constexpr int kMaxTexture = 15000;
 constexpr int kPollMs = 50;
-constexpr int kMaxTries = 40;
+// Text settles in a few polls; a big picture can lag for seconds, and cutting the
+// wait early yields a short blank snapshot and a band that clips the note.
+constexpr int kMaxTries = 120;
 
 QImage pageImage(QWebEngineView *view)
 {
@@ -104,6 +106,11 @@ const MdSide &MdGrab::sideText() const
     return m_left ? m_job.text.left : m_job.text.right;
 }
 
+int MdGrab::viewWidth() const
+{
+    return qMax(1, sideWidth());
+}
+
 void MdGrab::loadSide(bool left)
 {
     m_left = left;
@@ -112,7 +119,7 @@ void MdGrab::loadSide(bool left)
     m_tries = 0;
     m_tileY = 0;
     m_page = {};
-    m_view->resize(qMax(1, sideWidth()), kShortView);
+    m_view->resize(viewWidth(), kShortView);
     m_view->show();
     fillBrowser(m_view, sideText(), m_job.text.dir);
 }
@@ -121,16 +128,25 @@ void MdGrab::measure()
 {
     if (!m_busy)
         return;
-    m_view->page()->runJavaScript(
-        QStringLiteral("Math.ceil(Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,document.body.offsetHeight))"),
-        [this](const QVariant &high) { takeHigh(high.toInt()); });
+    // Inline pictures settle after the text; grabbing before they load yields a
+    // short, mostly empty snapshot and a band that clips the note. Require the
+    // height to be stable AND every image finished (complete also covers failures,
+    // so a broken image cannot stall the loop past kMaxTries).
+    m_view->page()->runJavaScript(QStringLiteral(
+        "(function(){const i=Array.from(document.images);"
+        "return [Math.ceil(Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,"
+        "document.body.offsetHeight)), i.every(x=>x.complete)];})()"),
+        [this](const QVariant &result) {
+            const QList<QVariant> parts = result.toList();
+            takeHigh(parts.value(0).toInt(), parts.value(1).toBool());
+        });
 }
 
-void MdGrab::takeHigh(int high)
+void MdGrab::takeHigh(int high, bool imagesDone)
 {
     if (!m_busy)
         return;
-    m_stable = high > m_high ? 0 : m_stable + 1;
+    m_stable = high > m_high || !imagesDone ? 0 : m_stable + 1;
     m_high = qMax(m_high, high);
     ++m_tries;
     if (m_stable >= 2 || m_tries >= kMaxTries)
@@ -146,7 +162,7 @@ void MdGrab::startTiles(int high)
     m_page.setDevicePixelRatio(dpr);
     m_page.fill(Qt::white);
     m_tileY = 0;
-    m_view->resize(qMax(1, sideWidth()), tileHigh());
+    m_view->resize(viewWidth(), tileHigh());
 }
 
 bool MdGrab::fitsShot(int high) const
@@ -159,7 +175,7 @@ void MdGrab::resizeShot()
 {
     const int high = qMax(kShortView, m_high);
     if (fitsShot(high)) {
-        m_view->resize(qMax(1, sideWidth()), high);
+        m_view->resize(viewWidth(), high);
         m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,0)"));
     } else {
         startTiles(high);

@@ -45,6 +45,9 @@ bool DiffCanvas::needMd(int file, const QString &key) const
 
 void DiffCanvas::armMd(int file)
 {
+    // Plain Project files read their body lazily; grabbing before it lands would
+    // render an empty page and a stub band. Load first, then key and queue the grab.
+    loadPending(&m_doc.files[file], m_root);
     const QString key = renderedFile(file) ? mdKey(file) : QString();
     if (!needMd(file, key))
         return;

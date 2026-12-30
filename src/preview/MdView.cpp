@@ -22,6 +22,7 @@ MdView::~MdView()
 {
     // The page's pending JavaScript callbacks fire while it is destroyed and
     // would otherwise re-enter flushScroll and bind a fresh page on this view.
+    m_revealOnScroll = false;
     m_dying = true;
 }
 
@@ -33,10 +34,22 @@ void MdView::flushScroll()
         return;
     m_scrollInFlight = true;
     const int y = m_pending;
-    page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(y), [this](const QVariant &) {
+    page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(y), [this, y](const QVariant &) {
         m_scrollInFlight = false;
+        // The page sits at m_pending now; revealing only here keeps the first
+        // frame from flashing the slice at the previous offset.
+        if (y == m_pending && m_revealOnScroll) {
+            m_revealOnScroll = false;
+            show();
+            raise();
+        }
         flushScroll();
     });
+}
+
+void MdView::revealOnScroll(bool on)
+{
+    m_revealOnScroll = on;
 }
 
 void MdView::showSide(const QString &next, const MdSide &side, const QString &dir, bool dark)

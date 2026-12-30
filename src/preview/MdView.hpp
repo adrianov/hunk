@@ -16,6 +16,7 @@ public:
 
     void showSide(const QString &key, const MdSide &side, const QString &dir, bool dark);
     void scrollPage(int y);
+    void revealOnScroll(bool on);
 
     QString key;
 
@@ -25,6 +26,7 @@ private:
     int m_pending = 0;
     bool m_scrollInFlight = false;
     bool m_loaded = false;
+    bool m_revealOnScroll = false;
     // Set before the page dies: its pending JavaScript callbacks fire during
     // teardown and must not touch this view again.
     bool m_dying = false;

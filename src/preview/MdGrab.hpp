@@ -42,7 +42,7 @@ private:
     void startNext();
     void loadSide(bool left);
     void measure();
-    void takeHigh(int high);
+    void takeHigh(int high, bool imagesDone);
     void startTiles(int high);
     void resizeShot();
     void takeShot();
@@ -51,6 +51,7 @@ private:
     void finishSide();
     void finishJob();
     int sideWidth() const;
+    int viewWidth() const;
     bool queued(const QString &key) const;
     int tileHigh() const;
     bool fitsShot(int high) const;
