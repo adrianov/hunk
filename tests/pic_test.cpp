@@ -292,12 +292,24 @@ void testDrawnReads(const QString &root)
                 svgBytes("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'"), QSize(400, 200));
 }
 
+QByteArray embedSvg()
+{
+    return QByteArrayLiteral(
+        "<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='8' height='8'>"
+        "<rect width='8' height='8' fill='url(#p)'/><defs><pattern id='p' width='1' height='1'>"
+        "<use xlink:href='#i'/></pattern>"
+        "<image id='i' width='8' height='8' xlink:href='data:image/png;base64,"
+        "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg=='/>"
+        "</defs></svg>");
+}
+
 void testDrawnSvgs(const QString &root)
 {
     testSvgSize(root, QStringLiteral("icon.svg"),
                 svgBytes("<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'"), 256);
     testSvgSize(root, QStringLiteral("box.svg"),
                 svgBytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16'"), 256);
+    testSvgSize(root, QStringLiteral("embed.svg"), embedSvg(), 256);
 }
 
 void testDrawnPics(const QString &root)

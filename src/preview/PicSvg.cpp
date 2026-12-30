@@ -3,6 +3,7 @@
 
 #include "PicCode.hpp"
 
+#include <QLoggingCategory>
 #include <QPainter>
 #include <QSvgRenderer>
 
@@ -35,6 +36,57 @@ QSize svgRaster(QSize size)
     return longer > kSvgMax ? scaledSvg(size, longer, kSvgMax) : size;
 }
 
+void muteSvgLog()
+{
+    static const bool once = [] {
+        QLoggingCategory::setFilterRules(QStringLiteral("qt.svg.warning=false"));
+        return true;
+    }();
+    Q_UNUSED(once);
+}
+
+bool blankImage(const QImage &image)
+{
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            if (qAlpha(image.pixel(x, y)) > 0)
+                return false;
+        }
+    }
+    return true;
+}
+
+QImage embedImage(const QByteArray &bytes)
+{
+    const int mark = bytes.indexOf("base64,");
+    if (mark < 0 || !bytes.contains("data:image/"))
+        return {};
+    const int from = mark + 7;
+    const int end = bytes.indexOf('"', from);
+    if (end < 0)
+        return {};
+    QImage image;
+    image.loadFromData(QByteArray::fromBase64(bytes.mid(from, end - from)));
+    return image;
+}
+
+QImage paintSvg(QSvgRenderer &svg)
+{
+    const QSize size = svgRaster(svgBox(svg));
+    QImage image(size, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    svg.render(&painter);
+    return image;
+}
+
+QImage fitEmbed(const QImage &embed)
+{
+    const QSize size = svgRaster(embed.size());
+    return size == embed.size() ? embed : embed.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+}
+
 } // namespace
 
 bool svgBytes(const QByteArray &bytes)
@@ -45,14 +97,11 @@ bool svgBytes(const QByteArray &bytes)
 
 QImage readSvg(const QByteArray &bytes)
 {
+    muteSvgLog();
     QSvgRenderer svg(bytes);
-    if (!svg.isValid())
-        return {};
-    const QSize size = svgRaster(svgBox(svg));
-    QImage image(size, QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::transparent);
-    QPainter painter(&image);
-    painter.setRenderHint(QPainter::Antialiasing);
-    svg.render(&painter);
-    return image;
+    const QImage painted = svg.isValid() ? paintSvg(svg) : QImage();
+    if (!painted.isNull() && !blankImage(painted))
+        return painted;
+    const QImage embed = embedImage(bytes);
+    return embed.isNull() ? painted : fitEmbed(embed);
 }
