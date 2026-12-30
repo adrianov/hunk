@@ -45,6 +45,7 @@ bool DiffCanvas::grabBlame(const Band *band, int x)
     m_blameDx = m_blameBase + m_blameW - x;
     m_dragBlame = true;
     m_sizing = true;
+    m_hoverFile = m_hoverRow = -1;
     stopBlameTip();
     viewport()->grabMouse();
     viewport()->setCursor(Qt::SplitHCursor);
