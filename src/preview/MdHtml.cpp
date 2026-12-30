@@ -111,6 +111,20 @@ QString mermaidScript(bool dark)
         .arg(dark ? QStringLiteral("dark") : QStringLiteral("default"));
 }
 
+QString manPage(const QString &body, const QString &marks, bool dark)
+{
+    QString page;
+    page += QStringLiteral("<!doctype html><html");
+    page += dark ? QStringLiteral(" class=\"dark\"") : QString();
+    page += QStringLiteral("><head><meta charset=\"utf-8\"><style>");
+    page += asset(":/md/man.css");
+    page += QStringLiteral("</style></head><body class=\"markdown-body\">");
+    page += body;
+    page += marks;
+    page += QStringLiteral("</body></html>");
+    return page;
+}
+
 QString pageFor(const QString &body, const QString &marks, bool dark)
 {
     QString page;
@@ -147,5 +161,6 @@ void showMarkdown(QWebEngineView *view, const MdSide &side, const QString &dir, 
     const QString base = dir.endsWith(QLatin1Char('/')) ? dir : dir + QLatin1Char('/');
     view->page()->setBackgroundColor(dark ? QColor(0x0d, 0x11, 0x17) : QColor(Qt::white));
     const QString body = side.man ? manHtml(side.text) : gfmBody(side.text);
-    view->setHtml(pageFor(body, changeMarks(side), dark), QUrl::fromLocalFile(base));
+    const QString page = side.man ? manPage(body, changeMarks(side), dark) : pageFor(body, changeMarks(side), dark);
+    view->setHtml(page, QUrl::fromLocalFile(base));
 }

@@ -1249,6 +1249,7 @@ Feature: Diff view
     And inside a code block only the changed lines are tinted, blank ones included
     And neighbouring changed blocks share one full-width band with a colored left edge
     And that rendered file stays in the main scroll, with the other files
+    And I can select text in that rendered page and copy it from the context menu
     When I choose Source
     Then the diff of that file is on screen again
 
@@ -1260,7 +1261,9 @@ Feature: Diff view
     And section headings, bold names, and italic arguments are styled
     And a blank line starts a new paragraph
     And each option in an indented list stays its own entry
+    And a bullet in the source is shown as a bullet
     And both sides are shown when the file changed on each side
+    And I can select text in that rendered page and copy it from the context menu
     When I choose Source
     Then the diff of that file is on screen again
 

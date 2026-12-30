@@ -73,6 +73,8 @@ void DiffCanvas::dropMarkdown()
 {
     m_mdBy.clear();
     m_mdWait.clear();
+    m_mdTextBy.clear();
+    hideMdViews();
     if (m_mdGrab)
         m_mdGrab->cancel();
 }

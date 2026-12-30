@@ -1,0 +1,140 @@
+--- html.h
++++ html.h
+@@ -111,6 +111,8 @@
+ 	int		  oflags; /* output options */
+ #define	HTML_FRAGMENT	 (1 << 0) /* don't emit HTML/HEAD/BODY */
+ #define	HTML_TOC	 (1 << 1) /* emit a table of contents */
++	int		  src_line; /* current input start line */
++	int		  src_end; /* current input end line */
+ };
+ 
+ 
+@@ -139,4 +141,5 @@
+ void		  html_close_paragraph(struct html *);
+ enum roff_tok	  html_fillmode(struct html *, enum roff_tok);
+ char		 *html_make_id(const struct roff_node *, int);
++int		  html_last_line(const struct roff_node *);
+ int		  html_setfont(struct html *, enum mandoc_esc);
+--- html.c
++++ html.c
+@@ -624,6 +624,38 @@
+ 		print_encode(h, pp, NULL, 1);
+ }
+ 
++int
++html_last_line(const struct roff_node *n)
++{
++	const struct roff_node	*c;
++	int			 last, got;
++
++	if (n == NULL)
++		return 0;
++	last = n->line;
++	if (n->head != n && (got = html_last_line(n->head)) > last)
++		last = got;
++	if (n->body != n && (got = html_last_line(n->body)) > last)
++		last = got;
++	if (n->tail != n && (got = html_last_line(n->tail)) > last)
++		last = got;
++	for (c = n->child; c != NULL; c = c->next) {
++		if ((got = html_last_line(c)) > last)
++			last = got;
++	}
++	return last;
++}
++
++static int
++html_block_tag(enum htmltag tag)
++{
++	if (tag == TAG_HTML || tag == TAG_HEAD || tag == TAG_BODY ||
++	    tag == TAG_STYLE || tag == TAG_TITLE || tag == TAG_META ||
++	    tag == TAG_LINK)
++		return 0;
++	return (htmltags[tag].flags & HTML_INPHRASE) == 0;
++}
++
+ struct tag *
+ print_otag(struct html *h, enum htmltag tag, const char *fmt, ...)
+ {
+@@ -767,6 +799,15 @@
+ 	if (style_written)
+ 		print_byte(h, '"');
+ 
++	if (h->src_line > 0 && html_block_tag(tag)) {
++		char	 pos[48];
++		int	 end = h->src_end > h->src_line ? h->src_end : h->src_line;
++
++		(void)snprintf(pos, sizeof(pos),
++		    " data-sourcepos=\"%d-%d\"", h->src_line, end);
++		print_word(h, pos);
++	}
++
+ 	va_end(ap);
+ 
+ 	/* Accommodate for "well-formed" singleton escaping. */
+--- man_html.c
++++ man_html.c
+@@ -48,6 +48,7 @@
+ 				struct html *);
+ static	void		  print_man_nodelist(MAN_ARGS);
+ static	void		  print_man_node(MAN_ARGS);
++static	void		  print_man_body(MAN_ARGS);
+ static	char		  list_continues(const struct roff_node *,
+ 				const struct roff_node *);
+ static	int		  man_B_pre(MAN_ARGS);
+@@ -163,6 +164,22 @@
+ static void
+ print_man_node(MAN_ARGS)
+ {
++	int	 saved_line, saved_end;
++
++	saved_line = h->src_line;
++	saved_end = h->src_end;
++	if (n->line > 0) {
++		h->src_line = n->line;
++		h->src_end = html_last_line(n);
++	}
++	print_man_body(man, n, h);
++	h->src_line = saved_line;
++	h->src_end = saved_end;
++}
++
++static void
++print_man_body(MAN_ARGS)
++{
+ 	struct tag	*t;
+ 	int		 child;
+ 
+--- mdoc_html.c
++++ mdoc_html.c
+@@ -52,6 +52,7 @@
+ static	void		  print_mdoc_head(const struct roff_meta *,
+ 				struct html *);
+ static	void		  print_mdoc_node(MDOC_ARGS);
++static	void		  print_mdoc_body(MDOC_ARGS);
+ static	void		  print_mdoc_nodelist(MDOC_ARGS);
+ static	void		  synopsis_pre(struct html *, struct roff_node *);
+ 
+@@ -343,6 +344,22 @@
+ static void
+ print_mdoc_node(MDOC_ARGS)
+ {
++	int	 saved_line, saved_end;
++
++	saved_line = h->src_line;
++	saved_end = h->src_end;
++	if (n->line > 0) {
++		h->src_line = n->line;
++		h->src_end = html_last_line(n);
++	}
++	print_mdoc_body(meta, n, h);
++	h->src_line = saved_line;
++	h->src_end = saved_end;
++}
++
++static void
++print_mdoc_body(MDOC_ARGS)
++{
+ 	struct tag	*t;
+ 	int		 child;
+ 

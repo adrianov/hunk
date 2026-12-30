@@ -5,5 +5,5 @@
 
 #include <QString>
 
-// Turns a man page into HTML blocks tagged with their source lines.
+// Turns a man page into HTML with mandoc, tagged with source lines.
 QString manHtml(const QString &source);

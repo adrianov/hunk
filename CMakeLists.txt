@@ -11,6 +11,20 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.9 REQUIRED COMPONENTS Core Concurrent Widgets Svg WebEngineWidgets)
 
 include(ExternalProject)
+set(HUNK_MANDOC ${CMAKE_BINARY_DIR}/mandoc-bin/mandoc)
+ExternalProject_Add(hunk_mandoc
+  URL https://mandoc.bsd.lv/snapshots/mandoc-1.14.6.tar.gz
+  URL_HASH SHA256=8bf0d570f01e70a6e124884088870cbed7537f36328d512909eb10cd53179d9c
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  PREFIX ${CMAKE_BINARY_DIR}/mandoc-build
+  PATCH_COMMAND ${CMAKE_COMMAND} -DSRC=<SOURCE_DIR> -DPATCH=${CMAKE_SOURCE_DIR}/cmake/mandoc-pos.patch -P ${CMAKE_SOURCE_DIR}/cmake/apply-mandoc.cmake
+  CONFIGURE_COMMAND ./configure
+  BUILD_COMMAND $(MAKE) -j20 mandoc
+  BUILD_IN_SOURCE TRUE
+  INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/mandoc-bin
+          COMMAND ${CMAKE_COMMAND} -E copy_if_different mandoc ${HUNK_MANDOC}
+  BUILD_BYPRODUCTS ${HUNK_MANDOC}
+)
 set(HUNK_MAGIC_PREFIX ${CMAKE_BINARY_DIR}/libmagic)
 set(HUNK_MAGIC_INCLUDE ${HUNK_MAGIC_PREFIX}/include)
 set(HUNK_MAGIC_LIB ${HUNK_MAGIC_PREFIX}/lib/libmagic.a)
@@ -22,7 +36,7 @@ ExternalProject_Add(hunk_libmagic
   PREFIX ${CMAKE_BINARY_DIR}/libmagic-build
   INSTALL_DIR ${HUNK_MAGIC_PREFIX}
   CONFIGURE_COMMAND <SOURCE_DIR>/configure --disable-shared --enable-static --disable-dependency-tracking --prefix=<INSTALL_DIR>
-  BUILD_COMMAND $(MAKE) -j8
+  BUILD_COMMAND $(MAKE) -j20
   INSTALL_COMMAND $(MAKE) install
   BUILD_BYPRODUCTS ${HUNK_MAGIC_LIB} ${HUNK_MAGIC_INCLUDE}/magic.h ${HUNK_MAGIC_MGC}
 )
@@ -289,6 +303,7 @@ set(HUNK_VIEW
   src/diff/DiffAlign.cpp
   src/diff/DiffLoosePaint.cpp
   src/preview/MdGrab.cpp
+  src/preview/MdView.cpp
   src/preview/MdPaint.cpp
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
@@ -305,9 +320,8 @@ set(HUNK_VIEW
   src/preview/BinBand.cpp
   src/preview/MdHtml.cpp
   src/preview/ManHtml.cpp
-  src/preview/ManDoc.cpp
-  src/preview/ManText.cpp
   src/preview/MdMark.cpp
+  src/diff/DiffMd.cpp
   src/diff/DiffScroll.cpp
   src/diff/DiffInput.cpp
   src/diff/DiffHover.cpp
@@ -437,7 +451,7 @@ target_link_libraries(hunk PRIVATE
   libcmark-gfm-extensions_static libcmark-gfm_static webp avif
   ${HUNK_MAGIC_LINK}
 )
-add_dependencies(hunk hunk_libmagic)
+add_dependencies(hunk hunk_libmagic hunk_mandoc)
 target_compile_definitions(hunk PRIVATE HUNK_VERSION="${PROJECT_VERSION}")
 
 set_source_files_properties(icons/hunk.png PROPERTIES QT_RESOURCE_ALIAS hunk.png)
@@ -449,6 +463,7 @@ set_source_files_properties(third_party/markdown/highlight.js PROPERTIES QT_RESO
 set_source_files_properties(third_party/markdown/hl-light.css PROPERTIES QT_RESOURCE_ALIAS hl-light.css)
 set_source_files_properties(third_party/markdown/hl-dark.css PROPERTIES QT_RESOURCE_ALIAS hl-dark.css)
 set_source_files_properties(third_party/markdown/mermaid.js PROPERTIES QT_RESOURCE_ALIAS mermaid.js)
+set_source_files_properties(third_party/man/man.css PROPERTIES QT_RESOURCE_ALIAS man.css)
 qt_add_resources(hunk hunk_md PREFIX "/md" FILES
   third_party/markdown/github-light.css
   third_party/markdown/github-dark.css
@@ -456,6 +471,7 @@ qt_add_resources(hunk hunk_md PREFIX "/md" FILES
   third_party/markdown/hl-light.css
   third_party/markdown/hl-dark.css
   third_party/markdown/mermaid.js
+  third_party/man/man.css
 )
 
 if(APPLE)
@@ -471,12 +487,14 @@ if(APPLE)
   add_custom_command(TARGET hunk POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_BUNDLE_DIR:hunk>/Contents/Resources
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_BUNDLE_DIR:hunk>/Contents/Resources/magic.mgc
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MANDOC} $<TARGET_BUNDLE_DIR:hunk>/Contents/MacOS/mandoc
     COMMAND ${CMAKE_COMMAND} -E rm -f ${CMAKE_BINARY_DIR}/hunk
     COMMAND ${CMAKE_COMMAND} -E create_symlink hunk.app/Contents/MacOS/hunk ${CMAKE_BINARY_DIR}/hunk
   )
 else()
   add_custom_command(TARGET hunk POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk>/magic.mgc
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MANDOC} $<TARGET_FILE_DIR:hunk>/mandoc
   )
 endif()
 
@@ -487,8 +505,10 @@ install(TARGETS hunk
 )
 if(APPLE)
   install(FILES ${HUNK_MAGIC_MGC} DESTINATION hunk.app/Contents/Resources)
+  install(PROGRAMS ${HUNK_MANDOC} DESTINATION hunk.app/Contents/MacOS)
 else()
   install(FILES ${HUNK_MAGIC_MGC} DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(PROGRAMS ${HUNK_MANDOC} DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 if(UNIX AND NOT APPLE)
   install(FILES icons/hunk.desktop DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/applications)
@@ -537,8 +557,12 @@ add_executable(hunk_test
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/man_test.cpp tests/emph_test.cpp tests/env_test.cpp
-  tests/erb_test.cpp tests/toml_test.cpp src/preview/ManHtml.cpp src/preview/ManDoc.cpp src/preview/ManText.cpp)
+  tests/erb_test.cpp tests/toml_test.cpp src/preview/ManHtml.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
+add_dependencies(hunk_syntax hunk_mandoc)
+add_custom_command(TARGET hunk_syntax POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MANDOC} $<TARGET_FILE_DIR:hunk_syntax>/mandoc
+)
 
 add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/preview/PicJpeg.cpp
   src/preview/PicWebp.cpp src/preview/PicAvif.cpp src/preview/PicSvg.cpp
@@ -579,9 +603,10 @@ target_link_libraries(hunk_gutter PRIVATE
   libcmark-gfm-extensions_static libcmark-gfm_static webp avif
   ${HUNK_MAGIC_LINK}
 )
-add_dependencies(hunk_gutter hunk_libmagic)
+add_dependencies(hunk_gutter hunk_libmagic hunk_mandoc)
 add_custom_command(TARGET hunk_gutter POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk_gutter>/magic.mgc
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MANDOC} $<TARGET_FILE_DIR:hunk_gutter>/mandoc
 )
 
 add_executable(hunk_life tests/life_test.cpp src/git/GitLife.cpp src/git/GitLifeWalk.cpp src/git/GitDirty.cpp

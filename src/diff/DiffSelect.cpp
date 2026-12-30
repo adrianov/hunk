@@ -170,6 +170,8 @@ void DiffCanvas::keyPressEvent(QKeyEvent *event)
 
 bool DiffCanvas::eventFilter(QObject *watched, QEvent *event)
 {
+    if (mdWheel(watched, event))
+        return true;
     const QKeyEvent *key = keyOf(event);
     if (!key)
         return QAbstractScrollArea::eventFilter(watched, event);

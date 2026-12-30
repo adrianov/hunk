@@ -76,6 +76,7 @@ void DiffCanvas::prepareWidth()
 void DiffCanvas::publishLayout()
 {
     updateScroll();
+    placeMdViews();
     viewport()->update();
     emitVisibleFile();
     emit layoutChanged();

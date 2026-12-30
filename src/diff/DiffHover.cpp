@@ -44,6 +44,7 @@ void DiffCanvas::onScroll()
     viewport()->update();
     emitVisibleFile();
     stopDef();
+    placeMdViews();
 }
 
 bool DiffCanvas::seekBusy(const QString &name) const

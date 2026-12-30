@@ -48,6 +48,7 @@ DiffCanvas::DiffCanvas(QWidget *parent)
     wireScrollbar();
     armPicZoom();
     armMarkdown();
+    armMdViews();
     qApp->installEventFilter(this);
     qRegisterMetaType<RevertPick>();
 }

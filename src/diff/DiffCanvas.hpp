@@ -24,6 +24,7 @@
 #include <QVector>
 
 class BlamePopup;
+class MdView;
 class PicZoom;
 class QAction;
 class QContextMenuEvent;
@@ -423,6 +424,17 @@ private:
     QString mdKey(int file) const;
     void armWrap();
     void armMarkdown();
+    void armMdViews();
+    void hideMdViews();
+    const Band *liveMd() const;
+    const Band *readyMd();
+    void showLiveMd(const Band &band);
+    void placeMdSide(MdView *view, const QRect &box, const QString &key, const MdSide &side, const QString &dir, int pageY);
+    void showOneMd(const FileDiff &file, const ReadText &text, const QString &key, int clipTop, int high, int viewW,
+                   int pageY);
+    void showPairMd(const ReadText &text, const QString &key, int clipTop, int high, int split, int viewW, int pageY);
+    void placeMdViews();
+    bool mdWheel(QObject *watched, QEvent *event);
     bool needMd(int file, const QString &key) const;
     void armMd(int file);
     void takeMd(const QString &key, const MdShot &shot);
@@ -459,8 +471,11 @@ private:
     QSet<int> m_skip;
     QSet<QString> m_rendered;
     QHash<QString, MdShot> m_mdBy;
+    QHash<QString, ReadText> m_mdTextBy;
     QSet<QString> m_mdWait;
     MdGrab *m_mdGrab = nullptr;
+    MdView *m_mdLeft = nullptr;
+    MdView *m_mdRight = nullptr;
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;
     QVector<int> m_gutterOf;

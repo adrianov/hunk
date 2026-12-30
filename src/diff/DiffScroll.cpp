@@ -149,6 +149,7 @@ void DiffCanvas::resizeEvent(QResizeEvent *event)
     QAbstractScrollArea::resizeEvent(event);
     placePicZoom();
     updateScroll();
+    placeMdViews();
     viewport()->update();
     if (qMax(1, viewport()->width()) != m_viewW && !m_doc.files.isEmpty())
         m_wrapTimer.start();
