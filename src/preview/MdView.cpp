@@ -5,14 +5,30 @@
 
 #include "MdHtml.hpp"
 
+#include <QVariant>
+
 MdView::MdView(QWidget *parent)
     : QWebEngineView(parent)
 {
     prepareMarkdown(this);
     // The page is still blank when the band first asks for an offset; keep it for the load.
     connect(this, &QWebEngineView::loadFinished, this, [this](bool) {
-        if (m_pending > 0)
-            page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(m_pending));
+        m_loaded = true;
+        flushScroll();
+    });
+}
+
+// One scrollTo in flight: the page always runs the newest position queued while
+// the last one ran, so fast wheel bursts never pile up and lag behind the feed.
+void MdView::flushScroll()
+{
+    if (m_scrollInFlight || !m_loaded)
+        return;
+    m_scrollInFlight = true;
+    const int y = m_pending;
+    page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(y), [this](const QVariant &) {
+        m_scrollInFlight = false;
+        flushScroll();
     });
 }
 
@@ -27,5 +43,5 @@ void MdView::showSide(const QString &next, const MdSide &side, const QString &di
 void MdView::scrollPage(int y)
 {
     m_pending = qMax(0, y);
-    page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(m_pending));
+    flushScroll();
 }

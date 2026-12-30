@@ -101,6 +101,7 @@ These files support syntax highlighting, hover previews, and jumps to related co
 | Environment files | `.env`, `.env.*`, `env`, `env.*`, `*.env` |
 | C and C++ | `.c`, `.h`, `.hh`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.m`, `.mm` |
 | Rust | `.rs` |
+| Swift | `.swift` |
 
 Hunk also highlights these languages and file formats:
 
@@ -112,7 +113,7 @@ Hunk also highlights these languages and file formats:
 | Elixir | `.ex`, `.exs` |
 | Gherkin | `.feature` |
 | Go | `.go` |
-| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in`, `.xcscheme`, `.xcworkspacedata` |
+| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in`, `.xcscheme`, `.xcworkspacedata`, `.entitlements` |
 | Java | `.java` |
 | JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |
 | JSON | `.json`, `Package.resolved` |
@@ -124,7 +125,6 @@ Hunk also highlights these languages and file formats:
 | Python | `.py`, `.pyi`, `.pyw` |
 | Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Dockerfile.*`, `Makefile`, `Makefile.*`, and a file whose first line is a shell shebang |
 | SQL | `.sql` |
-| Swift | `.swift` |
 | TOML | `.toml`, `Cargo.toml`, `Cargo.lock` |
 | Gemfile.lock | `Gemfile.lock` |
 | Git and Docker ignore | `.gitignore`, `.dockerignore` |

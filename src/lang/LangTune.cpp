@@ -8,12 +8,13 @@ const LangTune *tmplLayer();
 const LangTune *envLayer();
 const LangTune *cppLayer();
 const LangTune *rustLayer();
+const LangTune *swiftLayer();
 
 namespace {
 
 const LangTune *const *layers()
 {
-    static const LangTune *list[] = {rubyLayer(), envLayer(), cppLayer(), rustLayer(), nullptr};
+    static const LangTune *list[] = {rubyLayer(), envLayer(), cppLayer(), rustLayer(), swiftLayer(), nullptr};
     return list;
 }
 

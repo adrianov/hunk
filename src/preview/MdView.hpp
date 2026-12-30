@@ -19,5 +19,9 @@ public:
     QString key;
 
 private:
+    void flushScroll();
+
     int m_pending = 0;
+    bool m_scrollInFlight = false;
+    bool m_loaded = false;
 };

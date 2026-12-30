@@ -796,6 +796,7 @@ Feature: Diff view
     Then "<key>" is colored as a keyword
     And a ".plist.in" template is colored the same way
     And a ".xcscheme" scheme and a ".xcworkspacedata" workspace are colored the same way
+    And an ".entitlements" file is colored the same way
 
   Scenario: A Package.resolved file colors as JSON
     Given a diff of "project.xcworkspace/xcshareddata/swiftpm/Package.resolved"

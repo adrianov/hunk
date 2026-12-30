@@ -49,7 +49,13 @@ void DiffCanvas::armMdViews()
 {
     m_mdLeft = new MdView(viewport());
     m_mdRight = new MdView(viewport());
+    // A web view attaching to an on-screen window recreates it and flashes.
+    // Attach both while the window is still hidden, so a later Rendered switch is quiet.
+    m_mdLeft->resize(1, 1);
+    m_mdLeft->show();
     m_mdLeft->hide();
+    m_mdRight->resize(1, 1);
+    m_mdRight->show();
     m_mdRight->hide();
 }
 

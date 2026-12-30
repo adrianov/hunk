@@ -220,6 +220,9 @@ add_library(hunk_core STATIC
   src/rust/RustImpl.cpp
   src/rust/RustStep.cpp
   src/rust/RustWalk.cpp
+  src/swift/SwiftName.cpp
+  src/swift/SwiftUse.cpp
+  src/swift/SwiftWalk.cpp
   src/rust/RustParam.cpp
   src/rust/RustBind.cpp
   src/rust/RustName.cpp
@@ -227,6 +230,7 @@ add_library(hunk_core STATIC
   src/rust/RustMod.cpp
   src/rust/RustUse.cpp
   src/rust/RustTune.cpp
+  src/swift/SwiftTune.cpp
   src/ruby/RubyDef.cpp
   src/ruby/RubyScan.cpp
   src/ruby/RubySig.cpp
@@ -300,6 +304,7 @@ target_include_directories(hunk_core PUBLIC
   ${CMAKE_SOURCE_DIR}/src/lang
   ${CMAKE_SOURCE_DIR}/src/cpp
   ${CMAKE_SOURCE_DIR}/src/rust
+  ${CMAKE_SOURCE_DIR}/src/swift
   ${CMAKE_SOURCE_DIR}/src/ruby
   ${CMAKE_SOURCE_DIR}/src/git
   ${CMAKE_SOURCE_DIR}/src/review
@@ -674,6 +679,7 @@ add_executable(hunk_test
   tests/cpp_nav.cpp
   tests/i18n_test.cpp
   tests/rust_nav.cpp
+  tests/swift_nav.cpp
   src/review/ReviewStore.cpp
   src/review/ReviewSync.cpp
   src/review/ReviewShift.cpp

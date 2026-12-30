@@ -156,12 +156,13 @@ int i18nTests();
 int envNavTests();
 int cppNavTests();
 int rustNavTests();
+int swiftNavTests();
 int revertTests();
 int findTests();
 
 int navTests()
 {
-    return envNavTests() + cppNavTests() + rustNavTests();
+    return envNavTests() + cppNavTests() + rustNavTests() + swiftNavTests();
 }
 
 int diffTests()

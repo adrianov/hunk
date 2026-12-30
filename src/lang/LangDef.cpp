@@ -7,6 +7,7 @@
 #include "LangTune.hpp"
 #include "RubyDetail.hpp"
 #include "RustNav.hpp"
+#include "SwiftNav.hpp"
 
 namespace {
 
@@ -133,6 +134,8 @@ LangDef lookupUse(const LangSpot &spot)
         use = rustUse(spot);
     else if (langFor(spot.path) == Lang::Cpp)
         use = cppUse(spot);
+    else if (langFor(spot.path) == Lang::Swift)
+        use = swiftUse(spot);
     else
         use = rubyShownUse(rubyLookupUse(spot));
     if (use.found() && spot.old && !langOldSpot(spot))

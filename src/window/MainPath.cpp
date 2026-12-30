@@ -5,8 +5,10 @@
 
 #include "MainRef.hpp"
 
+#include <QClipboard>
 #include <QGuiApplication>
 #include <QLabel>
+#include <QMenu>
 #include <QSizePolicy>
 #include <QToolBar>
 
@@ -42,6 +44,16 @@ void MainWindow::prepareRepoLabel()
     m_repoLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     m_repoLabel->setTextFormat(Qt::PlainText);
     m_repoLabel->installEventFilter(this);
+    m_repoLabel->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_repoLabel, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos) {
+        if (m_root.isEmpty())
+            return;
+        QMenu menu(m_repoLabel);
+        // The label shows an elided path; copy the whole one.
+        connect(menu.addAction(QStringLiteral("Copy")), &QAction::triggered, this,
+                [this] { QGuiApplication::clipboard()->setText(m_root); });
+        menu.exec(m_repoLabel->mapToGlobal(pos));
+    });
     tintRepoLabel();
 }
 

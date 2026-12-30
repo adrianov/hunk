@@ -117,6 +117,7 @@ void testPlistTag()
     CHECK(has(rowOf("Info.plist", "<key>CFBundleName</key>"), SynKind::Keyword, "<key>"));
     CHECK(has(rowOf("icons/Info.plist.in", "<string>Hunk</string>"), SynKind::Keyword, "<string>"));
     CHECK(has(rowOf("icons/Info.plist.in", "<true/>"), SynKind::Keyword, "<true/>"));
+    CHECK(has(rowOf("AIImageStudio.entitlements", "<true/>"), SynKind::Keyword, "<true/>"));
 }
 
 void testDesktopEntry()
