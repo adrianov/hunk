@@ -291,3 +291,39 @@ html, body { overflow: auto; }
 body { box-sizing: border-box; padding: 20px 28px; }
 html.dark { --bg: #0d1117; --fg: #f0f6fc; }
 html.dark :link { color: #58a6ff; }
+
+/* Colorized semantics (hunk): section headings and cross-references in the
+ * accent blue, bold text standing for commands and flags in green, italic
+ * arguments and paths in purple, literal text in amber; dark variants below. */
+
+html {		--man-head: #2563cf;
+		--man-cmd: #117343;
+		--man-arg: #8250df;
+		--man-lit: #9a6700;
+		--man-dim: #59636e; }
+
+h1.Sh, h2.Ss {
+		color: var(--man-head); }
+
+b, code.Nm, .Fl, .Cm, .Ic, .Ms, .Cd, .Fd, .Fn {
+		color: var(--man-cmd); }
+
+i, .Ar, .Fa, .Ft, .Vt, .Va, .Pa, .Ad {
+		color: var(--man-arg); }
+
+code.Li, .Dv, .Er, .Ev, .Bd.Li > pre {
+		color: var(--man-lit); }
+
+.Bd.Li > pre {	background: color-mix(in srgb, var(--man-lit) 8%, transparent);
+		border-radius: 6px;
+		padding: 8px 12px; }
+
+a.Xr {		color: var(--man-head); }
+
+.Nd {		color: var(--man-dim); }
+
+html.dark {	--man-head: #659dff;
+		--man-cmd: #60d69c;
+		--man-arg: #d2a8ff;
+		--man-lit: #e3b341;
+		--man-dim: #9198a1; }
