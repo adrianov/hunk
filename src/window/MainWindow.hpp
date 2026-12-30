@@ -249,6 +249,7 @@ private:
     void armDiscardRev(const GitResult &result);
     QAction *discardMenuAction(QMenu *menu, const QPoint &pos);
     void takeDiscard(QAction *action);
+    void takeTrash(const QString &path);
     void discardFiles(const QStringList &paths);
     void revertSelection(int file, const QList<RevertPick> &picks);
     void showReverted(int file);

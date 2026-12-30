@@ -12,6 +12,7 @@
 bool treeRowShown(const QTreeWidgetItem *item);
 QString revealName();
 void revealListed(const QString &listed, const QString &root);
+void addTrashAction(QMenu *menu, const QTreeWidgetItem *hit);
 
 namespace {
 
@@ -113,6 +114,11 @@ void MainWindow::finishPathMenu(QMenu *menu, const QPoint &pos, const QString &p
     QAction *picked = menu->exec(m_tree->viewport()->mapToGlobal(pos));
     if (!picked)
         return;
+    // Trash keeps its own route: the moved set refreshes the whole listing.
+    if (picked->objectName() == QLatin1String("trash")) {
+        takeTrash(path);
+        return;
+    }
     if (picked->objectName() == QLatin1String("review"))
         hideReviewedFiles(picked->data().toStringList());
     else if (!copyPickedDiff(picked, m_tree, m_doc, pos))
@@ -132,6 +138,7 @@ void MainWindow::filePathMenu(const QPoint &pos)
     nameAction(reviewMenuAction(&menu, pos), "review");
     addDirToggle(&menu, hit, &folder);
     nameAction(blameMenuAction(&menu, pos, path), "blame");
+    addTrashAction(&menu, hit);
     nameAction(discardMenuAction(&menu, pos), "discard");
     finishPathMenu(&menu, pos, path, folder);
 }

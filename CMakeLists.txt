@@ -427,6 +427,7 @@ add_executable(hunk
   src/window/FileTree.cpp
   src/window/MainDir.cpp
   src/window/MainPathMenu.cpp
+  src/window/MainTrash.cpp
   src/window/MainReveal.cpp
   src/window/MainCopyDiff.cpp
   src/window/MainBlame.cpp
