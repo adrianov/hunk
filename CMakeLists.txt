@@ -394,7 +394,7 @@ set(HUNK_VIEW
   src/git/GitLifeWalk.cpp
   src/git/GitDirty.cpp
   src/git/GitTone.cpp
-  src/git/GitCmd.cpp
+  src/git/GitCmd.cpp src/git/GitFacts.cpp
   src/git/GitStamp.cpp
   src/git/GitFresh.cpp
   src/git/GitDiscard.cpp
@@ -541,7 +541,7 @@ add_executable(hunk
   src/git/GitLifeWalk.cpp
   src/git/GitDirty.cpp
   src/git/GitTone.cpp
-  src/git/GitCmd.cpp
+  src/git/GitCmd.cpp src/git/GitFacts.cpp
   src/git/GitGrep.cpp
   src/git/GitStamp.cpp
   src/git/GitFresh.cpp
@@ -718,25 +718,25 @@ add_custom_command(TARGET hunk_syntax POST_BUILD
 
 add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/preview/PicJpeg.cpp
   src/preview/PicWebp.cpp src/preview/PicAvif.cpp src/preview/PicSvg.cpp
-  src/preview/PicLoad.cpp src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
+  src/preview/PicLoad.cpp src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFacts.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
   src/diff/DiffColors.cpp)
 target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif)
 
 add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/BinCaption.cpp
   src/preview/NibFile.cpp src/preview/NibDict.cpp src/preview/NibNote.cpp src/preview/NibTree.cpp src/preview/PicJpeg.cpp
   src/preview/PicWebp.cpp src/preview/PicAvif.cpp src/preview/PicSvg.cpp src/preview/PicLoad.cpp
-  src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
+  src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFacts.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui Qt6::Svg webp avif)
 hunk_need_magic(hunk_bin)
 hunk_copy_magic(hunk_bin)
 
-add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
+add_executable(hunk_fork tests/fork_test.cpp tests/fork_repo.cpp src/git/GitCmd.cpp src/git/GitFacts.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_include_directories(hunk_fork PRIVATE ${CMAKE_SOURCE_DIR}/tests)
 target_link_libraries(hunk_fork PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_blame tests/blame_test.cpp src/git/GitBlame.cpp src/git/GitBlameLoad.cpp src/git/GitBlameFile.cpp
   src/git/GitTone.cpp
-  src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
+  src/git/GitCmd.cpp src/git/GitFacts.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
   src/diff/BlameMark.cpp src/diff/BlamePopup.cpp src/diff/BlameCopy.cpp src/diff/DiffColors.cpp)
 target_link_libraries(hunk_blame PRIVATE hunk_core Qt6::Widgets)
 
@@ -756,10 +756,10 @@ add_custom_command(TARGET hunk_gutter POST_BUILD
 )
 
 add_executable(hunk_life tests/life_test.cpp src/git/GitLife.cpp src/git/GitLifeWalk.cpp src/git/GitDirty.cpp
-  src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
+  src/git/GitCmd.cpp src/git/GitFacts.cpp src/git/GitFork.cpp src/git/GitPoint.cpp)
 target_link_libraries(hunk_life PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_day tests/day_test.cpp src/git/GitCmd.cpp src/git/GitToday.cpp src/git/GitDiscard.cpp src/git/GitText.cpp
+add_executable(hunk_day tests/day_test.cpp src/git/GitCmd.cpp src/git/GitFacts.cpp src/git/GitToday.cpp src/git/GitDiscard.cpp src/git/GitText.cpp
   src/git/GitRevert.cpp
   src/git/GitReload.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/git/GitProject.cpp src/git/GitFresh.cpp)
 target_link_libraries(hunk_day PRIVATE hunk_core Qt6::Core)

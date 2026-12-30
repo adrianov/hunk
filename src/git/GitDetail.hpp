@@ -17,16 +17,32 @@ struct GitCmd {
     QString err;
 };
 
+// Parent and branching facts about one head, so a load resolves them once.
+// `point` is the merge base of `parent` and `head`; empty when unresolvable.
+struct GitFacts {
+    QString root;
+    QString head;   // normalized headRef the facts were computed for
+    QString branch; // checkout branch name, for branchOf(HEAD)
+    QString origin; // origin/HEAD short name
+    QString upstream;
+    QStringList bases;
+    QString parent;
+    QString parentCommit;
+    QString point;
+    bool valid = false;
+};
+
+GitFacts gitFacts(const QString &root, const QString &headRef, const QString &branch);
 GitCmd runGit(const QString &cwd, const QStringList &args, const QByteArray &input = {});
 QString branchPointName();
-QString parentRef(const QString &root);
-QString branchPointLabel(const QString &root, const QString &headRef);
-QString forkLabel(const QString &root, const QString &headRef);
-bool isBranchPoint(const QString &root, const QString &headRef, const QString &ref);
-QStringList baseRefs(const QString &root);
-QStringList baseChoices(const QString &root, const QString &headRef);
+QString parentRef(const QString &root, const GitFacts *facts = nullptr);
+QString branchPointLabel(const QString &root, const QString &headRef, const GitFacts *facts = nullptr);
+QString forkLabel(const QString &root, const QString &headRef, const GitFacts *facts = nullptr);
+bool isBranchPoint(const QString &root, const QString &headRef, const QString &ref, const GitFacts *facts = nullptr);
+QStringList baseRefs(const QString &root, const GitFacts *facts = nullptr);
+QStringList baseChoices(const QString &root, const QString &headRef, const GitFacts *facts = nullptr);
 QStringList branchRefs(const QString &root, const QString &current);
-QString branchPoint(const QString &root, const QString &headRef);
+QString branchPoint(const QString &root, const QString &headRef, const GitFacts *facts = nullptr);
 QString refState(const QString &root);
 QString mainStamp(const QString &root);
 QString branchDrift(const QString &root);
@@ -34,8 +50,9 @@ QStringList ignoredDirs(const QString &root);
 QString stampKey(DiffMode mode, const QString &baseRef, const QString &headRef, const QString &disk);
 // Paths changed in `status`, plus untracked `fresh` unless `staged` is the index side.
 QStringList dirtyPaths(const QString &status, const QStringList &fresh, bool staged);
+QString followedHead(const GitResult &result, const QString &headRef, bool follow);
 bool reuseDiff(GitResult &result, DiffMode mode, const QString &baseRef, const QString &headRef, const QString &previous,
-               bool quiet, bool follow);
+               bool quiet, bool follow, const GitFacts *facts = nullptr);
 void addUntracked(GitResult *result);
 // Put worktree and index paths back to `source`, or delete a path that is not in that revision.
 bool discardPaths(const QString &root, const QString &source, const QStringList &paths, QString *error);
@@ -47,9 +64,9 @@ bool loadReverted(const QString &root, const QString &leftRev, const QString &ri
                   FileDiff *out, QString *error);
 // Revision for Discard Changes, or empty when that action does not apply.
 QString discardSource(DiffMode mode, bool worktree, const QString &leftRev);
-bool fillMerge(GitResult &result, QStringList *args);
+bool fillMerge(GitResult &result, QStringList *args, const GitFacts *facts = nullptr);
 void fillLast(GitResult &result, const QString &headShort, QStringList *args);
-void fillToday(GitResult &result, const QString &headShort, QStringList *args);
+void fillToday(GitResult &result, const QString &headShort, QStringList *args, const GitFacts *facts = nullptr);
 void fillProject(GitResult &result, const QString &headShort, QStringList *args);
 // Tracked and untracked worktree files, including pictures and binaries.
 QStringList projectFiles(const QString &root);

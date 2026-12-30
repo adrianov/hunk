@@ -8,12 +8,12 @@
 
 namespace {
 
-QString baseCommit(const QString &root, const QString &baseRef, const QString &headRef)
+QString baseCommit(const QString &root, const QString &baseRef, const QString &headRef, const GitFacts *facts)
 {
     const QString base = baseRef.trimmed();
     const QString head = headRef.trimmed().isEmpty() ? QStringLiteral("HEAD") : headRef.trimmed();
-    if (base.isEmpty() || isBranchPoint(root, head, base))
-        return branchPoint(root, head);
+    if (base.isEmpty() || isBranchPoint(root, head, base, facts))
+        return branchPoint(root, head, facts);
     const GitCmd rev = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"), QStringLiteral("--quiet"), base});
     return rev.code == 0 ? rev.out.trimmed() : QString();
 }
@@ -57,7 +57,7 @@ QString freshStamp(const QString &root, const QStringList &paths)
 }
 
 QString workStamp(const QString &root, const QString &baseRef, const QString &headRef, const QStringList &fresh,
-                  QString *status)
+                  QString *status, const GitFacts *facts)
 {
     const GitCmd head = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("HEAD")});
     const GitCmd listed = runGit(root, {QStringLiteral("status"), QStringLiteral("--porcelain"), QStringLiteral("-uno")});
@@ -65,20 +65,9 @@ QString workStamp(const QString &root, const QString &baseRef, const QString &he
         return {};
     if (status)
         *status = listed.out;
-    return joinStamp(head.out.trimmed(), baseCommit(root, baseRef, headRef), listed.out + freshStamp(root, fresh), root);
+    return joinStamp(head.out.trimmed(), baseCommit(root, baseRef, headRef, facts), listed.out + freshStamp(root, fresh),
+                     root);
 }
-
-// The field still shows the last loaded ref. A rename drops that ref, so keep the checkout name.
-QString followedHead(const GitResult &result, const QString &headRef, bool follow)
-{
-    const QString asked = headRef.trimmed();
-    if (!follow || asked.isEmpty() || asked == result.branch)
-        return asked;
-    const GitCmd known = runGit(result.root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"),
-                                               QStringLiteral("--quiet"), asked});
-    return known.code == 0 ? asked : result.branch;
-}
-
 } // namespace
 
 QStringList ignoredDirs(const QString &root)
@@ -94,6 +83,17 @@ QStringList ignoredDirs(const QString &root)
     return dirs;
 }
 
+// The field still shows the last loaded ref. A rename drops that ref, so keep the checkout name.
+QString followedHead(const GitResult &result, const QString &headRef, bool follow)
+{
+    const QString asked = headRef.trimmed();
+    if (!follow || asked.isEmpty() || asked == result.branch)
+        return asked;
+    const GitCmd known = runGit(result.root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"),
+                                               QStringLiteral("--quiet"), asked});
+    return known.code == 0 ? asked : result.branch;
+}
+
 QString stampKey(DiffMode mode, const QString &baseRef, const QString &headRef, const QString &disk)
 {
     return QString::number(static_cast<int>(mode)) + QLatin1Char('\n') + baseRef + QLatin1Char('\n') + headRef
@@ -101,12 +101,12 @@ QString stampKey(DiffMode mode, const QString &baseRef, const QString &headRef, 
 }
 
 bool reuseDiff(GitResult &result, DiffMode mode, const QString &baseRef, const QString &headRef, const QString &previous,
-               bool quiet, bool follow)
+               bool quiet, bool follow, const GitFacts *facts)
 {
     result.headRef = followedHead(result, headRef, follow);
     result.untracked = listFresh(result.root);
     QString status;
-    result.diskStamp = workStamp(result.root, baseRef, result.headRef, result.untracked, &status);
+    result.diskStamp = workStamp(result.root, baseRef, result.headRef, result.untracked, &status, facts);
     result.workStatus = status;
     result.stamp = stampKey(mode, baseRef.trimmed(), result.headRef.trimmed(), result.diskStamp);
     if (!quiet)

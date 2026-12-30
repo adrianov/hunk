@@ -82,14 +82,14 @@ void fillWorktree(GitResult &result, const QString &headShort, bool staged, QStr
     *args << QStringLiteral("HEAD");
 }
 
-bool applyMode(GitResult &result, DiffMode mode, const QString &headShort, QStringList *args)
+bool applyMode(GitResult &result, DiffMode mode, const QString &headShort, QStringList *args, const GitFacts *facts)
 {
     if (mode == DiffMode::MergeRequest)
-        return fillMerge(result, args);
+        return fillMerge(result, args, facts);
     if (mode == DiffMode::LastCommit)
         fillLast(result, headShort, args);
     else if (mode == DiffMode::Today)
-        fillToday(result, headShort, args);
+        fillToday(result, headShort, args, facts);
     else if (mode == DiffMode::Project)
         fillProject(result, headShort, args);
     else
@@ -121,14 +121,15 @@ void fillIgnored(GitResult &result)
     result.ignoredReady = true;
 }
 
-void pickRefs(GitResult &result, const QString &baseRef, const QString &headRef)
+void pickRefs(GitResult &result, const QString &baseRef, const QString &headRef, const GitFacts *facts)
 {
     result.drift = branchDrift(result.root);
     result.headRef = headRef.trimmed().isEmpty() ? result.branch : headRef.trimmed();
-    result.bases = baseChoices(result.root, result.headRef);
+    result.bases = baseChoices(result.root, result.headRef, facts);
     result.branches = branchRefs(result.root, result.branch);
     const QString base = baseRef.trimmed();
-    result.baseRef = base.isEmpty() || isBranchPoint(result.root, result.headRef, base) ? result.bases.value(0) : base;
+    result.baseRef =
+        base.isEmpty() || isBranchPoint(result.root, result.headRef, base, facts) ? result.bases.value(0) : base;
 }
 
 bool openRepo(GitResult &result, const QString &startPath, bool listIgnored, QString *headShort)
@@ -158,14 +159,17 @@ GitResult loadGit(const QString &startPath, DiffMode mode, const QString &baseRe
         return result;
     mode = settleMode(result.branch, mode, pick, result.root);
     result.mode = mode;
-    if (reuseDiff(result, mode, baseRef, headRef, previous, quiet, follow)) {
+    // One snapshot of parent, bases, and branching point feeds the whole load.
+    const QString followed = followedHead(result, headRef, follow);
+    const GitFacts facts = gitFacts(result.root, followed, result.branch);
+    if (reuseDiff(result, mode, baseRef, followed, previous, quiet, follow, &facts)) {
         result.unchanged = true;
         return result;
     }
-    pickRefs(result, baseRef, result.headRef);
+    pickRefs(result, baseRef, result.headRef, &facts);
     result.stamp = stampKey(mode, result.baseRef, result.headRef, result.diskStamp);
     QStringList args = diffFlags();
-    if (!applyMode(result, mode, headShort, &args))
+    if (!applyMode(result, mode, headShort, &args, &facts))
         return result;
     runDiff(result, args, prior);
     return result;

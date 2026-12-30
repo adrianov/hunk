@@ -80,9 +80,9 @@ int todayCount(const QString &root)
 }
 
 // The branch this work sits on, when that branch still names the commit from before today.
-QString stackedBase(const QString &root, const QString &branch, const QString &left)
+QString stackedBase(const QString &root, const QString &branch, const QString &left, const GitFacts *facts)
 {
-    const QString cut = forkLabel(root, branch);
+    const QString cut = forkLabel(root, branch, facts);
     return !cut.isEmpty() && sameRev(root, cut, left) ? cut : QString();
 }
 
@@ -94,14 +94,14 @@ QString todayBase(const QString &root, const QString &branch, const QString &lef
     return sameRev(root, label, left) ? label : QString();
 }
 
-void setTodaySide(GitResult &result, const QString &left)
+void setTodaySide(GitResult &result, const QString &left, const GitFacts *facts)
 {
     result.leftRev = left;
     QString tip;
     const int count = todayCount(result.root);
     QString base = todayBase(result.root, result.branch, left, count, &tip);
     if (count < 1) {
-        const QString cut = stackedBase(result.root, result.branch, left);
+        const QString cut = stackedBase(result.root, result.branch, left, facts);
         if (!cut.isEmpty())
             base = cut;
     }
@@ -132,13 +132,13 @@ DiffMode settleMode(const QString &branch, DiffMode mode, bool pick, const QStri
 }
 
 // Commits since local midnight, plus the worktree, against the last first-parent commit from before then.
-void fillToday(GitResult &result, const QString &headShort, QStringList *args)
+void fillToday(GitResult &result, const QString &headShort, QStringList *args, const GitFacts *facts)
 {
     const QString left = beforeToday(result.root);
     if (left.isEmpty())
         useEmpty(result);
     else
-        setTodaySide(result, left);
+        setTodaySide(result, left, facts);
     result.worktree = true;
     result.rightRev.clear();
     result.title = result.branch + QStringLiteral(" today ") + headShort;

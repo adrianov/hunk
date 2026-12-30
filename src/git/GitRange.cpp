@@ -10,8 +10,16 @@ QString shortRef(const QString &root, const QString &ref)
     return runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--short"), ref}).out.trimmed();
 }
 
-bool mergeBase(GitResult &result, const QString &left, const QString &headRef, QString *leftCommit, QString *leftShort)
+bool mergeBase(GitResult &result, const QString &left, const QString &headRef, QString *leftCommit, QString *leftShort,
+               const GitFacts *facts)
 {
+    // `left` equal to the snapshot's merge base is already the answer, for the same head.
+    const QString head = headRef.trimmed().isEmpty() ? QStringLiteral("HEAD") : headRef.trimmed();
+    if (facts && facts->valid && facts->root == result.root && facts->head == head && left == facts->point) {
+        *leftCommit = left;
+        *leftShort = shortRef(result.root, *leftCommit);
+        return true;
+    }
     const GitCmd base = runGit(result.root, {QStringLiteral("merge-base"), left, headRef});
     if (base.code != 0) {
         result.error = base.err.isEmpty() ? QStringLiteral("Cannot find merge base") : base.err;
@@ -22,11 +30,11 @@ bool mergeBase(GitResult &result, const QString &left, const QString &headRef, Q
     return true;
 }
 
-QString resolveLeft(GitResult &result, const QString &headRef)
+QString resolveLeft(GitResult &result, const QString &headRef, const GitFacts *facts)
 {
-    if (!isBranchPoint(result.root, headRef, result.baseRef))
+    if (!isBranchPoint(result.root, headRef, result.baseRef, facts))
         return result.baseRef;
-    const QString point = branchPoint(result.root, headRef);
+    const QString point = branchPoint(result.root, headRef, facts);
     if (point.isEmpty())
         result.error = QStringLiteral("Cannot find branching point");
     return point;
@@ -62,9 +70,10 @@ bool isAncestor(const QString &root, const QString &side, const QString &other)
     return runGit(root, {QStringLiteral("merge-base"), QStringLiteral("--is-ancestor"), side, other}).code == 0;
 }
 
-void noteConflicts(GitResult &result, const QString &headRef)
+void noteConflicts(GitResult &result, const QString &headRef, const GitFacts *facts)
 {
-    const QString target = isBranchPoint(result.root, headRef, result.baseRef) ? parentRef(result.root) : result.baseRef;
+    const QString target =
+        isBranchPoint(result.root, headRef, result.baseRef, facts) ? parentRef(result.root, facts) : result.baseRef;
     if (target.isEmpty() || isAncestor(result.root, target, headRef) || isAncestor(result.root, headRef, target))
         return;
     const GitCmd merged = runGit(result.root, {QStringLiteral("merge-tree"), QStringLiteral("--write-tree"),
@@ -92,22 +101,22 @@ void addRange(QStringList *args, const GitResult &result, const QString &leftCom
 
 } // namespace
 
-bool fillMerge(GitResult &result, QStringList *args)
+bool fillMerge(GitResult &result, QStringList *args, const GitFacts *facts)
 {
     if (result.baseRef.isEmpty()) {
         result.error = QStringLiteral("No base branch. Set upstream, or type main.");
         return false;
     }
     const QString headRef = result.headRef.isEmpty() ? QStringLiteral("HEAD") : result.headRef;
-    const QString left = resolveLeft(result, headRef);
+    const QString left = resolveLeft(result, headRef, facts);
     if (left.isEmpty())
         return false;
     QString leftCommit;
     QString leftShort;
-    if (!mergeBase(result, left, headRef, &leftCommit, &leftShort))
+    if (!mergeBase(result, left, headRef, &leftCommit, &leftShort, facts))
         return false;
     setMergeLabels(result, headRef, leftShort);
-    noteConflicts(result, headRef);
+    noteConflicts(result, headRef, facts);
     result.leftRev = leftCommit;
     result.worktree = headRef == QLatin1String("HEAD") || headRef == result.branch;
     result.rightRev = result.worktree ? QString() : headRef;

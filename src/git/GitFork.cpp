@@ -5,10 +5,13 @@
 
 namespace {
 
-QString branchOf(const QString &root, const QString &head)
+QString branchOf(const QString &root, const QString &headRef, const GitFacts *facts)
 {
+    const QString head = headRef.trimmed().isEmpty() ? QStringLiteral("HEAD") : headRef.trimmed();
     if (head != QLatin1String("HEAD"))
         return head;
+    if (facts && facts->valid && facts->root == root && !facts->branch.isEmpty())
+        return facts->branch;
     return runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--abbrev-ref"), QStringLiteral("HEAD")}).out.trimmed();
 }
 
@@ -81,16 +84,31 @@ QString namedCut(const QString &root, const QString &head, const QString &point)
 
 } // namespace
 
-QString forkLabel(const QString &root, const QString &headRef)
+// The snapshot's cut for `head`, when the facts match this parent and head.
+QString cachedCut(const QString &root, const QString &head, const QString &parent, const GitFacts *facts)
 {
-    const QString parent = parentRef(root);
+    if (!facts || !facts->valid || facts->root != root || parent != facts->parent)
+        return {};
+    const bool sameHead = facts->head == head || (facts->head == QLatin1String("HEAD") && head == facts->branch);
+    return sameHead && !facts->point.isEmpty() ? namedCut(root, head, facts->point) : QString();
+}
+
+// The merge base of parent and head, named as a branch cut.
+QString mergeCut(const QString &root, const QString &parent, const QString &head)
+{
+    const GitCmd base = runGit(root, {QStringLiteral("merge-base"), parent, head});
+    return base.code == 0 ? namedCut(root, head, base.out.trimmed()) : QString();
+}
+
+QString forkLabel(const QString &root, const QString &headRef, const GitFacts *facts)
+{
+    const QString parent = parentRef(root, facts);
     if (parent.isEmpty())
         return {};
-    const QString head = branchOf(root, headRef.trimmed().isEmpty() ? QStringLiteral("HEAD") : headRef.trimmed());
+    const QString head = branchOf(root, headRef, facts);
     if (head.isEmpty() || head == QLatin1String("HEAD"))
         return {};
-    const GitCmd base = runGit(root, {QStringLiteral("merge-base"), parent, head});
-    if (base.code != 0)
-        return {};
-    return namedCut(root, head, base.out.trimmed());
+    if (const QString cut = cachedCut(root, head, parent, facts); !cut.isEmpty())
+        return cut;
+    return mergeCut(root, parent, head);
 }

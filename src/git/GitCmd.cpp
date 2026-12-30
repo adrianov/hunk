@@ -51,76 +51,11 @@ GitCmd stopGit(QProcess &process, const QString &message)
     return {-1, {}, message};
 }
 
-QString upstreamOf(const QString &root, const QString &ref)
-{
-    const GitCmd upstream = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--abbrev-ref"),
-                                          ref + QStringLiteral("@{upstream}")});
-    if (upstream.code != 0)
-        return {};
-    const QString name = upstream.out.trimmed();
-    if (name.isEmpty() || name.contains(QLatin1String("@{")))
-        return {};
-    return name;
-}
-
-bool refExists(const QString &root, const QString &name)
-{
-    return runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--verify"), QStringLiteral("--quiet"), name}).code == 0;
-}
-
-QString originHead(const QString &root)
-{
-    const GitCmd origin = runGit(root, {QStringLiteral("rev-parse"), QStringLiteral("--abbrev-ref"),
-                                        QStringLiteral("origin/HEAD")});
-    if (origin.code != 0)
-        return {};
-    const QString name = origin.out.trimmed();
-    if (name.isEmpty() || name.contains(QLatin1String("@{")))
-        return {};
-    return name;
-}
-
-void addKnownBases(const QString &root, QStringList *bases)
-{
-    const QStringList candidates{QStringLiteral("origin/main"), QStringLiteral("main"),
-                                 QStringLiteral("origin/master"), QStringLiteral("master")};
-    for (const QString &candidate : candidates) {
-        if (!bases->contains(candidate) && refExists(root, candidate))
-            bases->push_back(candidate);
-    }
-}
-
 } // namespace
 
 QString branchPointName()
 {
     return QStringLiteral("branching point");
-}
-
-QString parentRef(const QString &root)
-{
-    const QString origin = originHead(root);
-    return origin.isEmpty() ? baseRefs(root).value(0) : origin;
-}
-
-QStringList baseRefs(const QString &root)
-{
-    QStringList bases;
-    const QString upstream = upstreamOf(root, QStringLiteral("HEAD"));
-    if (!upstream.isEmpty())
-        bases << upstream;
-    addKnownBases(root, &bases);
-    return bases;
-}
-
-QStringList baseChoices(const QString &root, const QString &headRef)
-{
-    QStringList bases{branchPointLabel(root, headRef)};
-    for (const QString &name : baseRefs(root)) {
-        if (!bases.contains(name))
-            bases << name;
-    }
-    return bases;
 }
 
 QStringList branchRefs(const QString &root, const QString &current)
@@ -131,15 +66,6 @@ QStringList branchRefs(const QString &root, const QString &current)
     if (!current.isEmpty() && !names.contains(current))
         names.prepend(current);
     return names;
-}
-
-QString branchPoint(const QString &root, const QString &headRef)
-{
-    const QString parent = parentRef(root);
-    if (parent.isEmpty())
-        return {};
-    const GitCmd base = runGit(root, {QStringLiteral("merge-base"), parent, headRef});
-    return base.code == 0 ? base.out.trimmed() : QString();
 }
 
 GitCmd runGit(const QString &cwd, const QStringList &args, const QByteArray &input)
