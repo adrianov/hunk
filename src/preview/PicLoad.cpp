@@ -4,6 +4,7 @@
 #include "PicRead.hpp"
 
 #include "GitText.hpp"
+#include "PicJpeg.hpp"
 
 #include <QDir>
 #include <QFile>
@@ -74,6 +75,8 @@ QByteArray sideBytes(const QString &root, const QString &rev, const QString &pat
 
 QImage loadImage(const QByteArray &bytes)
 {
+    if (bytes.isEmpty() || !jpegReady(bytes))
+        return {};
     QImage image;
     image.loadFromData(bytes);
     return image;

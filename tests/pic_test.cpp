@@ -3,16 +3,22 @@
 
 #include "PicRead.hpp"
 
+#include <QBuffer>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QImage>
 #include <QLocale>
 #include <QPainter>
 #include <QPixmap>
+#include <QStringList>
+#include <QTemporaryDir>
 
 namespace {
 
 int g_fails = 0;
+QStringList g_logs;
 
 void check(bool ok, const char *text, int line)
 {
@@ -20,6 +26,11 @@ void check(bool ok, const char *text, int line)
         return;
     qCritical() << "fail" << text << "at" << line;
     ++g_fails;
+}
+
+void takeLog(QtMsgType, const QMessageLogContext &ctx, const QString &text)
+{
+    g_logs.append(QString::fromUtf8(ctx.category) + QLatin1Char(' ') + text);
 }
 
 #define CHECK(cond) check(static_cast<bool>(cond), #cond, __LINE__)
@@ -141,6 +152,69 @@ void testByteInfo()
                                 + sizedText(QStringLiteral("200×80"), 4300));
 }
 
+bool putFile(const QString &root, const QString &path, const QByteArray &bytes)
+{
+    QFile file(QDir(root).filePath(path));
+    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size();
+}
+
+QByteArray jpegBytes()
+{
+    QImage image(2, 2, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    image.save(&buffer, "JPEG");
+    return bytes;
+}
+
+FileDiff addedPic(const QString &path)
+{
+    FileDiff file;
+    file.newPath = path;
+    file.added = true;
+    file.binary = true;
+    return file;
+}
+
+bool jpegWarned()
+{
+    for (const QString &line : g_logs) {
+        if (line.contains(QLatin1String("JPEG datastream")))
+            return true;
+    }
+    return false;
+}
+
+PicRaw quietPics(const QString &root)
+{
+    g_logs.clear();
+    const QtMessageHandler previous = qInstallMessageHandler(takeLog);
+    const PicRaw raw = readPics(addedPic(QStringLiteral("shot.jpg")), root, QString(), QString());
+    qInstallMessageHandler(previous);
+    return raw;
+}
+
+void testReadJpeg(const QString &root)
+{
+    CHECK(putFile(root, QStringLiteral("shot.jpg"), jpegBytes()));
+    const PicRaw raw = readPics(addedPic(QStringLiteral("shot.jpg")), root, QString(), QString());
+    CHECK(!raw.right.isNull());
+    CHECK(raw.right.size() == QSize(2, 2));
+}
+
+void testBrokenJpeg(const QString &root)
+{
+    const QByteArray broken = QByteArray::fromHex(
+        "ffd8ffe000104a46494600010101004800480000ffdb00430002010102010102"
+        "02020202020202030503030303030604040305");
+    CHECK(putFile(root, QStringLiteral("shot.jpg"), broken));
+    const PicRaw raw = quietPics(root);
+    CHECK(raw.right.isNull() && raw.rightBytes == broken.size());
+    CHECK(!jpegWarned());
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -155,6 +229,10 @@ int main(int argc, char **argv)
     testZoomOld();
     testInfo();
     testByteInfo();
+    QTemporaryDir dir;
+    CHECK(dir.isValid());
+    testReadJpeg(dir.path());
+    testBrokenJpeg(dir.path());
     Q_UNUSED(app);
     return g_fails == 0 ? 0 : 1;
 }

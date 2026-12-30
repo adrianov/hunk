@@ -279,6 +279,7 @@ add_executable(hunk
   src/preview/MdRead.cpp
   src/preview/PicRead.cpp
   src/preview/PicInfo.cpp
+  src/preview/PicJpeg.cpp
   src/preview/PicLoad.cpp
   src/preview/PicBand.cpp
   src/preview/PicZoom.cpp
@@ -471,11 +472,13 @@ add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/emph_te
   tests/erb_test.cpp tests/toml_test.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 
-add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/diff/DiffColors.cpp)
+add_executable(hunk_pic tests/pic_test.cpp src/preview/PicRead.cpp src/preview/PicInfo.cpp src/preview/PicJpeg.cpp
+  src/preview/PicLoad.cpp src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp
+  src/diff/DiffColors.cpp)
 target_link_libraries(hunk_pic PRIVATE hunk_core Qt6::Gui)
 
-add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicLoad.cpp src/git/GitText.cpp
-  src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
+add_executable(hunk_bin tests/bin_test.cpp src/preview/BinRead.cpp src/preview/PicJpeg.cpp src/preview/PicLoad.cpp
+  src/git/GitText.cpp src/git/GitCmd.cpp src/git/GitFork.cpp src/git/GitPoint.cpp src/diff/DiffColors.cpp)
 target_include_directories(hunk_bin PRIVATE ${HUNK_MAGIC_INCLUDE})
 target_link_libraries(hunk_bin PRIVATE hunk_core Qt6::Gui ${HUNK_MAGIC_LINK})
 add_dependencies(hunk_bin hunk_libmagic)
