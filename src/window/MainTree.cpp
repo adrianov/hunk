@@ -132,6 +132,7 @@ void MainWindow::markSeenFile(int file)
 void MainWindow::resetTree(bool project)
 {
     m_tree->setProperty("checkHot", 0);
+    m_tree->setUpdatesEnabled(false);
     m_tree->clear();
     m_listQuery.clear();
     m_listSearch.clear();
@@ -140,6 +141,7 @@ void MainWindow::resetTree(bool project)
     else
         fillGroups();
     m_tree->expandAll();
+    m_tree->setUpdatesEnabled(true);
     m_hitsTree = project;
     if (!project)
         applyListFilter();
