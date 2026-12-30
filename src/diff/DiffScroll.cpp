@@ -97,6 +97,16 @@ void DiffCanvas::wheelEvent(QWheelEvent *event)
     QAbstractScrollArea::wheelEvent(event);
 }
 
+// A lazy load above the reading position moves everything below it: guessRows and
+// the real height never agree. Shift the scrollbar by the same delta so the visible
+// content keeps its place.
+void DiffCanvas::keepScroll(int top, int delta)
+{
+    QScrollBar *bar = verticalScrollBar();
+    if (top < bar->value())
+        bar->setValue(bar->value() + delta);
+}
+
 // The file the panel follows, and where its band starts, so a quiet reload can keep it in place.
 QString DiffCanvas::visiblePath(int *bandTop) const
 {

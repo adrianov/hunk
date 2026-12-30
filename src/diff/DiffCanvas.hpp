@@ -144,6 +144,7 @@ private:
     int holdHigh(const FileDiff &file) const;
     void rebuild();
     void relayoutFile(int fileIndex);
+    void keepScroll(int top, int delta);
     int fileBands(int fileIndex, int *end) const;
     void appendTail(const QList<Band> &tail, int delta);
     void publishLayout();

@@ -122,6 +122,7 @@ void DiffCanvas::relayoutFile(int fileIndex)
     int y = top;
     addFileBands(fileIndex, &y);
     appendTail(tail, y - nextY);
+    keepScroll(top, y - nextY);
 }
 
 namespace {
