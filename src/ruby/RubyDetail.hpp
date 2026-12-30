@@ -224,6 +224,9 @@ bool rubyBlockArg(const QString &line, const QString &name);
 bool rubyBareName(const QString &line, const QString &name);
 // Line of this method parameter, or 0.
 int rubyParamAt(const QStringList &lines, int defLine, const QString &name);
+// Enclosing method, or the top-level block when that line has no method or class.
+int rubyScopeStart(const QStringList &lines, int line);
+int rubyScopeLast(const QStringList &lines, int start);
 // Method-local assignment, method parameter, or block parameter for this bare name, else 0.
 int rubyLocalLine(const LangSpot &spot);
 // Spot is on that local's assignment, method parameter, or block parameter: bind line, else 0.

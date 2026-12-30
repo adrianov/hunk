@@ -167,3 +167,38 @@ int rubyLocalTests()
     CHECK(localUse(dir.path()) && paramUse(dir.path()) && ifAssign(dir.path()) && readerIvar(dir.path()));
     return g_fails;
 }
+
+bool blockShows(const QString &root)
+{
+    const LangDef def = lookupAt(root, "page.rb", 3, 7, "items");
+    const LangSpot bind = defSpot(root, QStringLiteral("page.rb"), 2, 2, QStringLiteral("items"));
+    return def.line == 2 && def.signature.contains(QLatin1String("items = load")) && !lookupDef(bind).found()
+        && lookupUse(bind).line == 3;
+}
+
+bool scriptShows(const QString &root)
+{
+    const LangDef def = lookupAt(root, "script.rb", 2, 5, "items");
+    return def.line == 1 && def.signature.contains(QLatin1String("items = load"));
+}
+
+bool blockHides(const QString &root)
+{
+    return !lookupAt(root, "after.rb", 4, 5, "items").found();
+}
+
+bool putBlockFiles(const QString &root)
+{
+    return putFile(root, "page.rb", "show_page do\n  items = load\n  show items\nend\n")
+        && putFile(root, "script.rb", "items = load\nshow items\n")
+        && putFile(root, "after.rb", "show_page do\n  items = 1\nend\nshow items\n");
+}
+
+int rubyBlockLocalTests()
+{
+    QTemporaryDir dir;
+    CHECK(dir.isValid() && putBlockFiles(dir.path()));
+    warmLang(dir.path());
+    CHECK(blockShows(dir.path()) && scriptShows(dir.path()) && blockHides(dir.path()));
+    return g_fails;
+}

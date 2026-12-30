@@ -221,6 +221,7 @@ add_library(hunk_core STATIC
   src/ruby/RubyHost.cpp
   src/ruby/RubyCiteMix.cpp
   src/ruby/RubyScope.cpp
+  src/ruby/RubyFrame.cpp
   src/ruby/RubyNest.cpp
   src/ruby/RubyLocal.cpp
   src/ruby/RubyReader.cpp

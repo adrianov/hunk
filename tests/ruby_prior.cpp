@@ -314,6 +314,7 @@ void testGrepDefine()
 
 int rubyTests();
 int rubyLocalTests();
+int rubyBlockLocalTests();
 
 int rubyPriorTests()
 {
@@ -331,5 +332,5 @@ int rubyPriorTests()
 
 int rubyAndPriorTests()
 {
-    return rubyTests() + rubyPriorTests() + rubyLocalTests();
+    return rubyTests() + rubyPriorTests() + rubyLocalTests() + rubyBlockLocalTests();
 }
