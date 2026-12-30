@@ -424,6 +424,7 @@ add_executable(hunk
   src/window/MainChrome.cpp
   src/window/MainAbout.cpp
   src/window/MainFilePane.cpp
+  src/window/FileTree.cpp
   src/window/MainDir.cpp
   src/window/MainPathMenu.cpp
   src/window/MainReveal.cpp

@@ -4,6 +4,7 @@
 #include "MainWindow.hpp"
 
 #include "DiffColors.hpp"
+#include "FileTree.hpp"
 #include "MainSeen.hpp"
 
 #include <QAbstractItemView>
@@ -31,7 +32,7 @@ QLineEdit *fileField(QWidget *parent, const QString &placeholder, ButtonIcon ico
 
 QTreeWidget *fileTree(QWidget *parent)
 {
-    auto *tree = new QTreeWidget(parent);
+    auto *tree = new FileTree(parent);
     tree->setHeaderHidden(true);
     tree->setFrameShape(QFrame::NoFrame);
     tree->setUniformRowHeights(true);
