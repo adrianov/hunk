@@ -721,6 +721,25 @@ Feature: Diff view
     And "/tmp/.keep" is colored as a string
     And a ".dockerignore" file is colored the same way
 
+  Scenario: CODEOWNERS colors comments, paths, and owners
+    Given a diff of "CODEOWNERS"
+    When a line adds "# note"
+    Then "# note" is colored as a comment
+    When a line adds "/app @user @org/team"
+    Then "/app" is colored as a string
+    And "@user" and "@org/team" are colored as variables
+    And "docs@example.com" is colored as a variable
+    And an inline "# note" is colored as a comment
+
+  Scenario: An Alloy file colors comments, names, and strings
+    Given a diff of "config.alloy"
+    When a line adds "// note"
+    Then "// note" is colored as a comment
+    When a line adds "endpoint = \"0.0.0.0:4318\""
+    Then "endpoint" is colored as a variable
+    And "\"0.0.0.0:4318\"" is colored as a string
+    And "true" in "enabled = true" is colored as a keyword
+
   Scenario: A JSON key colors as a keyword
     Given a diff of "server.json"
     When a line adds ""port": 8080"
@@ -820,6 +839,7 @@ Feature: Diff view
     And "$NUM_LINES" is colored as a variable
     And a "# note" line is colored as a comment
     And a ".sh" file is colored the same way
+    And a "Dockerfile.development" or "Makefile.ci" file is colored the same way
     And a file that starts with "#!/usr/bin/env ruby" stays uncolored as shell
 
   Scenario: A CMake file colors commands and variables

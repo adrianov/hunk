@@ -120,12 +120,14 @@ Hunk also highlights these languages and file formats:
 | Markdown | `.md`, `.markdown`, `.mdc`, `.cursorrules` |
 | PHP | `.php` |
 | Python | `.py`, `.pyi`, `.pyw` |
-| Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Makefile`, and a file whose first line is a shell shebang |
+| Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Dockerfile.*`, `Makefile`, `Makefile.*`, and a file whose first line is a shell shebang |
 | SQL | `.sql` |
 | Swift | `.swift` |
 | TOML | `.toml`, `Cargo.toml`, `Cargo.lock` |
 | Gemfile.lock | `Gemfile.lock` |
 | Git and Docker ignore | `.gitignore`, `.dockerignore` |
+| CODEOWNERS | `CODEOWNERS` |
+| Alloy | `.alloy` |
 | YAML | `.yml`, `.yaml` |
 
 ## Build from source
