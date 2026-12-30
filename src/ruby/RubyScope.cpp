@@ -127,6 +127,7 @@ bool noteValue(const QStringList &lines, int line, const QString &path, const QS
     if (rubyAssign(text, &name)) {
         noteOwned(lines, line, path, name, {}, out);
         rubyConstDef(owner, name, out);
+        noteRubyHash(lines, line, path, owner, out);
         return true;
     }
     // Each symbol is a method. Hovering it opens a call, not this line.

@@ -122,6 +122,17 @@ LangDef initUse(const LangSpot &spot, const LangDef &mine)
     return bestUse(spot.root, langUsesFor(owner), mine, {}, true);
 }
 
+LangDef citeCall(const LangSpot &spot, const LangDef &mine)
+{
+    const QList<LangDef> uses = citeUses(spot);
+    if (rubyHashQuiet(spot) || rubyHashMine(spot, mine))
+        return rubyHashCite(spot, mine, uses);
+    const LangDef use = bestUse(spot.root, rubyHashCalls(uses, spot.name), mine, spot.name, false);
+    if (use.found() || langReadyFor(spot.root, spot.name, spot.old))
+        return use.found() ? use : rubyMixUse(spot.root, uses, mine, spot.name);
+    return use;
+}
+
 } // namespace
 
 bool rubyLineDeclares(const QString &text, const QString &name)
@@ -147,7 +158,8 @@ bool rubyDeclared(const LangSpot &spot)
     const QStringList lines = linesFor(spot);
     if (spot.line > lines.size())
         return false;
-    return rubyLineDeclares(lines.at(spot.line - 1), spot.name) || rubyAttrOn(lines, spot.line, spot.name);
+    return rubyLineDeclares(lines.at(spot.line - 1), spot.name) || rubyAttrOn(lines, spot.line, spot.name)
+        || rubyHashOn(lines, spot.line, spot.name);
 }
 
 QString moreUse(const LangSpot &spot)
@@ -169,9 +181,5 @@ LangDef rubyLookupUse(const LangSpot &spot)
         return {};
     if (spot.name == QLatin1String("initialize"))
         return initUse(spot, mine);
-    const QList<LangDef> uses = citeUses(spot);
-    const LangDef use = bestUse(spot.root, uses, mine, spot.name, false);
-    if (use.found() || langReadyFor(spot.root, spot.name, spot.old))
-        return use.found() ? use : rubyMixUse(spot.root, uses, mine, spot.name);
-    return use;
+    return citeCall(spot, mine);
 }

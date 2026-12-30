@@ -233,6 +233,10 @@ add_library(hunk_core STATIC
   src/ruby/RubyEach.cpp
   src/ruby/RubyLoose.cpp
   src/ruby/RubyEnum.cpp
+  src/ruby/RubyHash.cpp
+  src/ruby/RubyHashKeys.cpp
+  src/ruby/RubyHashRead.cpp
+  src/ruby/RubyHashUse.cpp
   src/ruby/RubyEnumHost.cpp
   src/ruby/RubyArg.cpp
   src/ruby/RubyGroup.cpp
@@ -244,6 +248,7 @@ add_library(hunk_core STATIC
   src/ruby/RubyChain.cpp
   src/ruby/RubyLead.cpp
   src/ruby/RubyDetail.cpp
+  src/ruby/RubyFileLines.cpp
   src/ruby/RubyLines.cpp
   src/ruby/RubyType.cpp
   src/ruby/RubyProc.cpp
@@ -489,9 +494,7 @@ if(APPLE)
     COMMAND ${CMAKE_COMMAND} -E create_symlink hunk.app/Contents/MacOS/hunk ${CMAKE_BINARY_DIR}/hunk
   )
 else()
-  add_custom_command(TARGET hunk POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${HUNK_MAGIC_MGC} $<TARGET_FILE_DIR:hunk>/magic.mgc
-  )
+  hunk_copy_magic(hunk)
 endif()
 
 include(GNUInstallDirs)
@@ -525,6 +528,7 @@ add_executable(hunk_test
   tests/ruby_ivar.cpp
   tests/ruby_forward.cpp
   tests/ruby_name.cpp
+  tests/ruby_hash.cpp
   tests/ruby_local.cpp
   tests/ruby_group.cpp
   tests/ruby_like.cpp

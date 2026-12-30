@@ -113,6 +113,8 @@ bool rubyExtra(const LangSpot &spot, LangDef *out)
         *out = rubySuper(spot);
         return true;
     }
+    if (rubyHashRead(spot))
+        return false;
     const LangDef column = schemaFind(spot.root, spot.receiver, spot.name, spot.path, spot.line, spot.old);
     if (!column.found() || (column.path == spot.path && column.line == spot.line))
         return false;

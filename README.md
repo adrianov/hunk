@@ -68,6 +68,7 @@ Hover over a name to preview its definition. The comment above it is shown as Ma
 | In the diff | Opens |
 | --- | --- |
 | A Ruby method call, class, constant, or local variable | Its definition or assignment |
+| A key in a constant hash | That key, or a use such as `CONST[:name]` or `CONST.fetch(:name)` |
 | A Ruby method definition | A call to that method |
 | A Rails model such as `User` | Its definition in `app/models/user.rb` |
 | A Rails association, boolean field, or database column | The declaration or the column in the schema; a boolean predicate such as `active?` opens that field |

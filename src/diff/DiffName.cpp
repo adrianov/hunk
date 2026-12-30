@@ -120,7 +120,9 @@ bool rubyOnDef(const QString &root, const QString &path, int line, const QString
     if (rubyLineDeclares(text, name))
         return true;
     const QStringList lines = linesFor(root, path, old);
-    return line >= 1 && line <= lines.size() && lines.at(line - 1) == text && rubyAttrOn(lines, line, name);
+    if (line < 1 || line > lines.size() || lines.at(line - 1) != text)
+        return false;
+    return rubyAttrOn(lines, line, name) || rubyHashOn(lines, line, name);
 }
 
 } // namespace

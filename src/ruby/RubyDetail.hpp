@@ -15,6 +15,8 @@ int rubyWordEnd(const QString &text, int at);
 bool rubyWordHit(const QString &line, int at, const QString &name);
 // Word hit that is not a longer method such as name? / name!.
 bool rubyNameHit(const QString &line, int at, const QString &name);
+// Column of `name` when the pointer sits on it or the first whole-word hit, else -1.
+int rubyNameAt(const QString &line, int column, const QString &name);
 bool rubyEndLine(const QString &line);
 int rubyIndent(const QString &line);
 bool rubyWord(const QString &line, int at, QString *word, int *next);
@@ -117,6 +119,34 @@ QString rubyAssocType(const QString &text, const QString &name);
 // enum :status, { finished: 3 } indexes each value on that class.
 void noteRubyEnum(const QStringList &lines, int line, const QString &path, const QString &owner,
                   QHash<QString, QList<LangDef>> *out);
+// A top-level key of a constant hash: its word, line, and the source line it sits on.
+struct RubyHashKey {
+    QString name;
+    int line = 0;
+    QString text;
+};
+// Whether the assignment on `line` continues into a `{ ... }` hash literal.
+bool rubyHashValue(const QStringList &lines, int line);
+// Top-level keys of the constant hash assigned on `line`, empty when it is not a hash.
+QList<RubyHashKey> rubyHashKeys(const QStringList &lines, int line);
+// Constant hash: CONST = { key: value } indexes each top-level key on that constant.
+void noteRubyHash(const QStringList &lines, int line, const QString &path, const QString &owner,
+                  QHash<QString, QList<LangDef>> *out);
+// Constant that owns this hash key, or empty.
+QString rubyHashOwner(const QStringList &lines, int line, const QString &name);
+bool rubyHashOn(const QStringList &lines, int line, const QString &name);
+// Ordinary `key: value` stays quiet. A constant-hash read such as CONST[:key] or CONST.fetch(:key).
+bool rubyHashQuiet(const LangSpot &spot);
+bool rubyHashRead(const LangSpot &spot);
+bool rubyHashReadAt(const QString &line, int at);
+LangDef rubyHashPick(const QList<LangDef> &hits, const LangSpot &spot);
+bool rubyHashMine(const LangSpot &spot, const LangDef &def);
+QList<LangDef> rubyHashCalls(const QList<LangDef> &uses, const QString &name);
+LangDef rubyHashUse(const LangSpot &spot, const LangDef &mine, const QList<LangDef> &uses);
+bool rubyHashUseLine(const QString &line, const QString &name);
+// Use of a constant-hash key, or empty when this cite is an ordinary call.
+LangDef rubyHashCite(const LangSpot &spot, const LangDef &mine, const QList<LangDef> &uses);
+bool rubyHashExtra(const LangSpot &spot, LangDef *out);
 // where(...).finished inside an included module is that enum value on the including class.
 QString rubyEnumHost(const LangSpot &spot, const QString &line);
 // A scope such as active, or a query such as where, returns the model of the call before it.

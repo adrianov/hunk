@@ -1066,6 +1066,13 @@ Feature: Diff view
     When I hover that constant on its assignment
     Then a popup shows a real use, not private_constant
     And the popup shows only that use line, not other "::" lines from that file
+    When I hover a key in a constant hash, including a key on a later line of that hash
+    Then a popup shows a use of that key, such as a fetch or index of that constant
+    And Command-click opens that use
+    When I hover that symbol on a fetch or index of the constant
+    Then a popup shows that key in the constant hash
+    And Command-click opens that key
+    And the same key on another constant hash opens that other hash
     When the constant sits inside string interpolation or a regex
     Then it is colored as code, and hover and Command-click work the same way
     When I hover described_class::CONST in a spec under RSpec.describe
@@ -1097,7 +1104,7 @@ Feature: Diff view
     When I hover a use of a method parameter
     Then a popup shows that method's def line
     And it does not show a schema column of the same name
-    When I hover the assignment itself, a hash key with a value, a block parameter, or a method parameter on the def line
+    When I hover the assignment itself, an ordinary hash key with a value, a block parameter, or a method parameter on the def line
     Then no definition popup appears
     When I Command-click that assignment or that method parameter
     Then the diff shows a later use of that local in the same method

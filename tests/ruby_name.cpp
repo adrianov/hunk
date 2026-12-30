@@ -365,6 +365,12 @@ void testRubyClass()
 } // namespace
 
 int rubyRecvTests();
+int rubyHashTests();
+
+int moreRubyTests()
+{
+    return rubyHashTests() + rubyRecvTests();
+}
 
 int rubyNameTests()
 {
@@ -383,5 +389,5 @@ int rubyNameTests()
     testRubyClass();
     testClassQuote();
     testAssoc();
-    return g_fails + rubyRecvTests();
+    return g_fails + moreRubyTests();
 }

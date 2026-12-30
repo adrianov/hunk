@@ -125,5 +125,5 @@ bool rubyGrapeExtra(const LangSpot &spot, LangDef *out)
 {
     return rubyDescribeExtra(spot, out) || rubyHelpersExtra(spot, out) || rubyGroupExtra(spot, out)
         || rubyLetExtra(spot, out) || rubyReaderExtra(spot, out) || rubyActionExtra(spot, out)
-        || rubyExtra(spot, out);
+        || rubyHashExtra(spot, out) || rubyExtra(spot, out);
 }
