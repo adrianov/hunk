@@ -33,39 +33,45 @@ void notePath(QHash<QString, FileLife> *life, const QString &path, const QString
     slot.createdAt = when;
 }
 
-void takeRename(QHash<QString, QString> *hist, QHash<QString, FileLife> *life, const QStringList &parts,
-                const QString &who, const QString &mail, qint64 when)
+QHash<QString, QStringList> histIndex(const QHash<QString, QString> &hist)
+{
+    QHash<QString, QStringList> byHist;
+    for (auto it = hist.cbegin(); it != hist.cend(); ++it)
+        byHist[it.value()].append(it.key());
+    return byHist;
+}
+
+void takeRename(QHash<QString, QString> *hist, QHash<QString, QStringList> *byHist, QHash<QString, FileLife> *life,
+                const QStringList &parts, const QString &who, const QString &mail, qint64 when)
 {
     if (parts.size() < 3)
         return;
-    for (auto it = hist->begin(); it != hist->end(); ++it) {
-        if (it.value() != parts.at(2))
-            continue;
-        notePath(life, it.key(), who, mail, when);
-        it.value() = parts.at(1);
+    const QStringList currents = byHist->take(parts.at(2));
+    for (const QString &current : currents) {
+        notePath(life, current, who, mail, when);
+        (*hist)[current] = parts.at(1);
+        (*byHist)[parts.at(1)].append(current);
     }
 }
 
-void takeChange(QHash<QString, QString> *hist, QHash<QString, FileLife> *life, const QString &path, const QString &who,
-                const QString &mail, qint64 when)
+void takeChange(QHash<QString, QStringList> *byHist, QHash<QString, FileLife> *life, const QString &path,
+                const QString &who, const QString &mail, qint64 when)
 {
-    for (auto it = hist->cbegin(); it != hist->cend(); ++it) {
-        if (it.value() == path)
-            notePath(life, it.key(), who, mail, when);
-    }
+    for (const QString &current : byHist->value(path))
+        notePath(life, current, who, mail, when);
 }
 
-void takeCommit(QHash<QString, QString> *hist, QHash<QString, FileLife> *life, const QString &who, const QString &mail,
-                qint64 when, const QStringList &rows)
+void takeCommit(QHash<QString, QString> *hist, QHash<QString, QStringList> *byHist, QHash<QString, FileLife> *life,
+                const QString &who, const QString &mail, qint64 when, const QStringList &rows)
 {
     for (const QString &row : rows) {
         const QStringList parts = row.split(QLatin1Char('\t'));
         if (parts.isEmpty())
             continue;
         if (parts.at(0).startsWith(QLatin1Char('R')) || parts.at(0).startsWith(QLatin1Char('C')))
-            takeRename(hist, life, parts, who, mail, when);
+            takeRename(hist, byHist, life, parts, who, mail, when);
         else if (parts.size() >= 2)
-            takeChange(hist, life, parts.at(1), who, mail, when);
+            takeChange(byHist, life, parts.at(1), who, mail, when);
     }
 }
 
@@ -84,6 +90,7 @@ FileLife parseLife(const QString &log)
 
 void takeLog(QHash<QString, QString> *hist, QHash<QString, FileLife> *life, const QString &log)
 {
+    QHash<QString, QStringList> byHist = histIndex(*hist);
     for (const QString &commit : log.split(QChar(0x1e), Qt::SkipEmptyParts)) {
         const QStringList rows = commit.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
         if (rows.isEmpty())
@@ -92,7 +99,7 @@ void takeLog(QHash<QString, QString> *hist, QHash<QString, FileLife> *life, cons
         QString mail;
         qint64 when = 0;
         takeStamp(rows.constFirst(), &who, &mail, &when);
-        takeCommit(hist, life, who, mail, when, rows.mid(1));
+        takeCommit(hist, &byHist, life, who, mail, when, rows.mid(1));
     }
 }
 
