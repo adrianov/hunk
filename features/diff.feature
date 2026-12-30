@@ -95,6 +95,7 @@ Feature: Diff view
     Then the list includes every tracked and untracked file
     And the window stays usable while those files open
     And a file's lines are laid out when that file is shown
+    And a picture is read when that file is shown
     And an unchanged file is shown in one pane
     And a file with uncommitted changes is shown against HEAD
     And Base and Branch are disabled
