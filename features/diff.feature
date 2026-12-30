@@ -1085,6 +1085,7 @@ Feature: Diff view
     Given a diff of a Ruby file
     When I hover a use of a local after its assignment
     Then a popup shows that assignment, and the comment above it
+    And a local in a block with no enclosing method, or at the top of the file, opens that assignment the same way
     And when that assignment is "name = if ...", the popup shows the whole if through end
     And Command-click opens that line
     When I hover a use of a method parameter
