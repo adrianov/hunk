@@ -891,6 +891,7 @@ Feature: Diff view
     And a call on an object built with new, including one whose arguments span lines, opens that method
     And the same holds for &.call and for .call on the next line
     And a definition in this file is labeled "Same file" and the line
+    And that same-file popup appears before the repository search finishes
     And the popup shows the comment above it, its signature, and its whole body, using the free screen space and scrolling only when it still does not fit
     And that comment is formatted as Markdown, with comment marks and extra blank lines removed
     And that code is colored like the diff, and long lines wrap
@@ -898,6 +899,7 @@ Feature: Diff view
     And when I move the pointer off that name, the popup stays for a moment so I can reach it and scroll
     When I hover that method's definition
     Then a popup shows a call to that method
+    And a call in this file appears before the repository search finishes
     And that call is on the same class, not another call of that name in the same file
     And that call is in the application when one exists, not a spec
     And the popup does not show that method's own body, even when the diff line and the worktree line disagree
