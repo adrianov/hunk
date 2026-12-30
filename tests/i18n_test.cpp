@@ -144,7 +144,7 @@ void testResolveKeyMiss(const QString &root)
     CHECK(!i18nDef(root, QStringLiteral("")).found());
 }
 
-void testResolveRootMiss(const QString &root)
+void testResolveRootMiss(const QString &)
 {
     CHECK(!i18nDef(QString(), QStringLiteral("errors.quoted")).found());
     CHECK(!i18nDef(QStringLiteral("/nonexistent/root"), QStringLiteral("errors.quoted")).found());
