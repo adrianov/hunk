@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "Syntax.hpp"
+#include "SyntaxRule.hpp"
 
 #include <QDebug>
 
@@ -96,6 +97,52 @@ void testScriptCommentResume()
     CHECK(has(rows.at(3), SynKind::Keyword, "</script>"));
 }
 
+// Colors one line of an open region, seeding the carried-over inner state by hand.
+DiffRow resumed(const QString &text, Scan *scan)
+{
+    QList<SynSpan> spans;
+    resumeEmbed(text, ruleFor(Lang::Html), scan, &spans);
+    DiffRow row;
+    row.rightText = text;
+    row.rightSyn = spans;
+    return row;
+}
+
+void testScriptInnerStringResume()
+{
+    // An inner multi-line string carries over inside the region like it does outside it,
+    // resuming as a string and then handing back to the embedded language.
+    Scan scan;
+    scan.embed = Lang::Js;
+    scan.triple = true;
+    scan.quote = '"';
+    const DiffRow open = resumed(QStringLiteral("still text"), &scan);
+    CHECK(has(open, SynKind::String, "still text"));
+    CHECK(scan.triple);
+    const DiffRow close = resumed(QStringLiteral("end \"\"\"; let ok = 1;"), &scan);
+    CHECK(has(close, SynKind::String, "end \"\"\""));
+    CHECK(has(close, SynKind::Keyword, "let"));
+    CHECK(!scan.triple);
+}
+
+void testScriptCloseState()
+{
+    // The region's closing tag kills the carried-over inner state: the scan that survives
+    // colors HTML tags again instead of resuming a fence or a string.
+    Scan scan;
+    scan.embed = Lang::Js;
+    scan.triple = true;
+    scan.quote = '"';
+    const DiffRow end = resumed(QStringLiteral("end \"\"\""), &scan);
+    CHECK(has(end, SynKind::String, "end \"\"\""));
+    CHECK(!scan.triple);
+    const DiffRow done = resumed(QStringLiteral("</script>"), &scan);
+    CHECK(has(done, SynKind::Keyword, "</script>"));
+    CHECK(scan.embed == Lang::None);
+    CHECK(!scan.triple);
+    CHECK(scan.quote == 0);
+}
+
 void testScriptSameLine()
 {
     const DiffRow row = rowOf("index.html", "<script>var a = 1;</script><b>x</b>");
@@ -153,6 +200,8 @@ int embedTests()
     testStyleBody();
     testScriptNotes();
     testScriptCommentResume();
+    testScriptInnerStringResume();
+    testScriptCloseState();
     testScriptSameLine();
     testScriptBoundary();
     testScriptPlainTags();

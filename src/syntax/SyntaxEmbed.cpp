@@ -5,12 +5,6 @@
 
 namespace {
 
-int htmlTagEnd(const QString &text, int index)
-{
-    const int gt = text.indexOf(QLatin1Char('>'), index + 1);
-    return gt < 0 ? text.size() : gt + 1;
-}
-
 // <script / <style with the name ending at whitespace or the tag end, so <scripts> stays a plain tag.
 bool tagIs(const QString &inner, const QLatin1String word)
 {
@@ -90,13 +84,16 @@ int embedInner(const QString &text, int from, int limit, const Rule &rule, Scan 
     return index;
 }
 
-// The region ends: its closing tag colors like any other tag.
+// The region ends: its closing tag colors like any other tag, and the inner language's
+// cross-line state dies with it.
 int closeEmbed(const QString &text, int close, Scan *scan, QList<SynSpan> *out)
 {
     const int end = htmlTagEnd(text, close);
     addSpan(out, close, end, SynKind::Keyword);
     scan->embed = Lang::None;
     scan->block = false;
+    scan->triple = false;
+    scan->quote = 0;
     return end;
 }
 
@@ -119,11 +116,14 @@ Lang embedOpen(const QString &text, int index, int end)
     return embedLang(text.mid(index + 1, end - index - 2));
 }
 
-// Colors a line that continues an open <script> or <style> region.
+// Colors a line that continues an open <script> or <style> region: an inner string or block
+// comment carries over, like it does outside the region.
 int resumeEmbed(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
     const Rule inner = ruleFor(scan->embed);
     int index = 0;
+    if (scan->triple)
+        index = resumeString(text, scan, out);
     if (scan->block)
         index = resumeBlock(text, inner, scan, out);
     if (scan->code)
