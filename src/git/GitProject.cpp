@@ -4,6 +4,7 @@
 #include "GitDetail.hpp"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFileInfo>
 #include <QHash>
 #include <QSet>
@@ -107,4 +108,47 @@ void addProjectFiles(GitResult *result, const QList<FileDiff> &prior)
         if (!file.path().isEmpty())
             result->doc.files.append(file);
     }
+}
+
+// Every readable regular file under a directory that has no git: hidden
+// entries stay hidden, symlinked folders are not followed, huge files wait.
+QStringList dirWalk(const QString &root)
+{
+    constexpr qint64 hugeFile = 32 * 1024 * 1024;
+    QDirIterator walk(root, QDir::Files | QDir::Readable | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    QStringList paths;
+    while (walk.hasNext()) {
+        const QString path = walk.next();
+        if (path.contains(QLatin1String("/.")))
+            continue;
+        if (QFileInfo(path).size() > hugeFile)
+            continue;
+        paths.append(QDir(root).relativeFilePath(path));
+    }
+    paths.sort();
+    return paths;
+}
+
+void addDirFiles(GitResult *result, const QList<FileDiff> &prior)
+{
+    if (!result || result->root.isEmpty())
+        return;
+    const QHash<QString, FileDiff> priors = plainPrior(prior);
+    for (const QString &path : dirWalk(result->root)) {
+        const FileDiff file = takePlain(priors, result->root, path);
+        if (!file.path().isEmpty())
+            result->doc.files.append(file);
+    }
+}
+
+// A directory without git: browse its files straight from disk, like Project
+// mode without the diff.
+void fillDir(GitResult *result, const QString &startPath, const QList<FileDiff> &prior)
+{
+    result->mode = DiffMode::Project;
+    result->error.clear();
+    result->root = QDir::cleanPath(startPath);
+    result->rightLabel = QStringLiteral("Files");
+    result->title = QFileInfo(result->root).fileName();
+    addDirFiles(result, prior);
 }

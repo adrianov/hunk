@@ -680,6 +680,109 @@ void checkProject(const QString &root)
     expectMode("feature", DiffMode::Project, false, root, DiffMode::Project);
 }
 
+// A readable file under a seeded root.
+bool putFile(const QString &root, const char *rel, const char *text)
+{
+    const QString path = QDir(root).filePath(QLatin1String(rel));
+    QDir().mkpath(QFileInfo(path).path());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    return file.write(text) >= 0;
+}
+
+// Raw bytes, for a file that must not read as text.
+bool putBytes(const QString &root, const char *rel, const char *bytes, int size)
+{
+    const QString path = QDir(root).filePath(QLatin1String(rel));
+    QDir().mkpath(QFileInfo(path).path());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    return file.write(bytes, size) >= 0;
+}
+
+void checkVaultDocMeta(const QString &root, const GitResult &result)
+{
+    CHECK(result.mode == DiffMode::Project);
+    CHECK(result.root == QDir::cleanPath(root));
+    CHECK(result.title == QDir(root).dirName());
+    CHECK(result.error.isEmpty());
+}
+
+void checkVaultDocPaths(const GitResult &result)
+{
+    CHECK(fileNamed(result.doc, QStringLiteral("Island.md")) >= 0);
+    CHECK(fileNamed(result.doc, QStringLiteral("notes/Today.md")) >= 0);
+    CHECK(fileNamed(result.doc, QStringLiteral(".obsidian/config.json")) < 0);
+    const FileDiff &first = result.doc.files.at(0);
+    CHECK(first.path() < result.doc.files.at(1).path());
+    CHECK(first.plain && first.pending);
+}
+
+void checkVaultPending(const QString &root, GitResult *result)
+{
+    const int index = fileNamed(result->doc, QStringLiteral("notes/Today.md"));
+    CHECK(index >= 0);
+    if (index < 0)
+        return;
+    CHECK(loadPending(&result->doc.files[index], root));
+    CHECK(!result->doc.files.at(index).pending && !result->doc.files.at(index).binary);
+}
+
+void checkVaultRows(const FileDiff &file)
+{
+    CHECK(file.rows.size() == 1);
+    CHECK(file.rows.at(0).kind == RowKind::Context);
+    CHECK(file.rows.at(0).leftNum == 1);
+    CHECK(file.rows.at(0).rightText == QLatin1String("Diary"));
+}
+
+void checkVaultPicture(const QString &root, GitResult *result)
+{
+    const int index = fileNamed(result->doc, QStringLiteral("shots/shot.png"));
+    CHECK(index >= 0);
+    if (index < 0)
+        return;
+    CHECK(loadPending(&result->doc.files[index], root));
+    const FileDiff &file = result->doc.files.at(index);
+    CHECK(!file.pending && file.binary);
+}
+
+void checkVaultNote(const QString &root, GitResult *result)
+{
+    const int index = fileNamed(result->doc, QStringLiteral("notes/Today.md"));
+    CHECK(index >= 0);
+    if (index < 0)
+        return;
+    checkVaultPending(root, result);
+    checkVaultRows(result->doc.files.at(index));
+}
+
+void seedVault(const QString &root)
+{
+    putFile(root, "notes/Today.md", "Diary\n");
+    putFile(root, "Island.md", "Isle\n");
+    putFile(root, ".obsidian/config.json", "{}\n");
+    putBytes(root, "shots/shot.png", "\0png\0", 5);
+}
+
+void checkVault(const QString &parent)
+{
+    QTemporaryDir vault(QDir(parent).filePath(QStringLiteral("vault-XXXXXX")));
+    CHECK(vault.isValid());
+    if (!vault.isValid())
+        return;
+    const QString root = vault.path();
+    seedVault(root);
+    GitResult result;
+    fillDir(&result, root, {});
+    checkVaultDocMeta(root, result);
+    checkVaultDocPaths(result);
+    checkVaultNote(root, &result);
+    checkVaultPicture(root, &result);
+}
+
 } // namespace
 
 int main()
@@ -688,6 +791,7 @@ int main()
     CHECK(dir.isValid());
     if (dir.isValid())
         runRepos(dir.path());
+    checkVault(dir.path());
     if (g_fails)
         qCritical() << g_fails << "failures";
     return g_fails == 0 ? 0 : 1;

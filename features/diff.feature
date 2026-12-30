@@ -113,6 +113,25 @@ Feature: Diff view
     Then the list and the diff show only files whose name and content match
     And the window stays usable while I type
 
+  Scenario: A folder without git lists its files
+    Given a folder that has no git repository is dropped on Hunk
+    Then the list includes every readable file under that folder
+    And hidden entries and very large files stay out of the list
+    And a file's lines are laid out when that file is shown
+    And an unchanged file is shown in one pane
+    And a picture is read when that file is shown
+    And Base and Branch are empty and disabled
+
+  Scenario: A wiki link opens its note
+    Given a diff of a Markdown note in a folder
+    When I hover a [[Note Name]] link
+    Then the pointer is a pointing hand
+    And the target resolves beside that note, at the folder root, or anywhere under the folder root
+    And a link with an alias or a heading part, like [[Note|alias]] or [[Note#Part]], opens the note
+    And a picture target, like [[Pasted image 20260413094647.png]], opens that picture
+    When I click that link
+    Then that note opens in Hunk
+
   Scenario: Main or master opens on today's work
     Given I open a repository checked out on main or master
     When the worktree has uncommitted changes

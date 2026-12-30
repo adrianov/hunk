@@ -349,6 +349,7 @@ set(HUNK_VIEW
   src/diff/DiffName.cpp
   src/diff/DiffJump.cpp
   src/diff/DiffLink.cpp
+  src/diff/DiffWiki.cpp
   src/diff/DiffPopup.cpp
   src/diff/DefPane.cpp
   src/diff/BlameMark.cpp
@@ -493,6 +494,7 @@ add_executable(hunk
   src/diff/DiffName.cpp
   src/diff/DiffJump.cpp
   src/diff/DiffLink.cpp
+  src/diff/DiffWiki.cpp
   src/diff/DiffPopup.cpp
   src/diff/DefPane.cpp
   src/diff/BlameMark.cpp
@@ -703,7 +705,8 @@ add_executable(hunk_test
 target_link_libraries(hunk_test PRIVATE hunk_core Qt6::Core)
 
 add_executable(hunk_syntax tests/syntax_test.cpp tests/md_test.cpp tests/man_test.cpp tests/emph_test.cpp tests/env_test.cpp
-  tests/erb_test.cpp tests/toml_test.cpp tests/pbx_test.cpp tests/strings_test.cpp src/preview/ManHtml.cpp)
+  tests/erb_test.cpp tests/toml_test.cpp tests/pbx_test.cpp tests/strings_test.cpp
+  src/diff/DiffWiki.cpp src/preview/ManHtml.cpp)
 target_link_libraries(hunk_syntax PRIVATE hunk_core Qt6::Core)
 add_dependencies(hunk_syntax hunk_mandoc)
 add_custom_command(TARGET hunk_syntax POST_BUILD

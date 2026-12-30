@@ -134,8 +134,13 @@ void pickRefs(GitResult &result, const QString &baseRef, const QString &headRef)
 bool openRepo(GitResult &result, const QString &startPath, bool listIgnored, QString *headShort)
 {
     QString cwd;
-    if (!readCwd(result, startPath, &cwd) || !readRoot(result, cwd))
+    if (!readCwd(result, startPath, &cwd))
         return false;
+    if (!readRoot(result, cwd)) {
+        if (QFileInfo(cwd).isDir())
+            fillDir(&result, cwd, {});
+        return false;
+    }
     if (listIgnored)
         fillIgnored(result);
     readBranch(result);

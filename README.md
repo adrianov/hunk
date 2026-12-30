@@ -25,6 +25,8 @@ Drop a Git repository folder onto Hunk or choose **“Open”**. Pick a mode in 
 
 In **“Merge Request”** mode, Hunk suggests a base. Use **Base** and **Branch** to compare other branches without checking them out. The status bar flags merge conflicts with the target.
 
+A folder that has no Git repository is listed the same way as “Full Project”, straight from disk: every readable file, with hidden entries and very large files kept out. Wiki links in those notes open their target the same way.
+
 ## Review changes
 
 Scan the added and removed line counts on the right of the file list. Select a file to compare the base on the left with the branch on the right. Hunk highlights changed words and folds long stretches of unchanged code. A very long line shows its start and an ellipsis, and copying the line still copies all of it. A changed function or Markdown section stays open. Click a fold to see more context. As you save edits, Hunk refreshes the diff without losing your place.
@@ -85,6 +87,7 @@ Hover over a name to preview its definition. The comment above it is shown as Ma
 | A C++ function, type, or variable definition | A use of that name |
 | A Rust `mod` name | The module file |
 | A local Markdown link or a file path in code | The linked file in the repository |
+| An Obsidian wiki link, like [[Note Name]] | The linked note or picture in the folder: beside the file, at the root, or anywhere under it |
 
 A name on the left pane opens the previous version of that definition or call, on the left. If a definition exists only in the previous version, Hunk labels it `(previous)` and opens it on the left.
 

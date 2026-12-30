@@ -56,6 +56,11 @@ QStringList projectFiles(const QString &root);
 // Append worktree files that the uncommitted diff does not already list.
 // Reuses `prior` plain entries whose worktree mtime is unchanged.
 void addProjectFiles(GitResult *result, const QList<FileDiff> &prior = {});
+// Fill the document with the files of a directory that has no git.
+void addDirFiles(GitResult *result, const QList<FileDiff> &prior = {});
+// A directory without git: browse its files straight from disk, like Project
+// mode without the diff.
+void fillDir(GitResult *result, const QString &startPath, const QList<FileDiff> &prior = {});
 // On main or master, when opening: a dirty worktree, then commits since local midnight, then the last commit.
 DiffMode settleMode(const QString &branch, DiffMode mode, bool pick, const QString &root);
 void fillDocGaps(DiffDoc *doc, const GitResult &result);

@@ -5,6 +5,7 @@
 
 #include "DiffCassette.hpp"
 #include "DiffPartial.hpp"
+#include "DiffWiki.hpp"
 #include "SyntaxRule.hpp"
 
 #include <QDir>
@@ -109,6 +110,15 @@ QStringList linkTargets(Lang lang, const QString &doc, const QString &text, cons
         + vcrCassettes(doc, text, column, word);
 }
 
+// One row's target: the markdown link, require, require_relative, Rails partial,
+// VCR cassette, or path under the pointer, then a wiki link in markdown.
+QString rowLink(const QString &root, const QString &doc, const QString &text, const QList<SynSpan> &syn, int column)
+{
+    if (const QString rel = firstFile(root, doc, linkTargets(langFor(doc), doc, text, syn, column)); !rel.isEmpty())
+        return rel;
+    return langFor(doc) == Lang::Markdown ? wikiResolve(root, doc, wikiTarget(text, column)) : QString();
+}
+
 } // namespace
 
 // The repository file named by the markdown link, require, require_relative, a Rails partial, a VCR cassette, or the path under the pointer.
@@ -117,9 +127,7 @@ QString DiffCanvas::linkPath(const TextMark &hit) const
     if (!hit.code || m_root.isEmpty())
         return {};
     const FileDiff &file = m_doc.files.at(hit.file);
-    const QString path = sidePath(file, hit.old);
     const DiffRow &row = file.rows.at(hit.row);
-    const QString &text = hit.old ? row.leftText : row.rightText;
-    return firstFile(m_root, path,
-                     linkTargets(langFor(path), path, text, hit.old ? row.leftSyn : row.rightSyn, hit.pos));
+    return rowLink(m_root, sidePath(file, hit.old), hit.old ? row.leftText : row.rightText,
+                   hit.old ? row.leftSyn : row.rightSyn, hit.pos);
 }
