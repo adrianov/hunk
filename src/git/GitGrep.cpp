@@ -20,20 +20,13 @@ QStringList nullPaths(const QString &out)
     return paths;
 }
 
-QStringList workFiles(const QString &root)
-{
-    const GitCmd listed = runGit(root, {QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("--cached"),
-                                        QStringLiteral("--others"), QStringLiteral("--exclude-standard")});
-    return listed.code == 0 ? nullPaths(listed.out) : QStringList{};
-}
-
 } // namespace
 
 QStringList grepFiles(const QString &root, const QString &query)
 {
     if (root.isEmpty() || query.isEmpty())
         return {};
-    return langFindFiles(root, workFiles(root), {query}, false, true);
+    return langFindFiles(root, langAllFiles(root), {query}, false, true);
 }
 
 QStringList nameFiles(const QString &root, const QString &query)
@@ -41,7 +34,7 @@ QStringList nameFiles(const QString &root, const QString &query)
     if (root.isEmpty() || query.isEmpty())
         return {};
     QStringList paths;
-    for (const QString &path : workFiles(root)) {
+    for (const QString &path : langAllFiles(root)) {
         if (path.contains(query, Qt::CaseInsensitive))
             paths.append(path);
     }

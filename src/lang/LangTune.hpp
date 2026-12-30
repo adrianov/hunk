@@ -109,5 +109,7 @@ void langAddGrep(QStringList *args, const QString &name);
 void langAddSkip(QStringList *args);
 // Cached worktree paths, from git ls-files or a directory walk when git cannot list the root.
 QStringList langTreeFiles(const QString &root);
+// Same listing, including the hover skip folders. Dropped with the rest of the language cache.
+QStringList langAllFiles(const QString &root);
 // One file at `rev`, or empty when git cannot read it.
 QString revText(const QString &root, const QString &rev, const QString &path);
