@@ -300,6 +300,21 @@ void testLongLine()
     CHECK(row.rightSyn.last().end <= 4000);
 }
 
+void testScriptSuffix()
+{
+    CHECK(rightHas(firstRow("Dockerfile.development", "# note"), SynKind::Comment, "# note"));
+    CHECK(rightHas(firstRow("Makefile.ci", "lint:"), SynKind::Variable, "lint"));
+}
+
+void testAlloy()
+{
+    CHECK(rightHas(firstRow("config.alloy", "// note"), SynKind::Comment, "// note"));
+    const DiffRow row = firstRow("config.alloy", "endpoint = \"0.0.0.0:4318\"");
+    CHECK(rightHas(row, SynKind::Variable, "endpoint"));
+    CHECK(rightHas(row, SynKind::String, "\"0.0.0.0:4318\""));
+    CHECK(rightHas(firstRow("config.alloy", "enabled = true"), SynKind::Keyword, "true"));
+}
+
 void testCssSass()
 {
     const DiffRow row = firstRow("app.sass", "  width: 100% !important");
@@ -345,6 +360,8 @@ void runSuites()
     g_fails += envTests();
     testRename();
     testLongLine();
+    testScriptSuffix();
+    testAlloy();
     g_fails += erbTests();
     g_fails += tomlTests();
 }

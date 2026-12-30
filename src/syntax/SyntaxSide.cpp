@@ -19,7 +19,9 @@ int eatFile(const QString &text, int index, const Rule &rule, QList<SynSpan> *ou
 {
     if (const int next = eatLock(text, index, rule, out); next != index)
         return next;
-    return eatIgnore(text, index, rule, out);
+    if (const int next = eatIgnore(text, index, rule, out); next != index)
+        return next;
+    return eatOwners(text, index, rule, out);
 }
 
 int eatLang(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)

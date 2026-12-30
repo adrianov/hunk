@@ -73,6 +73,7 @@ const char *kToml[] = {"true", "false", nullptr};
 const char *kLock[] = {"in", "nil", "version", "with", nullptr};
 const char *kYaml[] = {"true", "false", "yes", "no", "null", nullptr};
 const char *kCss[] = {"important", nullptr};
+const char *kAlloy[] = {"true", "false", "null", nullptr};
 const char *kCmake[] = {
     "if", "elseif", "else", "endif", "foreach", "endforeach", "while", "endwhile", "function", "endfunction",
     "macro", "endmacro", "block", "endblock", "break", "continue", "return", "cmake_minimum_required",
@@ -121,7 +122,7 @@ const Ext kExts[] = {
     {"sql", Lang::Sql}, {"php", Lang::Php}, {"lua", Lang::Lua}, {"ex", Lang::Elixir}, {"exs", Lang::Elixir},
     {"md", Lang::Markdown}, {"markdown", Lang::Markdown}, {"mdc", Lang::Markdown}, {"cursorrules", Lang::Markdown},
     {"cmake", Lang::Cmake}, {"feature", Lang::Gherkin}, {"env", Lang::Env},
-    {"gitignore", Lang::GitIgnore}, {"dockerignore", Lang::GitIgnore},
+    {"gitignore", Lang::GitIgnore}, {"dockerignore", Lang::GitIgnore}, {"alloy", Lang::Alloy},
 };
 
 QString baseName(const QString &path)
@@ -182,6 +183,10 @@ Rule dataRule(Lang lang)
         return {"#", nullptr, nullptr, kLock, Marks | GemLock};
     case Lang::GitIgnore:
         return {"#", nullptr, nullptr, nullptr, GitIgnore};
+    case Lang::CodeOwners:
+        return {"#", nullptr, nullptr, nullptr, CodeOwners};
+    case Lang::Alloy:
+        return {"//", "/*", "*/", kAlloy, 0};
     default:
         return {};
     }
@@ -224,6 +229,12 @@ bool active(const Rule &rule)
     return rule.line || rule.open || rule.words || rule.flags != 0;
 }
 
+bool scriptFile(const QString &named)
+{
+    return named == QLatin1String("dockerfile") || named.startsWith(QLatin1String("dockerfile."))
+        || named == QLatin1String("makefile") || named.startsWith(QLatin1String("makefile."));
+}
+
 Lang fileLang(const QString &named)
 {
     if (named == QLatin1String("cmakelists.txt"))
@@ -232,7 +243,9 @@ Lang fileLang(const QString &named)
         return Lang::Toml;
     if (named == QLatin1String("gemfile.lock"))
         return Lang::GemLock;
-    return Lang::None;
+    if (named == QLatin1String("codeowners"))
+        return Lang::CodeOwners;
+    return scriptFile(named) ? Lang::Shell : Lang::None;
 }
 
 } // namespace

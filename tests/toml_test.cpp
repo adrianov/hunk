@@ -217,6 +217,17 @@ void testDockerIgnore()
     CHECK(has(rowOf(".dockerignore", ".idea/"), SynKind::String, ".idea/"));
 }
 
+void testCodeOwners()
+{
+    CHECK(has(rowOf("CODEOWNERS", "# note"), SynKind::Comment, "# note"));
+    const DiffRow row = rowOf("CODEOWNERS", "/app @user @org/team");
+    CHECK(has(row, SynKind::String, "/app"));
+    CHECK(has(row, SynKind::Variable, "@user"));
+    CHECK(has(row, SynKind::Variable, "@org/team"));
+    CHECK(has(rowOf("CODEOWNERS", "*.go docs@example.com"), SynKind::Variable, "docs@example.com"));
+    CHECK(has(rowOf("CODEOWNERS", "*.js @user # note"), SynKind::Comment, "# note"));
+}
+
 } // namespace
 
 int tomlTests()
@@ -236,5 +247,6 @@ int tomlTests()
     testGemLock();
     testGitIgnore();
     testDockerIgnore();
+    testCodeOwners();
     return g_fails;
 }
