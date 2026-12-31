@@ -34,12 +34,6 @@ void DiffCanvas::armHover()
     m_defHide.setSingleShot(true);
     m_defHide.setInterval(500);
     connect(&m_defHide, &QTimer::timeout, this, &DiffCanvas::hideDef);
-    m_mdIdle.setSingleShot(true);
-    m_mdIdle.setInterval(180);
-    connect(&m_mdIdle, &QTimer::timeout, this, [this] {
-        m_mdScrolling = false;
-        placeMdViews();
-    });
     armBlameTip();
 }
 
@@ -51,12 +45,10 @@ void DiffCanvas::onScroll()
     emitVisibleFile();
     stopDef();
     // While the wheel is running the canvas blits instantly but the live page scroll is
-    // async (renderer IPC + raster), so the overlay would lag and tear. Hide it during
-    // the run and bring it back, synced, once scrolling pauses. The flag keeps relayouts
-    // that land mid-run from revealing what this handler just hid.
-    m_mdScrolling = true;
+    // async (renderer IPC + raster), so the overlay would lag and tear: hide it for the
+    // burst. The snapshot beneath scrolls with the blit, and the next layout or resize
+    // puts the live page back.
     hideMdViews();
-    m_mdIdle.start();
 }
 
 bool DiffCanvas::seekBusy(const QString &name) const

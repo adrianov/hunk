@@ -550,10 +550,6 @@ private:
     int m_hoverRow = -1;
     QTimer m_defTimer;
     QTimer m_defHide;
-    QTimer m_mdIdle;
-    // True between the first scroll event and the idle timeout: relayouts that land
-    // mid-burst must not reveal the overlays the scroll handler just hid.
-    bool m_mdScrolling = false;
     LangSpot m_defSpot;
     LangDef m_defHit;
     QSet<QString> m_seeking;
