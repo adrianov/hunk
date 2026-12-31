@@ -106,15 +106,19 @@ bool waitRendered(DiffCanvas *canvas, const QString &path)
 
 bool checkRendered(DiffCanvas *canvas)
 {
-    const bool readme = canvas->hasFile(QStringLiteral("README.md"));
-    const bool rules = canvas->hasFile(QStringLiteral(".cursorrules"));
-    if (!readme && !rules)
-        return true;
-    if ((readme && waitRendered(canvas, QStringLiteral("README.md")))
-        || (rules && waitRendered(canvas, QStringLiteral(".cursorrules"))))
-        return true;
-    qCritical() << "rendered markdown did not finish";
-    return false;
+    // Every rendered file that is in the changeset must finish; waiting for one must
+    // not mask another that hangs.
+    bool any = false;
+    bool ok = true;
+    for (const QString &path : {QStringLiteral("README.md"), QStringLiteral(".cursorrules")}) {
+        if (!canvas->hasFile(path))
+            continue;
+        any = true;
+        ok = waitRendered(canvas, path) && ok;
+    }
+    if (!ok)
+        qCritical() << "rendered markdown did not finish";
+    return !any || ok;
 }
 
 void finishSmoke(MainWindow &window, QApplication &app, bool ok)
