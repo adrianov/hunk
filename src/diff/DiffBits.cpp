@@ -76,8 +76,29 @@ bool DiffCanvas::paintNotice()
 
 void DiffCanvas::wrapPaint()
 {
-    if (wrapShown(verticalScrollBar()->value()))
-        layBands();
+    const int keep = verticalScrollBar()->value();
+    if (!wrapShown(keep))
+        return;
+    // Wrapping one file's rows relayouts the whole feed, so anything above the viewport
+    // moves with it. Follow the file under the scroll pixel instead of keeping the
+    // numeric value, or a lazy load next to the opened file drags it out of view.
+    int end = 0;
+    int oldTop = -1;
+    const int wasFile = fileAt(keep);
+    if (wasFile >= 0) {
+        const int start = fileBands(wasFile, &end);
+        if (start < m_bands.size())
+            oldTop = m_bands.at(start).y;
+    }
+    layBands();
+    if (oldTop < 0)
+        return;
+    const int start = fileBands(wasFile, &end);
+    if (start >= m_bands.size())
+        return;
+    const int newTop = m_bands.at(start).y;
+    if (newTop != oldTop)
+        verticalScrollBar()->setValue(keep + newTop - oldTop);
 }
 
 void DiffCanvas::paintContents(const QRegion &dirty)
