@@ -136,12 +136,17 @@ QString pageFor(const QString &body, const QString &marks, bool dark)
                            "<body class=\"markdown-body\">");
     page += body;
     page += marks;
-    page += QStringLiteral("<script>");
-    page += asset(":/md/highlight.js");
-    page += QStringLiteral("</script>");
-    if (body.contains(QLatin1String("language-mermaid")))
-        page += mermaidScript(dark);
-    page += QStringLiteral("<script>hljs.highlightAll();</script></body></html>");
+    // Pages without code fences run no scripts at all: parsing and evaluating the
+    // highlight bundle costs real load time for a highlightAll that would find nothing.
+    if (body.contains(QLatin1String("<pre"))) {
+        page += QStringLiteral("<script>");
+        page += asset(":/md/highlight.js");
+        page += QStringLiteral("</script>");
+        if (body.contains(QLatin1String("language-mermaid")))
+            page += mermaidScript(dark);
+        page += QStringLiteral("<script>hljs.highlightAll();</script>");
+    }
+    page += QStringLiteral("</body></html>");
     return page;
 }
 
