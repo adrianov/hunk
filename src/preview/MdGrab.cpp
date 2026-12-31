@@ -199,11 +199,40 @@ void MdGrab::takeTile()
 {
     const int viewH = qMax(1, m_view->height());
     const int scroll = qMin(m_tileY, qMax(0, m_high - viewH));
-    m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(scroll), [this, scroll, viewH](const QVariant &) {
-        QTimer::singleShot(60, this, [this, scroll, viewH] {
-            if (m_busy)
-                keepTile(scroll, viewH);
-        });
+    // Keep the frame as it sits before the scroll: the compositor hands the scrolled
+    // frame over asynchronously, and a tile grabbed on a fixed timer can race that
+    // delivery and copy the previous position, stitching voids and repeats into the page.
+    const QImage before = pageImage(m_view);
+    m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1); window.scrollY").arg(scroll),
+                                  [this, scroll, viewH, before](const QVariant &result) {
+        if (result.toInt() != scroll) {
+            // The scroll did not apply yet; re-poll until the page reports the offset.
+            QTimer::singleShot(15, this, [this, scroll, viewH, before] {
+                if (m_busy)
+                    takeTile();
+            });
+            return;
+        }
+        awaitFrame(scroll, viewH, before, 0);
+    });
+}
+
+// Wait for the widget to show a frame other than the pre-scroll one, then copy.
+// An unchanged frame is still fine when it already matches the tile's target
+// region (uniform voids): pasting it would change nothing.
+void MdGrab::awaitFrame(int scroll, int viewH, const QImage &before, int tries)
+{
+    if (!m_busy)
+        return;
+    const QImage now = pageImage(m_view);
+    const qreal dpr = qMax(qreal(1), m_page.devicePixelRatio());
+    const QRect target(0, qRound(scroll * dpr), m_page.width(), qRound(viewH * dpr));
+    if (now != before || m_page.copy(target) == now || tries >= 40) {
+        keepTile(scroll, viewH);
+        return;
+    }
+    QTimer::singleShot(50, this, [this, scroll, viewH, before, tries] {
+        awaitFrame(scroll, viewH, before, tries + 1);
     });
 }
 

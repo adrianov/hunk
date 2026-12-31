@@ -47,6 +47,7 @@ private:
     void resizeShot();
     void takeShot();
     void takeTile();
+    void awaitFrame(int scroll, int viewH, const QImage &before, int tries);
     void keepTile(int scroll, int viewH);
     void finishSide();
     void finishJob();
