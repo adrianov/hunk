@@ -114,6 +114,11 @@ void MdView::showSide(const QString &next, const MdSide &side, const QString &di
     if (key == next)
         return;
     key = next;
+    // setHtml swaps the page: the old page's scroll callback is dropped, which would
+    // leave m_scrollInFlight wedged and block every later flush including the one from
+    // loadFinished, so clear both states here and let the new load run the scroll.
+    m_scrollInFlight = false;
+    m_loaded = false;
     showMarkdown(this, side, dir, dark);
 }
 
