@@ -41,6 +41,21 @@ bool bitsStale(const QImage &bits, const QWidget *view)
     return bits.size() != view->size() * dpr || bits.devicePixelRatio() != dpr;
 }
 
+// The band's slice of the canvas's own paint cache, painting the band into the cache
+// first: the live views cover the band, so a repaint of the covered rect never
+// reaches paintContents, and a widget grab would composite the views the curtain
+// exists to cover.
+QPixmap DiffCanvas::mdBitsSlice(const QRect &band)
+{
+    if (bitsStale(m_bits, viewport()))
+        resetBits();
+    paintBits(band);
+    const qreal dpr = m_bits.devicePixelRatio();
+    QImage slice = m_bits.copy(QRect(band.topLeft() * dpr, band.size() * dpr));
+    slice.setDevicePixelRatio(dpr);
+    return QPixmap::fromImage(slice);
+}
+
 void DiffCanvas::syncBits(const QRegion &dirty)
 {
     if (bitsStale(m_bits, viewport()))

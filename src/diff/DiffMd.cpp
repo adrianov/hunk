@@ -156,6 +156,16 @@ void DiffCanvas::mdRevealed()
         m_mdCurtain->hide();
 }
 
+// Unless this placement is a transient re-place during a live scroll, cover the band
+// with the canvas's own pixels: the live views the curtain covers are shown by now, so
+// a widget grab would composite them, and a repaint of the covered rect never paints.
+void DiffCanvas::curtainMd(const QRect &band, int pending)
+{
+    if (m_mdScroll.isValid() && m_mdScroll.elapsed() < 400)
+        return;
+    coverMd(band, mdBitsSlice(band), pending);
+}
+
 void DiffCanvas::showOneMd(const FileDiff &file, const ReadText &text, const QString &key, int clipTop, int high, int viewW,
                            int pageY)
 {
@@ -163,11 +173,7 @@ void DiffCanvas::showOneMd(const FileDiff &file, const ReadText &text, const QSt
     placeMdSide(m_mdLeft, band, key + QLatin1String("/one"), file.removed ? text.left : text.right, text.dir, pageY);
     m_mdRight->revealOnScroll(false);
     m_mdRight->hide();
-    if (!(m_mdScroll.isValid() && m_mdScroll.elapsed() < 400)) {
-        // Grab the snapshot slice before the live views cover the band.
-        const QPixmap under = viewport()->grab(band);
-        coverMd(band, under, 1);
-    }
+    curtainMd(band, 1);
 }
 
 void DiffCanvas::showPairMd(const ReadText &text, const QString &key, int clipTop, int high, int split, int viewW, int pageY)
@@ -176,11 +182,7 @@ void DiffCanvas::showPairMd(const ReadText &text, const QString &key, int clipTo
     placeMdSide(m_mdLeft, QRect(0, clipTop, split, high), key + QLatin1String("/left"), text.left, text.dir, pageY);
     placeMdSide(m_mdRight, QRect(split, clipTop, viewW - split, high), key + QLatin1String("/right"), text.right, text.dir,
                 pageY);
-    if (!(m_mdScroll.isValid() && m_mdScroll.elapsed() < 400)) {
-        // Grab the snapshot slice before the live views cover the band.
-        const QPixmap under = viewport()->grab(band);
-        coverMd(band, under, 2);
-    }
+    curtainMd(band, 2);
 }
 
 const DiffCanvas::Band *DiffCanvas::readyMd()

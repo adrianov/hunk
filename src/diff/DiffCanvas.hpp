@@ -457,11 +457,13 @@ private:
                    int pageY);
     void showPairMd(const ReadText &text, const QString &key, int clipTop, int high, int split, int viewW, int pageY);
     void coverMd(const QRect &box, const QPixmap &under, int pending);
+    void curtainMd(const QRect &band, int pending);
     void mdRevealed();
     void placeMdViews();
     bool mdWheel(QObject *watched, QEvent *event);
     bool needMd(int file, const QString &key) const;
     void armMd(int file);
+    QPixmap mdBitsSlice(const QRect &band);
     void takeMd(const QString &key, const MdShot &shot);
     void shiftDropped(int file);
     bool headerStuck(int scrollY) const;
