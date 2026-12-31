@@ -47,16 +47,29 @@ MdBox mdBox(int bandY, int bandH, bool onePane, int scroll, int headerH, int vie
 
 void DiffCanvas::armMdViews()
 {
+    // Kept 1x1 and hidden until the first show, where attachMdViews does the real work.
     m_mdLeft = new MdView(viewport());
     m_mdRight = new MdView(viewport());
-    // A web view attaching to an on-screen window recreates it and flashes.
-    // Attach both while the window is still hidden, so a later Rendered switch is quiet.
     m_mdLeft->resize(1, 1);
-    m_mdLeft->show();
     m_mdLeft->hide();
     m_mdRight->resize(1, 1);
-    m_mdRight->show();
     m_mdRight->hide();
+}
+
+// A web view attaching to an on-screen window flips its surface type and recreates the
+// window, blanking it for a frame. Show and hide both here, while the first show is still
+// being processed and the window has painted nothing yet, so the recreate lands inside the
+// launch and a later Rendered switch is quiet. A blank page also warms the renderer for it.
+void DiffCanvas::attachMdViews()
+{
+    if (m_mdAttached)
+        return;
+    m_mdAttached = true;
+    for (MdView *view : {m_mdLeft, m_mdRight}) {
+        view->show();
+        view->hide();
+        view->setHtml(QStringLiteral("<html><body></body></html>"));
+    }
 }
 
 void DiffCanvas::hideMdViews()

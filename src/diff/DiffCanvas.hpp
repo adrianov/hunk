@@ -95,6 +95,7 @@ signals:
     void writtenChanged(const QStringList &paths);
 
 protected:
+    void showEvent(QShowEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
     bool viewportEvent(QEvent *event) override;
@@ -444,6 +445,7 @@ private:
     void armWrap();
     void armMarkdown();
     void armMdViews();
+    void attachMdViews();
     void hideMdViews();
     const Band *liveMd() const;
     const Band *readyMd();
@@ -495,6 +497,7 @@ private:
     MdGrab *m_mdGrab = nullptr;
     MdView *m_mdLeft = nullptr;
     MdView *m_mdRight = nullptr;
+    bool m_mdAttached = false;
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;
     QVector<int> m_gutterOf;

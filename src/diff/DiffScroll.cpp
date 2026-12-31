@@ -162,6 +162,12 @@ void DiffCanvas::updateScroll()
     updateVertical(qMax(1, viewport()->height()));
 }
 
+void DiffCanvas::showEvent(QShowEvent *event)
+{
+    QAbstractScrollArea::showEvent(event);
+    attachMdViews();
+}
+
 void DiffCanvas::resizeEvent(QResizeEvent *event)
 {
     QAbstractScrollArea::resizeEvent(event);
