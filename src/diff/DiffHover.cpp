@@ -41,14 +41,16 @@ void DiffCanvas::onScroll()
 {
     // Qt blits the scrolled backing store and repaints only the exposed strip; the strip
     // alone would keep stale pixels wherever a full render was pending, so ask for the whole view.
+    m_mdScroll.start();
     viewport()->update();
     emitVisibleFile();
     stopDef();
     // While the wheel is running the canvas blits instantly but the live page scroll is
     // async (renderer IPC + raster), so the overlay would lag and tear: hide it for the
-    // burst. The snapshot beneath scrolls with the blit, and the next layout or resize
-    // puts the live page back.
+    // burst. The snapshot beneath scrolls with the blit, and the settle timer puts the
+    // live page back once the burst rests.
     hideMdViews();
+    m_mdSettle.start();
 }
 
 bool DiffCanvas::seekBusy(const QString &name) const

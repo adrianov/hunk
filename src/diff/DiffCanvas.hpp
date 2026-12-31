@@ -502,6 +502,8 @@ private:
     MdView *m_mdLeft = nullptr;
     MdView *m_mdRight = nullptr;
     QLabel *m_mdCurtain = nullptr;
+    QTimer m_mdSettle;
+    QElapsedTimer m_mdScroll;
     int m_mdReveal = 0;
     bool m_mdAttached = false;
     QVector<QSet<int>> m_open;
