@@ -65,12 +65,61 @@ QStringList scanLines(const QString &root)
     return linesFor(root, QStringLiteral("src/scan.cpp"));
 }
 
+bool probeLine(const QStringList &lines, const char *needle, int *line)
+{
+    *line = lineOf(lines, QLatin1String(needle));
+    if (*line > 0)
+        return true;
+    qCritical() << "miss" << needle;
+    ++g_fails;
+    return false;
+}
+
 LangDef hitAt(const QString &root, const char *path, const QStringList &lines, const char *needle, const char *name,
               const char *receiver = "")
 {
-    const int line = lineOf(lines, QLatin1String(needle));
-    const int column = colOf(lines.at(line - 1), QLatin1String(name));
-    return lookupDef(spotAt(root, path, line, column, name, receiver));
+    int line = 0;
+    if (!probeLine(lines, needle, &line))
+        return {};
+    LangSpot spot;
+    spot.root = root;
+    spot.path = QLatin1String(path);
+    spot.line = line;
+    spot.column = colOf(lines.at(line - 1), name);
+    spot.name = name;
+    spot.receiver = receiver;
+    return lookupDef(spot);
+}
+
+bool seedNavs(const QString &root)
+{
+    return putFile(root, "src/near.cpp",
+                   "int check(int value)\n"
+                   "{\n"
+                   "    return value;\n"
+                   "}\n")
+           && putFile(root, "src/block.cpp",
+                      "/* A documented scan walks\n"
+                      "int phantom(int v) { return v; }\n"
+                      "*/\n"
+                      "int real(int v)\n"
+                      "{\n"
+                      "    int wide = v + 1; /* } */\n"
+                      "    return wide;\n"
+                      "}\n"
+                      "int after(int v)\n"
+                      "{\n"
+                      "    /* flips to\n"
+                      "    real(v);\n"
+                      "    */\n"
+                      "    return real(v) + phantom(0);\n"
+                      "}\n"
+                      "struct Ghost\n"
+                      "/* note\n"
+                      "{ a brace in text\n"
+                      "*/\n"
+                      ";\n"
+                      "struct Ghost *ghost = nullptr;\n");
 }
 
 bool seedRepo(const QString &root)
@@ -132,11 +181,7 @@ bool seedRepo(const QString &root)
                    "{\n"
                    "    return splitCall(1);\n"
                    "}\n")
-        && putFile(root, "src/near.cpp",
-                   "int check(int value)\n"
-                   "{\n"
-                   "    return value;\n"
-                   "}\n")
+        && seedNavs(root)
         && putFile(root, "lib/far.cpp",
                    "int check(int value)\n"
                    "{\n"
@@ -431,6 +476,112 @@ void testRepoQString(const QString &root)
     CHECK(text.signature.contains(QLatin1String("#include <QString>")));
 }
 
+// A def-shaped line inside a block comment never indexes, and neither does
+// a type whose only brace sits in a comment.
+void testBlockComment(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/block.cpp"));
+    CHECK(!hitAt(root, "src/block.cpp", lines, "return real(v) + phantom(0);", "phantom").found());
+    CHECK(!hitAt(root, "src/block.cpp", lines, "struct Ghost *ghost = nullptr;", "Ghost").found());
+}
+
+// A call inside a comment interior never hijacks the flip to a use.
+void testBlockFlip(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/block.cpp"));
+    const int at = lineOf(lines, QLatin1String("int real(int v)"));
+    const LangSpot back =
+        spotAt(root, "src/block.cpp", at, colOf(lines.at(at - 1), QStringLiteral("real")), "real");
+    const LangDef flip = lookupUse(back);
+    CHECK(flip.line == lineOf(lines, QLatin1String("return real(v) + phantom(0);")));
+}
+
+// A brace or a close inside the comment never truncates the function around it.
+void testBlockCorrupt(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/block.cpp"));
+    const LangDef wide = hitAt(root, "src/block.cpp", lines, "return wide;", "wide");
+    CHECK(wide.found());
+    CHECK(wide.line == lineOf(lines, QLatin1String("int wide = v + 1;")));
+    const LangDef real = hitAt(root, "src/block.cpp", lines, "return real(v) + phantom(0);", "real");
+    CHECK(real.found());
+    CHECK(real.body.contains(QLatin1String("return wide;")));
+}
+
+// The C++ layer probing itself: a template angle type and an enum member.
+void testDogFeedTypes(const QString &root)
+{
+    const QStringList bind = linesFor(root, QStringLiteral("src/cpp/CppBind.cpp"));
+    const LangDef angle = hitAt(root, "src/cpp/CppBind.cpp", bind, "QList<CppBind> *scopes", "CppBind");
+    CHECK(angle.path == QLatin1String("src/cpp/CppNav.hpp"));
+    const QStringList tune = linesFor(root, QStringLiteral("src/cpp/CppTune.cpp"));
+    const LangDef item = hitAt(root, "src/cpp/CppTune.cpp", tune, ".lang = Lang::Cpp,", "Cpp", "Lang");
+    CHECK(item.path == QLatin1String("src/syntax/SyntaxRule.hpp"));
+}
+
+// Hovering a definition line flips to a use of that definition.
+void testDogFeedFlip(const QString &root)
+{
+    const QStringList walk = linesFor(root, QStringLiteral("src/cpp/CppWalk.cpp"));
+    const LangDef held = hitAt(root, "src/cpp/CppWalk.cpp", walk, "popFrame(note, line);", "popFrame");
+    const LangSpot back = spotAt(root, "src/cpp/CppWalk.cpp", held.line,
+                                 walk.at(held.line - 1).indexOf(QStringLiteral("void popFrame")), "popFrame");
+    const LangDef flip = lookupUse(back);
+    CHECK(flip.found());
+    CHECK(flip.signature.contains(QLatin1String("popFrame(note")));
+}
+
+// A held two-line popup keeps its parameter tail, and an anonymous-namespace
+// helper resolves like any other.
+void testDogFeedHeld(const QString &root)
+{
+    const QStringList step = linesFor(root, QStringLiteral("src/js/JsStep.cpp"));
+    const LangDef popup = hitAt(root, "src/js/JsStep.cpp", step, "jsBodyFresh(note, line, code, trimmed, name, kind);",
+                                "jsBodyFresh");
+    CHECK(popup.signature.contains(QLatin1String("char kind)")));
+    const LangDef hold = hitAt(root, "src/cpp/CppStep.cpp", linesFor(root, QStringLiteral("src/cpp/CppStep.cpp")),
+                               "hold(note, next, code);", "hold");
+    CHECK(hold.path == QLatin1String("src/cpp/CppStep.cpp"));
+}
+
+// Hover probes over this repository: the shared chooser, the shared note
+// file, the Go and JS step layers, and a header field across files.
+LangDef probeDef(const QString &root, const char *file, const char *needle, const char *name)
+{
+    return hitAt(root, file, linesFor(root, QLatin1String(file)), needle, name);
+}
+
+void testDogFeed(const QString &root)
+{
+    struct Probe {
+        const char *file;
+        const char *needle;
+        const char *name;
+        const char *defPath;
+    };
+    const QList<Probe> probes = {
+        {"src/lang/LangPick.cpp", "const LangDef typed = langTypePick(pool, spot, tune);", "langTypePick",
+         "src/lang/LangPick.cpp"},
+        {"src/go/GoTune.cpp", "return langChoose(hits, spot, goLayer());", "langChoose", "src/lang/LangPick.cpp"},
+        {"src/cpp/CppSpot.cpp", "cppFuncAt(cppFuncs(lines), spot.line);", "cppFuncAt", "src/cpp/CppRange.cpp"},
+        {"src/cpp/CppWalk.cpp", "popFrame(note, line);", "popFrame", "src/cpp/CppWalk.cpp"},
+        {"src/go/GoStep.cpp", "goParens(code) > 0;", "goParens", "src/go/GoWord.cpp"},
+        {"src/js/JsStep.cpp", "return jsHeldLine(note, code, trimmed, name, kind);", "jsHeldLine", "src/js/JsStep.cpp"},
+        {"src/go/GoStep.cpp", "langBraces(&note->stack, code, 0);", "langBraces", "src/lang/LangNote.cpp"},
+        {"src/js/JsStep.cpp", "jsHoldSig(note, trimmed, name, kind);", "jsHoldSig", "src/js/JsStep.cpp"},
+        {"src/go/GoStep.cpp", "note->cont = (top.kind == 't'", "cont", "src/go/GoNav.hpp"},
+    };
+    for (const Probe &probe : probes) {
+        const LangDef def = probeDef(root, probe.file, probe.needle, probe.name);
+        CHECK(def.found());
+        if (!def.found()) {
+            qCritical() << "probe miss" << probe.file << probe.name;
+            continue;
+        }
+        CHECK(def.path == QLatin1String(probe.defPath));
+    }
+}
+
 void testRepoCite(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/diff/DiffGutter.cpp"));
@@ -443,11 +594,8 @@ void testRepoCite(const QString &root)
     CHECK(use.signature.contains(QLatin1String("measureGutters()")));
 }
 
-void testRepo()
+void runRepo(const QString &root)
 {
-    const QString root = repoRoot();
-    if (!QFileInfo(root + QStringLiteral("/src/syntax/SyntaxText.cpp")).isFile())
-        return;
     warmLang(root);
     testRepoCall(root);
     testRepoType(root);
@@ -456,12 +604,27 @@ void testRepo()
     testRepoCite(root);
     testRepoInclude(root);
     testRepoQString(root);
+    testDogFeedTypes(root);
+    testDogFeedFlip(root);
+    testDogFeedHeld(root);
+    testDogFeed(root);
+}
+
+void testRepo()
+{
+    const QString root = repoRoot();
+    if (!QFileInfo(root + QStringLiteral("/src/syntax/SyntaxText.cpp")).isFile())
+        return;
+    runRepo(root);
 }
 
 } // namespace
 
 void runTypes(const QString &root)
 {
+    testBlockComment(root);
+    testBlockCorrupt(root);
+    testBlockFlip(root);
     testType(root);
     testEnum(root);
     testAlias(root);

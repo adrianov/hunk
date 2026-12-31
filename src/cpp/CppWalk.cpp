@@ -103,7 +103,7 @@ void enumRest(CppNote *note, int line, const QString &code)
 void cppRead(CppNote *note, int line)
 {
     const QString raw = note->lines->at(line - 1);
-    const QString code = cppCode(raw);
+    const QString code = cppCode(raw, &note->block);
     bool again = false;
     do {
         again = false;

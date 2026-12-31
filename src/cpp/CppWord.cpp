@@ -3,6 +3,8 @@
 
 #include "CppNav.hpp"
 
+#include "LangLex.hpp"
+
 namespace {
 
 const char *kStmt[] = {
@@ -16,21 +18,6 @@ const char *kSpec[] = {
     "volatile", "mutable", "override", "final", "noexcept", nullptr};
 
 const char *kTrail[] = {"const", "override", "final", "noexcept", nullptr};
-
-void blankAt(QString *out, int *i)
-{
-    const QChar quote = out->at(*i);
-    for (++*i; *i < out->size(); ++*i) {
-        if (out->at(*i) == QLatin1Char('\\')) {
-            if (*i + 1 < out->size())
-                (*out)[++*i] = QLatin1Char(' ');
-            continue;
-        }
-        if (out->at(*i) == quote)
-            return;
-        (*out)[*i] = QLatin1Char(' ');
-    }
-}
 
 } // namespace
 
@@ -86,16 +73,9 @@ QStringList cppWords(const QString &text, int from, int to)
     return words;
 }
 
-QString cppCode(const QString &line)
+QString cppCode(const QString &line, bool *block)
 {
-    QString out = line;
-    for (int i = 0; i < out.size(); ++i) {
-        const QChar ch = out.at(i);
-        if (ch == QLatin1Char('"') || ch == QLatin1Char('\''))
-            blankAt(&out, &i);
-    }
-    const int slash = out.indexOf(QLatin1String("//"));
-    return slash < 0 ? out : out.left(slash);
+    return langCode(line, nullptr, block);
 }
 
 bool cppLead(const QString &trimmed)

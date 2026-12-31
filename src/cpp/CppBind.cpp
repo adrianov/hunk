@@ -103,8 +103,11 @@ CppBind cppLocal(const QStringList &lines, const CppFunc &fn, int line, int colu
     QList<CppBind> scopes;
     scopes.append(CppBind{});
     int depth = 0;
+    // fn.from is real code -- the walk that bounded it never runs inside a
+    // comment -- so the block state can start closed there.
+    bool block = false;
     for (int at = fn.from; at <= qMin(line, fn.to) && at >= 1; ++at)
-        scanLine(cppCode(lines.at(at - 1)), at, line, column, &depth, name, &scopes);
+        scanLine(cppCode(lines.at(at - 1), &block), at, line, column, &depth, name, &scopes);
     const CppBind found = newest(scopes);
     if (onDecl)
         *onDecl = onName(found, line, column, name);

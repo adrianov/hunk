@@ -113,7 +113,7 @@ void startFunc(CppNote *note, int line, const QString &raw, const QString &code,
 
 bool claimKnown(CppNote *note, int line, const QString &raw, const QString &code)
 {
-    if (cppNamespace(code) && cppOpens(*note->lines, line)) {
+    if (cppNamespace(code) && cppOpens(*note->lines, line, code, note->block)) {
         CppClaim next;
         next.kind = 'n';
         hold(note, next, code);
@@ -121,7 +121,7 @@ bool claimKnown(CppNote *note, int line, const QString &raw, const QString &code
     }
     char kind = 0;
     QString name;
-    if (!cppTypeDecl(code, &name, &kind) || (kind != 'u' && !cppOpens(*note->lines, line)))
+    if (!cppTypeDecl(code, &name, &kind) || (kind != 'u' && !cppOpens(*note->lines, line, code, note->block)))
         return false;
     claimType(note, line, raw, code, name, kind);
     return true;

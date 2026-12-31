@@ -121,8 +121,9 @@ void noteUse(const QStringList &lines, const QString &path, const QString &name,
 void cppUses(const QStringList &lines, const QString &path, const QStringList &names,
              QHash<QString, QList<LangDef>> *out)
 {
+    bool block = false;
     for (int line = 1; line <= lines.size(); ++line) {
-        const QString code = cppCode(lines.at(line - 1));
+        const QString code = cppCode(lines.at(line - 1), &block);
         for (const QString &name : names) {
             if (!hasName(code, name) || definesName(code, name))
                 continue;

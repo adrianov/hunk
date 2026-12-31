@@ -68,6 +68,7 @@ struct CppPending {
 struct CppNote {
     QList<CppFrame> stack;
     int depth = 0;
+    bool block = false;
     CppPending pend;
     CppClaim claim;
     CppClaim held;
@@ -83,7 +84,9 @@ const char *const *cppStmt();
 const char *const *cppSpec();
 QString cppBefore(const QString &text, int at, int *start);
 QStringList cppWords(const QString &text, int from, int to);
-QString cppCode(const QString &line);
+// The line with literals and /* */ comment text blanked and the // comment
+// cut; `block` carries an open comment across lines when the caller walks.
+QString cppCode(const QString &line, bool *block = nullptr);
 bool cppLead(const QString &trimmed);
 bool cppAllowed(const QString &prefix);
 bool cppTyped(const QString &prefix);
@@ -91,7 +94,7 @@ bool cppTyped(const QString &prefix);
 bool cppFuncDecl(const QString &code, CppSig *sig);
 bool cppVarDecl(const QString &code, QString *name, int *at);
 bool cppTypeDecl(const QString &code, QString *name, char *kind);
-bool cppOpens(const QStringList &lines, int line);
+bool cppOpens(const QStringList &lines, int line, const QString &code, bool block);
 QString cppComment(const QStringList &lines, int line);
 int cppParens(const QString &code);
 bool cppTrailer(const QString &trimmed);

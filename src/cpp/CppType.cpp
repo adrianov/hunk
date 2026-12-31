@@ -96,17 +96,31 @@ bool cppTypeDecl(const QString &code, QString *name, char *kind)
     return false;
 }
 
-bool cppOpens(const QStringList &lines, int line)
+// 1 when the text opens, -1 when it terminates, 0 to keep looking.
+int opensMark(const QString &code, int *angle, int *paren)
+{
+    for (int i = 0; i < code.size(); ++i) {
+        const int mark = depthChar(code.at(i), angle, paren);
+        if (mark != 0)
+            return mark;
+    }
+    return 0;
+}
+
+// Whether the type or namespace opens within the look-ahead window. `code`
+// is the declaration line already blanked by the caller; the block state
+// copy advances over the window without reaching the walk.
+bool cppOpens(const QStringList &lines, int line, const QString &code, bool block)
 {
     int angle = 0;
     int paren = 0;
-    for (int at = line; at <= lines.size() && at < line + 8; ++at) {
-        const QString code = cppCode(lines.at(at - 1));
-        for (int i = 0; i < code.size(); ++i) {
-            const int mark = depthChar(code.at(i), &angle, &paren);
-            if (mark != 0)
-                return mark > 0;
-        }
+    int mark = opensMark(code, &angle, &paren);
+    if (mark != 0)
+        return mark > 0;
+    for (int at = line + 1; at <= lines.size() && at < line + 8; ++at) {
+        mark = opensMark(cppCode(lines.at(at - 1), &block), &angle, &paren);
+        if (mark != 0)
+            return mark > 0;
     }
     return false;
 }
