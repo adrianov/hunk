@@ -204,7 +204,6 @@ void MdGrab::resizeShot()
     const int high = qMax(kShortView, m_high);
     if (fitsShot(high)) {
         m_view->resize(viewWidth(), high);
-        m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,0)"));
     } else {
         startTiles(high);
     }
@@ -231,11 +230,16 @@ void MdGrab::takeTile()
     // frame over asynchronously, and a tile grabbed on a fixed timer can race that
     // delivery and copy the previous position, stitching voids and repeats into the page.
     const QImage before = pageImage(m_view);
-    m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1); window.scrollY").arg(scroll),
+    // The scroll check answers whether the page reached the tile's target: the
+    // reported scrollHeight is rounded up while the real layout height is fractional,
+    // so the page clamps the last tile's scroll up to a pixel short of the target and
+    // that tile never reports the exact offset. A frame within a pixel of the target
+    // still covers the tile; anything further back means the scroll has not applied
+    // yet and the re-poll waits for it.
+    m_view->page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1); window.scrollY >= %1 - 1").arg(scroll),
                                   [this, scroll, viewH, before](const QVariant &result) {
-        if (result.toInt() != scroll) {
-            // The scroll did not apply yet; re-poll until the page reports the offset.
-            QTimer::singleShot(15, this, [this, scroll, viewH, before] {
+        if (!result.toBool()) {
+            QTimer::singleShot(15, this, [this] {
                 if (m_busy)
                     takeTile();
             });
