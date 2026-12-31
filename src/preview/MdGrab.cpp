@@ -52,6 +52,30 @@ MdGrab::~MdGrab()
     delete m_view;
 }
 
+bool MdGrab::inputBusy() const
+{
+    return m_probe && m_probe();
+}
+
+// Poll ticks stretch while the user scrolls: the tiles and shots are not urgent,
+// and every grab is a full-page raster that would land in the middle of a wheel
+// repaint and read as a hitch.
+void MdGrab::pollLater(int ms, void (MdGrab::*step)())
+{
+    QTimer::singleShot(inputBusy() ? qMax(ms, 120) : ms, this, [this, step] {
+        if (m_busy)
+            (this->*step)();
+    });
+}
+
+void MdGrab::pollLater(int ms, std::function<void()> step)
+{
+    QTimer::singleShot(inputBusy() ? qMax(ms, 120) : ms, this, [this, step] {
+        if (m_busy)
+            step();
+    });
+}
+
 bool MdGrab::queued(const QString &key) const
 {
     if (m_busy && m_job.key == key)
@@ -152,7 +176,7 @@ void MdGrab::takeHigh(int high, bool imagesDone)
     if (m_stable >= 2 || m_tries >= kMaxTries)
         resizeShot();
     else
-        QTimer::singleShot(kPollMs, this, [this] { measure(); });
+        pollLater(kPollMs, &MdGrab::measure);
 }
 
 void MdGrab::startTiles(int high)
@@ -180,7 +204,7 @@ void MdGrab::resizeShot()
     } else {
         startTiles(high);
     }
-    QTimer::singleShot(80, this, [this] { takeShot(); });
+    pollLater(80, &MdGrab::takeShot);
 }
 
 void MdGrab::keepTile(int scroll, int viewH)
@@ -213,7 +237,7 @@ void MdGrab::takeTile()
             });
             return;
         }
-        awaitFrame(scroll, viewH, before, 0);
+        pollLater(50, [this, scroll, viewH, before] { awaitFrame(scroll, viewH, before, 0); });
     });
 }
 
@@ -231,7 +255,7 @@ void MdGrab::awaitFrame(int scroll, int viewH, const QImage &before, int tries)
         keepTile(scroll, viewH);
         return;
     }
-    QTimer::singleShot(50, this, [this, scroll, viewH, before, tries] {
+    QTimer::singleShot(inputBusy() ? 120 : 50, this, [this, scroll, viewH, before, tries] {
         awaitFrame(scroll, viewH, before, tries + 1);
     });
 }

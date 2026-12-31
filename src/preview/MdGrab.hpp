@@ -10,6 +10,8 @@
 #include <QQueue>
 #include <QString>
 
+#include <functional>
+
 class QWebEngineView;
 
 // One rendered markdown file, old side and new side.
@@ -27,6 +29,10 @@ public:
 
     void grab(const QString &key, const ReadText &text, int leftW, int rightW);
     void cancel();
+
+    // While the user is scrolling, Chromium raster competes with the wheel paints and
+    // the view stutters; the pipeline defers its poll ticks until the burst rests.
+    void setBusyProbe(std::function<bool()> probe) { m_probe = std::move(probe); }
 
 signals:
     void ready(const QString &key, const MdShot &shot);
@@ -51,6 +57,9 @@ private:
     void keepTile(int scroll, int viewH);
     void finishSide();
     void finishJob();
+    void pollLater(int ms, void (MdGrab::*step)());
+    void pollLater(int ms, std::function<void()> step);
+    bool inputBusy() const;
     int sideWidth() const;
     int viewWidth() const;
     bool queued(const QString &key) const;
@@ -69,4 +78,5 @@ private:
     int m_stable = 0;
     int m_tries = 0;
     int m_tileY = 0;
+    std::function<bool()> m_probe;
 };

@@ -66,7 +66,11 @@ void MdView::flushScroll()
             m_revealOnScroll = false;
             pollReveal(grab().toImage(), 0, 0);
         }
-        flushScroll();
+        // Only a newer position queued while this one ran needs another pass;
+        // re-running with nothing queued would ping-pong runJavaScript forever
+        // and starve the event loop.
+        if (y != m_pending)
+            flushScroll();
     });
 }
 

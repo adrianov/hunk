@@ -184,6 +184,7 @@ void DiffCanvas::armMarkdown()
 {
     m_mdGrab = new MdGrab(this);
     connect(m_mdGrab, &MdGrab::ready, this, &DiffCanvas::takeMd);
+    m_mdGrab->setBusyProbe([this] { return m_mdScroll.isValid() && m_mdScroll.elapsed() < 400; });
 }
 
 void DiffCanvas::rebuild()
