@@ -78,8 +78,9 @@ void swiftHold(SwiftNote *note, int line, const QString &code, const QString &tr
     countBraces(code, 0, &note->stack);
 }
 
-// A pending signature ends on the line that opens the body.
-void swiftFinish(SwiftNote *note, int line, const QString &code, const QString &trimmed)
+// A pending signature ends on the line that opens the body; the note keeps the
+// declaration's line.
+void swiftFinish(SwiftNote *note, const QString &code, const QString &trimmed)
 {
     note->sig += note->sig.isEmpty() ? trimmed : QLatin1Char(' ') + trimmed;
     const int open = code.indexOf(QLatin1Char('{'));
@@ -144,7 +145,7 @@ void swiftRead(SwiftNote *note, int line)
         return;
     const QString code = cppCode(raw);
     if (note->kind != 0)
-        swiftFinish(note, line, code, trimmed);
+        swiftFinish(note, code, trimmed);
     else
         swiftFresh(note, line, code, trimmed);
 }
