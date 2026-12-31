@@ -6,6 +6,7 @@
 #include <QPainter>
 #include <QTimer>
 #include <QWebEnginePage>
+#include <QWebEngineSettings>
 #include <QWebEngineView>
 
 namespace {
@@ -145,6 +146,9 @@ void MdGrab::loadSide(bool left)
     m_page = {};
     m_view->resize(viewWidth(), kShortView);
     m_view->show();
+    // The page scripts (highlight and mermaid) must run while this document loads;
+    // the setting has to be on before the page is created.
+    m_view->settings()->setAttribute(QWebEngineSettings::JavascriptEnabled, true);
     fillBrowser(m_view, sideText(), m_job.text.dir);
 }
 
@@ -288,4 +292,11 @@ void MdGrab::finishJob()
     emit ready(key, shot);
     startNext();
     m_view->setVisible(m_busy);
+    // The rendered page needs no scripts once its shot exists: highlight and mermaid
+    // ran while it loaded, and nothing may execute in the view between jobs. A new
+    // job re-enables before it loads. The live views cannot do this: their scrollTo
+    // placements are imperative JavaScript, and re-enabling takes effect hundreds of
+    // milliseconds late, so the pages would follow the band with stale slices.
+    if (!m_busy)
+        m_view->settings()->setAttribute(QWebEngineSettings::JavascriptEnabled, false);
 }
