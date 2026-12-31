@@ -157,19 +157,24 @@ int envNavTests();
 int cppNavTests();
 int rustNavTests();
 int swiftNavTests();
+int jsNavTests();
+int pyNavTests();
+int goNavTests();
+int defCodeTests();
 int revertTests();
 int nibTests();
 int findTests();
 
 int navTests()
 {
-    return envNavTests() + cppNavTests() + rustNavTests() + swiftNavTests();
+    return envNavTests() + cppNavTests() + rustNavTests() + swiftNavTests() + jsNavTests() + pyNavTests()
+        + goNavTests();
 }
 
 int diffTests()
 {
     return fileTests() + noteTests() + lifeTextTests() + newBinaryTests() + orderTests() + foldTests() + looseTests()
-        + gapTests();
+        + gapTests() + defCodeTests();
 }
 
 int main(int argc, char **argv)

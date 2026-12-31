@@ -145,6 +145,7 @@ add_library(hunk_core STATIC
   src/diff/DiffGap.cpp
   src/diff/DiffPath.cpp
   src/diff/Dedent.cpp
+  src/diff/DefColor.cpp
   src/diff/NoteText.cpp
   src/diff/WordDiff.cpp
   src/diff/WordScan.cpp
@@ -190,7 +191,10 @@ add_library(hunk_core STATIC
   src/lang/LangDef.cpp
   src/lang/LangTune.cpp
   src/lang/LangIndex.cpp
+  src/lang/LangLex.cpp
+  src/lang/LangNote.cpp
   src/lang/LangPick.cpp
+  src/lang/LangUse.cpp
   src/lang/LangAsync.cpp
   src/lang/LangOld.cpp
   src/lang/LangWalk.cpp
@@ -235,6 +239,23 @@ add_library(hunk_core STATIC
   src/rust/RustUse.cpp
   src/rust/RustTune.cpp
   src/swift/SwiftTune.cpp
+  src/py/PyDoc.cpp
+  src/py/PyName.cpp
+  src/py/PyScan.cpp
+  src/py/PyTune.cpp
+  src/py/PyUse.cpp
+  src/py/PyWalk.cpp
+  src/go/GoName.cpp
+  src/go/GoStep.cpp
+  src/go/GoTune.cpp
+  src/go/GoWalk.cpp
+  src/go/GoWord.cpp
+  src/js/JsWord.cpp
+  src/js/JsName.cpp
+  src/js/JsShort.cpp
+  src/js/JsStep.cpp
+  src/js/JsWalk.cpp
+  src/js/JsTune.cpp
   src/ruby/RubyDef.cpp
   src/ruby/RubyScan.cpp
   src/ruby/RubySig.cpp
@@ -309,6 +330,9 @@ target_include_directories(hunk_core PUBLIC
   ${CMAKE_SOURCE_DIR}/src/cpp
   ${CMAKE_SOURCE_DIR}/src/rust
   ${CMAKE_SOURCE_DIR}/src/swift
+  ${CMAKE_SOURCE_DIR}/src/js
+  ${CMAKE_SOURCE_DIR}/src/py
+  ${CMAKE_SOURCE_DIR}/src/go
   ${CMAKE_SOURCE_DIR}/src/ruby
   ${CMAKE_SOURCE_DIR}/src/git
   ${CMAKE_SOURCE_DIR}/src/review
@@ -705,6 +729,10 @@ add_executable(hunk_test
   tests/i18n_test.cpp
   tests/rust_nav.cpp
   tests/swift_nav.cpp
+  tests/js_nav.cpp
+  tests/py_nav.cpp
+  tests/go_nav.cpp
+  tests/def_code.cpp
   tests/nib_test.cpp
   src/preview/NibFile.cpp
   src/preview/NibDict.cpp

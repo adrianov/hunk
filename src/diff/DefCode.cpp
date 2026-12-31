@@ -3,29 +3,14 @@
 
 #include "DefCode.hpp"
 
+#include "DefColor.hpp"
 #include "DiffColors.hpp"
 #include "DiffSyntax.hpp"
-#include "Syntax.hpp"
 
 #include <QFontMetrics>
 #include <QPainter>
 
 namespace {
-
-FileDiff colorDef(const QString &text, const QString &path)
-{
-    FileDiff file;
-    file.newPath = path;
-    for (const QString &line : text.split(QLatin1Char('\n'))) {
-        DiffRow row;
-        row.rightText = line;
-        file.rows.append(row);
-    }
-    DiffDoc doc;
-    doc.files.append(file);
-    highlightDoc(&doc);
-    return doc.files.at(0);
-}
 
 int textWidth(const QFont &font, const QString &code)
 {
@@ -84,10 +69,20 @@ int DefCode::showLines(const FileDiff &file, const QFont &font, int textW)
     return rows;
 }
 
+const FileDiff &DefCode::colorFor(const QString &text, const QString &path)
+{
+    if (text != m_text || path != m_path) {
+        m_file = colorDefSnippet(text, path);
+        m_text = text;
+        m_path = path;
+    }
+    return m_file;
+}
+
 QSize DefCode::showText(const QString &text, const QString &path, const QFont &font, int barW, int maxH, int minW,
                        int maxW)
 {
-    const FileDiff file = colorDef(text, path);
+    const FileDiff &file = colorFor(text, path);
     const int lineH = QFontMetrics(font).height() + 4;
     const int textW = wrapWide(font, text, minW, maxW);
     const int cap = qMax(lineH, maxH);

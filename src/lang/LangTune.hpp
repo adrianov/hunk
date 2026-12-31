@@ -27,7 +27,20 @@ struct LangTune {
     void (*reset)(int ticket) = nullptr;
     // Adds the body of a method an endless definition only calls.
     LangDef (*open)(const QString &root, const LangDef &def) = nullptr;
+    // Use picking: the layer's word edge, file predicate, and the classifier
+    // of what a call can open. The shared machinery lives in LangUse.cpp.
+    bool (*edge)(const QString &code, int start, int end) = nullptr;
+    bool (*path)(const QString &path) = nullptr;
+    bool (*callable)(const LangDef &def) = nullptr;
+    // Hover choosing: the layer's word rule and the classifier of the type or
+    // class a capitalized name prefers. The shared chooser lives in LangPick.cpp.
+    bool (*word)(QChar ch) = nullptr;
+    bool (*typeSig)(const LangDef &def) = nullptr;
 };
+
+// Narrows a hover pool to what the spot's call can open, then prefers the
+// type or class a capitalized name names, then picks by folder proximity.
+LangDef langChoose(const QList<LangDef> &hits, const LangSpot &spot, const LangTune *tune);
 
 const LangTune *langTune(Lang lang);
 bool tuneKind(const LangTune *tune, SynKind kind);
@@ -38,6 +51,9 @@ const char *const *langSkipDirs();
 bool langSkipDir(const QString &name);
 // Stem of a predicate name such as active?; empty when `name` is not that form.
 QString langPredStem(const QString &name);
+// True when a definition in `path` counts for a lookup in `lang`: JS defs also
+// live in the <script> regions of HTML files.
+bool sameNavLang(Lang lang, const QString &path);
 
 QList<LangDef> langHits(const QString &root, const QString &name, Lang lang);
 QList<LangDef> langUses(const QString &root, const QString &name);
@@ -76,6 +92,43 @@ QList<LangDef> langHitsFor(const LangSpot &spot, Lang lang);
 QList<LangDef> langUsesFor(const LangSpot &spot);
 bool langCached(const QString &root);
 LangDef langPick(const QList<LangDef> &defs, const QString &path);
+
+// Keeps the hits a `keep` classifier accepts.
+QList<LangDef> langWhereSig(const QList<LangDef> &hits, bool (*keep)(const LangDef &));
+
+// The hit that the hovered line declares, when there is one.
+LangDef langDefHere(const QList<LangDef> &hits, const LangSpot &spot);
+
+// Drops uses outside `keepPath`'s language and the def's own line.
+QList<LangDef> langKeptUses(const QList<LangDef> &uses, const LangDef &def, bool (*keepPath)(const QString &));
+
+// The word at the hovered column, called with ( after it.
+int langNameStart(const QString &code, int column, bool (*word)(QChar));
+int langNameEnd(const QString &code, int column, bool (*word)(QChar));
+bool langWordCall(const QString &code, int column, const QString &name, bool (*word)(QChar));
+
+// Narrows a pool to the defs a hovered call can open; `code` is the layer's
+// blanked line at spot.line.
+QList<LangDef> langCalledPool(const QList<LangDef> &pool, const LangSpot &spot, const QString &code,
+                              bool (*word)(QChar), bool (*callable)(const LangDef &));
+
+// Whether the code holds `name` as a whole word under the layer's edge rule.
+bool langHasName(const QString &code, const QString &name, bool (*edge)(const QString &, int, int));
+
+// Records a def when `out` and `name` are usable; one place for every layer.
+void langPush(QHash<QString, QList<LangDef>> *out, const QString &path, const QString &name, int line,
+              const QString &comment, const QString &signature, const QString &owner);
+
+// Tracks the {} scope frames a blanked code line opens or closes from `from`.
+void langBraces(QList<LangFrame> *stack, const QString &code, int from);
+
+// Notes the uses of `names` on one walked line; `declared` skips the def line.
+void langUseNote(const QString &path, QHash<QString, QList<LangDef>> *uses, const QStringList *names, int line,
+                 const QString &code, const QString &trimmed, const QString &declared,
+                 bool (*edge)(const QString &, int, int));
+
+// The use a hovered def opens, through the layer's tune.
+LangDef langUsePick(const LangSpot &spot, const LangTune *tune);
 void langWalk(const QString &root, const QStringList &names, QHash<QString, QList<LangDef>> *out,
              QHash<QString, QList<LangDef>> *uses);
 // Definitions from files whose names match a constant, before the repository grep finishes.

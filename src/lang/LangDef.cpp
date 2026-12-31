@@ -4,8 +4,11 @@
 #include "LangDef.hpp"
 
 #include "CppNav.hpp"
+#include "GoNav.hpp"
+#include "JsNav.hpp"
 #include "LangTune.hpp"
 #include "RubyDetail.hpp"
+#include "PyNav.hpp"
 #include "RustNav.hpp"
 #include "SwiftNav.hpp"
 
@@ -127,17 +130,27 @@ LangDef lookupDef(const LangSpot &spot)
 
 LangDef rubyLookupUse(const LangSpot &spot);
 
+// The language's use of the name on a def line; Ruby fills the rest.
+LangDef langUse(const Lang spotLang, const LangSpot &spot)
+{
+    if (spotLang == Lang::Rust)
+        return rustUse(spot);
+    if (spotLang == Lang::Cpp)
+        return cppUse(spot);
+    if (spotLang == Lang::Swift)
+        return swiftUse(spot);
+    if (spotLang == Lang::Py)
+        return pyUse(spot);
+    if (spotLang == Lang::Go)
+        return goUse(spot);
+    if (spotLang == Lang::Js || spotLang == Lang::Html)
+        return jsUse(spot);
+    return rubyShownUse(rubyLookupUse(spot));
+}
+
 LangDef lookupUse(const LangSpot &spot)
 {
-    LangDef use;
-    if (langFor(spot.path) == Lang::Rust)
-        use = rustUse(spot);
-    else if (langFor(spot.path) == Lang::Cpp)
-        use = cppUse(spot);
-    else if (langFor(spot.path) == Lang::Swift)
-        use = swiftUse(spot);
-    else
-        use = rubyShownUse(rubyLookupUse(spot));
+    LangDef use = langUse(langFor(spot.path), spot);
     if (use.found() && spot.old && !langOldSpot(spot))
         use.old = true;
     return sideHit(use, spot, goneUse(spot.root, spot.name));

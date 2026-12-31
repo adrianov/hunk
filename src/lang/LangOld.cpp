@@ -51,7 +51,7 @@ QList<LangDef> langOldHits(const QString &root, const QString &name, Lang lang)
     const QMutexLocker lock(&g_mutex);
     QList<LangDef> hits;
     for (const LangDef &def : g_names.value(name)) {
-        if (langFor(def.path) == lang)
+        if (sameNavLang(lang, def.path))
             hits.append(def);
     }
     return hits;

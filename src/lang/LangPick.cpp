@@ -1,7 +1,9 @@
 // Copyright © 2026 Peter Adrianov
 // SPDX-License-Identifier: MIT
 
+#include "LangLex.hpp"
 #include "LangTune.hpp"
+#include "RubyDetail.hpp"
 
 #include <QFileInfo>
 
@@ -29,6 +31,34 @@ int nearScore(const QString &from, const QString &to)
 }
 
 } // namespace
+
+// A capitalized name prefers the type or class it names over same-named
+// members; no preference when the name is not capitalized or names no type.
+LangDef langTypePick(const QList<LangDef> &pool, const LangSpot &spot, const LangTune *tune)
+{
+    if (spot.name.isEmpty() || !spot.name.at(0).isUpper())
+        return {};
+    const QList<LangDef> types = langWhereSig(pool, tune->typeSig);
+    return types.isEmpty() ? LangDef{} : langPick(types, spot.path);
+}
+
+LangDef langChoose(const QList<LangDef> &hits, const LangSpot &spot, const LangTune *tune)
+{
+    if (hits.isEmpty())
+        return {};
+    const QStringList lines = linesFor(spot.root, spot.path);
+    QList<LangDef> pool = hits;
+    if (spot.line >= 1 && spot.line <= lines.size()) {
+        const QString code = langCode(lines.at(spot.line - 1));
+        pool = langCalledPool(hits, spot, code, tune->word, tune->callable);
+    }
+    if (pool.isEmpty())
+        return {};
+    const LangDef typed = langTypePick(pool, spot, tune);
+    if (typed.found())
+        return typed;
+    return langPick(pool, spot.path);
+}
 
 LangDef langPick(const QList<LangDef> &defs, const QString &path)
 {

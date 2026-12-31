@@ -166,7 +166,7 @@ QList<LangDef> langHits(const QString &root, const QString &name, Lang lang)
         return {};
     QList<LangDef> hits;
     for (const LangDef &def : g_names.value(name)) {
-        if (langFor(def.path) == lang)
+        if (sameNavLang(lang, def.path))
             hits.append(def);
     }
     return hits;

@@ -27,6 +27,15 @@ struct LangDef {
     bool found() const { return line > 0 && !path.isEmpty(); }
 };
 
+// One scope frame on a walker's stack: 't' type body, 'f' func, 'g' var or
+// const group, 's' other scope; js uses 'c' class, 'o' object.
+struct LangFrame {
+    char kind = 0;
+    QString name;
+    // The doc above a var or const group; its entries inherit it.
+    QString comment;
+};
+
 // One name under the cursor. `line` is the source line, `column` the character on that line.
 // `onDef` is set when the visible diff line declares that name (def, class, module, or attr_reader).
 // `old` is set when the name is on the left pane.

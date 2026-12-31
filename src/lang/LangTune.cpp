@@ -9,12 +9,17 @@ const LangTune *envLayer();
 const LangTune *cppLayer();
 const LangTune *rustLayer();
 const LangTune *swiftLayer();
+const LangTune *jsLayer();
+const LangTune *pyLayer();
+const LangTune *goLayer();
+const LangTune *htmlLayer();
 
 namespace {
 
 const LangTune *const *layers()
 {
-    static const LangTune *list[] = {rubyLayer(), envLayer(), cppLayer(), rustLayer(), swiftLayer(), nullptr};
+    static const LangTune *list[] = {rubyLayer(),  envLayer(), cppLayer(), rustLayer(), swiftLayer(), jsLayer(),
+                                     pyLayer(),    goLayer(),  nullptr};
     return list;
 }
 
@@ -22,8 +27,9 @@ const LangTune *const *layers()
 
 const char *const *langSkipDirs()
 {
-    static const char *names[] = {"vendor", "tmp",        "node_modules", ".git",  "log",
-                                  "coverage", "storage", "public",        "build", "dist",  "target", nullptr};
+    static const char *names[] = {"vendor", "tmp",         "node_modules", ".git",     "log",    "coverage",
+                                  "storage", "public",      "build",        "dist",     "target", "__pycache__",
+                                  "venv",    ".venv",       ".tox",         nullptr};
     return names;
 }
 
@@ -47,10 +53,18 @@ QString langPredStem(const QString &name)
     return name.size() > 1 && name.endsWith(QLatin1Char('?')) ? name.chopped(1) : QString();
 }
 
+bool sameNavLang(Lang lang, const QString &path)
+{
+    const Lang defLang = langFor(path);
+    return defLang == lang || (lang == Lang::Js && defLang == Lang::Html);
+}
+
 const LangTune *langTune(Lang lang)
 {
     if (lang == Lang::Erb || lang == Lang::Slim)
         return tmplLayer();
+    if (lang == Lang::Html)
+        return htmlLayer();
     for (const LangTune *const *item = layers(); *item; ++item) {
         if ((*item)->lang == lang)
             return *item;

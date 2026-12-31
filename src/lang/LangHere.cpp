@@ -75,7 +75,7 @@ QList<LangDef> langHereHits(const LangSpot &spot, Lang lang)
         return {};
     QList<LangDef> hits;
     for (const LangDef &def : hereHit(spot).names) {
-        if (langFor(def.path) == lang)
+        if (sameNavLang(lang, def.path))
             hits.append(def);
     }
     return hits;

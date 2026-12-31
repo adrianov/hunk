@@ -25,7 +25,13 @@ private:
     };
 
     int showLines(const FileDiff &file, const QFont &font, int textW);
+    const FileDiff &colorFor(const QString &text, const QString &path);
 
+    // Coloring keyed on the snippet itself: identical text and path reuse the
+    // FileDiff instead of re-running the highlighter.
+    FileDiff m_file;
+    QString m_text;
+    QString m_path;
     QFont m_font;
     int m_lineH = 1;
     QList<Line> m_lines;
