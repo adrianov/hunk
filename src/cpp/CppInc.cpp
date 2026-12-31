@@ -73,9 +73,15 @@ bool cppIncSelf(const LangSpot &spot, LangDef *out)
     const QString target = inc.isEmpty() ? QString() : cppHeadPath(spot.root, spot.path, inc);
     if (target.isEmpty())
         return false;
+    const QStringList lines = linesFor(spot.root, target);
+    if (lines.isEmpty())
+        return false;
     out->path = target;
     out->line = 1;
-    out->signature = linesFor(spot.root, spot.path).at(spot.line - 1).trimmed();
+    // Like a Ruby module, the header popup previews the whole module, not just
+    // the include line that named it.
+    out->signature = lines.constFirst().trimmed();
+    out->body = lines.join(QLatin1Char('\n'));
     return true;
 }
 

@@ -332,14 +332,17 @@ void testTemplateInclude(const QString &root)
 }
 
 // Hovering the include line itself opens the file it names, lower or upper case,
-// ahead of any same-named symbol the header may hold.
+// ahead of any same-named symbol the header may hold. The popup previews the
+// header's own first line, not the include line that named it.
 void testIncludeSelf(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/qt.cpp"));
     const LangDef draw = hitAt(root, "src/qt.cpp", lines, "#include \"draw.hpp\"", "draw");
     CHECK(draw.path == QLatin1String("include/draw.hpp"));
     CHECK(draw.line == 1);
-    CHECK(draw.signature.contains(QLatin1String("#include \"draw.hpp\"")));
+    CHECK(draw.signature == QLatin1String("#pragma once"));
+    // The popup previews the whole header, the way a module def shows its body.
+    CHECK(draw.body == QLatin1String("#pragma once\n#include <QColor>\n"));
     const LangDef painter = hitAt(root, "src/qt.cpp", lines, "#include \"QPainter.hpp\"", "QPainter");
     CHECK(painter.path == QLatin1String("include/QPainter.hpp"));
     CHECK(painter.line == 1);
