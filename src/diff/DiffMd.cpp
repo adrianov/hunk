@@ -7,6 +7,7 @@
 #include "MdRead.hpp"
 #include "MdView.hpp"
 
+#include <QLabel>
 #include <QScrollBar>
 #include <QWheelEvent>
 
@@ -54,6 +55,12 @@ void DiffCanvas::armMdViews()
     m_mdLeft->hide();
     m_mdRight->resize(1, 1);
     m_mdRight->hide();
+    // Covers the live views while their pages still present nothing; see coverMd.
+    m_mdCurtain = new QLabel(viewport());
+    m_mdCurtain->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_mdCurtain->hide();
+    connect(m_mdLeft, &MdView::revealed, this, [this] { mdRevealed(); });
+    connect(m_mdRight, &MdView::revealed, this, [this] { mdRevealed(); });
 }
 
 // A web view attaching to an on-screen window flips its surface type and recreates the
@@ -78,6 +85,9 @@ void DiffCanvas::hideMdViews()
         m_mdLeft->hide();
     if (m_mdRight)
         m_mdRight->hide();
+    if (m_mdCurtain)
+        m_mdCurtain->hide();
+    m_mdReveal = 0;
 }
 
 const DiffCanvas::Band *DiffCanvas::liveMd() const
@@ -104,27 +114,57 @@ void DiffCanvas::placeMdSide(MdView *view, const QRect &box, const QString &key,
     }
     view->setGeometry(box);
     view->showSide(key, side, dir, kBg.lightness() < 128);
-    // Show only once the async scrollTo has landed: the canvas snapshot beneath
-    // already sits at the right offset, so a reveal before that would flash a
-    // stale slice for a frame.
+    // The view stays visible from here on so the compositor keeps producing
+    // frames; coverMd holds the snapshot slice above it until the presented
+    // frame settles on the scrolled content, so neither the page's blank
+    // background nor a stale slice reaches the screen.
     view->revealOnScroll(true);
     view->scrollPage(pageY);
+    view->show();
+    view->raise();
+}
+
+// Holds the exact pixels the canvas painted before the live views appeared, so
+// the swap from snapshot to live page lands on a frame that already carries
+// content instead of the page's blank background.
+void DiffCanvas::coverMd(const QRect &box, const QPixmap &under, int pending)
+{
+    if (!m_mdCurtain)
+        return;
+    m_mdReveal = pending;
+    m_mdCurtain->setGeometry(box);
+    m_mdCurtain->setPixmap(under);
+    m_mdCurtain->show();
+    m_mdCurtain->raise();
+}
+
+void DiffCanvas::mdRevealed()
+{
+    if (m_mdReveal > 0 && --m_mdReveal == 0 && m_mdCurtain)
+        m_mdCurtain->hide();
 }
 
 void DiffCanvas::showOneMd(const FileDiff &file, const ReadText &text, const QString &key, int clipTop, int high, int viewW,
                            int pageY)
 {
-    placeMdSide(m_mdLeft, QRect(0, clipTop, viewW, high), key + QLatin1String("/one"),
-                file.removed ? text.left : text.right, text.dir, pageY);
+    const QRect band(0, clipTop, viewW, high);
+    // Grab the snapshot slice before the live views cover the band.
+    const QPixmap under = viewport()->grab(band);
+    placeMdSide(m_mdLeft, band, key + QLatin1String("/one"), file.removed ? text.left : text.right, text.dir, pageY);
     m_mdRight->revealOnScroll(false);
     m_mdRight->hide();
+    coverMd(band, under, 1);
 }
 
 void DiffCanvas::showPairMd(const ReadText &text, const QString &key, int clipTop, int high, int split, int viewW, int pageY)
 {
+    const QRect band(0, clipTop, viewW, high);
+    // Grab the snapshot slice before the live views cover the band.
+    const QPixmap under = viewport()->grab(band);
     placeMdSide(m_mdLeft, QRect(0, clipTop, split, high), key + QLatin1String("/left"), text.left, text.dir, pageY);
     placeMdSide(m_mdRight, QRect(split, clipTop, viewW - split, high), key + QLatin1String("/right"), text.right, text.dir,
                 pageY);
+    coverMd(band, under, 2);
 }
 
 const DiffCanvas::Band *DiffCanvas::readyMd()

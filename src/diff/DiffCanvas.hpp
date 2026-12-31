@@ -18,12 +18,14 @@
 #include <QElapsedTimer>
 #include <QHash>
 #include <QImage>
+#include <QPixmap>
 #include <QRegion>
 #include <QSet>
 #include <QTimer>
 #include <QVector>
 
 class BlamePopup;
+class QLabel;
 class MdView;
 class PicZoom;
 class QAction;
@@ -454,6 +456,8 @@ private:
     void showOneMd(const FileDiff &file, const ReadText &text, const QString &key, int clipTop, int high, int viewW,
                    int pageY);
     void showPairMd(const ReadText &text, const QString &key, int clipTop, int high, int split, int viewW, int pageY);
+    void coverMd(const QRect &box, const QPixmap &under, int pending);
+    void mdRevealed();
     void placeMdViews();
     bool mdWheel(QObject *watched, QEvent *event);
     bool needMd(int file, const QString &key) const;
@@ -497,6 +501,8 @@ private:
     MdGrab *m_mdGrab = nullptr;
     MdView *m_mdLeft = nullptr;
     MdView *m_mdRight = nullptr;
+    QLabel *m_mdCurtain = nullptr;
+    int m_mdReveal = 0;
     bool m_mdAttached = false;
     QVector<QSet<int>> m_open;
     QVector<int> m_wrapW;

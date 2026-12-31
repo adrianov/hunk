@@ -5,7 +5,31 @@
 
 #include "MdHtml.hpp"
 
+#include <QTimer>
 #include <QVariant>
+
+namespace {
+
+// A presented page frame shows glyphs or change marks; the background-only frame
+// the compositor hands over first is uniform.
+bool hasInk(const QImage &image)
+{
+    int lo = 255;
+    int hi = 0;
+    for (int y = 0; y < image.height(); y += 4) {
+        for (int x = 0; x < image.width(); x += 4) {
+            const QColor c = image.pixelColor(x, y);
+            const int l = (c.red() + c.green() + c.blue()) / 3;
+            lo = qMin(lo, l);
+            hi = qMax(hi, l);
+            if (hi - lo > 24)
+                return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
 
 MdView::MdView(QWidget *parent)
     : QWebEngineView(parent)
@@ -36,19 +60,48 @@ void MdView::flushScroll()
     const int y = m_pending;
     page()->runJavaScript(QStringLiteral("window.scrollTo(0,%1)").arg(y), [this, y](const QVariant &) {
         m_scrollInFlight = false;
-        // The page sits at m_pending now; revealing only here keeps the first
-        // frame from flashing the slice at the previous offset.
+        // The page sits at m_pending now, but the compositor still has to swap
+        // that frame in; hold the cover until the presented pixels agree.
         if (y == m_pending && m_revealOnScroll) {
             m_revealOnScroll = false;
-            show();
-            raise();
+            pollReveal(grab().toImage(), 0, 0);
         }
         flushScroll();
     });
 }
 
+// The view presents the page background, or the slice at the previous offset,
+// until the compositor swaps in the frame for the new scroll position; showing
+// it earlier reads as a flash over the canvas snapshot. Wait for the presented
+// frame to carry the scrolled content: it changed since the scroll landed and
+// shows ink, or it settled unchanged and inked across two polls, or the bound
+// expired.
+// A newer placement re-arms the reveal; polls from the older one must neither
+// fire nor keep running, or they would drop the fresh cover too early.
+void MdView::pollReveal(const QImage &before, int sameInk, int tries)
+{
+    if (m_dying)
+        return;
+    const int gen = m_revealGen;
+    const QImage now = grab().toImage();
+    const bool inked = hasInk(now);
+    if ((inked && (now != before || sameInk >= 1)) || tries >= 40) {
+        if (gen == m_revealGen)
+            emit revealed();
+        return;
+    }
+    const int same = now == before && inked ? sameInk + 1 : 0;
+    QTimer::singleShot(40, this, [this, before, same, tries, gen] {
+        if (gen != m_revealGen)
+            return;
+        pollReveal(before, same, tries + 1);
+    });
+}
+
 void MdView::revealOnScroll(bool on)
 {
+    if (on && !m_revealOnScroll)
+        ++m_revealGen;
     m_revealOnScroll = on;
 }
 

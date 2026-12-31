@@ -5,11 +5,13 @@
 
 #include "MdHtml.hpp"
 
+#include <QImage>
 #include <QString>
 #include <QWebEngineView>
 
 // Live rendered page so the reader can select and copy text.
 class MdView : public QWebEngineView {
+    Q_OBJECT
 public:
     explicit MdView(QWidget *parent = nullptr);
     ~MdView() override;
@@ -20,10 +22,17 @@ public:
 
     QString key;
 
+signals:
+    // The presented frame settled on the scrolled page content; whatever covers
+    // the view can go.
+    void revealed();
+
 private:
     void flushScroll();
+    void pollReveal(const QImage &before, int sameInk, int tries);
 
     int m_pending = 0;
+    int m_revealGen = 0;
     bool m_scrollInFlight = false;
     bool m_loaded = false;
     bool m_revealOnScroll = false;
