@@ -80,6 +80,7 @@ bool cppIncSelf(const LangSpot &spot, LangDef *out)
     out->line = 1;
     // Like a Ruby module, the header popup previews the whole module, not just
     // the include line that named it.
+    out->whole = true;
     out->signature = lines.constFirst().trimmed();
     out->body = lines.join(QLatin1Char('\n'));
     return true;

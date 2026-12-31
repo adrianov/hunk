@@ -331,21 +331,28 @@ void testTemplateInclude(const QString &root)
     CHECK(def.signature.contains(QLatin1String("#include <QString>")));
 }
 
+// The include line itself opens the header it names: its path, line 1, whole file.
+LangDef selfHit(const QString &root, const QStringList &lines, const char *needle, const char *stem,
+                const char *path)
+{
+    const LangDef def = hitAt(root, "src/qt.cpp", lines, needle, stem);
+    CHECK(def.path == QLatin1String(path));
+    CHECK(def.whole);
+    CHECK(def.line == 1);
+    return def;
+}
+
 // Hovering the include line itself opens the file it names, lower or upper case,
 // ahead of any same-named symbol the header may hold. The popup previews the
-// header's own first line, not the include line that named it.
+// whole header, the way a module def shows its body, and the place label omits
+// the line.
 void testIncludeSelf(const QString &root)
 {
     const QStringList lines = linesFor(root, QStringLiteral("src/qt.cpp"));
-    const LangDef draw = hitAt(root, "src/qt.cpp", lines, "#include \"draw.hpp\"", "draw");
-    CHECK(draw.path == QLatin1String("include/draw.hpp"));
-    CHECK(draw.line == 1);
+    const LangDef draw = selfHit(root, lines, "#include \"draw.hpp\"", "draw", "include/draw.hpp");
     CHECK(draw.signature == QLatin1String("#pragma once"));
-    // The popup previews the whole header, the way a module def shows its body.
     CHECK(draw.body == QLatin1String("#pragma once\n#include <QColor>\n"));
-    const LangDef painter = hitAt(root, "src/qt.cpp", lines, "#include \"QPainter.hpp\"", "QPainter");
-    CHECK(painter.path == QLatin1String("include/QPainter.hpp"));
-    CHECK(painter.line == 1);
+    selfHit(root, lines, "#include \"QPainter.hpp\"", "QPainter", "include/QPainter.hpp");
 }
 
 void testLocal(const QString &root)

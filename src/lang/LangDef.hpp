@@ -23,6 +23,8 @@ struct LangDef {
     bool prior = false;
     // Set when a left-pane hover resolved this hit in the previous revision.
     bool old = false;
+    // Set when the hit is a whole file, so the popup place label omits the line.
+    bool whole = false;
 
     bool found() const { return line > 0 && !path.isEmpty(); }
 };

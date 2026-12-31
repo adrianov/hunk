@@ -87,7 +87,9 @@ QScrollArea *codeScroll(QWidget *pane, QWidget *parent)
 QString placeText(const LangDef &def, const QString &from)
 {
     const QString line = QString::number(def.line);
-    const QString place = def.path == from ? QStringLiteral("Same file:") + line : def.path + QLatin1Char(':') + line;
+    // A whole-module popup opens the file itself; there is no line to name.
+    const QString at = def.whole ? QString() : QLatin1Char(':') + line;
+    const QString place = def.path == from ? QStringLiteral("Same file:") + line : def.path + at;
     return def.prior ? place + QStringLiteral(" (previous)") : place;
 }
 
