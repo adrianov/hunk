@@ -955,6 +955,59 @@ Feature: Diff view
     Then a popup shows that module file
     And Command-click, or Control-click on Linux, opens a Rust definition the same way it opens a method
 
+  Scenario: Hover a JavaScript name
+    Given a diff of a JavaScript file
+    When I hover a call to a function
+    Then a popup shows that definition, with the comment above it as Markdown
+    When I hover a class
+    Then a popup shows that definition
+    When I hover a const, a let, or a var
+    Then a popup shows that declaration
+    When I hover an object key or a shorthand method inside a class or an object
+    Then a popup shows that definition
+    When I hover a call before its function is written
+    Then hovering or Command-clicking the call opens that function
+    When I hover that function on its definition
+    Then the popup shows a use, and Command-click, or Control-click on Linux, opens it
+    And a script body in an .html, .htm, .xml, .svg, or .vue file hovers the same names, while the markup stays plain
+    And a popup opened from a script body colors its code as JavaScript, though the snippet shows no script tag
+
+  Scenario: Hover a Python name
+    Given a diff of a Python file
+    When I hover a call to a function
+    Then a popup shows where that def is defined, with its docstring as Markdown, or the comment above it
+    When a def's signature spans lines
+    Then the popup joins them into one signature
+    When I hover a class
+    Then a popup shows that definition
+    When I hover a module constant or a class attribute
+    Then a popup shows that assignment
+    When I hover a local inside a def
+    Then the popup stays closed
+    When a name is written inside a string or a comment
+    Then that line never indexes, and hovering it stays closed
+    When I hover that def on its definition
+    Then a popup shows a use of it
+    And Command-click, or Control-click on Linux, opens a Python definition the same way it opens a method
+
+  Scenario: Hover a Go name
+    Given a diff of a Go file
+    When I hover a call to a function
+    Then a popup shows where that func is defined, with its doc comment as Markdown
+    When a func's signature spans lines
+    Then the popup joins them into one signature
+    When I hover a call to a method
+    Then a popup shows the func its receiver type owns
+    When I hover a type, or a package var, const, field, or alias
+    Then a popup shows that declaration
+    When I hover a local inside a func
+    Then the popup stays closed
+    When a name is written inside a string or a comment
+    Then that line never indexes, and hovering it stays closed
+    When I hover that func on its definition
+    Then a popup shows a use of it
+    And Command-click, or Control-click on Linux, opens a Go definition the same way it opens a method
+
   Scenario: A shell script without an extension is colored
     Given a diff of "bin/deploy"
     And that file starts with "#!/bin/bash"

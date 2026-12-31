@@ -65,7 +65,7 @@ Hunk saves comments locally, outside the repository. They follow unchanged lines
 
 ## Navigation
 
-Hover over a name to preview its definition. The comment above it is shown as Markdown, with the comment marks and extra blank lines removed. **Command-click** on macOS or **Control-click** on Linux to open the target in Hunk, even if the file hasn’t changed. If the popup is already showing that target, the click opens it at once. Filter files narrows the list, and that click opens the definition file when the filter hides it. Hunk first looks for a file whose name matches, then searches file text, and keeps the result in memory until the next refresh. A class whose file matches the name can open before the text search finishes. A definition or call in the hovered file opens from that file before the repository search finishes.
+Hover over a name to preview its definition. The comment above it is shown as Markdown, with the comment marks and extra blank lines removed. **Command-click** on macOS or **Control-click** on Linux to open the target in Hunk, even if the file hasn’t changed. If the popup is already showing that target, the click opens it at once. Filter files narrows the list, and that click opens the definition file when the filter hides it. Hunk first looks for a file whose name matches, then searches file text, and keeps the result in memory until the next refresh. A class whose file matches the name can open before the text search finishes. A definition or call in the hovered file opens from that file before the repository search finishes. Code taken from inside a script region, such as a definition in an HTML file, colors as that embedded language even though the snippet shows no tags.
 
 | In the diff | Opens |
 | --- | --- |
@@ -106,6 +106,9 @@ These files support syntax highlighting, hover previews, and jumps to related co
 | C and C++ | `.c`, `.h`, `.hh`, `.cc`, `.cpp`, `.cxx`, `.hpp`, `.m`, `.mm` |
 | Rust | `.rs` |
 | Swift | `.swift` |
+| Python | `.py`, `.pyi`, `.pyw` |
+| Go | `.go` |
+| JavaScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` — and the `<script>` bodies of `.html`, `.htm`, `.xml`, `.svg`, and `.vue` |
 
 Hunk also highlights these languages and file formats:
 
@@ -116,18 +119,15 @@ Hunk also highlights these languages and file formats:
 | Desktop entries | `.desktop` |
 | Elixir | `.ex`, `.exs` |
 | Gherkin | `.feature` |
-| Go | `.go` |
-| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in`, `.xcscheme`, `.xcworkspacedata`, `.entitlements`, `.xib`, `.storyboard` — a tag colors its name, brackets, attribute names, and attribute values separately, and `&amp;` entities as numbers; inside `.html`, `.vue`, and `.erb` files a `<script>` body colors as JavaScript and a `<style>` body as CSS |
+| HTML, XML, SVG, Vue, and property lists | `.html`, `.htm`, `.xml`, `.svg`, `.vue`, `.plist`, `.plist.in`, `.xcscheme`, `.xcworkspacedata`, `.entitlements`, `.xib`, `.storyboard` — a tag colors its name, brackets, attribute names, and attribute values separately, and `&amp;` entities as numbers; inside `.html`, `.vue`, and `.erb` files a `<script>` body colors as JavaScript and a `<style>` body as CSS; in `.html`, `.htm`, `.xml`, `.svg`, and `.vue` that script body also hovers and jumps to its JavaScript definitions |
 | Old-style plist strings | `.strings` |
 | Java | `.java` |
-| JavaScript and TypeScript | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx` |
 | JSON | `.json`, `Package.resolved` |
 | Kotlin | `.kt`, `.kts` |
 | Lua | `.lua` |
 | Man pages | `.1` through `.8` |
 | Markdown | `.md`, `.markdown`, `.mdc`, `.cursorrules` |
 | PHP | `.php` |
-| Python | `.py`, `.pyi`, `.pyw` |
 | Shell and build scripts | `.sh`, `.bash`, `.zsh`, `Dockerfile`, `Dockerfile.*`, `Makefile`, `Makefile.*`, and a file whose first line is a shell shebang |
 | SQL | `.sql` |
 | TOML | `.toml`, `Cargo.toml`, `Cargo.lock` |
