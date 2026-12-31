@@ -927,6 +927,9 @@ Feature: Diff view
     And an unresolved lowercase name stays closed, even when an "#include" uses that word
     When I hover a local, a parameter, or a field
     Then a popup shows the line that declares it
+    When a function-shaped line sits inside a "/* … */" comment
+    Then that name stays closed
+    And a brace inside such a comment never cuts the function's popup, its body, or the locals after it
     When I hover a call such as text.indexOf and that method is not in the project
     Then the popup stays closed
     When I hover that function on its definition
