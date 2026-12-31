@@ -53,20 +53,54 @@ LangDef cppIncAt(const QStringList &lines, const QString &path, const QString &n
     return {};
 }
 
+// The include path the hovered line names, when the word is that header's stem.
+// This wins over same-named symbols and works for any case, `draw.hpp` as much
+// as `LangLex.hpp`.
+QString cppSelfInc(const LangSpot &spot)
+{
+    if (spot.line < 1 || spot.name.isEmpty() || spot.root.isEmpty() || spot.path.isEmpty())
+        return {};
+    const QStringList lines = linesFor(spot.root, spot.path);
+    if (spot.line > lines.size())
+        return {};
+    const QString inc = cppIncPath(lines.at(spot.line - 1));
+    return QFileInfo(inc).completeBaseName() == spot.name ? inc : QString();
+}
+
+bool cppIncSelf(const LangSpot &spot, LangDef *out)
+{
+    const QString inc = cppSelfInc(spot);
+    const QString target = inc.isEmpty() ? QString() : cppHeadPath(spot.root, spot.path, inc);
+    if (target.isEmpty())
+        return false;
+    out->path = target;
+    out->line = 1;
+    out->signature = linesFor(spot.root, spot.path).at(spot.line - 1).trimmed();
+    return true;
+}
+
+// The include that names the type inside the paired header or source.
+LangDef cppPairInc(const LangSpot &spot)
+{
+    const QString pair = cppPairPath(spot.root, spot.path);
+    if (pair.isEmpty())
+        return {};
+    return cppIncAt(linesFor(spot.root, pair), pair, spot.name, 0);
+}
+
 // A type the project does not define opens the #include that names it, in this file,
-// the paired header or source, or a header this file includes.
+// the paired header or source, or a header this file includes. The hovered include
+// line itself is resolved earlier, in cppChoose, ahead of same-named symbols.
 LangDef cppInclude(const LangSpot &spot)
 {
     if (spot.name.isEmpty() || spot.root.isEmpty() || spot.path.isEmpty())
         return {};
+    // The include-hop heuristic is a type search.
+    if (!spot.name.at(0).isUpper())
+        return {};
     const LangDef here = cppIncAt(linesFor(spot.root, spot.path), spot.path, spot.name, spot.line);
     if (here.found())
         return here;
-    const QString pair = cppPairPath(spot.root, spot.path);
-    if (!pair.isEmpty()) {
-        const LangDef other = cppIncAt(linesFor(spot.root, pair), pair, spot.name, 0);
-        if (other.found())
-            return other;
-    }
-    return cppFollowInc(spot.root, spot.path, spot.name);
+    const LangDef other = cppPairInc(spot);
+    return other.found() ? other : cppFollowInc(spot.root, spot.path, spot.name);
 }

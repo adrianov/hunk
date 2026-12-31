@@ -130,8 +130,13 @@ LangDef pickHits(const QList<LangDef> &hits, const LangSpot &spot)
 
 LangDef cppChoose(const QList<LangDef> &hits, const LangSpot &spot)
 {
+    // Hovering the include line itself opens the file it names even when a
+    // same-named symbol exists.
+    LangDef self;
+    if (cppIncSelf(spot, &self))
+        return self;
     const LangDef picked = pickHits(hits, spot);
-    if (picked.found() || spot.name.isEmpty() || !spot.name.at(0).isUpper())
+    if (picked.found() || spot.name.isEmpty())
         return picked;
     return cppInclude(spot);
 }

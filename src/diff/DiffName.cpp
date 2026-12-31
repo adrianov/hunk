@@ -3,9 +3,12 @@
 
 #include "DiffCanvas.hpp"
 
+#include "CppNav.hpp"
 #include "I18nKey.hpp"
 #include "LangTune.hpp"
 #include "RubyDetail.hpp"
+
+#include <QFileInfo>
 
 namespace {
 
@@ -93,10 +96,20 @@ QString hoverName(const QString &root, const QString &path, int line, int column
     return assoc.isEmpty() ? name : assoc;
 }
 
+// Hovering an include line names the header it opens: the quoted path is a String
+// span, which no tune hovers, so the line would otherwise be cold.
+QString cppIncName(const QString &text)
+{
+    const QString inc = cppIncPath(text);
+    return inc.isEmpty() ? QString() : QFileInfo(inc).completeBaseName();
+}
+
 QString fileName(bool ruby, const QString &root, const QString &path, int line, int column, const QString &text,
                  const QList<SynSpan> &spans, bool old)
 {
     QString name = spanName(text, spans, column, path);
+    if (name.isEmpty() && langFor(path) == Lang::Cpp)
+        name = cppIncName(text);
     if (!ruby)
         return name;
     if (name.isEmpty())

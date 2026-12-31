@@ -331,6 +331,20 @@ void testTemplateInclude(const QString &root)
     CHECK(def.signature.contains(QLatin1String("#include <QString>")));
 }
 
+// Hovering the include line itself opens the file it names, lower or upper case,
+// ahead of any same-named symbol the header may hold.
+void testIncludeSelf(const QString &root)
+{
+    const QStringList lines = linesFor(root, QStringLiteral("src/qt.cpp"));
+    const LangDef draw = hitAt(root, "src/qt.cpp", lines, "#include \"draw.hpp\"", "draw");
+    CHECK(draw.path == QLatin1String("include/draw.hpp"));
+    CHECK(draw.line == 1);
+    CHECK(draw.signature.contains(QLatin1String("#include \"draw.hpp\"")));
+    const LangDef painter = hitAt(root, "src/qt.cpp", lines, "#include \"QPainter.hpp\"", "QPainter");
+    CHECK(painter.path == QLatin1String("include/QPainter.hpp"));
+    CHECK(painter.line == 1);
+}
+
 void testLocal(const QString &root)
 {
     const QStringList lines = scanLines(root);
@@ -635,6 +649,7 @@ void runTypes(const QString &root)
     testPairInclude(root);
     testLowerInclude(root);
     testTemplateInclude(root);
+    testIncludeSelf(root);
     testTone(root);
 }
 

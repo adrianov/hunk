@@ -133,5 +133,6 @@ LangDef cppIncAt(const QStringList &lines, const QString &path, const QString &n
 QString cppHeadPath(const QString &root, const QString &from, const QString &inc);
 QString cppPairPath(const QString &root, const QString &path);
 LangDef cppFollowInc(const QString &root, const QString &start, const QString &name);
+bool cppIncSelf(const LangSpot &spot, LangDef *out);
 LangDef cppInclude(const LangSpot &spot);
 void cppHeadReset(int ticket);
