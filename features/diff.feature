@@ -1236,6 +1236,7 @@ Feature: Diff view
     And the same key on another constant hash opens that other hash
     When the constant sits inside string interpolation, a regex, or a heredoc
     Then it is colored as code, and hover and Command-click work the same way
+    And interpolation that continues on the next line stays code through the closing brace
     When I hover described_class::CONST in a spec under RSpec.describe
     Then a popup shows that constant on the described class
     And Command-click opens that assignment

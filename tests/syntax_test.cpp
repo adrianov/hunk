@@ -122,9 +122,22 @@ void testHerePlain()
     CHECK(rightHas(rows.at(1), SynKind::String, "  Ask later. #{History::ASK_HINT}"));
 }
 
+void testHereOpen();
+
 void testHereShift()
 {
     CHECK(rightHas(hereRows({"n = total << bits", "NEXT = 1"}).at(1), SynKind::Type, "NEXT"));
+    testHereOpen();
+}
+
+void testHereOpen()
+{
+    const QList<DiffRow> rows =
+        hereRows({"NOTE = <<~TEXT", "  foo #{", "    History::ASK_HINT", "  } bar", "  TEXT", "NEXT = 1"});
+    CHECK(rightHas(rows.at(2), SynKind::Type, "History"));
+    CHECK(rightHas(rows.at(2), SynKind::Type, ":ASK_HINT"));
+    CHECK(rightHas(rows.at(3), SynKind::String, "} bar"));
+    CHECK(rightHas(rows.at(5), SynKind::Type, "NEXT"));
 }
 
 void testRubyHere()

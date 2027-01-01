@@ -5,11 +5,6 @@
 
 namespace {
 
-bool tagChar(QChar ch)
-{
-    return ch.isLetterOrNumber() || ch == QLatin1Char('_');
-}
-
 // Position after "<<", and after "~" or "-" when present. -1 when this is not a heredoc opener.
 int skipHereHead(const QString &text, int index, HereDoc *doc)
 {
@@ -25,7 +20,7 @@ int skipHereHead(const QString &text, int index, HereDoc *doc)
 
 int tagEnd(const QString &text, int at)
 {
-    while (at < text.size() && tagChar(text.at(at)))
+    while (at < text.size() && (text.at(at).isLetterOrNumber() || text.at(at) == QLatin1Char('_')))
         ++at;
     return at;
 }
@@ -84,6 +79,14 @@ int herePart(const QString &text, int cursor)
     return qMin(cursor, int(text.size()));
 }
 
+// Color interpolation from index at `depth`, and keep that depth on the open heredoc.
+int openCode(const QString &text, int index, int depth, const Rule &rule, Scan *scan, QList<SynSpan> *out)
+{
+    const int close = codeEnd(text, index, rule, scan, out, &depth);
+    scan->heredocs.first().depth = depth;
+    return close;
+}
+
 // Color a heredoc body from piece, with content scanned from `from`, as a string with "#{code}".
 int hereRest(const QString &text, int piece, int from, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
@@ -93,7 +96,7 @@ int hereRest(const QString &text, int piece, int from, const Rule &rule, Scan *s
         return text.size();
     }
     addSpan(out, piece, cursor + 2, SynKind::String);
-    const int close = codeEnd(text, cursor + 2, rule, scan, out);
+    const int close = openCode(text, cursor + 2, 0, rule, scan, out);
     if (close >= text.size())
         return close;
     return hereRest(text, close, close + 1, rule, scan, out);
@@ -119,6 +122,10 @@ int eatHere(const QString &text, int index, const Rule &rule, Scan *scan, QList<
 int resumeHere(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out)
 {
     const HereDoc doc = scan->heredocs.constFirst();
+    if (doc.depth >= 0) {
+        const int close = openCode(text, 0, doc.depth, rule, scan, out);
+        return close >= text.size() ? close : hereRest(text, close, close + 1, rule, scan, out);
+    }
     if (hereClose(text, doc)) {
         addSpan(out, 0, text.size(), SynKind::String);
         scan->heredocs.removeFirst();

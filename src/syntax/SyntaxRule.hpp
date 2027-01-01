@@ -52,6 +52,7 @@ struct HereDoc {
     QString tag;
     bool indent = false;
     bool interp = true;
+    int depth = -1; // brace depth inside "#{"; -1 when the interpolation is closed
 };
 
 struct Scan {
@@ -104,7 +105,7 @@ int eatString(const QString &text, int index, QList<SynSpan> *out);
 int eatInterp(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatHere(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int resumeHere(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out);
-int codeEnd(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
+int codeEnd(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out, int *depth = nullptr);
 int eatRegex(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatTriple(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatNumber(const QString &text, int index, QList<SynSpan> *out);

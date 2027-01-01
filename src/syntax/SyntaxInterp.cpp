@@ -4,15 +4,19 @@
 #include "SyntaxRule.hpp"
 
 // Color the code after "#{" and return the index of the "}" that closes it.
-int codeEnd(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out)
+// `depth` carries an open brace count across lines; a closed interpolation leaves it at -1.
+int codeEnd(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out, int *depth)
 {
-    for (int depth = 0; index < text.size();) {
-        if (text.at(index) == '}' && depth-- == 0)
+    int open = depth ? *depth : 0;
+    for (; index < text.size();) {
+        if (text.at(index) == '}' && open-- == 0)
             break;
-        depth += text.at(index) == '{';
+        open += text.at(index) == '{';
         const int next = takeToken(text, index, rule, scan, out);
         index = next == index ? index + 1 : next;
     }
+    if (depth)
+        *depth = open;
     return index;
 }
 
