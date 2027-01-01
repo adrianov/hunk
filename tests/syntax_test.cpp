@@ -122,12 +122,9 @@ void testHerePlain()
     CHECK(rightHas(rows.at(1), SynKind::String, "  Ask later. #{History::ASK_HINT}"));
 }
 
-void testHereOpen();
-
 void testHereShift()
 {
     CHECK(rightHas(hereRows({"n = total << bits", "NEXT = 1"}).at(1), SynKind::Type, "NEXT"));
-    testHereOpen();
 }
 
 void testHereOpen()
@@ -140,17 +137,23 @@ void testHereOpen()
     CHECK(rightHas(rows.at(5), SynKind::Type, "NEXT"));
 }
 
-void testRubyHere()
+void testHereBody(const QList<DiffRow> &rows)
 {
-    const QList<DiffRow> rows =
-        hereRows({"NOTE = <<~TEXT.strip", "  Ask later. #{History::ASK_HINT}", "  TEXT", "NEXT = 1"});
     CHECK(rightHas(rows.at(0), SynKind::String, "<<~TEXT"));
     CHECK(rightHas(rows.at(1), SynKind::String, "  Ask later. #{"));
     CHECK(rightHas(rows.at(1), SynKind::Type, "History"));
     CHECK(rightHas(rows.at(1), SynKind::Type, ":ASK_HINT"));
+}
+
+void testRubyHere()
+{
+    const QList<DiffRow> rows =
+        hereRows({"NOTE = <<~TEXT.strip", "  Ask later. #{History::ASK_HINT}", "  TEXT", "NEXT = 1"});
+    testHereBody(rows);
     testHereEnd(rows);
     testHerePlain();
     testHereShift();
+    testHereOpen();
 }
 
 void testRubyRegexCode()
