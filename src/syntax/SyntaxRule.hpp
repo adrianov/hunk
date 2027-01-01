@@ -47,6 +47,13 @@ struct Rule {
     unsigned flags = 0;
 };
 
+// One Ruby heredoc still waiting for its closing tag.
+struct HereDoc {
+    QString tag;
+    bool indent = false;
+    bool interp = true;
+};
+
 struct Scan {
     bool block = false;
     bool triple = false;
@@ -54,6 +61,7 @@ struct Scan {
     bool remark = false; // open <%# … %> across lines
     char quote = 0;
     Lang embed = Lang::None; // open <script>/<style> region: Js or Css
+    QList<HereDoc> heredocs;
 };
 
 Rule ruleFor(Lang lang);
@@ -94,6 +102,8 @@ bool wordChar(QChar ch, const Rule &rule);
 int takeToken(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatString(const QString &text, int index, QList<SynSpan> *out);
 int eatInterp(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
+int eatHere(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
+int resumeHere(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int codeEnd(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatRegex(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);
 int eatTriple(const QString &text, int index, const Rule &rule, Scan *scan, QList<SynSpan> *out);

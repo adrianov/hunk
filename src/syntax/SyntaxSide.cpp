@@ -76,6 +76,8 @@ int resumeLine(const QString &text, const Rule &rule, Scan *scan, QList<SynSpan>
         return resumeFence(text, scan, out);
     if (scan->triple)
         return resumeString(text, scan, out);
+    if (!scan->heredocs.isEmpty())
+        return resumeHere(text, rule, scan, out);
     return 0;
 }
 

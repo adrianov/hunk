@@ -44,6 +44,8 @@ int takeText(const QString &text, int index, const Rule &rule, Scan *scan, QList
         return next;
     if (const int next = eatInterp(text, index, rule, scan, out); next != index)
         return next;
+    if (const int next = eatHere(text, index, rule, scan, out); next != index)
+        return next;
     if (const int next = eatString(text, index, out); next != index)
         return next;
     if (const int next = eatBlock(text, index, rule, scan, out); next != index)

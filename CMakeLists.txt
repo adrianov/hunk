@@ -162,6 +162,7 @@ add_library(hunk_core STATIC
   src/syntax/SyntaxText.cpp
   src/syntax/SyntaxRegex.cpp
   src/syntax/SyntaxInterp.cpp
+  src/syntax/SyntaxHere.cpp
   src/syntax/SyntaxWord.cpp
   src/syntax/SyntaxMd.cpp
   src/syntax/SyntaxEnv.cpp

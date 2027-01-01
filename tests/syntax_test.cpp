@@ -103,6 +103,43 @@ void testRubyInterp()
     CHECK(rightHas(row, SynKind::String, "}\""));
 }
 
+QList<DiffRow> hereRows(const QStringList &lines)
+{
+    return colorFile("lib/app.rb", lines).files.at(0).rows;
+}
+
+void testHereEnd(const QList<DiffRow> &rows)
+{
+    CHECK(rightHas(rows.at(1), SynKind::String, "}"));
+    CHECK(rightHas(rows.at(2), SynKind::String, "  TEXT"));
+    CHECK(rightHas(rows.at(3), SynKind::Type, "NEXT"));
+}
+
+void testHerePlain()
+{
+    const QList<DiffRow> rows = hereRows({"NOTE = <<~'TEXT'", "  Ask later. #{History::ASK_HINT}", "  TEXT"});
+    CHECK(!rightHas(rows.at(1), SynKind::Type, ":ASK_HINT"));
+    CHECK(rightHas(rows.at(1), SynKind::String, "  Ask later. #{History::ASK_HINT}"));
+}
+
+void testHereShift()
+{
+    CHECK(rightHas(hereRows({"n = total << bits", "NEXT = 1"}).at(1), SynKind::Type, "NEXT"));
+}
+
+void testRubyHere()
+{
+    const QList<DiffRow> rows =
+        hereRows({"NOTE = <<~TEXT.strip", "  Ask later. #{History::ASK_HINT}", "  TEXT", "NEXT = 1"});
+    CHECK(rightHas(rows.at(0), SynKind::String, "<<~TEXT"));
+    CHECK(rightHas(rows.at(1), SynKind::String, "  Ask later. #{"));
+    CHECK(rightHas(rows.at(1), SynKind::Type, "History"));
+    CHECK(rightHas(rows.at(1), SynKind::Type, ":ASK_HINT"));
+    testHereEnd(rows);
+    testHerePlain();
+    testHereShift();
+}
+
 void testRubyRegexCode()
 {
     const DiffRow row = firstRow("lib/app.rb", "FORMAT_REGEX = /\\A#{MASK_PATTERN}\\z/o");
@@ -420,6 +457,7 @@ int main(int argc, char **argv)
     testRubyCall();
     testRubyValue();
     testRubyInterp();
+    testRubyHere();
     testRubyRegex();
     testBlock();
     testPlain();
